@@ -23,7 +23,6 @@ int __cdecl core_doc_cpp_CDoc_renderOpaque_FUN_00471af0(CDoc *this_ptr)
   CVector3f *pCVar8;
   CVector3f *pCVar9;
   uint uVar10;
-  CVector3f *in_stack_fffffcd4;
   CMatrix3x4f CStack_2fc;
   CMatrix3x4f CStack_2cc;
   CMatrix3x4f CStack_29c;
@@ -48,14 +47,12 @@ int __cdecl core_doc_cpp_CDoc_renderOpaque_FUN_00471af0(CDoc *this_ptr)
   uint uStack_c8;
   float afStack_c4 [2];
   CVector3f CStack_bc;
-  float fStack_b0;
-  float afStack_ac [2];
+  CVector3f CStack_b0;
   CVector3f CStack_a4;
   CVector3f CStack_98;
   CVector3f CStack_8c;
   CVector3f CStack_80;
-  float fStack_74;
-  float afStack_70 [2];
+  CVector3f CStack_74;
   CVector3f CStack_68;
   CVector3f CStack_5c;
   CVector3f CStack_50;
@@ -220,11 +217,12 @@ LAB_00471d62:
         pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar6 * -2 + 1) * 4);
       }
-      core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&CStack_2fc,in_stack_fffffcd4);
-      CStack_8c.x = fStack_74;
-      *(float *)((int)&CStack_8c + (uint)bVar6 * -8 + 4) = afStack_70[(uint)bVar6 * -2];
-      *(float *)((int)&CStack_8c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-           afStack_70[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
+      core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&CStack_2fc,&CStack_74);
+      CStack_8c.x = CStack_74.x;
+      *(uint *)((int)&CStack_8c + (uint)bVar6 * -8 + 4) =
+           *(uint *)((int)&CStack_74 + (uint)bVar6 * -8 + 4);
+      *(uint *)((int)&CStack_8c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+           *(uint *)((int)&CStack_74 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
       core_xform_cpp_getTranslation_FUN_005b6270(&CStack_2fc,&CStack_80);
       pCVar9 = &CStack_50;
       pCVar8 = &CStack_8c;
@@ -237,7 +235,7 @@ LAB_00471d62:
       engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_00483850(pCVar7,pCVar8,pCVar9);
       core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_004688a0
                 ((CKeyFramedModelInstance *)(pCStack_28 + 1),0.0,-1);
-      engine_drender_cpp_pop_FUN_004839a0();
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
       core_actor_cpp_CDemonActor_restoreRenderState_FUN_004087f0((CDemonActor *)this_ptr);
     }
   }
@@ -292,11 +290,12 @@ LAB_00471d62:
         pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar6 * -2 + 1) * 4);
       }
-      core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&CStack_26c,in_stack_fffffcd4);
-      CStack_110.x = fStack_b0;
-      *(float *)((int)&CStack_110 + (uint)bVar6 * -8 + 4) = afStack_ac[(uint)bVar6 * -2];
-      *(float *)((int)&CStack_110 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-           afStack_ac[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
+      core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&CStack_26c,&CStack_b0);
+      CStack_110.x = CStack_b0.x;
+      *(uint *)((int)&CStack_110 + (uint)bVar6 * -8 + 4) =
+           *(uint *)((int)&CStack_b0 + (uint)bVar6 * -8 + 4);
+      *(uint *)((int)&CStack_110 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+           *(uint *)((int)&CStack_b0 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
       core_xform_cpp_getTranslation_FUN_005b6270(&CStack_26c,&CStack_44);
       pCVar9 = &CStack_104;
       pCVar8 = &CStack_110;
@@ -309,7 +308,7 @@ LAB_00471d62:
       engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_00483850(pCVar7,pCVar8,pCVar9);
       core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_004688a0
                 ((CKeyFramedModelInstance *)(pCStack_2c + 1),0.0,-1);
-      engine_drender_cpp_pop_FUN_004839a0();
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
       core_actor_cpp_CDemonActor_restoreRenderState_FUN_004087f0((CDemonActor *)this_ptr);
     }
   }

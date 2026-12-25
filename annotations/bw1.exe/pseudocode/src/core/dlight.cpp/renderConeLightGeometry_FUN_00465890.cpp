@@ -163,7 +163,7 @@ void __cdecl core_dlight_cpp_renderConeLightGeometry_FUN_00465890(CVector3f *pos
     } while (iVar5 < 8);
     iVar4 = iVar4 + 1;
   } while (iVar4 < 8);
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00483dd0(g_CDemonRenderer_PTR_00612560,0);
   return;
 }

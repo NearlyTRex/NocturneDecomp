@@ -183,7 +183,7 @@ LAB_005412cd:
     else {
       if (EVar2 != WALK_STATE_NO_PATH) goto LAB_005412cd;
       engine_console_cpp_CConsole_printf_FUN_00445430
-                (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
       iVar6 = core_scat_cpp_CScat_isWeaponReady_FUN_00541de0(this_ptr);
       if (iVar6 == 0) {
         iVar6 = 0;

@@ -63,7 +63,7 @@ void __cdecl core_enemy_cpp_CEnemy_onVictimLost_FUN_004a10f0(CEnemy *this_ptr,CD
 int __cdecl core_enemy_cpp_CEnemy_countSameClassAttackingHero_FUN_004a1120(CEnemy *this_ptr);
 void __cdecl core_event_cpp_staticInit_FUN_004a11a0(void);
 int __cdecl core_event_cpp_setEventError_FUN_004a11e0(char *source_file,int source_line,char *error_message);
-int __cdecl core_event_cpp_formatEventError_FUN_004a1210(char *format);
+int __cdecl core_event_cpp_formatEventError_FUN_004a1210(char *format,...) __attribute__((format(printf, 1, 2)));
 char * __cdecl core_event_cpp_skipWhitespace_FUN_004a1240(char *str);
 int * __cdecl core_event_cpp_skipWhitespaceIndexed_FUN_004a1260(char *expression,int *parse_position);
 int __cdecl core_event_cpp_parseComparisonOp_FUN_004a1290(char *str);

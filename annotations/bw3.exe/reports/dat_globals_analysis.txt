@@ -16,7 +16,7 @@ Current type breakdown:
 DAT_ globals with type hints: 77 / 271
 
 --------------------------------------------------------------------------------
-HIGH CONFIDENCE INFERENCES (39)
+HIGH CONFIDENCE INFERENCES (40)
 --------------------------------------------------------------------------------
   DAT_005c4425                    addr=005c4425    current=undefined4      likely=double          refs=1
     nearby: s_darkPoint_005c442d (TerminatedCString) at offset -8
@@ -45,6 +45,8 @@ HIGH CONFIDENCE INFERENCES (39)
     nearby: g_SoftwareZBuffer (void*) at offset +12
   DAT_007dff8c                    addr=007dff8c    current=undefined4      likely=int             refs=4
     nearby: g_INT_ARRAY_007dff88 (int[1]) at offset +4
+  DAT_01d0cfa8                    addr=01d0cfa8    current=undefined4      likely=char *          refs=3
+    nearby: g_INT_01d0cfa0 (int) at offset +8
   DAT_01d76f7c                    addr=01d76f7c    current=undefined4      likely=float           refs=1
     nearby: g_INT_01d76f78 (int) at offset +4
   DAT_01d76f84                    addr=01d76f84    current=undefined4      likely=float           refs=1
@@ -85,7 +87,7 @@ HIGH CONFIDENCE INFERENCES (39)
   DAT_02d17d90                    addr=02d17d90    current=undefined4      likely=float           refs=2
 
 --------------------------------------------------------------------------------
-MEDIUM CONFIDENCE INFERENCES (38)
+MEDIUM CONFIDENCE INFERENCES (37)
 --------------------------------------------------------------------------------
   DAT_005c20be                    addr=005c20be    current=undefined1      likely=byte            refs=1
     nearby: s_engine_font_cpp_005c20bf (TerminatedCString) at offset -1
@@ -122,8 +124,6 @@ MEDIUM CONFIDENCE INFERENCES (38)
     nearby: g_TempDirectoryBuffer (char[260]) at offset -1
   DAT_00607b89                    addr=00607b89    current=undefined4      likely=byte            refs=1
     nearby: g_MaxHandleCount (uint) at offset +5
-  DAT_01d0cfa8                    addr=01d0cfa8    current=undefined4      likely=byte            refs=3
-    nearby: g_INT_01d0cfa0 (int) at offset +8
   DAT_01d0cfa9                    addr=01d0cfa9    current=undefined4      likely=byte            refs=1
     nearby: g_INT_01d0cfa0 (int) at offset +9
   DAT_01d0cfc9                    addr=01d0cfc9    current=undefined4      likely=byte            refs=1
@@ -376,7 +376,7 @@ MOST REFERENCED DAT_ GLOBALS (top 50)
   DAT_005fd7ec                    addr=005fd7ec    refs=3     type=undefined4      likely=SMRGLTextureBasic *
   DAT_005fd984                    addr=005fd984    refs=3     type=undefined4    
   DAT_005fda14                    addr=005fda14    refs=3     type=undefined4    
-  DAT_01d0cfa8                    addr=01d0cfa8    refs=3     type=undefined4      likely=byte  nearby: g_INT_01d0cfa0(+8)
+  DAT_01d0cfa8                    addr=01d0cfa8    refs=3     type=undefined4      likely=char *  nearby: g_INT_01d0cfa0(+8)
   DAT_01d22c6c                    addr=01d22c6c    refs=3     type=undefined4      nearby: g_CHAR_ARRAY_01d22c6f+1(-4)
   DAT_01d78f88                    addr=01d78f88    refs=3     type=undefined4      likely=float  nearby: g_FLOAT_01d78f7c(+12)
   DAT_01d78f90                    addr=01d78f90    refs=3     type=undefined4      likely=float  nearby: g_FLOAT_01d78f7c(+20)

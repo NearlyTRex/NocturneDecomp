@@ -20,7 +20,7 @@ void __cdecl core_fforest_cpp_CTwigZombie_processStates_FUN_005a28a0(CTwigZombie
   if ((mode == 1) &&
      (iVar1 = core_muzzle_cpp_SStateMachine_isState_FUN_0059daa0
                         (&(this_ptr->base).state_machine,"Attacking"), iVar1 != 0)) {
-    core_fforest_cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0(this_ptr);
+    core_fforest_cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0(this_ptr,delta_time);
     return;
   }
   return;

@@ -206,28 +206,28 @@ void __cdecl cockpit_drawsurf_cpp_CDrawSurface_fillFullSurface_FUN_00469690(CDra
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextWithAlignment_FUN_00469b40(CDrawSurface *this_ptr,char *text,int x,int width,int y,int height,ETextAlignment alignment_mode);
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAligned_FUN_00469e10(CDrawSurface *this_ptr,char *text,int x,int y);
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedWrapper_FUN_00469e40(CDrawSurface *this_ptr,int x,int y,char *text);
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_00469e70(CDrawSurface *this_ptr,int x,int y,char *format);
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_00469e70(CDrawSurface *this_ptr,int x,int y,char *format,...) __attribute__((format(printf, 4, 5)));
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedVariant_FUN_00469ee0(CDrawSurface *this_ptr,char *text,int x,int y);
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00469f40(CDrawSurface *this_ptr,int x,int y,char *format);
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00469f40(CDrawSurface *this_ptr,int x,int y,char *format,...) __attribute__((format(printf, 4, 5)));
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCentered_FUN_00469fb0(CDrawSurface *this_ptr,char *text,int x,int y);
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredWrapper_FUN_00469fe0(CDrawSurface *this_ptr,int x,int y,char *text);
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredPrintf_FUN_0046a010(CDrawSurface *this_ptr,int x,int y,char *format);
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredPrintf_FUN_0046a010(CDrawSurface *this_ptr,int x,int y,char *format,...) __attribute__((format(printf, 4, 5)));
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedVCentered_FUN_0046a080(CDrawSurface *this_ptr,char *text,int x,int y);
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_0046a0e0(CDrawSurface *this_ptr,int x,int y,char *format);
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_0046a0e0(CDrawSurface *this_ptr,int x,int y,char *format,...) __attribute__((format(printf, 4, 5)));
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredBoth_FUN_0046a150(CDrawSurface *this_ptr,char *text,int x,int y);
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_0046a1b0(CDrawSurface *this_ptr,int x,int y,char *format);
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_0046a1b0(CDrawSurface *this_ptr,int x,int y,char *format,...) __attribute__((format(printf, 4, 5)));
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInBounds_FUN_0046a220(CDrawSurface *this_ptr,char *text,int x,int width,int y);
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInBoundsWrapper_FUN_0046a250(CDrawSurface *this_ptr,int x,int y,int width,char *text);
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInBoundsPrintf_FUN_0046a280(CDrawSurface *this_ptr,int x,int y,int width,char *format);
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInBoundsPrintf_FUN_0046a280(CDrawSurface *this_ptr,int x,int y,int width,char *format,...) __attribute__((format(printf, 5, 6)));
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInArea_FUN_0046a300(CDrawSurface *this_ptr,char *text,int x,int y,int height);
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_0046a360(CDrawSurface *this_ptr,int x,int y,int height,char *format);
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_0046a360(CDrawSurface *this_ptr,int x,int y,int height,char *format,...) __attribute__((format(printf, 5, 6)));
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInAreaWithWidth_FUN_0046a3e0(CDrawSurface *this_ptr,char *text,int x,int width,int y,int height);
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInAreaWithWidthPrintf_FUN_0046a450(CDrawSurface *this_ptr,int x,int width,int y,int height,char *format);
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInAreaWithWidthPrintf_FUN_0046a450(CDrawSurface *this_ptr,int x,int width,int y,int height,char *format,...) __attribute__((format(printf, 6, 7)));
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullWidth_FUN_0046a4d0(CDrawSurface *this_ptr,char *text,int y);
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullWidthWrapper_FUN_0046a4f0(CDrawSurface *this_ptr,int y,char *text);
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_0046a510(CDrawSurface *this_ptr,int y,char *format);
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_0046a510(CDrawSurface *this_ptr,int y,char *format,...) __attribute__((format(printf, 3, 4)));
 void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullSurface_FUN_0046a640(CDrawSurface *this_ptr,char *text);
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_0046a660(CDrawSurface *this_ptr,char *format);
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_0046a660(CDrawSurface *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 int __cdecl cockpit_drawsurf_cpp_CDrawSurface_getCharWidth_FUN_0046a6c0(CDrawSurface *this_ptr,int char_code);
 int __cdecl cockpit_drawsurf_cpp_CDrawSurface_getCurrentFontMaxWidth_FUN_0046a700(CDrawSurface *this_ptr);
 int __cdecl cockpit_drawsurf_cpp_CDrawSurface_getTextWidth_FUN_0046a720(CDrawSurface *this_ptr,char *text);
@@ -269,7 +269,7 @@ void __cdecl engine_drender_cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0
 void __cdecl engine_drender_cpp_CDemonRenderer_applyDirectTransform_FUN_0046cee0(CDemonRenderer *this_ptr,CVector3i *position,CVector3i *rotation);
 void __cdecl engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30(CDemonRenderer *this_ptr,CVector3f *euler_angles,CVector3f *translation);
 void __cdecl engine_drender_cpp_matrixPush_FUN_0046d070(void);
-void __cdecl engine_drender_cpp_pop_FUN_0046d080(void);
+void __cdecl engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer *this_ptr);
 void __cdecl engine_drender_cpp_CDemonRenderer_setProjectionScale_FUN_0046d090(CDemonRenderer *this_ptr,float field_of_view);
 void __cdecl engine_drender_cpp_CDemonRenderer_setLightIntensity_FUN_0046d0d0(CDemonRenderer *this_ptr,float intensity);
 void __cdecl engine_drender_cpp_CDemonRenderer_setLightDirection_FUN_0046d100(CDemonRenderer *this_ptr,CVector3i *direction);
@@ -280,7 +280,7 @@ CVector3i * __stack_esi engine_drender_cpp_CDemonRenderer_getCameraRotationFixed
 CVector3f * __stack_esi engine_drender_cpp_CDemonRenderer_getCameraRotationRadians_FUN_0046d250(CDemonRenderer *this_ptr,CVector3f *output);
 float __cdecl engine_drender_cpp_CDemonRenderer_calculateProjectionFactor_FUN_0046d2d0(CDemonRenderer *this_ptr);
 void __cdecl engine_drender_cpp_CDemonRenderer_pushViewport_FUN_0046d2f0(CDemonRenderer *this_ptr,int x,int y,int width,int height);
-void __cdecl engine_drender_cpp_popViewport_FUN_0046d320(void);
+void __cdecl engine_drender_cpp_CDemonRenderer_popViewport_FUN_0046d320(CDemonRenderer *this_ptr);
 void __cdecl engine_drender_cpp_CDemonRenderer_renderCustomScanline_FUN_0046d330(CDemonRenderer *this_ptr,SMRGLHeaderPrimitive *prim,CustomScanlineFunc *scanline_renderer);
 template<typename T_func0>
 inline void engine_drender_cpp_CDemonRenderer_renderCustomScanline_FUN_0046d330(CDemonRenderer *this_ptr,SMRGLHeaderPrimitive *prim,T_func0 scanline_renderer) {

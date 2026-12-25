@@ -21,7 +21,7 @@ char * __cdecl cockpit_ckptutil_c_loadRotatedBitmapFile_FUN_00437c50(char *filen
   if (buffer == (char *)0x0) {
     buffer = malloc(uStack_1c);
     if (buffer == (char *)0x0) {
-      _sprintf(acStack_6c,"Unable to allocate %u bytes for rotated bitmap file (%s).");
+      _sprintf(acStack_6c,"Unable to allocate %u bytes for rotated bitmap file (%s).",uStack_1c,filename);
       g_CurrentLineNumber = 1975;
       g_CurrentFilename = "..\\cockpit\\ckptutil.c";
       core_main_c_displayErrorAndQuit_FUN_004e4330(acStack_6c);
@@ -29,7 +29,7 @@ char * __cdecl cockpit_ckptutil_c_loadRotatedBitmapFile_FUN_00437c50(char *filen
   }
   file = engine_dosio_cpp_getFile_FUN_004659c0("art",filename,"rb");
   if (file == (_FILE *)0x0) {
-    _sprintf(acStack_6c,"Unable to open bitmap file (%s).");
+    _sprintf(acStack_6c,"Unable to open bitmap file (%s).",filename);
     g_CurrentFilename = "..\\cockpit\\ckptutil.c";
     g_CurrentLineNumber = 1984;
     core_main_c_displayErrorAndQuit_FUN_004e4330(acStack_6c);
@@ -43,7 +43,7 @@ char * __cdecl cockpit_ckptutil_c_loadRotatedBitmapFile_FUN_00437c50(char *filen
         do {
           iStack_14 = _fgetc(file);
           if (iStack_14 == -1) {
-            _sprintf(acStack_6c,"Unable to read bitmap file (%s).");
+            _sprintf(acStack_6c,"Unable to read bitmap file (%s).",filename);
             _fclose(file);
             g_CurrentLineNumber = 1997;
             g_CurrentFilename = "..\\cockpit\\ckptutil.c";

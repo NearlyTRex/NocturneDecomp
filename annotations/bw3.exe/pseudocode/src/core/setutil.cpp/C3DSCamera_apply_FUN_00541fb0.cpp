@@ -22,7 +22,7 @@ void __cdecl core_setutil_cpp_C3DSCamera_apply_FUN_00541fb0(C3DSCamera *this_ptr
   if (this_ptr->is_panning != 0) {
     g_CurrentFilename = "..\\core\\setutil.cpp";
     g_CurrentLineNumber = 247;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("C3DSCamera::apply - shouldn't ever do this on panning camera '%s'!");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("C3DSCamera::apply - shouldn't ever do this on panning camera '%s'!",this_ptr);
   }
   pUVar1 = &(camera->base).position;
   if ((CVector3f *)pUVar1 != &this_ptr->position) {

@@ -38,7 +38,8 @@ void __cdecl engine_pod_cpp_CPod_remount_FUN_0053c750(CPod *this_ptr)
       if (iVar2 == 0) {
         g_CurrentLineNumber = 1140;
         g_CurrentFilename = "..\\engine\\pod.cpp";
-        core_main_c_displayErrorAndQuit_FUN_005030e0("Can't re-mount %s: %s");
+        core_main_c_displayErrorAndQuit_FUN_005030e0
+                  ("Can't re-mount %s: %s",acStack_110,acStack_310);
       }
       iVar4 = iVar4 + 1;
       pCVar3 = (CPod *)pCVar3->pod_files;

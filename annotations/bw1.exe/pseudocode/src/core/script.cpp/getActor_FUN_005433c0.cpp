@@ -41,7 +41,7 @@ CDemonActor * __cdecl core_script_cpp_getActor_FUN_005433c0(char *actor_specifie
     actor_ptr = (CHero *)core_event_cpp_CEventList_getActorByVarName_FUN_004aa1d0
                                    (g_CEventListPtr,actor_specifier);
     if (actor_ptr == (CHero *)0x0) {
-      _sprintf(g_CHAR_ARRAY_01e810b0,"Actor variable %s not defined, or doesn't reference an existing actor");
+      _sprintf(g_CHAR_ARRAY_01e810b0,"Actor variable %s not defined, or doesn't reference an existing actor",actor_specifier);
       return (CDemonActor *)0x0;
     }
   }
@@ -63,15 +63,16 @@ CDemonActor * __cdecl core_script_cpp_getActor_FUN_005433c0(char *actor_specifie
       actor_ptr = (CHero *)core_mission_cpp_CDemonMission_findActorByName_FUN_0051b6c0
                                      (g_CDemonMission_PTR_0061f650,actor_specifier);
       if (actor_ptr == (CHero *)0x0) {
-        _sprintf(g_CHAR_ARRAY_01e810b0,"Actor \"%s\" does not exist.");
+        _sprintf(g_CHAR_ARRAY_01e810b0,"Actor \"%s\" does not exist.",actor_specifier);
         return (CDemonActor *)0x0;
       }
     }
   }
   iVar2 = core_actor_cpp_isOfClassHash_FUN_0040c5d0((CDemonActor *)actor_ptr,expected_class_hash);
   if (iVar2 == 0) {
-    core_actor_cpp_CDemonActor_getActorClassName_FUN_00408830((CDemonActor *)actor_ptr);
-    _sprintf(g_CHAR_ARRAY_01e810b0,"Actor \"%s\" is of type %s, this command requires an actor of type %s.");
+    pcVar3 = core_actor_cpp_CDemonActor_getActorClassName_FUN_00408830((CDemonActor *)actor_ptr);
+    _sprintf(g_CHAR_ARRAY_01e810b0,"Actor \"%s\" is of type %s, this command requires an actor of type %s.",actor_specifier,pcVar3,
+               expected_class);
     return (CDemonActor *)0x0;
   }
   return (CDemonActor *)actor_ptr;

@@ -12,7 +12,7 @@ int __cdecl core_event_cpp_parseIntOrCounter_FUN_004a1330(char *str)
   int iVar1;
   int iStack_4;
   
-  iVar1 = sscanf(str,"%d");
+  iVar1 = sscanf(str,"%d",&iStack_4);
   if (iVar1 == 1) {
     return iStack_4;
   }

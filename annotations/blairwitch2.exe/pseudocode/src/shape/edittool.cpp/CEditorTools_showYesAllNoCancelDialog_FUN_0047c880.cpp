@@ -2,11 +2,11 @@
 // Address: 0047c880
 // Address Range: [[0047c880, 0047c96a]]
 // Convention: __cdecl
-// Signature: int __cdecl shape_edittool_cpp_CEditorTools_showYesAllNoCancelDialog_FUN_0047c880(CEditorTools *this_ptr,char *format)
+// Signature: int __cdecl shape_edittool_cpp_CEditorTools_showYesAllNoCancelDialog_FUN_0047c880(CEditorTools *this_ptr,char *format,...)
 
 #include "nocturne.h"
 
-int __cdecl shape_edittool_cpp_CEditorTools_showYesAllNoCancelDialog_FUN_0047c880(CEditorTools *this_ptr,char *format)
+int __cdecl shape_edittool_cpp_CEditorTools_showYesAllNoCancelDialog_FUN_0047c880(CEditorTools *this_ptr,char *format,...)
 
 {
   int iVar1;

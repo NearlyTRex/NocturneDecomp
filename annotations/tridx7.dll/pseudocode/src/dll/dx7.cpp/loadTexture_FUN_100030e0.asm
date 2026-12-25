@@ -25,7 +25,7 @@ section .text
     PUSH EAX                            ; 100030e4
     MOV [0x10014138],EAX                ; 100030e5 | g_DX7CurrentTextureIndex
     CALL dll_dx7.cpp_uploadCurrentTexture_FUN_10003a80 ; 100030ea
-        ;   XREF to: 10003a80 (UNCONDITIONAL_CALL)  ; void dll_dx7.cpp_uploadCurrentTexture_FUN_10003a80()
+        ;   XREF to: 10003a80 (UNCONDITIONAL_CALL)  ; void dll_dx7.cpp_uploadCurrentTexture_FUN_10003a80(int texture_index)
     ADD ESP,0x4                         ; 100030ef
     RET                                 ; 100030f2
 

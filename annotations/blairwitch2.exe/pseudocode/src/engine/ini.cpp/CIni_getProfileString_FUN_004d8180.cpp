@@ -25,7 +25,7 @@ int __cdecl engine_ini_cpp_CIni_getProfileString_FUN_004d8180(CIni *this_ptr,cha
   local_14 = 0;
   stream = _fopen(filename,"rt");
   if (stream != (_FILE *)0x0) {
-    _sprintf(local_114,"[%s]\n");
+    _sprintf(local_114,"[%s]\n",section);
     do {
       if (((stream->_flag & 0x10) != 0) ||
          (pcVar5 = _fgets(local_214,0xff,stream), pcVar5 == (char *)0x0)) {

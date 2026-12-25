@@ -1,14 +1,13 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; errno_t __cdecl crt_stdio_c__cftoe_FUN_10007030(double *value,char *buf,size_t size_in_bytes,int dec,int caps)
+; char * __cdecl crt_stdio_c__cftoe_FUN_10007030(double *value,char *buf,int dec,int caps)
 ;
 ; Parameters:
 ; double *         Stack[0x4]:4   value
 ; char *           Stack[0x8]:4   buf
-; size_t           Stack[0xc]:4   size_in_bytes
-; int              Stack[0x10]:4   dec
-; int              Stack[0x14]:4   caps
+; int              Stack[0xc]:4   dec
+; int              Stack[0x10]:4   caps
 ; Local Variables:
 ; undefined4       Stack[-0x28]:4  local_28
 ; undefined        Stack[-0x18]:1  local_18
@@ -62,7 +61,7 @@ section .text
     ADD ECX,EDI                         ; 1000707e
     PUSH ECX                            ; 10007080
     CALL crt_stdio.c__fptostr_FUN_1000a2c0 ; 10007081
-        ;   XREF to: 1000a2c0 (UNCONDITIONAL_CALL)  ; errno_t crt_stdio.c__fptostr_FUN_1000a2c0(char * buf, size_t size_in_bytes, int digits, STRFLT pt_flt)
+        ;   XREF to: 1000a2c0 (UNCONDITIONAL_CALL)  ; void crt_stdio.c__fptostr_FUN_1000a2c0(char * buf, int digits, STRFLT pt_flt)
     LEA ECX,[ESP + 0x14]                ; 10007086
     MOV EDX,dword ptr [ESP + 0x4c]      ; 1000708a
     ADD ESP,0xc                         ; 1000708e

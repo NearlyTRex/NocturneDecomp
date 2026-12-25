@@ -20,8 +20,8 @@ void __cdecl core_inv_cpp_CInventory_renderItemModel_FUN_004dbd80(CInventory *th
   byte bVar9;
   float afStackY_1084 [1007];
   char *class_name;
-  float local_b4;
-  float local_b0;
+  float in_stack_ffffff4c;
+  float in_stack_ffffff50;
   float local_ac;
   float local_a8;
   float local_a4;
@@ -83,16 +83,16 @@ void __cdecl core_inv_cpp_CInventory_renderItemModel_FUN_004dbd80(CInventory *th
     local_1c = core_inv_cpp_getItemModel_FUN_004d9db0(item);
     pCVar5 = core_dmodel_cpp_CKeyFramedModelInstance_getModelPtr_FUN_0044fd20(local_1c);
     pCVar7 = pCVar5->frame_bounds;
-    pfVar8 = &stack0xffffff4c;
+    pfVar8 = (float *)&stack0xffffff4c;
     for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
       *pfVar8 = (pCVar7->min).x;
       pCVar7 = (CBoundingBox3D *)((int)pCVar7 + (uint)bVar9 * -8 + 4);
       pfVar8 = pfVar8 + (uint)bVar9 * -2 + 1;
     }
-    local_9c = local_a8 - local_b4;
-    local_98 = local_a4 - local_b0;
+    local_9c = local_a8 - in_stack_ffffff4c;
+    local_98 = local_a4 - in_stack_ffffff50;
     local_94 = local_a0 - local_ac;
-    local_6c = local_a8 - local_b4;
+    local_6c = local_a8 - in_stack_ffffff4c;
     *(uint *)((int)&stack0xffffff98 + (uint)bVar9 * -8) =
          *(uint *)((int)&stack0xffffff68 + (uint)bVar9 * -8);
     *(uint *)((int)&stack0xffffff9c + (uint)bVar9 * -8 + (uint)bVar9 * -8) =
@@ -126,10 +126,10 @@ void __cdecl core_inv_cpp_CInventory_renderItemModel_FUN_004dbd80(CInventory *th
               (g_CDemonRenderer_PTR_0060b280,&g_ZeroVector);
     engine_drender_cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0
               (g_CDemonRenderer_PTR_0060b280,&g_ZeroVector);
-    local_60 = local_b4 + local_a8;
-    local_5c = local_b0 + local_a4;
+    local_60 = in_stack_ffffff4c + local_a8;
+    local_5c = in_stack_ffffff50 + local_a4;
     local_58 = local_ac + local_a0;
-    local_90 = local_b4 + local_a8;
+    local_90 = in_stack_ffffff4c + local_a8;
     *(uint *)((int)&stack0xffffff74 + (uint)bVar9 * -8) =
          *(uint *)((int)&stack0xffffffa4 + (uint)bVar9 * -8);
     *(uint *)((int)&stack0xffffff78 + (uint)bVar9 * -8 + (uint)bVar9 * -8) =
@@ -201,9 +201,9 @@ void __cdecl core_inv_cpp_CInventory_renderItemModel_FUN_004dbd80(CInventory *th
     else {
       core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_0044fcc0(local_1c,0.0,-1);
     }
-    engine_drender_cpp_pop_FUN_0046b4a0();
-    engine_drender_cpp_pop_FUN_0046b4a0();
-    engine_drender_cpp_popViewport_FUN_0046b740();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
+    engine_drender_cpp_CDemonRenderer_popViewport_FUN_0046b740(g_CDemonRenderer_PTR_0060b280);
     g_CDemonSetPtr->rendering_mode = 0;
   }
   return;

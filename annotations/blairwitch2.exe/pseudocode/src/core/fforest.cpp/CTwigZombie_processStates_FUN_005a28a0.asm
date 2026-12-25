@@ -75,7 +75,7 @@ section .text
     PUSH dword ptr [ESP + 0x10]         ; 005a28f3
     PUSH ESI                            ; 005a28f7
     CALL core_fforest.cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0 ; 005a28f8
-        ;   XREF to: 005a2ac0 (UNCONDITIONAL_CALL)  ; void core_fforest.cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0(CTwigZombie * this_ptr)
+        ;   XREF to: 005a2ac0 (UNCONDITIONAL_CALL)  ; void core_fforest.cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0(CTwigZombie * this_ptr, float delta_time)
     ADD ESP,0x8                         ; 005a28fd
     POP ESI                             ; 005a2900
     POP EBX                             ; 005a2901

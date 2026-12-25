@@ -108,7 +108,8 @@ LAB_0050b5b6:
       pcVar10[1] = cVar1;
       pcVar10 = pcVar10 + 2;
     } while (cVar1 != '\0');
-    _sprintf(local_114,"%5.2f");
+    _sprintf(local_114,"%5.2f",
+               (double)g_CGamePtr->x_mouse_sensitivity * 1.52587890625e-05);
     iVar4 = -1;
     pcVar5 = g_CHAR_ARRAY_01d1f6e0 + 0x500;
     do {
@@ -140,7 +141,8 @@ LAB_0050b5b6:
       pcVar5[1] = cVar1;
       pcVar5 = pcVar5 + 2;
     } while (cVar1 != '\0');
-    _sprintf(local_114,"%5.2f");
+    _sprintf(local_114,"%5.2f",
+               (double)g_CGamePtr->y_mouse_sensitivity * 1.52587890625e-05);
     iVar4 = 7;
     iVar6 = -1;
     pcVar7 = g_CHAR_ARRAY_01d1f6e0 + 0x600;

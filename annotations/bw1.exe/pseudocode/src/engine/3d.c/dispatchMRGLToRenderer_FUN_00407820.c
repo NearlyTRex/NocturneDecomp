@@ -55,7 +55,8 @@ void __cdecl engine_3d_c_dispatchMRGLToRenderer_FUN_00407820(SMRGLHeaderExtended
         }
         else {
 LAB_00407a02:
-          _sprintf(&stack0xfffffef0,"Unknown primitive : %d");
+          _sprintf(&stack0xfffffef0,"Unknown primitive : %d",
+                     (uint)(byte)(((SMRGLHeaderPrimitive *)mrgl)->base).type);
           g_CurrentLineNumber = 3350;
           g_CurrentFilename = "..\\engine\\3d.c";
           core_main_c_displayErrorAndQuit_FUN_005030e0(&stack0xfffffef0);

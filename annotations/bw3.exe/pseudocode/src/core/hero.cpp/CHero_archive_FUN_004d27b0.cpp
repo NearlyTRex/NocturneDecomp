@@ -57,7 +57,7 @@ void __cdecl core_hero_cpp_CHero_archive_FUN_004d27b0(CHero *this_ptr)
     if ((7 < g_CHeroClassVersion) && (g_CHeroClassVersion < 0xb)) {
       iVar1 = 0;
       do {
-        _sprintf(local_70,"keyNameList[%d]");
+        _sprintf(local_70,"keyNameList[%d]",iVar1);
         iVar1 = iVar1 + 1;
         core_actor_cpp_archiveString_FUN_0040b680(local_d4,local_70);
       } while (iVar1 < 0x20);

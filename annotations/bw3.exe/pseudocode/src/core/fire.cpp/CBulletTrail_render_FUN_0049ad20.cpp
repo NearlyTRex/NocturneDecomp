@@ -125,7 +125,7 @@ void __cdecl core_fire_cpp_CBulletTrail_render_FUN_0049ad20(CBulletTrail *this_p
           local_20 = (float)(int)ROUND(dVar5);
           core_dmodel_cpp_CKeyFramedModel_prepareForRender_FUN_00460f20
                     (this_ptr->model_ptr,0,(CKeyFramedModelInstance *)0x0,(int)local_20);
-          engine_drender_cpp_pop_FUN_0046d080();
+          engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
         }
         local_24 = local_24 + 1;
       } while (local_24 < local_2c);

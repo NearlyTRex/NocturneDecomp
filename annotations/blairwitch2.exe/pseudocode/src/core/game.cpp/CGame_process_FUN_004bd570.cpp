@@ -13,9 +13,11 @@ void __cdecl core_game_cpp_CGame_process_FUN_004bd570(CGame *this_ptr)
   CNetGame *pCVar2;
   CSound *this_ptr_00;
   uint seed_value;
+  int iVar3;
+  int unaff_ESI;
   
   if (this_ptr->profile_mode != 0) {
-    wincore_winrun_cpp_getTime_FUN_0058e9e0();
+    unaff_ESI = wincore_winrun_cpp_getTime_FUN_0058e9e0();
   }
   pCVar2 = g_CNetGamePtr;
   this_ptr->is_processing = 1;
@@ -33,16 +35,22 @@ void __cdecl core_game_cpp_CGame_process_FUN_004bd570(CGame *this_ptr)
   }
   core_dfilter_cpp_CFilterFX_process_FUN_00447de0(g_CFilterFXPtr);
   if (g_CGamePtr->profile_mode == 1) {
-    wincore_winrun_cpp_getTime_FUN_0058e9e0();
-    engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s : %3.2f ms\n");
+    iVar3 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
+    engine_console_cpp_CConsole_printf_FUN_00436710
+              (g_CConsolePtr,"%s : %3.2f ms\n","gFilterFX->process()",
+               ((double)(iVar3 - g_ProfileStartTime) * 0.055555555555555601 * 1.52587890625e-05 *
+               1000) / (double)g_CGamePtr->delta_time_float);
   }
   if (g_CGamePtr->profile_mode == 1) {
     g_ProfileStartTime = wincore_winrun_cpp_getTime_FUN_0058e9e0();
   }
   core_script_cpp_CScript_process_FUN_005216e0(g_CScriptPtr);
   if (g_CGamePtr->profile_mode == 1) {
-    wincore_winrun_cpp_getTime_FUN_0058e9e0();
-    engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s : %3.2f ms\n");
+    iVar3 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
+    engine_console_cpp_CConsole_printf_FUN_00436710
+              (g_CConsolePtr,"%s : %3.2f ms\n","gScript->process()",
+               ((double)(iVar3 - g_ProfileStartTime) * 0.055555555555555601 * 1.52587890625e-05 *
+               1000) / (double)g_CGamePtr->delta_time_float);
   }
   this_ptr_00 = g_CSound_PTR_0061c068;
   if (this_ptr->cinematic_skip_in_progress != 0) {
@@ -63,16 +71,22 @@ void __cdecl core_game_cpp_CGame_process_FUN_004bd570(CGame *this_ptr)
   }
   core_set_cpp_CDemonSet_process_FUN_00533010(g_CDemonSetPtr);
   if (g_CGamePtr->profile_mode == 1) {
-    wincore_winrun_cpp_getTime_FUN_0058e9e0();
-    engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s : %3.2f ms\n");
+    iVar3 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
+    engine_console_cpp_CConsole_printf_FUN_00436710
+              (g_CConsolePtr,"%s : %3.2f ms\n","gSet->process()",
+               ((double)(iVar3 - g_ProfileStartTime) * 0.055555555555555601 * 1.52587890625e-05 *
+               1000) / (double)g_CGamePtr->delta_time_float);
   }
   if (g_CGamePtr->profile_mode == 1) {
     g_ProfileStartTime = wincore_winrun_cpp_getTime_FUN_0058e9e0();
   }
   core_gore_cpp_CGore_process_FUN_004c9670(g_CGorePtr);
   if (g_CGamePtr->profile_mode == 1) {
-    wincore_winrun_cpp_getTime_FUN_0058e9e0();
-    engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s : %3.2f ms\n");
+    iVar3 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
+    engine_console_cpp_CConsole_printf_FUN_00436710
+              (g_CConsolePtr,"%s : %3.2f ms\n","gGore->process()",
+               ((double)(iVar3 - g_ProfileStartTime) * 0.055555555555555601 * 1.52587890625e-05 *
+               1000) / (double)g_CGamePtr->delta_time_float);
   }
   core_water_cpp_CWater_process_FUN_00585e60(g_CWaterPtr);
   if (g_CGamePtr->profile_mode == 1) {
@@ -82,16 +96,22 @@ void __cdecl core_game_cpp_CGame_process_FUN_004bd570(CGame *this_ptr)
   core_bwspart_cpp_CSimpleParticleSystem_process_FUN_005a8180
             (g_CSimpleParticleSystemPtr,g_CGamePtr->delta_time_float);
   if (g_CGamePtr->profile_mode == 1) {
-    wincore_winrun_cpp_getTime_FUN_0058e9e0();
-    engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s : %3.2f ms\n");
+    iVar3 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
+    engine_console_cpp_CConsole_printf_FUN_00436710
+              (g_CConsolePtr,"%s : %3.2f ms\n","gFire->process()",
+               ((double)(iVar3 - g_ProfileStartTime) * 0.055555555555555601 * 1.52587890625e-05 *
+               1000) / (double)g_CGamePtr->delta_time_float);
   }
   if (g_CGamePtr->profile_mode == 1) {
     g_ProfileStartTime = wincore_winrun_cpp_getTime_FUN_0058e9e0();
   }
   core_event_cpp_CEventList_process_FUN_004893d0(g_CEventListPtr);
   if (g_CGamePtr->profile_mode == 1) {
-    wincore_winrun_cpp_getTime_FUN_0058e9e0();
-    engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s : %3.2f ms\n");
+    iVar3 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
+    engine_console_cpp_CConsole_printf_FUN_00436710
+              (g_CConsolePtr,"%s : %3.2f ms\n","gEventList->process()",
+               ((double)(iVar3 - g_ProfileStartTime) * 0.055555555555555601 * 1.52587890625e-05 *
+               1000) / (double)g_CGamePtr->delta_time_float);
   }
   core_terrain_cpp_CTerrain_process_FUN_0057b970(g_CTerrainPtr);
   core_weather_cpp_CWeather_update_FUN_0058a660(g_CWeatherPtr);
@@ -104,14 +124,20 @@ void __cdecl core_game_cpp_CGame_process_FUN_004bd570(CGame *this_ptr)
   }
   core_mission_cpp_CDemonMission_process_FUN_004fc940(g_CDemonMission_PTR_00618170);
   if (g_CGamePtr->profile_mode == 1) {
-    wincore_winrun_cpp_getTime_FUN_0058e9e0();
-    engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s : %3.2f ms\n");
+    iVar3 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
+    engine_console_cpp_CConsole_printf_FUN_00436710
+              (g_CConsolePtr,"%s : %3.2f ms\n","gSit->process()",
+               ((double)(iVar3 - g_ProfileStartTime) * 0.055555555555555601 * 1.52587890625e-05 *
+               1000) / (double)g_CGamePtr->delta_time_float);
   }
   pCVar1 = g_CGamePtr;
   this_ptr->is_processing = 0;
   if (pCVar1->profile_mode != 0) {
-    wincore_winrun_cpp_getTime_FUN_0058e9e0();
-    engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"simulate : %3.2f ms\n");
+    iVar3 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
+    engine_console_cpp_CConsole_printf_FUN_00436710
+              (g_CConsolePtr,"simulate : %3.2f ms\n",
+               ((double)(iVar3 - unaff_ESI) * 0.055555555555555601 * 1.52587890625e-05 *
+               1000) / (double)g_CGamePtr->delta_time_float);
   }
   this_ptr->total_play_time = this_ptr->delta_time_float + this_ptr->total_play_time;
   return;

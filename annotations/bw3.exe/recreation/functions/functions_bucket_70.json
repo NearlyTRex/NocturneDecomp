@@ -4595,7 +4595,7 @@
       "ptr":0
     },
     "tu":"engine/console.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"004423f0",
@@ -6714,7 +6714,7 @@
       "ptr":0
     },
     "tu":"cockpit/drawsurf.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"0046a4f0",
@@ -8912,7 +8912,7 @@
       "ptr":0
     },
     "tu":"core/event.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"0048b870",
@@ -11275,7 +11275,7 @@
       "ptr":0
     },
     "tu":"engine/font.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"004b2ef0",
@@ -11619,11 +11619,12 @@
     "calls":[
       "0040d400"
     ],
+    "cls":"CGame",
     "conv":"__cdecl",
     "instructions":13,
     "method":"freeCursorBitmaps",
-    "name":"core_game.cpp_freeCursorBitmaps_FUN_004c49f0",
-    "receiver":false,
+    "name":"core_game.cpp_CGame_freeCursorBitmaps_FUN_004c49f0",
+    "receiver":true,
     "ret":{
       "kind":"builtin",
       "name":"void",
@@ -15091,6 +15092,16 @@
     "instructions":8,
     "method":"dtor",
     "name":"core_morph.cpp_CMotionList_dtor_FUN_004fb1f0",
+    "params":[
+      {
+        "name":"flags",
+        "type":{
+          "kind":"builtin",
+          "name":"uint",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":true,
     "ret":{
       "kind":"class",

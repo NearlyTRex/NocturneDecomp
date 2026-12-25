@@ -22,12 +22,12 @@ void __cdecl core_actor_cpp_CDemonActor_load_FUN_0040aed0(CDemonActor *this_ptr,
   str1 = core_actor_cpp_CDemonActor_getActorClassName_FUN_00408830(this_ptr);
   local_dc[0] = '\0';
   local_78[0] = '\0';
-  _fscanf(file_handle," { %s \"%[^\"]\"\n");
+  _fscanf(file_handle," { %s \"%[^\"]\"\n",local_dc,local_78);
   iVar2 = _stricmp(str1,local_dc);
   if (iVar2 != 0) {
     g_CurrentFilename = "..\\core\\actor.cpp";
     g_CurrentLineNumber = 2062;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("Start of actor file tag mismatch for class %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("Start of actor file tag mismatch for class %s",str1);
   }
   pcVar4 = local_78;
   pCVar5 = this_ptr;
@@ -49,18 +49,18 @@ void __cdecl core_actor_cpp_CDemonActor_load_FUN_0040aed0(CDemonActor *this_ptr,
   (*((this_ptr->vtable)._ub)->archive)(this_ptr);
   local_dc[0] = '\0';
   local_78[0] = '\0';
-  _fscanf(file_handle," } %s \"%[^\"]\"\n");
+  _fscanf(file_handle," } %s \"%[^\"]\"\n",local_dc,local_78);
   iVar3 = _stricmp(str1,local_dc);
   if ((iVar3 != 0) ||
      (iVar3 = _stricmp(this_ptr->actor_name,local_78), iVar3 != 0)) {
     g_CurrentFilename = "..\\core\\actor.cpp";
     g_CurrentLineNumber = 2091;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("End of actor file tag mismatch for class %s name \"%s\"");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("End of actor file tag mismatch for class %s name \"%s\"",str1,this_ptr);
   }
   if ((file_handle->_flag & 0x20) != 0) {
     g_CurrentFilename = "..\\core\\actor.cpp";
     g_CurrentLineNumber = 2096;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("IO Error after reading %s \"%s\"");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("IO Error after reading %s \"%s\"",str1,this_ptr);
   }
   g_CurrentActorBeingProcessed = pCVar5;
   g_ActorReadingMode = iVar2;

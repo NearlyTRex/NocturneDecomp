@@ -35,6 +35,6 @@ void __cdecl core_fire_cpp_CRock_render_FUN_0049a090(CRock *this_ptr)
     core_dmodel_cpp_CKeyFramedModel_prepareForRender_FUN_00460f20
               (this_ptr->model_ptr,0,(CKeyFramedModelInstance *)0x0,-1);
   }
-  engine_drender_cpp_pop_FUN_0046d080();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
   return;
 }

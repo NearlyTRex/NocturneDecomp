@@ -38,7 +38,6 @@ int __cdecl core_setdir_cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940(CDemo
   double dVar22;
   float afStackY_118c [884];
   CVector3f *pCVar23;
-  float fStack_3a8;
   float fStack_3a4;
   CVector3i CStack_2e0;
   int aiStack_2d4 [22];
@@ -85,10 +84,8 @@ int __cdecl core_setdir_cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940(CDemo
   float afStack_ec [4];
   float fStack_dc;
   float fStack_d8;
-  int iStack_d0;
   int local_cc;
   uint uStack_c8;
-  int iStack_c4;
   CLocation *local_c0;
   float *pfStack_bc;
   float fStack_b8;
@@ -104,7 +101,6 @@ int __cdecl core_setdir_cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940(CDemo
   int iStack_88;
   float fStack_84;
   float fStack_80;
-  int iStack_70;
   float local_6c;
   CDemonActor *pCStack_68;
   uint uStack_64;
@@ -645,19 +641,19 @@ LAB_0053f9af:
     ;
     iVar9 = iVar6;
   } while (iVar6 != 0xc0);
-  engine_drender_cpp_popViewport_FUN_0046d320();
+  engine_drender_cpp_CDemonRenderer_popViewport_FUN_0046d320(g_CDemonRenderer_PTR_005f2afc);
   engine_drender_cpp_CDemonRenderer_setShadowPass_FUN_0046d520
-            (g_CDemonRenderer_PTR_005f2afc,iStack_70);
-  g_INT_01c6cee8 = iStack_c4;
+            (g_CDemonRenderer_PTR_005f2afc,(int)local_6c);
+  g_INT_01c6cee8 = (int)local_c0;
   if (this_ptr->camera_count <= g_INT_02125514) {
     iVar9 = -1;
     iVar6 = 0;
-    fStack_3a8 = -1.0;
+    fStack_3a4 = -1.0;
     if (0 < this_ptr->camera_count) {
       iVar10 = 0;
       do {
-        if (fStack_3a8 < *(float *)((int)g_FLOAT_ARRAY_02701528 + iVar10)) {
-          fStack_3a8 = *(float *)((int)g_FLOAT_ARRAY_02701528 + iVar10);
+        if (fStack_3a4 < *(float *)((int)g_FLOAT_ARRAY_02701528 + iVar10)) {
+          fStack_3a4 = *(float *)((int)g_FLOAT_ARRAY_02701528 + iVar10);
           iVar9 = iVar6;
         }
         iVar6 = iVar6 + 1;
@@ -666,14 +662,14 @@ LAB_0053f9af:
     }
     if (-1 < iVar9) {
       if ((this_ptr->selected_camera_index < 0) ||
-         (1 < force_evaluation_mode || iVar9 != this_ptr->selected_camera_index && 0.0 < fStack_3a8)
+         (1 < force_evaluation_mode || iVar9 != this_ptr->selected_camera_index && 0.0 < fStack_3a4)
          ) {
         this_ptr->last_switch_area_invalid = g_INT_0270f3d4;
         core_set_cpp_CDemonSet_setCameraView_FUN_00534890(this_ptr,iVar9);
-        iStack_d0 = 1;
+        local_cc = 1;
       }
     }
     g_INT_02125514 = 0;
   }
-  return iStack_d0;
+  return local_cc;
 }

@@ -99,7 +99,7 @@ void __cdecl drawTextXY(int x,int y,char *text);
 
 // Original: engine_2d.c_drawTextFormatted_FUN_00402160
 // Address: 00402160
-void __cdecl drawTextFormatted(int x,int y,char *format_string);
+void __cdecl drawTextFormatted(int x,int y,char *format_string,...) __attribute__((format(printf, 3, 4)));
 
 // Original: engine_2d.c_drawTextColor_FUN_00402440
 // Address: 00402440

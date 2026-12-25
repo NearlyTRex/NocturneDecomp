@@ -281,17 +281,17 @@ void __cdecl CGame::processPointAndClickControls(CGame *this_ptr,SPlayerInput *p
 // Address: 004dc000
 void __cdecl CGame::onSetLoaded(CGame *this_ptr);
 
-// Original: core_game.cpp_loadCursorBitmaps_FUN_004dc040
+// Original: core_game.cpp_CGame_loadCursorBitmaps_FUN_004dc040
 // Address: 004dc040
-void __cdecl loadCursorBitmaps(void);
+void __cdecl CGame::loadCursorBitmaps(CGame *this_ptr);
 
-// Original: core_game.cpp_freeCursorBitmaps_FUN_004dc180
+// Original: core_game.cpp_CGame_freeCursorBitmaps_FUN_004dc180
 // Address: 004dc180
-void __cdecl freeCursorBitmaps(void);
+void __cdecl CGame::freeCursorBitmaps(CGame *this_ptr);
 
-// Original: core_game.cpp_drawCursor_FUN_004dc1a0
+// Original: core_game.cpp_CGame_drawCursor_FUN_004dc1a0
 // Address: 004dc1a0
-void __cdecl drawCursor(void);
+void __cdecl CGame::drawCursor(CGame *this_ptr);
 
 // Original: core_game.cpp_CAlphaBitmap_arrdtor8_FUN_004dc1f0
 // Address: 004dc1f0

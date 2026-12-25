@@ -20,7 +20,7 @@ CPackedBitmap * __cdecl cockpit_pkbitmap_cpp_loadPBGFile_FUN_00510430(CPackedBit
   
   file_handle = engine_dosio_cpp_getFile_FUN_004659c0("art",pbg_filename,"rb");
   if (file_handle == (_FILE *)0x0) {
-    _sprintf(acStack_78,"Unable to open PBG file %s");
+    _sprintf(acStack_78,"Unable to open PBG file %s",pbg_filename);
     g_CurrentLineNumber = 1462;
     g_CurrentFilename = "..\\cockpit\\pkbitmap.cpp";
     core_main_c_displayErrorAndQuit_FUN_004e4330(acStack_78);

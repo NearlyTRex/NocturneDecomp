@@ -11,7 +11,7 @@ int __cdecl _setmbcp(int code_page);
 
 // Original: crt_locale.c_getSystemCP_FUN_100080e0
 // Address: 100080e0
-uint __cdecl getSystemCP(void);
+uint __cdecl getSystemCP(int code_page);
 
 // Original: crt_locale.c__CPtoLCID_FUN_10008130
 // Address: 10008130
@@ -47,7 +47,7 @@ char * __cdecl setlocale_get_all(void);
 
 // Original: crt_locale.c__expandlocale_FUN_1000b150
 // Address: 1000b150
-int __cdecl _expandlocale(char *locale,char *cat,LC_ID *lc_id,UINT *code_page);
+int __cdecl _expandlocale(char *locale,char *cat,LC_ID *lc_id,UINT *code_page,int category);
 
 // Original: crt_locale.c__lc_lctostr_FUN_1000b330
 // Address: 1000b330
@@ -67,11 +67,11 @@ BOOL __cdecl __crtGetStringTypeW(DWORD info_type,LPCWSTR src,int cch_src,LPWORD 
 
 // Original: crt_locale.c__crtGetStringTypeA_FUN_1000bfc0
 // Address: 1000bfc0
-BOOL __cdecl _crtGetStringTypeA(_locale_t plocinfo,DWORD dw_info_type,LPCSTR lp_src_str,int cch_src,LPWORD lp_char_type,int code_page,BOOL b_error);
+BOOL __cdecl _crtGetStringTypeA(DWORD dw_info_type,LPCSTR lp_src_str,int cch_src,LPWORD lp_char_type,int code_page,LCID lcid);
 
 // Original: crt_locale.c___crtLCMapStringA_v2_FUN_1000c0f0
 // Address: 1000c0f0
-int __cdecl __crtLCMapStringA_v2(LCID lcid,DWORD map_flags,LPCSTR src,int cch_src,LPSTR dest,int cch_dest,UINT code_page,BOOL error);
+int __cdecl __crtLCMapStringA_v2(LCID lcid,DWORD map_flags,LPCSTR src,int cch_src,LPSTR dest,int cch_dest,UINT code_page);
 
 // Original: crt_locale.c___crtLCMapStringA_FUN_1000c340
 // Address: 1000c340

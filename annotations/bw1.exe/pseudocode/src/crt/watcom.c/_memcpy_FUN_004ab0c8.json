@@ -2,15 +2,16 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 66,
-    "complexity_score": 702,
+    "complexity_score": 717,
     "cross_reference_count": 5,
     "function_call_count": 0,
     "global_count": 2,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 77,
-    "suspect_count": 59,
+    "suspect_count": 60,
     "suspect_types": [
       "displaced_global_access",
+      "param_count_too_few",
       "pointer_cast",
       "pointer_truncation",
       "unresolved_funcptr",
@@ -95,6 +96,92 @@
       "value": "0x4ab164"
     }
   ],
+  "param_estimates": {
+    "call_site_count": 5,
+    "call_sites": [
+      {
+        "call_addr": "0044d68e",
+        "call_type": "direct",
+        "caller": "core_dcamera.cpp_CDemonCamera_endScene_FUN_0044d610",
+        "estimated_params": 5,
+        "instructions_analyzed": 24,
+        "method": "push_count",
+        "reg_params": [
+          "EAX",
+          "ECX",
+          "EDX"
+        ],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0045513a",
+        "call_type": "direct",
+        "caller": "core_dcamera.cpp_CDemonCamera_saveZBufferScanlines_FUN_00455100",
+        "estimated_params": 6,
+        "instructions_analyzed": 19,
+        "method": "push_count",
+        "reg_params": [
+          "EAX",
+          "EBX",
+          "ECX",
+          "EDX"
+        ],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0045518a",
+        "call_type": "direct",
+        "caller": "core_dcamera.cpp_CDemonCamera_restoreZBufferScanlines_FUN_00455150",
+        "estimated_params": 5,
+        "instructions_analyzed": 19,
+        "method": "push_count",
+        "reg_params": [
+          "EBX",
+          "ECX",
+          "EDX"
+        ],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004627b9",
+        "call_type": "direct",
+        "caller": "core_dlight.cpp_CDemonLight_allocMasterZBuffer_FUN_00462770",
+        "estimated_params": 4,
+        "instructions_analyzed": 10,
+        "method": "push_count",
+        "reg_params": [
+          "EAX",
+          "ECX",
+          "EDX"
+        ],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "00451e13",
+        "call_type": "direct",
+        "caller": "core_dcamera.cpp_CDemonCamera_processCorona_FUN_00451d90",
+        "estimated_params": 4,
+        "instructions_analyzed": 5,
+        "method": "push_count",
+        "reg_params": [
+          "EBX",
+          "ECX",
+          "EDX"
+        ],
+        "stack_bytes": 4,
+        "stack_params": 1
+      }
+    ],
+    "confidence": "low",
+    "declared_params": 3,
+    "declared_stack_bytes": 4,
+    "estimated_params": 5,
+    "matches_declared": false
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.854166666666667,
     "instruction_count": 48,
@@ -609,6 +696,17 @@
       "severity": "moderate",
       "text": "*(uint *)((int)plVar3 + -4) = *(uint *)((int)plVar4 + -4);",
       "type": "pointer_truncation"
+    },
+    {
+      "call_site_count": 5,
+      "declared_params": 3,
+      "description": "Signature has too few params - likely missing this ptr or other params",
+      "estimated_params": 5,
+      "fix_type": "add_params",
+      "match": "declared:3 vs estimated:5",
+      "param_delta": 2,
+      "text": "Function declares 3 params but call sites push 5 (2 missing)",
+      "type": "param_count_too_few"
     },
     {
       "description": "Compiler displaced index base: [reg*4 + 0x61bf24] lands in g_INT_0061bf24 but intended target is g_CFilmReelClassVersion at 0x61bf28 (displaced by 4 bytes)",

@@ -1,10 +1,11 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; void __cdecl core_firestff_cpp_CFlame_arrdtor12_FUN_004a5930(CFlame *this_ptr)
+; CFlame * __cdecl core_firestff_cpp_CFlame_arrdtor12_FUN_004a5930(CFlame *this_ptr,uint flags)
 ;
 ; Parameters:
 ; CFlame *         Stack[0x4]:4   this_ptr
+; uint             Stack[0x8]:4   flags
 ;
 ; XREF[2]:
 ;   core_firestff.cpp_CFirestaff_dtor_FUN_004a58c0 at 004a58d5

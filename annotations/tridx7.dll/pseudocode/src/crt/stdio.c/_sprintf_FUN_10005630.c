@@ -2,11 +2,11 @@
 // Address: 10005630
 // Address Range: [[10005630, 10005696]]
 // Convention: __cdecl
-// Signature: int __cdecl crt_stdio_c__sprintf_FUN_10005630(char *dest,char *format)
+// Signature: int __cdecl crt_stdio_c__sprintf_FUN_10005630(char *dest,char *format,...)
 
 #include "nocturne.h"
 
-int __cdecl _sprintf(char *dest,char *format)
+int __cdecl _sprintf(char *dest,char *format,...)
 
 {
   int iVar1;

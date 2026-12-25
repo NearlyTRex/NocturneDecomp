@@ -44,7 +44,8 @@ int __cdecl sound_mp3_cpp_CMP3Decoder_parseHeader_FUN_00509db0(CMP3Decoder *this
   if (pcVar3 == (char *)0x0) {
     g_CurrentFilename = "..\\sound\\mp3.cpp";
     g_CurrentLineNumber = 573;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("Out of memory.  File: %s");
+    core_main_c_displayErrorAndQuit_FUN_004e4500
+              ("Out of memory.  File: %s",g_CurrentMp3Filename);
   }
   _fseek(pCVar1->file_handle,(this_ptr->file_bitstream).stream_start_position,0);
   (this_ptr->file_bitstream).current_byte_index = 0;

@@ -2,11 +2,11 @@
 // Address: 004b0ff0
 // Address Range: [[004b0ff0, 004b1038]]
 // Convention: __cdecl
-// Signature: int __cdecl engine_font_cpp_CBitFont_drawTextCenterInBoundsF_FUN_004b0ff0(CBitFont *this_ptr,int left_x,int right_x,int y,int color_mode,int color_value,char *format_string)
+// Signature: int __cdecl engine_font_cpp_CBitFont_drawTextCenterInBoundsF_FUN_004b0ff0(CBitFont *this_ptr,int left_x,int right_x,int y,int color_mode,int color_value,char *format_string,...)
 
 #include "nocturne.h"
 
-int __cdecl engine_font_cpp_CBitFont_drawTextCenterInBoundsF_FUN_004b0ff0(CBitFont *this_ptr,int left_x,int right_x,int y,int color_mode,int color_value,char *format_string)
+int __cdecl engine_font_cpp_CBitFont_drawTextCenterInBoundsF_FUN_004b0ff0(CBitFont *this_ptr,int left_x,int right_x,int y,int color_mode,int color_value,char *format_string,...)
 
 {
   int iVar1;

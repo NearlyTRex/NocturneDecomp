@@ -8721,6 +8721,7 @@
     "importable":true,
     "name":"engine_console.cpp_CConsole_printf_FUN_00436710",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -15262,6 +15263,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_00468510",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -15344,6 +15346,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_00468790",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -15556,6 +15559,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_00468a90",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -39313,6 +39317,22 @@
             ]
           },
           "type":"CMotionList*"
+        },
+        {
+          "name":"flags",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"uint"
         }
       ],
       "ret_storage":{
@@ -64916,6 +64936,22 @@
             ]
           },
           "type":"CUnion*"
+        },
+        {
+          "name":"delta_time",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"float"
         }
       ]
     }
@@ -66755,6 +66791,7 @@
     "importable":true,
     "name":"crt_unknown.c_sprintf_FUN_005b7790",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -66852,6 +66889,7 @@
     "importable":true,
     "name":"crt_stdio.c_fprintf_FUN_005b8010",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {

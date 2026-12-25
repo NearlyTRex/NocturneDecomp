@@ -41,7 +41,7 @@ section .text
     PUSH 0x1                            ; 005a4425
     PUSH EDX                            ; 005a4427
     CALL crt_stdio.c_fclose_FUN_005a3bc0 ; 005a4428
-        ;   XREF to: 005a3bc0 (UNCONDITIONAL_CALL)  ; undefined crt_stdio.c_fclose_FUN_005a3bc0()
+        ;   XREF to: 005a3bc0 (UNCONDITIONAL_CALL)  ; int crt_stdio.c_fclose_FUN_005a3bc0(_FILE * file_handle, int force_close_flag)
     ADD ESP,0x8                         ; 005a442d
     CALL dword ptr [0x006079b8]         ; 005a4430 | PTR_crt_unknown.c_FUN_005a7f44_006079b8
         ;   Label: LAB_005a4430

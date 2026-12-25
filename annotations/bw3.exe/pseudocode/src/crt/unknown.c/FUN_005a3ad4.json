@@ -39,7 +39,7 @@
     ],
     "convention": "unknown",
     "name": "crt_unknown.c_FUN_005a3ad4",
-    "signature": "undefined4 crt_unknown_c_FUN_005a3ad4(undefined4 param_1,undefined4 param_2)"
+    "signature": "int crt_unknown_c_FUN_005a3ad4(_FILE *param_1,int param_2)"
   },
   "function_calls": [
     {
@@ -62,8 +62,8 @@
         "call_type": "direct",
         "caller": "crt_stdio.c_fclose_FUN_005a3a90",
         "estimated_params": 2,
-        "instructions_analyzed": 3,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
         "stack_bytes": 8,
         "stack_params": 2
@@ -150,7 +150,7 @@
       "line": 2,
       "match": "param_1",
       "severity": "mild",
-      "text": "uint FUN_005a3ad4(uint param_1,uint param_2)",
+      "text": "int FUN_005a3ad4(_FILE *param_1,int param_2)",
       "type": "unnamed_param"
     },
     {
@@ -158,7 +158,7 @@
       "line": 2,
       "match": "param_2",
       "severity": "mild",
-      "text": "uint FUN_005a3ad4(uint param_1,uint param_2)",
+      "text": "int FUN_005a3ad4(_FILE *param_1,int param_2)",
       "type": "unnamed_param"
     },
     {
@@ -166,7 +166,7 @@
       "line": 7,
       "match": "param_1",
       "severity": "mild",
-      "text": "uVar1 = _fclose(param_1,param_2);",
+      "text": "iVar1 = _fclose(param_1,param_2);",
       "type": "unnamed_param"
     },
     {
@@ -174,7 +174,7 @@
       "line": 7,
       "match": "param_2",
       "severity": "mild",
-      "text": "uVar1 = _fclose(param_1,param_2);",
+      "text": "iVar1 = _fclose(param_1,param_2);",
       "type": "unnamed_param"
     },
     {

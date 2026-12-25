@@ -67,7 +67,7 @@ int __cdecl core_inv_cpp_CInventory_addItem_FUN_004dadb0(CInventory *this_ptr,CD
       pcVar9 = pcVar9 + 2;
     } while (cVar1 != '\0');
     if (pCVar3 != (CDemonActor *)0x0) {
-      _sprintf(acStack_22c,"%d ");
+      _sprintf(acStack_22c,"%d ",pCVar3[1].particle_systems[1].fade_start);
       pcVar9 = acStack_22c;
       iVar6 = -1;
       pcVar4 = acStack_12c;

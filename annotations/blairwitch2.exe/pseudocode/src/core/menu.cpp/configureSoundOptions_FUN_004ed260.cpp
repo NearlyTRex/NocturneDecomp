@@ -20,6 +20,7 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
   int y_top;
   int iVar8;
   byte *puVar9;
+  int height_half;
   SSoundDeviceInfo *pSVar10;
   char *pcVar11;
   char *pcVar12;
@@ -28,6 +29,10 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
   byte bVar15;
   float10 fVar16;
   double dVar17;
+  ulonglong in_stack_fffff59c;
+  ulonglong uVar18;
+  uint uVar20;
+  longlong lVar19;
   uint uStack_a5c;
   uint local_a58;
   uint uStack_a54;
@@ -58,6 +63,7 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
   
   dVar1 = (double)(ulonglong)local_a50;
   bVar15 = 0;
+  uVar18 = CONCAT44((int)((ulonglong)in_stack_fffff59c >> 0x20),g_CGamePtr);
   local_3c = 0;
   core_game_cpp_CGame_saveClockTime_FUN_004b3000(g_CGamePtr);
   puVar9 = &DAT_01d074a8;
@@ -69,6 +75,7 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
   } while (iVar3 != 0x28);
   do {
     local_a50 = SUB84(__BITCAST_UINT64(dVar1),0);
+    uVar20 = (uint)((ulonglong)uVar18 >> 0x20);
     core_game_cpp_CGame_updateDT_FUN_004b3010(g_CGamePtr);
     this_ptr = g_CDemonSetPtr;
     g_CDemonSetPtr->rendering_mode = 1;
@@ -132,11 +139,13 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
       pcVar11 = support_newmsg_cpp_getLocalizedString_FUN_0050fe80("Sound effects : ");
       _sprintf(pcVar4,pcVar11);
       local_14 = sound_sndmain_cpp_getSfxChannelVol_FUN_00551190(0);
+      uVar18 = CONCAT44(uVar20,0x4ed412);
       dVar17 = round
                          ((double)((local_14 * 100.0f) / 0.25f +
                                   (float)0.001));
       local_18 = (int)ROUND(dVar17);
-      _sprintf(acStack_24c,"%d");
+      _sprintf(acStack_24c,"%d",local_18,uVar18);
+      uVar20 = (uint)((ulonglong)uVar18 >> 0x20);
       pcVar11 = acStack_24c;
       iVar3 = -1;
       pcVar12 = pcVar4;
@@ -201,11 +210,13 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
         pcVar11 = pcVar11 + 2;
       } while (cVar2 != '\0');
       local_14 = sound_sndmain_cpp_getSfxChannelVol_FUN_00551190(2);
+      uVar18 = CONCAT44(uVar20,0x4ed518);
       dVar17 = round
                          ((double)((local_14 * 100.0f) / 1.0f +
                                   (float)0.001));
       local_18 = (int)ROUND(dVar17);
-      _sprintf(acStack_34c,"%d");
+      _sprintf(acStack_34c,"%d",local_18,uVar18);
+      uVar20 = (uint)((ulonglong)uVar18 >> 0x20);
       pcVar11 = acStack_34c;
       iVar3 = -1;
       pcVar12 = pcVar4;
@@ -270,11 +281,13 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
         pcVar11 = pcVar11 + 2;
       } while (cVar2 != '\0');
       local_14 = sound_sndmain_cpp_getSfxChannelVol_FUN_00551190(1);
+      uVar18 = CONCAT44(uVar20,0x4ed61c);
       dVar17 = round
                          ((double)((local_14 * 100.0f) / 0.25f +
                                   (float)0.001));
       local_18 = (int)ROUND(dVar17);
-      _sprintf(acStack_14c,"%d");
+      _sprintf(acStack_14c,"%d",local_18,uVar18);
+      uVar20 = (uint)((ulonglong)uVar18 >> 0x20);
       pcVar11 = acStack_14c;
       iVar3 = -1;
       pcVar12 = pcVar4;
@@ -330,8 +343,8 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
       pcVar11[1] = cVar2;
       pcVar11 = pcVar11 + 2;
     } while (cVar2 != '\0');
-    sound_sndmain_cpp_getAudioSampleRate_FUN_005527f0();
-    _sprintf(local_448,"%d");
+    iVar3 = sound_sndmain_cpp_getAudioSampleRate_FUN_005527f0();
+    _sprintf(local_448,"%d",iVar3);
     pcVar11 = local_448;
     iVar3 = -1;
     pcVar12 = pcVar4;
@@ -388,8 +401,8 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
       pcVar11 = pcVar11 + 2;
     } while (cVar2 != '\0');
     local_24 = iVar8;
-    sound_sndmain_cpp_getAudioBitDepth_FUN_005527d0();
-    _sprintf(local_448,"%d");
+    iVar8 = sound_sndmain_cpp_getAudioBitDepth_FUN_005527d0();
+    _sprintf(local_448,"%d",iVar8);
     pcVar11 = local_448;
     iVar8 = -1;
     pcVar12 = pcVar4;
@@ -524,8 +537,11 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
       fVar6 = (float)((int)((iVar8 + iVar13 * -4) - (uint)(iVar13 << 1 < 0)) >> 2);
       local_20 = iVar3;
       local_14 = fVar6;
-      pow((float10)50,(float10)1 / (float10)(int)fVar6);
+      fVar16 = pow
+                         ((float10)50,(float10)1 / (float10)(int)fVar6);
       iVar8 = 0;
+      dVar17 = (double)fVar16;
+      uVar20 = (uint)((ulonglong)dVar17 >> 0x20);
       if (0 < iVar3) {
         do {
           local_a58 = 0;
@@ -540,17 +556,20 @@ void __cdecl core_menu_cpp_configureSoundOptions_FUN_004ed260(void)
               fVar7 = sound_sndmain_cpp_analyzeFrequencyBand_FUN_00553b60
                                 (iVar8,(float)__BITCAST_DOUBLE(CONCAT44(local_a50,uStack_a54)),(float)fVar16);
               y_top = g_INT_006141bc + -1;
+              uVar20 = 0x4eda89;
               dVar17 = round
                                  ((double)((float)g_INT_006141bc -
                                           fVar7 * (float)g_INT_006141bc * 0.25f));
               local_14 = (float)(int)ROUND(dVar17);
-              core_menu_cpp_renderAudioSpectrumBar_FUN_004eaf30
-                        (iVar3,y_top,(y_top - (int)local_14) + 1);
+              height_half = (y_top - (int)local_14) + 1;
+              dVar17 = __BITCAST_DOUBLE(CONCAT44(uVar20,height_half));
+              core_menu_cpp_renderAudioSpectrumBar_FUN_004eaf30(iVar3,y_top,height_half);
               local_a58 = local_48;
               uStack_a54 = (float)uStack_44;
               iVar3 = iVar3 + 4;
             } while (iVar3 < iVar13);
           }
+          uVar20 = (uint)((ulonglong)dVar17 >> 0x20);
           iVar8 = iVar8 + 1;
         } while (iVar8 < local_20);
       }
@@ -742,16 +761,23 @@ LAB_004edf9c:
       }
       break;
     case 7:
+      uVar18 = CONCAT44(uVar20,&local_a38);
+      iVar3 = 0;
       shape_edittool_cpp_CPickList_ctor_FUN_00481fc0(&local_a38);
-      for (iVar3 = 0; iVar8 = sound_sndmain_cpp_getSoundDeviceCount_FUN_00552890(), iVar3 < iVar8;
-          iVar3 = iVar3 + 1) {
+      while( true ) {
+        uVar5 = (uint)((ulonglong)uVar18 >> 0x20);
+        iVar8 = sound_sndmain_cpp_getSoundDeviceCount_FUN_00552890();
+        if (iVar8 <= iVar3) break;
         sound_sndmain_cpp_getSoundDeviceInfo_FUN_00552920(iVar3,&local_678);
+        uVar18 = CONCAT44(uVar5,&local_678);
+        iVar3 = iVar3 + 1;
         shape_edittool_cpp_CStrList_add_FUN_00480e70(&local_a38.base,local_678.device_name);
       }
-      uVar5 = 0;
+      lVar19 = (ulonglong)uVar5 << 0x20;
       iVar3 = sound_sndmain_cpp_getCurrentSoundDevice_FUN_00552ca0();
       iVar3 = shape_edittool_cpp_CPickList_displayChoicesAndWaitForInput_FUN_00482250
-                        (&local_a38,"Select sound device",iVar3,uVar5);
+                        (&local_a38,"Select sound device",iVar3,(uint)lVar19);
+      uVar20 = (uint)((ulonglong)lVar19 >> 0x20);
       if (-1 < iVar3) {
         sound_sndmain_cpp_closeSoundDevice_FUN_00552c40();
         sound_sndmain_cpp_selectSoundDevice_FUN_00552aa0(iVar3);
@@ -778,6 +804,7 @@ LAB_004edf9c:
 LAB_004edb4a:
       core_sound_cpp_CSound_configure_FUN_0055ac50(g_CSound_PTR_0061c068);
     }
+    uVar18 = CONCAT44(uVar20,1);
     iVar3 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_ESCAPE);
     if (iVar3 != 0) {
       return;

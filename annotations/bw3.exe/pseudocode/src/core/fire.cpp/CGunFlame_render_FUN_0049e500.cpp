@@ -422,6 +422,6 @@ LAB_0049ec97:
   engine_drender_cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046c510
             (g_CDemonRenderer_PTR_005f2afc,&local_188);
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046d4b0(g_CDemonRenderer_PTR_005f2afc,0);
-  engine_drender_cpp_pop_FUN_0046d080();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
   return;
 }

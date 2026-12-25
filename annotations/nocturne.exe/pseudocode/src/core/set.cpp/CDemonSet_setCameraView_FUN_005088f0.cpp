@@ -24,7 +24,7 @@ void __cdecl core_set_cpp_CDemonSet_setCameraView_FUN_005088f0(CDemonSet *this_p
   int *piVar10;
   int *piVar11;
   byte bVar12;
-  int in_stack_ffffff10;
+  char local_f0 [80];
   float local_a0 [10];
   CMatrix3x3f local_78;
   CVector3f local_50;
@@ -135,8 +135,8 @@ void __cdecl core_set_cpp_CDemonSet_setCameraView_FUN_005088f0(CDemonSet *this_p
   g_InMirrorRenderPass = 0;
   core_dcamera_cpp_CDemonCamera_precomputeNormals_FUN_004421b0(&g_CDemonCameraInstance);
   core_dcamera_cpp_CDemonCamera_restoreZBufferScanlines_FUN_00448380(&g_CDemonCameraInstance);
-  _sprintf(&stack0xffffff10,"%s.raw",this_ptr->cameras + index);
-  core_dcamera_cpp_CDemonCamera_loadImage_FUN_00443250(&g_CDemonCameraInstance,&stack0xffffff10);
+  _sprintf(local_f0,"%s.raw",this_ptr->cameras + index);
+  core_dcamera_cpp_CDemonCamera_loadImage_FUN_00443250(&g_CDemonCameraInstance,local_f0);
   core_set_cpp_CDemonSet_renderBackgroundActors_FUN_00508750(this_ptr,1);
   core_dcamera_cpp_CDemonCamera_endBackgroundScene_FUN_00440c50(&g_CDemonCameraInstance,0);
   if (g_UseExternalRenderer != 0) {
@@ -218,8 +218,8 @@ void __cdecl core_set_cpp_CDemonSet_setCameraView_FUN_005088f0(CDemonSet *this_p
               );
   }
   core_set_cpp_CDemonSet_renderBackgroundActors_FUN_00508750(this_ptr,1);
-  core_gore_cpp_CGore_renderDecals_FUN_004afe80(g_CGorePtr,1,in_stack_ffffff10);
-  core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(g_CFireEffectPtr,1,in_stack_ffffff10);
+  core_gore_cpp_CGore_renderDecals_FUN_004afe80(g_CGorePtr,1);
+  core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(g_CFireEffectPtr,1);
   if (g_CWaterPtr->wave_animation_enabled == 0) {
     core_water_cpp_CWater_render_FUN_00550cb0(g_CWaterPtr,0);
   }

@@ -34,7 +34,8 @@ int __cdecl support_trisock_cpp_httpRequestFillBuffer_FUN_00571d80(void *request
       return -4;
     }
   }
-  _sprintf((char *)((int)request + 0xa18),"Error receiving %s from %s");
+  _sprintf((char *)((int)request + 0xa18),"Error receiving %s from %s",(int)request + 0x500
+             ,(int)request + 0x400);
   *(uint *)((int)request + 0xd28) = 0xfffffffb;
   return -3;
 }

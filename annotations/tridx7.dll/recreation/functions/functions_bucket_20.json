@@ -655,15 +655,6 @@
         }
       },
       {
-        "name":"size_in_bytes",
-        "type":{
-          "header":"crtdefs",
-          "kind":"system",
-          "name":"size_t",
-          "ptr":0
-        }
-      },
-      {
         "name":"dec",
         "type":{
           "kind":"builtin",
@@ -674,10 +665,9 @@
     ],
     "receiver":false,
     "ret":{
-      "header":"crtdefs",
-      "kind":"system",
-      "name":"errno_t",
-      "ptr":0
+      "kind":"builtin",
+      "name":"char",
+      "ptr":1
     },
     "tu":"crt/stdio.c",
     "variadic":false

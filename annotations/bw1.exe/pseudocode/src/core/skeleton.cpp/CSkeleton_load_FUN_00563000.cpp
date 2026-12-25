@@ -17,7 +17,7 @@ void __cdecl core_skeleton_cpp_CSkeleton_load_FUN_00563000(CSkeleton *this_ptr,c
   if (file_handle == (_FILE *)0x0) {
     g_CurrentFilename = "..\\core\\skeleton.cpp";
     g_CurrentLineNumber = 257;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CSkeleton::load - Can't open %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("CSkeleton::load - Can't open %s",filename);
   }
   core_skeleton_cpp_CSkeleton_loadStream_FUN_00563090(this_ptr,file_handle);
   pcVar2 = this_ptr->loaded_filename;

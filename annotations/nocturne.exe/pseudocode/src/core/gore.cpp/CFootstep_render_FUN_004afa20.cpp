@@ -2,13 +2,13 @@
 // Address: 004afa20
 // Address Range: [[004afa20, 004afd74]]
 // Convention: __cdecl
-// Signature: void __cdecl core_gore_cpp_CFootstep_render_FUN_004afa20(CFootstep *this_ptr,int expire_flag)
+// Signature: void __cdecl core_gore_cpp_CFootstep_render_FUN_004afa20(CFootstep *this_ptr)
 
 #include "nocturne.h"
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl core_gore_cpp_CFootstep_render_FUN_004afa20(CFootstep *this_ptr,int expire_flag)
+void __cdecl core_gore_cpp_CFootstep_render_FUN_004afa20(CFootstep *this_ptr)
 
 {
   EBloodType EVar1;

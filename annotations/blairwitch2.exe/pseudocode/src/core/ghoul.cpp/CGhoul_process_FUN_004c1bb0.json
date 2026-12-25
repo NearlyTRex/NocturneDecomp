@@ -236,12 +236,12 @@
     },
     {
       "addr": "005b7790",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005b7790"
     },
     {
       "addr": "00436710",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00436710"
     },
     {
@@ -1247,7 +1247,7 @@
       "line": 1204,
       "match": "&stack0xfffffb24",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xfffffb24,\"ghoul-walk-?.wav *%f\");",
+      "text": "_sprintf(&stack0xfffffb24,\"ghoul-walk-?.wav *%f\",(double)(this_ptr->base).speed);",
       "type": "stack_ref"
     },
     {

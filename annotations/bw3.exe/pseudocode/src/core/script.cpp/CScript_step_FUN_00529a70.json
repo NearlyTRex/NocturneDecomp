@@ -2,26 +2,27 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 8811,
-    "complexity_score": 4707,
+    "complexity_score": 4807,
     "cross_reference_count": 4,
     "function_call_count": 95,
     "global_count": 391,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 3837,
-    "suspect_count": 82,
+    "pseudocode_lines": 3942,
+    "suspect_count": 81,
     "suspect_types": [
+      "bitcast_double_pair",
       "pointer_cast",
       "pointer_truncation",
+      "sub84_truncation",
       "undefined_data",
       "unresolved_funcptr",
       "unrolled_strcat",
       "unrolled_strchr",
       "unrolled_strcpy",
       "unrolled_strlen",
-      "warning_type_propagation",
-      "warning_unreachable"
+      "warning_type_propagation"
     ],
-    "total_lines": 12648
+    "total_lines": 12753
   },
   "cross_references": [
     {
@@ -275,7 +276,7 @@
     },
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -460,12 +461,12 @@
     },
     {
       "addr": "005a3140",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fprintf_FUN_005a3140"
     },
     {
       "addr": "005a5b9c",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_sscanf_FUN_005a5b9c"
     },
     {
@@ -480,12 +481,12 @@
     },
     {
       "addr": "005a28c0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005a28c0"
     },
     {
       "addr": "00441ff0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00441ff0"
     },
     {
@@ -520,12 +521,12 @@
     },
     {
       "addr": "0047cf40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showError_FUN_0047cf40"
     },
     {
       "addr": "0047ce80",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showMessage_FUN_0047ce80"
     },
     {
@@ -4579,72 +4580,56 @@
   },
   "suspects": [
     {
-      "description": "Unreachable code block removed",
-      "line": 2,
-      "match": "WARNING: Removing unreachable block",
-      "severity": "mild",
-      "text": "/* WARNING: Removing unreachable block (ram,0x0052f37d) */",
-      "type": "warning_unreachable"
-    },
-    {
-      "description": "Unreachable code block removed",
-      "line": 3,
-      "match": "WARNING: Removing unreachable block",
-      "severity": "mild",
-      "text": "/* WARNING: Removing unreachable block (ram,0x0052f38c) */",
-      "type": "warning_unreachable"
-    },
-    {
-      "description": "Unreachable code block removed",
-      "line": 4,
-      "match": "WARNING: Removing unreachable block",
-      "severity": "mild",
-      "text": "/* WARNING: Removing unreachable block (ram,0x0052f39a) */",
-      "type": "warning_unreachable"
-    },
-    {
-      "description": "Unreachable code block removed",
-      "line": 5,
-      "match": "WARNING: Removing unreachable block",
-      "severity": "mild",
-      "text": "/* WARNING: Removing unreachable block (ram,0x0052f3e3) */",
-      "type": "warning_unreachable"
-    },
-    {
-      "description": "Unreachable code block removed",
-      "line": 6,
-      "match": "WARNING: Removing unreachable block",
-      "severity": "mild",
-      "text": "/* WARNING: Removing unreachable block (ram,0x0052f3a4) */",
-      "type": "warning_unreachable"
-    },
-    {
-      "description": "Unreachable code block removed",
-      "line": 7,
-      "match": "WARNING: Removing unreachable block",
-      "severity": "mild",
-      "text": "/* WARNING: Removing unreachable block (ram,0x0052f3af) */",
-      "type": "warning_unreachable"
-    },
-    {
       "description": "Type propagation did not converge",
-      "line": 8,
+      "line": 2,
       "match": "WARNING: Type propagation algorithm not settling",
       "severity": "moderate",
       "text": "/* WARNING: Type propagation algorithm not settling */",
       "type": "warning_type_propagation"
     },
     {
+      "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
+      "line": 269,
+      "match": "__BITCAST_DOUBLE(CONCAT44(",
+      "severity": "moderate",
+      "text": "dVar1 = __BITCAST_DOUBLE(CONCAT44(local_164,local_160));",
+      "type": "bitcast_double_pair"
+    },
+    {
       "description": "Complex pointer cast",
-      "line": 1116,
+      "line": 1131,
       "match": "(int *)((int)local_39ac",
       "severity": "moderate",
-      "text": "if (*(int *)((int)local_39ac + iVar9) != 0) {",
+      "text": "if (*(int *)((int)local_39ac + iVar10) != 0) {",
       "type": "pointer_cast"
     },
     {
+      "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
+      "line": 1608,
+      "match": "__BITCAST_DOUBLE(CONCAT44(",
+      "severity": "moderate",
+      "text": "dVar1 = __BITCAST_DOUBLE(CONCAT44(local_164,local_160));",
+      "type": "bitcast_double_pair"
+    },
+    {
+      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
+      "line": 1612,
+      "match": "SUB84(",
+      "severity": "moderate",
+      "text": "SUB84(__BITCAST_UINT64(dVar1),0),",
+      "type": "sub84_truncation"
+    },
+    {
+      "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
+      "line": 1671,
+      "match": "__BITCAST_DOUBLE(CONCAT44(",
+      "severity": "moderate",
+      "text": "dVar1 = __BITCAST_DOUBLE(CONCAT44(local_164,local_160));",
+      "type": "bitcast_double_pair"
+    },
+    {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 1906,
+      "line": 1947,
       "match": "code *",
       "severity": "moderate",
       "text": "(**(code **)g_CGamePtr->vtable)(g_CGamePtr,0);",
@@ -4652,7 +4637,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 2084,
+      "line": 2127,
       "match": "(code **)((int)g_CGamePtr",
       "severity": "moderate",
       "text": "(**(code **)((int)g_CGamePtr->vtable + 4))",
@@ -4660,7 +4645,7 @@
     },
     {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 2084,
+      "line": 2127,
       "match": "code *",
       "severity": "moderate",
       "text": "(**(code **)((int)g_CGamePtr->vtable + 4))",
@@ -4668,11 +4653,19 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 3482,
+      "line": 3573,
       "match": "DAT_005cf826",
       "severity": "mild",
-      "text": "pcVar15 = &DAT_005cf826;",
+      "text": "pcVar16 = &DAT_005cf826;",
       "type": "undefined_data"
+    },
+    {
+      "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
+      "line": 3791,
+      "match": "__BITCAST_DOUBLE(CONCAT44(",
+      "severity": "moderate",
+      "text": "dVar1 = __BITCAST_DOUBLE(CONCAT44(pcVar15,local_164));",
+      "type": "bitcast_double_pair"
     },
     {
       "description": "Pointer value `local_15c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
@@ -4691,32 +4684,32 @@
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&pCVar11[0x182].orient` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "description": "Pointer value `&pCVar12[0x182].orient` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
       "line": 501,
-      "match": "(int)&pCVar11[0x182].orient",
+      "match": "(int)&pCVar12[0x182].orient",
       "severity": "moderate",
-      "text": "((CInventory *)((int)&pCVar11[0x182].orient + 8),item_actor,0);",
+      "text": "((CInventory *)((int)&pCVar12[0x182].orient + 8),item_actor,0);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_1c0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1071,
+      "line": 1086,
       "match": "(int)&local_1c0",
       "severity": "moderate",
-      "text": "((int)&local_1c0 + (uint)bVar17 * -8 + 4) =",
+      "text": "((int)&local_1c0 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_190` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1073,
+      "line": 1088,
       "match": "(int)&local_190",
       "severity": "moderate",
-      "text": "((int)&local_190 + (uint)bVar17 * -8 + 4);",
+      "text": "((int)&local_190 + (uint)bVar19 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_1c0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1075,
+      "line": 1090,
       "match": "(int)&local_1c0",
       "severity": "moderate",
       "text": "((int)&local_1c0 +",
@@ -4724,7 +4717,7 @@
     },
     {
       "description": "Pointer value `&local_190` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1078,
+      "line": 1093,
       "match": "(int)&local_190",
       "severity": "moderate",
       "text": "((int)&local_190 +",
@@ -4732,23 +4725,23 @@
     },
     {
       "description": "Pointer value `&local_184` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1086,
+      "line": 1101,
       "match": "(int)&local_184",
       "severity": "moderate",
-      "text": "((int)&local_184 + (uint)bVar17 * -8 + 4) =",
+      "text": "((int)&local_184 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_1d8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1088,
+      "line": 1103,
       "match": "(int)&local_1d8",
       "severity": "moderate",
-      "text": "((int)&local_1d8 + (uint)bVar17 * -8 + 4);",
+      "text": "((int)&local_1d8 + (uint)bVar19 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_184` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1090,
+      "line": 1105,
       "match": "(int)&local_184",
       "severity": "moderate",
       "text": "((int)&local_184 +",
@@ -4756,55 +4749,55 @@
     },
     {
       "description": "Pointer value `&local_1d8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1093,
+      "line": 1108,
       "match": "(int)&local_1d8",
       "severity": "moderate",
       "text": "((int)&local_1d8 +",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&pCVar11[0x182].orient` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2355,
-      "match": "(int)&pCVar11[0x182].orient",
+      "description": "Pointer value `&pCVar12[0x182].orient` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 2407,
+      "match": "(int)&pCVar12[0x182].orient",
       "severity": "moderate",
-      "text": "((int)&pCVar11[0x182].orient + 8));",
+      "text": "((int)&pCVar12[0x182].orient + 8));",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_c4[0x182].orient` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2439,
+      "line": 2493,
       "match": "(int)&local_c4[0x182].orient",
       "severity": "moderate",
       "text": "((int)&local_c4[0x182].orient + 8),",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&pCVar11[0x182].orient` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2624,
-      "match": "(int)&pCVar11[0x182].orient",
+      "description": "Pointer value `&pCVar12[0x182].orient` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 2681,
+      "match": "(int)&pCVar12[0x182].orient",
       "severity": "moderate",
-      "text": "((int)&pCVar11[0x182].orient + 8);",
+      "text": "((int)&pCVar12[0x182].orient + 8);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_1cc` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 3366,
+      "line": 3456,
       "match": "(int)&local_1cc",
       "severity": "moderate",
-      "text": "((int)&local_1cc + (uint)bVar17 * -8 + 4) =",
+      "text": "((int)&local_1cc + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_1e4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 3368,
+      "line": 3458,
       "match": "(int)&local_1e4",
       "severity": "moderate",
-      "text": "((int)&local_1e4 + (uint)bVar17 * -8 + 4);",
+      "text": "((int)&local_1e4 + (uint)bVar19 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_1cc` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 3370,
+      "line": 3460,
       "match": "(int)&local_1cc",
       "severity": "moderate",
       "text": "((int)&local_1cc +",
@@ -4812,7 +4805,7 @@
     },
     {
       "description": "Pointer value `&local_1e4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 3373,
+      "line": 3463,
       "match": "(int)&local_1e4",
       "severity": "moderate",
       "text": "((int)&local_1e4 +",
@@ -4820,7 +4813,7 @@
     },
     {
       "description": "Pointer value `&local_1b4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 3381,
+      "line": 3471,
       "match": "(int)&local_1b4",
       "severity": "moderate",
       "text": "*(float *)((int)&local_1b4 +",
@@ -4828,7 +4821,7 @@
     },
     {
       "description": "Pointer value `&local_1b4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 3385,
+      "line": 3475,
       "match": "(int)&local_1b4",
       "severity": "moderate",
       "text": "*(float *)((int)&local_1b4 +",
@@ -4836,7 +4829,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 252,
+      "line": 249,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4844,7 +4837,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 540,
+      "line": 541,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4852,7 +4845,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 676,
+      "line": 678,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4860,7 +4853,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 734,
+      "line": 736,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4868,7 +4861,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 795,
+      "line": 799,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4876,7 +4869,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 849,
+      "line": 856,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4884,7 +4877,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 911,
+      "line": 920,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4892,7 +4885,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 962,
+      "line": 973,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4900,7 +4893,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 975,
+      "line": 986,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4908,7 +4901,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 1213,
+      "line": 1230,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4916,7 +4909,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 1265,
+      "line": 1282,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4924,7 +4917,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 1848,
+      "line": 1888,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4932,7 +4925,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 2261,
+      "line": 2310,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4940,7 +4933,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 2410,
+      "line": 2464,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4948,7 +4941,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 2545,
+      "line": 2600,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4956,7 +4949,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 2855,
+      "line": 2919,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4964,7 +4957,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 2912,
+      "line": 2976,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4972,7 +4965,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 3128,
+      "line": 3198,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4980,7 +4973,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 3211,
+      "line": 3276,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4988,7 +4981,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 3408,
+      "line": 3498,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -4996,7 +4989,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 3457,
+      "line": 3548,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -5004,7 +4997,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 3495,
+      "line": 3586,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -5012,7 +5005,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 3509,
+      "line": 3601,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -5020,7 +5013,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 3558,
+      "line": 3654,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -5028,7 +5021,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 3584,
+      "line": 3681,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -5036,7 +5029,7 @@
     },
     {
       "description": "Pointer cast wraps onto the next line \u2014 same byte-offset trampolining as single-line `pointer_cast`, just split by Ghidra. Replace with indexed/named field access in a .keep.",
-      "line": 698,
+      "line": 700,
       "match": "(TYPE *) ((int)NAME ...) split across lines",
       "severity": "moderate",
       "text": "(*(CDemonActor **)",
@@ -5047,39 +5040,7 @@
       "line": 501,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "((CInventory *)((int)&pCVar11[0x182].orient + 8),item_actor,0);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1071,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "((int)&local_1c0 + (uint)bVar17 * -8 + 4) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1073,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "((int)&local_190 + (uint)bVar17 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1075,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "((int)&local_1c0 +",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1078,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "((int)&local_190 +",
+      "text": "((CInventory *)((int)&pCVar12[0x182].orient + 8),item_actor,0);",
       "type": "pointer_cast"
     },
     {
@@ -5087,7 +5048,7 @@
       "line": 1086,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "((int)&local_184 + (uint)bVar17 * -8 + 4) =",
+      "text": "((int)&local_1c0 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -5095,7 +5056,7 @@
       "line": 1088,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "((int)&local_1d8 + (uint)bVar17 * -8 + 4);",
+      "text": "((int)&local_190 + (uint)bVar19 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -5103,7 +5064,7 @@
       "line": 1090,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "((int)&local_184 +",
+      "text": "((int)&local_1c0 +",
       "type": "pointer_cast"
     },
     {
@@ -5111,20 +5072,52 @@
       "line": 1093,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
+      "text": "((int)&local_190 +",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 1101,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "((int)&local_184 + (uint)bVar19 * -8 + 4) =",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 1103,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "((int)&local_1d8 + (uint)bVar19 * -8 + 4);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 1105,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "((int)&local_184 +",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 1108,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
       "text": "((int)&local_1d8 +",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 2355,
+      "line": 2407,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "((int)&pCVar11[0x182].orient + 8));",
+      "text": "((int)&pCVar12[0x182].orient + 8));",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 2439,
+      "line": 2493,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "((int)&local_c4[0x182].orient + 8),",
@@ -5132,31 +5125,31 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 2624,
+      "line": 2681,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "((int)&pCVar11[0x182].orient + 8);",
+      "text": "((int)&pCVar12[0x182].orient + 8);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 3366,
+      "line": 3456,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "((int)&local_1cc + (uint)bVar17 * -8 + 4) =",
+      "text": "((int)&local_1cc + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 3368,
+      "line": 3458,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "((int)&local_1e4 + (uint)bVar17 * -8 + 4);",
+      "text": "((int)&local_1e4 + (uint)bVar19 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 3370,
+      "line": 3460,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "((int)&local_1cc +",
@@ -5164,7 +5157,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 3373,
+      "line": 3463,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "((int)&local_1e4 +",
@@ -5172,7 +5165,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 3381,
+      "line": 3471,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(float *)((int)&local_1b4 +",
@@ -5180,7 +5173,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 3385,
+      "line": 3475,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(float *)((int)&local_1b4 +",
@@ -5188,7 +5181,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 786,
+      "line": 790,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -5196,7 +5189,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1702,
+      "line": 1741,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -5204,7 +5197,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 3486,
+      "line": 3577,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -5212,7 +5205,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 786,
+      "line": 790,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -5220,7 +5213,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 3486,
+      "line": 3577,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -5228,7 +5221,7 @@
     },
     {
       "description": "Watcom loop-unrolled strchr (2-byte-at-a-time scan for literal ',' with null-terminator break). Replace the whole loop + fallback `= NULL` with strchr(ptr, ',') in a .keep.",
-      "line": 3471,
+      "line": 3562,
       "match": "do { snap; if (*p=='X') goto; if (*p=='\\0') break; ... }",
       "severity": "moderate",
       "text": "do {",

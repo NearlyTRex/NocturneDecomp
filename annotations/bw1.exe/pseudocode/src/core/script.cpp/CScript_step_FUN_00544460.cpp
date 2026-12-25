@@ -6,19 +6,12 @@
 
 #include "nocturne.h"
 
-/* WARNING: Removing unreachable block (ram,0x00549c96) */
-/* WARNING: Removing unreachable block (ram,0x00549ca5) */
-/* WARNING: Removing unreachable block (ram,0x00549cb3) */
-/* WARNING: Removing unreachable block (ram,0x00549cfc) */
-/* WARNING: Removing unreachable block (ram,0x00549cbd) */
-/* WARNING: Removing unreachable block (ram,0x00549cc8) */
 /* WARNING: Type propagation algorithm not settling */
 
 int __cdecl core_script_cpp_CScript_step_FUN_00544460(CScript *this_ptr,float *time_remaining)
 
 {
-  float *inventory_ptr;
-  float fVar1;
+  double dVar1;
   char cVar2;
   SDialogEntry *pSVar3;
   CGame *pCVar4;
@@ -26,26 +19,29 @@ int __cdecl core_script_cpp_CScript_step_FUN_00544460(CScript *this_ptr,float *t
   int iVar5;
   CDemonActor *item_actor;
   CVector3f *initial_velocity;
-  float z;
+  float fVar6;
   CMotionList *this_ptr_00;
-  CPlatform *pCVar6;
+  CPlatform *pCVar7;
   CDoor *door_target;
-  int *piVar7;
+  int *piVar8;
   CWeapon *actor_ptr;
-  int iVar8;
-  CHero *this_ptr_01;
   int iVar9;
+  CHero *this_ptr_01;
+  int iVar10;
   CEnemy *this_ptr_02;
-  CCharacter *pCVar10;
-  CDemonActor *pCVar11;
-  uint uVar12;
+  CCharacter *pCVar11;
+  CDemonActor *pCVar12;
   uint uVar13;
-  char *pcVar14;
+  uint uVar14;
   char *pcVar15;
   char *pcVar16;
-  byte bVar17;
+  char *pcVar17;
+  float *pfVar18;
+  byte bVar19;
   float y;
   float local_4938;
+  float local_4934;
+  float local_4930;
   float local_492c;
   float local_4928;
   CIniFile local_4924;
@@ -248,70 +244,72 @@ int __cdecl core_script_cpp_CScript_step_FUN_00544460(CScript *this_ptr,float *t
   uint local_18;
   float local_14;
   
-  bVar17 = 0;
+  bVar19 = 0;
   if ((this_ptr->next_cmd < 0) || (this_ptr->parsed_line_count <= this_ptr->next_cmd)) {
     g_CurrentFilename = "..\\core\\script.cpp";
     g_CurrentLineNumber = 1147;
     core_main_c_displayErrorAndQuit_FUN_005030e0("CScript::step - Invalid instruction pointer!\n(This is an internal script processing error,\nand doesn't mean there's anything wrong with the\nscript file.)");
   }
-  pcVar14 = "(no error message provided)";
-  pcVar16 = g_CHAR_ARRAY_01e810b0;
+  pcVar15 = "(no error message provided)";
+  pcVar17 = g_CHAR_ARRAY_01e810b0;
   do {
-    cVar2 = *pcVar14;
-    *pcVar16 = cVar2;
+    cVar2 = *pcVar15;
+    *pcVar17 = cVar2;
     if (cVar2 == '\0') break;
-    cVar2 = pcVar14[1];
-    pcVar14 = pcVar14 + 2;
-    pcVar16[1] = cVar2;
-    pcVar16 = pcVar16 + 2;
+    cVar2 = pcVar15[1];
+    pcVar15 = pcVar15 + 2;
+    pcVar17[1] = cVar2;
+    pcVar17 = pcVar17 + 2;
   } while (cVar2 != '\0');
-  pcVar14 = this_ptr->parsed_lines[this_ptr->next_cmd].text;
+  pcVar15 = this_ptr->parsed_lines[this_ptr->next_cmd].text;
   local_168 = this_ptr->parsed_lines[this_ptr->next_cmd].line_number;
   local_30 = (char *)this_ptr->next_cmd;
   local_164 = 1;
   this_ptr->next_cmd = (int)(local_30 + 1);
-  cVar2 = *pcVar14;
+  cVar2 = *pcVar15;
   if ((cVar2 == '{') || (cVar2 == '}')) {
     local_34 = &g_CHAR_005ee486;
   }
   else if (cVar2 == ':') {
-    local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 1);
+    local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 1);
+    dVar1 = __BITCAST_DOUBLE(CONCAT44(local_168,local_34));
     if (g_INT_01e810a8 != 0) {
       cVar2 = *local_34;
-      for (pcVar14 = local_34;
+      for (pcVar15 = local_34;
           (cVar2 != '\0' &&
-          (((g_CharacterClassificationTable[(byte)(*pcVar14 + 1)] & 0xe0) != 0 || (*pcVar14 == '_'))
-          )); pcVar14 = pcVar14 + 1) {
-        cVar2 = pcVar14[1];
+          (((g_CharacterClassificationTable[(byte)(*pcVar15 + 1)] & 0xe0) != 0 || (*pcVar15 == '_'))
+          )); pcVar15 = pcVar15 + 1) {
+        cVar2 = pcVar15[1];
       }
-      if (*pcVar14 != '\0') {
-        pcVar14 = "Invalid label \"%s\" on line";
+      if (*pcVar15 != '\0') {
+        pcVar15 = "Invalid label \"%s\" on line";
         goto LAB_005445cf;
       }
-      pcVar14 = (char *)core_script_cpp_CScript_findLabelIndex_FUN_0054acc0(this_ptr,local_34);
-      if ((int)pcVar14 < 0) {
+      pcVar15 = (char *)core_script_cpp_CScript_findLabelIndex_FUN_0054acc0(this_ptr,local_34);
+      if ((int)pcVar15 < 0) {
         g_CurrentFilename = "..\\core\\script.cpp";
         g_CurrentLineNumber = 1197;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Internal script error checking for duplicate label.");
       }
-      if (pcVar14 != local_30) {
-        _sprintf(g_CHAR_ARRAY_01e810b0,"Duplicate label %s on lines %d and %d");
+      if (pcVar15 != local_30) {
+        _sprintf(g_CHAR_ARRAY_01e810b0,"Duplicate label %s on lines %d and %d",local_34,local_168,
+                   this_ptr->parsed_lines[(int)pcVar15].line_number);
         return -1;
       }
     }
     local_34 = &g_CHAR_005ee50f;
   }
   else {
-    iVar5 = _strnicmp(pcVar14,"syntaxCheckOn",0xd);
-    if ((iVar5 == 0) && ((g_CharacterClassificationTable[(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)) {
+    iVar5 = _strnicmp(pcVar15,"syntaxCheckOn",0xd);
+    if ((iVar5 == 0) && ((g_CharacterClassificationTable[(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)) {
       if (g_INT_01e810a8 != 0) {
         g_INT_01e810a8 = 1;
       }
       local_34 = &g_CHAR_005ee51e;
     }
     else {
-      iVar5 = _strnicmp(pcVar14,"syntaxCheckOff",0xe);
-      if ((iVar5 == 0) && ((g_CharacterClassificationTable[(byte)(pcVar14[0xe] + 1)] & 0xe0) == 0))
+      iVar5 = _strnicmp(pcVar15,"syntaxCheckOff",0xe);
+      if ((iVar5 == 0) && ((g_CharacterClassificationTable[(byte)(pcVar15[0xe] + 1)] & 0xe0) == 0))
       {
         if (g_INT_01e810a8 != 0) {
           g_INT_01e810a8 = 2;
@@ -319,159 +317,159 @@ int __cdecl core_script_cpp_CScript_step_FUN_00544460(CScript *this_ptr,float *t
         local_34 = &g_CHAR_005ee52e;
       }
       else if (g_INT_01e810a8 != 2) {
-        iVar5 = _strnicmp(pcVar14,"activateGadget",0xe);
+        iVar5 = _strnicmp(pcVar15,"activateGadget",0xe);
         if (((((((iVar5 == 0) &&
-                ((g_CharacterClassificationTable[(byte)(pcVar14[0xe] + 1)] & 0xe0) == 0)) ||
-               ((iVar5 = _strnicmp(pcVar14,"activatePuzzle",0xe),
+                ((g_CharacterClassificationTable[(byte)(pcVar15[0xe] + 1)] & 0xe0) == 0)) ||
+               ((iVar5 = _strnicmp(pcVar15,"activatePuzzle",0xe),
                 iVar5 == 0 &&
-                ((g_CharacterClassificationTable[(byte)(pcVar14[0xe] + 1)] & 0xe0) == 0)))) ||
+                ((g_CharacterClassificationTable[(byte)(pcVar15[0xe] + 1)] & 0xe0) == 0)))) ||
               ((iVar5 = _strnicmp
-                                  (pcVar14,"addFieldNotesTask",0x11), iVar5 == 0 &&
-               ((g_CharacterClassificationTable[(byte)(pcVar14[0x11] + 1)] & 0xe0) == 0)))) ||
+                                  (pcVar15,"addFieldNotesTask",0x11), iVar5 == 0 &&
+               ((g_CharacterClassificationTable[(byte)(pcVar15[0x11] + 1)] & 0xe0) == 0)))) ||
              ((((iVar5 = _strnicmp
-                                   (pcVar14,"advanceLightFilter",0x12), iVar5 == 0 &&
-                ((g_CharacterClassificationTable[(byte)(pcVar14[0x12] + 1)] & 0xe0) == 0)) ||
+                                   (pcVar15,"advanceLightFilter",0x12), iVar5 == 0 &&
+                ((g_CharacterClassificationTable[(byte)(pcVar15[0x12] + 1)] & 0xe0) == 0)) ||
                ((((iVar5 = _strnicmp
-                                     (pcVar14,"beginCarryItem",0xe), iVar5 == 0 &&
-                  ((g_CharacterClassificationTable[(byte)(pcVar14[0xe] + 1)] & 0xe0) == 0)) ||
+                                     (pcVar15,"beginCarryItem",0xe), iVar5 == 0 &&
+                  ((g_CharacterClassificationTable[(byte)(pcVar15[0xe] + 1)] & 0xe0) == 0)) ||
                  ((iVar5 = _strnicmp
-                                     (pcVar14,"completeFieldNotesTask",0x16), iVar5 == 0 &&
-                  ((g_CharacterClassificationTable[(byte)(pcVar14[0x16] + 1)] & 0xe0) == 0)))) ||
+                                     (pcVar15,"completeFieldNotesTask",0x16), iVar5 == 0 &&
+                  ((g_CharacterClassificationTable[(byte)(pcVar15[0x16] + 1)] & 0xe0) == 0)))) ||
                 ((iVar5 = _strnicmp
-                                    (pcVar14,"createExplosion",0xf), iVar5 == 0 &&
-                 ((g_CharacterClassificationTable[(byte)(pcVar14[0xf] + 1)] & 0xe0) == 0)))))) ||
-              ((iVar5 = _strnicmp(pcVar14,"deleteActor",0xb),
+                                    (pcVar15,"createExplosion",0xf), iVar5 == 0 &&
+                 ((g_CharacterClassificationTable[(byte)(pcVar15[0xf] + 1)] & 0xe0) == 0)))))) ||
+              ((iVar5 = _strnicmp(pcVar15,"deleteActor",0xb),
                iVar5 == 0 &&
-               ((g_CharacterClassificationTable[(byte)(pcVar14[0xb] + 1)] & 0xe0) == 0)))))) ||
-            (((((((iVar5 = _strnicmp(pcVar14,"displayBitmap",0xd)
+               ((g_CharacterClassificationTable[(byte)(pcVar15[0xb] + 1)] & 0xe0) == 0)))))) ||
+            (((((((iVar5 = _strnicmp(pcVar15,"displayBitmap",0xd)
                   , iVar5 == 0 &&
-                  ((g_CharacterClassificationTable[(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)) ||
+                  ((g_CharacterClassificationTable[(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)) ||
                  ((iVar5 = _strnicmp
-                                     (pcVar14,"displayFieldNotes",0x11), iVar5 == 0 &&
-                  ((g_CharacterClassificationTable[(byte)(pcVar14[0x11] + 1)] & 0xe0) == 0)))) ||
-                ((((iVar5 = _strnicmp(pcVar14,"dropItem",8),
+                                     (pcVar15,"displayFieldNotes",0x11), iVar5 == 0 &&
+                  ((g_CharacterClassificationTable[(byte)(pcVar15[0x11] + 1)] & 0xe0) == 0)))) ||
+                ((((iVar5 = _strnicmp(pcVar15,"dropItem",8),
                    iVar5 == 0 &&
-                   ((g_CharacterClassificationTable[(byte)(pcVar14[8] + 1)] & 0xe0) == 0)) ||
+                   ((g_CharacterClassificationTable[(byte)(pcVar15[8] + 1)] & 0xe0) == 0)) ||
                   ((iVar5 = _strnicmp
-                                      (pcVar14,"hurtCharacter",0xd), iVar5 == 0 &&
-                   ((g_CharacterClassificationTable[(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)))) ||
-                 ((((iVar5 = _strnicmp(pcVar14,"incCounter",10),
+                                      (pcVar15,"hurtCharacter",0xd), iVar5 == 0 &&
+                   ((g_CharacterClassificationTable[(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)))) ||
+                 ((((iVar5 = _strnicmp(pcVar15,"incCounter",10),
                     iVar5 == 0 &&
-                    ((g_CharacterClassificationTable[(byte)(pcVar14[10] + 1)] & 0xe0) == 0)) ||
-                   ((iVar5 = _strnicmp(pcVar14,"decCounter",10),
+                    ((g_CharacterClassificationTable[(byte)(pcVar15[10] + 1)] & 0xe0) == 0)) ||
+                   ((iVar5 = _strnicmp(pcVar15,"decCounter",10),
                     iVar5 == 0 &&
-                    ((g_CharacterClassificationTable[(byte)(pcVar14[10] + 1)] & 0xe0) == 0)))) ||
+                    ((g_CharacterClassificationTable[(byte)(pcVar15[10] + 1)] & 0xe0) == 0)))) ||
                   ((iVar5 = _strnicmp
-                                      (pcVar14,"enableFieldNotesEntry",0x15), iVar5 == 0 &&
-                   ((g_CharacterClassificationTable[(byte)(pcVar14[0x15] + 1)] & 0xe0) == 0))))))))
+                                      (pcVar15,"enableFieldNotesEntry",0x15), iVar5 == 0 &&
+                   ((g_CharacterClassificationTable[(byte)(pcVar15[0x15] + 1)] & 0xe0) == 0))))))))
                || ((iVar5 = _strnicmp
-                                      (pcVar14,"enableFieldNotesAnnotation",0x1a), iVar5 == 0
-                   && ((g_CharacterClassificationTable[(byte)(pcVar14[0x1a] + 1)] & 0xe0) == 0))))
-              || ((((iVar5 = _strnicmp(pcVar14,"fadeSfx",7),
+                                      (pcVar15,"enableFieldNotesAnnotation",0x1a), iVar5 == 0
+                   && ((g_CharacterClassificationTable[(byte)(pcVar15[0x1a] + 1)] & 0xe0) == 0))))
+              || ((((iVar5 = _strnicmp(pcVar15,"fadeSfx",7),
                     iVar5 == 0 &&
-                    ((g_CharacterClassificationTable[(byte)(pcVar14[7] + 1)] & 0xe0) == 0)) ||
+                    ((g_CharacterClassificationTable[(byte)(pcVar15[7] + 1)] & 0xe0) == 0)) ||
                    ((iVar5 = _strnicmp
-                                       (pcVar14,"fadeAmbientSound",0x10), iVar5 == 0 &&
-                    ((g_CharacterClassificationTable[(byte)(pcVar14[0x10] + 1)] & 0xe0) == 0)))) ||
-                  (((((iVar5 = _strnicmp(pcVar14,"flagOn",6),
+                                       (pcVar15,"fadeAmbientSound",0x10), iVar5 == 0 &&
+                    ((g_CharacterClassificationTable[(byte)(pcVar15[0x10] + 1)] & 0xe0) == 0)))) ||
+                  (((((iVar5 = _strnicmp(pcVar15,"flagOn",6),
                       iVar5 == 0 &&
-                      ((g_CharacterClassificationTable[(byte)(pcVar14[6] + 1)] & 0xe0) == 0)) ||
-                     ((iVar5 = _strnicmp(pcVar14,"flagOff",7),
+                      ((g_CharacterClassificationTable[(byte)(pcVar15[6] + 1)] & 0xe0) == 0)) ||
+                     ((iVar5 = _strnicmp(pcVar15,"flagOff",7),
                       iVar5 == 0 &&
-                      ((g_CharacterClassificationTable[(byte)(pcVar14[7] + 1)] & 0xe0) == 0)))) ||
+                      ((g_CharacterClassificationTable[(byte)(pcVar15[7] + 1)] & 0xe0) == 0)))) ||
                     (((((iVar5 = _strnicmp
-                                           (pcVar14,"gameFlagOn",10), iVar5 == 0 &&
-                        ((g_CharacterClassificationTable[(byte)(pcVar14[10] + 1)] & 0xe0) == 0)) ||
+                                           (pcVar15,"gameFlagOn",10), iVar5 == 0 &&
+                        ((g_CharacterClassificationTable[(byte)(pcVar15[10] + 1)] & 0xe0) == 0)) ||
                        ((iVar5 = _strnicmp
-                                           (pcVar14,"gameFlagOff",0xb), iVar5 == 0 &&
-                        ((g_CharacterClassificationTable[(byte)(pcVar14[0xb] + 1)] & 0xe0) == 0))))
+                                           (pcVar15,"gameFlagOff",0xb), iVar5 == 0 &&
+                        ((g_CharacterClassificationTable[(byte)(pcVar15[0xb] + 1)] & 0xe0) == 0))))
                       || ((iVar5 = _strnicmp
-                                             (pcVar14,"killCharacter",0xd), iVar5 == 0 &&
-                          ((g_CharacterClassificationTable[(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)))
+                                             (pcVar15,"killCharacter",0xd), iVar5 == 0 &&
+                          ((g_CharacterClassificationTable[(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)))
                       ) || ((iVar5 = _strnicmp
-                                               (pcVar14,"killHero",8), iVar5 == 0 &&
-                            ((g_CharacterClassificationTable[(byte)(pcVar14[8] + 1)] & 0xe0) == 0)))
+                                               (pcVar15,"killHero",8), iVar5 == 0 &&
+                            ((g_CharacterClassificationTable[(byte)(pcVar15[8] + 1)] & 0xe0) == 0)))
                      ))) || (((((((iVar5 = _strnicmp
-                                                     (pcVar14,"killSfx",7), iVar5 == 0 &&
-                                  ((g_CharacterClassificationTable[(byte)(pcVar14[7] + 1)] & 0xe0)
+                                                     (pcVar15,"killSfx",7), iVar5 == 0 &&
+                                  ((g_CharacterClassificationTable[(byte)(pcVar15[7] + 1)] & 0xe0)
                                    == 0)) ||
                                  ((iVar5 = _strnicmp
-                                                     (pcVar14,"lightning",9), iVar5 == 0 &&
-                                  ((g_CharacterClassificationTable[(byte)(pcVar14[9] + 1)] & 0xe0)
+                                                     (pcVar15,"lightning",9), iVar5 == 0 &&
+                                  ((g_CharacterClassificationTable[(byte)(pcVar15[9] + 1)] & 0xe0)
                                    == 0)))) ||
                                 ((iVar5 = _strnicmp
-                                                    (pcVar14,"playSfx",7), iVar5 == 0 &&
-                                 ((g_CharacterClassificationTable[(byte)(pcVar14[7] + 1)] & 0xe0) ==
+                                                    (pcVar15,"playSfx",7), iVar5 == 0 &&
+                                 ((g_CharacterClassificationTable[(byte)(pcVar15[7] + 1)] & 0xe0) ==
                                   0)))) ||
                                ((iVar5 = _strnicmp
-                                                   (pcVar14,"resetGore",9), iVar5 == 0 &&
-                                ((g_CharacterClassificationTable[(byte)(pcVar14[9] + 1)] & 0xe0) ==
+                                                   (pcVar15,"resetGore",9), iVar5 == 0 &&
+                                ((g_CharacterClassificationTable[(byte)(pcVar15[9] + 1)] & 0xe0) ==
                                  0)))) ||
                               (((iVar5 = _strnicmp
-                                                   (pcVar14,"setActorBool",0xc), iVar5 == 0
-                                && ((g_CharacterClassificationTable[(byte)(pcVar14[0xc] + 1)] & 0xe0
+                                                   (pcVar15,"setActorBool",0xc), iVar5 == 0
+                                && ((g_CharacterClassificationTable[(byte)(pcVar15[0xc] + 1)] & 0xe0
                                     ) == 0)) ||
                                ((iVar5 = _strnicmp
-                                                   (pcVar14,"setCameraAmbient",0x10),
+                                                   (pcVar15,"setCameraAmbient",0x10),
                                 iVar5 == 0 &&
-                                ((g_CharacterClassificationTable[(byte)(pcVar14[0x10] + 1)] & 0xe0)
+                                ((g_CharacterClassificationTable[(byte)(pcVar15[0x10] + 1)] & 0xe0)
                                  == 0)))))) ||
                              ((iVar5 = _strnicmp
-                                                 (pcVar14,"setCounter",10), iVar5 == 0 &&
-                              ((g_CharacterClassificationTable[(byte)(pcVar14[10] + 1)] & 0xe0) == 0
+                                                 (pcVar15,"setCounter",10), iVar5 == 0 &&
+                              ((g_CharacterClassificationTable[(byte)(pcVar15[10] + 1)] & 0xe0) == 0
                               )))))))))) ||
-             ((iVar5 = _strnicmp(pcVar14,"setDoorState",0xc),
-              iVar5 == 0 && ((g_CharacterClassificationTable[(byte)(pcVar14[0xc] + 1)] & 0xe0) == 0)
+             ((iVar5 = _strnicmp(pcVar15,"setDoorState",0xc),
+              iVar5 == 0 && ((g_CharacterClassificationTable[(byte)(pcVar15[0xc] + 1)] & 0xe0) == 0)
               ))))) ||
-           ((((((iVar5 = _strnicmp(pcVar14,"setGroupAmbient",0xf)
+           ((((((iVar5 = _strnicmp(pcVar15,"setGroupAmbient",0xf)
                 , iVar5 == 0 &&
-                ((g_CharacterClassificationTable[(byte)(pcVar14[0xf] + 1)] & 0xe0) == 0)) ||
+                ((g_CharacterClassificationTable[(byte)(pcVar15[0xf] + 1)] & 0xe0) == 0)) ||
                ((iVar5 = _strnicmp
-                                   (pcVar14,"setLightFilterFrame",0x13), iVar5 == 0 &&
-                ((g_CharacterClassificationTable[(byte)(pcVar14[0x13] + 1)] & 0xe0) == 0)))) ||
-              (((iVar5 = _strnicmp(pcVar14,"setLeverState",0xd),
+                                   (pcVar15,"setLightFilterFrame",0x13), iVar5 == 0 &&
+                ((g_CharacterClassificationTable[(byte)(pcVar15[0x13] + 1)] & 0xe0) == 0)))) ||
+              (((iVar5 = _strnicmp(pcVar15,"setLeverState",0xd),
                 iVar5 == 0 &&
-                ((g_CharacterClassificationTable[(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)) ||
-               ((iVar5 = _strnicmp(pcVar14,"setModelState",0xd),
+                ((g_CharacterClassificationTable[(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)) ||
+               ((iVar5 = _strnicmp(pcVar15,"setModelState",0xd),
                 iVar5 == 0 &&
-                ((g_CharacterClassificationTable[(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)))))) ||
-             (((((iVar5 = _strnicmp(pcVar14,"setSunlight",0xb),
+                ((g_CharacterClassificationTable[(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)))))) ||
+             (((((iVar5 = _strnicmp(pcVar15,"setSunlight",0xb),
                  iVar5 == 0 &&
-                 ((g_CharacterClassificationTable[(byte)(pcVar14[0xb] + 1)] & 0xe0) == 0)) ||
-                ((iVar5 = _strnicmp(pcVar14,"setTimer",8),
+                 ((g_CharacterClassificationTable[(byte)(pcVar15[0xb] + 1)] & 0xe0) == 0)) ||
+                ((iVar5 = _strnicmp(pcVar15,"setTimer",8),
                  iVar5 == 0 &&
-                 ((g_CharacterClassificationTable[(byte)(pcVar14[8] + 1)] & 0xe0) == 0)))) ||
-               ((iVar5 = _strnicmp(pcVar14,"setWeather",10),
+                 ((g_CharacterClassificationTable[(byte)(pcVar15[8] + 1)] & 0xe0) == 0)))) ||
+               ((iVar5 = _strnicmp(pcVar15,"setWeather",10),
                 iVar5 == 0 &&
-                ((g_CharacterClassificationTable[(byte)(pcVar14[10] + 1)] & 0xe0) == 0)))) ||
-              ((iVar5 = _strnicmp(pcVar14,"shakeScreen",0xb),
+                ((g_CharacterClassificationTable[(byte)(pcVar15[10] + 1)] & 0xe0) == 0)))) ||
+              ((iVar5 = _strnicmp(pcVar15,"shakeScreen",0xb),
                iVar5 == 0 &&
-               ((g_CharacterClassificationTable[(byte)(pcVar14[0xb] + 1)] & 0xe0) == 0)))))) ||
+               ((g_CharacterClassificationTable[(byte)(pcVar15[0xb] + 1)] & 0xe0) == 0)))))) ||
             ((((iVar5 = _strnicmp
-                                  (pcVar14,"slamModelToMotion",0x11), iVar5 == 0 &&
-               ((g_CharacterClassificationTable[(byte)(pcVar14[0x11] + 1)] & 0xe0) == 0)) ||
+                                  (pcVar15,"slamModelToMotion",0x11), iVar5 == 0 &&
+               ((g_CharacterClassificationTable[(byte)(pcVar15[0x11] + 1)] & 0xe0) == 0)) ||
               ((iVar5 = _strnicmp
-                                  (pcVar14,"turnToFieldNotesEntry",0x15), iVar5 == 0 &&
-               ((g_CharacterClassificationTable[(byte)(pcVar14[0x15] + 1)] & 0xe0) == 0)))) ||
-             ((iVar5 = _strnicmp(pcVar14,"warpTo",6), iVar5 == 0
-              && ((g_CharacterClassificationTable[(byte)(pcVar14[6] + 1)] & 0xe0) == 0)))))))) {
+                                  (pcVar15,"turnToFieldNotesEntry",0x15), iVar5 == 0 &&
+               ((g_CharacterClassificationTable[(byte)(pcVar15[0x15] + 1)] & 0xe0) == 0)))) ||
+             ((iVar5 = _strnicmp(pcVar15,"warpTo",6), iVar5 == 0
+              && ((g_CharacterClassificationTable[(byte)(pcVar15[6] + 1)] & 0xe0) == 0)))))))) {
           if (g_INT_01e810a8 == 0) {
-            core_event_cpp_CEventList_executeCommands_FUN_004a1b70(g_CEventListPtr,pcVar14);
+            core_event_cpp_CEventList_executeCommands_FUN_004a1b70(g_CEventListPtr,pcVar15);
           }
           else {
-            pcVar14 = core_event_cpp_CEventList_validateCommands_FUN_004a6cd0
-                                (g_CEventListPtr,pcVar14);
-            if (pcVar14 != (char *)0x0) goto LAB_00545bc9;
+            pcVar15 = core_event_cpp_CEventList_validateCommands_FUN_004a6cd0
+                                (g_CEventListPtr,pcVar15);
+            if (pcVar15 != (char *)0x0) goto LAB_00545bc9;
           }
           local_34 = &g_CHAR_005ee77d;
         }
         else {
-          iVar5 = _strnicmp(pcVar14,"addItemToInventory",0x12);
+          iVar5 = _strnicmp(pcVar15,"addItemToInventory",0x12);
           if ((iVar5 == 0) &&
-             ((g_CharacterClassificationTable[(byte)(pcVar14[0x12] + 1)] & 0xe0) == 0)) {
-            local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 0x12);
+             ((g_CharacterClassificationTable[(byte)(pcVar15[0x12] + 1)] & 0xe0) == 0)) {
+            local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 0x12);
             local_174 = -1;
-            sscanf(local_34," ( %[^,], %[^)])%n");
+            sscanf(local_34," ( %[^,], %[^)])%n",local_14cc,local_1404,&local_174);
             if (local_174 < 3) {
               _sprintf(g_CHAR_ARRAY_01e810b0,"Error parsing addItemToInventory command parms");
               return -1;
@@ -479,25 +477,26 @@ int __cdecl core_script_cpp_CScript_step_FUN_00544460(CScript *this_ptr,float *t
             local_34 = local_34 + local_174;
             core_script_cpp_trimString_FUN_00543240(local_14cc);
             core_script_cpp_trimString_FUN_00543240(local_1404);
-            pCVar11 = core_script_cpp_getActor_FUN_005433c0
+            pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                 (local_14cc,g_CHeroClassInfo.name_hash,&g_CHeroClassInfo);
-            if ((pCVar11 == (CDemonActor *)0x0) ||
+            if ((pCVar12 == (CDemonActor *)0x0) ||
                (item_actor = core_script_cpp_getActor_FUN_005433c0
                                        (local_1404,g_CDemonActorClassInfo.name_hash,
                                         &g_CDemonActorClassInfo), item_actor == (CDemonActor *)0x0))
             goto joined_r0x00546052;
             if (g_INT_01e810a8 == 0) {
               core_inv_cpp_CInventory_addItem_FUN_004f7690
-                        ((CInventory *)&pCVar11[0x179].orient_matrix.m[1].z,item_actor,0);
+                        ((CInventory *)&pCVar12[0x179].orient_matrix.m[1].z,item_actor,0);
             }
           }
           else {
-            iVar5 = _strnicmp(pcVar14,"addLightFilter",0xe);
+            iVar5 = _strnicmp(pcVar15,"addLightFilter",0xe);
             if ((iVar5 == 0) &&
-               ((g_CharacterClassificationTable[(byte)(pcVar14[0xe] + 1)] & 0xe0) == 0)) {
-              local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 0xe);
+               ((g_CharacterClassificationTable[(byte)(pcVar15[0xe] + 1)] & 0xe0) == 0)) {
+              local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 0xe);
               local_170 = -1;
-              sscanf(local_34,"( %[^,], %[^,], %f )%n");
+              sscanf
+                        (local_34,"( %[^,], %[^,], %f )%n",local_bd0,local_6bc,&local_14c,&local_170);
               if (local_170 < 5) {
                 _sprintf(g_CHAR_ARRAY_01e810b0,"Error parsing addLightFilter command parms");
                 return -1;
@@ -506,12 +505,12 @@ int __cdecl core_script_cpp_CScript_step_FUN_00544460(CScript *this_ptr,float *t
               core_set_cpp_CDemonSet_addLightFilter_FUN_00555a20
                         (g_CDemonSetPtr,local_bd0,&local_16c,&local_11c);
               if (local_16c == (C3DSLight *)0x0) {
-                _sprintf(g_CHAR_ARRAY_01e810b0,"Light \"%s\" does not exist");
+                _sprintf(g_CHAR_ARRAY_01e810b0,"Light \"%s\" does not exist",local_bd0);
                 return -1;
               }
               iVar5 = engine_dosio_cpp_getFileSize_FUN_00478fb0("art",local_6bc);
               if (iVar5 < 1) {
-                _sprintf(g_CHAR_ARRAY_01e810b0,"Can't open filter \"%s\"");
+                _sprintf(g_CHAR_ARRAY_01e810b0,"Can't open filter \"%s\"",local_6bc);
                 return -1;
               }
               if (g_INT_01e810a8 == 0) {
@@ -519,24 +518,24 @@ int __cdecl core_script_cpp_CScript_step_FUN_00544460(CScript *this_ptr,float *t
               }
             }
             else {
-              iVar5 = _strnicmp(pcVar14,"allowEnemyAttack",0x10);
+              iVar5 = _strnicmp(pcVar15,"allowEnemyAttack",0x10);
               if ((iVar5 == 0) &&
-                 ((g_CharacterClassificationTable[(byte)(pcVar14[0x10] + 1)] & 0xe0) == 0)) {
-                local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 0x10);
-                pcVar14 = core_script_cpp_parseConditionExpr_FUN_00543380(&local_34,local_b6c);
-                if (pcVar14 != (char *)0x0) {
+                 ((g_CharacterClassificationTable[(byte)(pcVar15[0x10] + 1)] & 0xe0) == 0)) {
+                local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 0x10);
+                pcVar15 = core_script_cpp_parseConditionExpr_FUN_00543380(&local_34,local_b6c);
+                if (pcVar15 != (char *)0x0) {
 LAB_00545bc9:
-                  pcVar16 = g_CHAR_ARRAY_01e810b0;
+                  pcVar17 = g_CHAR_ARRAY_01e810b0;
                   do {
-                    cVar2 = *pcVar14;
-                    *pcVar16 = cVar2;
+                    cVar2 = *pcVar15;
+                    *pcVar17 = cVar2;
                     if (cVar2 == '\0') {
                       return -1;
                     }
-                    cVar2 = pcVar14[1];
-                    pcVar14 = pcVar14 + 2;
-                    pcVar16[1] = cVar2;
-                    pcVar16 = pcVar16 + 2;
+                    cVar2 = pcVar15[1];
+                    pcVar15 = pcVar15 + 2;
+                    pcVar17[1] = cVar2;
+                    pcVar17 = pcVar17 + 2;
                   } while (cVar2 != '\0');
                   return -1;
                 }
@@ -548,12 +547,12 @@ LAB_00545bc9:
               }
               else {
                 iVar5 = _strnicmp
-                                  (pcVar14,"allowHeroControls",0x11);
+                                  (pcVar15,"allowHeroControls",0x11);
                 if ((iVar5 == 0) &&
-                   ((g_CharacterClassificationTable[(byte)(pcVar14[0x11] + 1)] & 0xe0) == 0)) {
-                  local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 0x11);
-                  pcVar14 = core_script_cpp_parseConditionExpr_FUN_00543380(&local_34,local_338);
-                  if (pcVar14 != (char *)0x0) goto LAB_00545bc9;
+                   ((g_CharacterClassificationTable[(byte)(pcVar15[0x11] + 1)] & 0xe0) == 0)) {
+                  local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 0x11);
+                  pcVar15 = core_script_cpp_parseConditionExpr_FUN_00543380(&local_34,local_338);
+                  if (pcVar15 != (char *)0x0) goto LAB_00545bc9;
                   if (g_INT_01e810a8 == 0) {
                     iVar5 = core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
                                       (g_CEventListPtr,local_338);
@@ -563,12 +562,12 @@ LAB_00545bc9:
                 }
                 else {
                   iVar5 = _strnicmp
-                                    (pcVar14,"allowHeroDamage",0xf);
+                                    (pcVar15,"allowHeroDamage",0xf);
                   if ((iVar5 == 0) &&
-                     ((g_CharacterClassificationTable[(byte)(pcVar14[0xf] + 1)] & 0xe0) == 0)) {
-                    local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 0xf);
-                    pcVar14 = core_script_cpp_parseConditionExpr_FUN_00543380(&local_34,local_cfc);
-                    if (pcVar14 != (char *)0x0) goto LAB_00545bc9;
+                     ((g_CharacterClassificationTable[(byte)(pcVar15[0xf] + 1)] & 0xe0) == 0)) {
+                    local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 0xf);
+                    pcVar15 = core_script_cpp_parseConditionExpr_FUN_00543380(&local_34,local_cfc);
+                    if (pcVar15 != (char *)0x0) goto LAB_00545bc9;
                     if (g_INT_01e810a8 == 0) {
                       iVar5 = core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
                                         (g_CEventListPtr,local_cfc);
@@ -577,12 +576,13 @@ LAB_00545bc9:
                   }
                   else {
                     iVar5 = _strnicmp
-                                      (pcVar14,"attachActorToPlatform",0x15);
+                                      (pcVar15,"attachActorToPlatform",0x15);
                     if ((iVar5 == 0) &&
-                       ((g_CharacterClassificationTable[(byte)(pcVar14[0x15] + 1)] & 0xe0) == 0)) {
-                      local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 0x15);
+                       ((g_CharacterClassificationTable[(byte)(pcVar15[0x15] + 1)] & 0xe0) == 0)) {
+                      local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 0x15);
                       local_138 = -1;
-                      sscanf(local_34,"(%[^,], %[^)])%n");
+                      sscanf
+                                (local_34,"(%[^,], %[^)])%n",local_29e4,local_30ec,&local_138);
                       if (local_138 < 2) {
                         _sprintf(g_CHAR_ARRAY_01e810b0,"Error parsing attachActorToPlatform command parms");
                         return -1;
@@ -590,49 +590,49 @@ LAB_00545bc9:
                       local_34 = local_34 + local_138;
                       core_script_cpp_trimString_FUN_00543240(local_29e4);
                       core_script_cpp_trimString_FUN_00543240(local_30ec);
-                      pCVar6 = (CPlatform *)
+                      pCVar7 = (CPlatform *)
                                core_script_cpp_getActor_FUN_005433c0
                                          (local_30ec,g_CPlatformClassInfo.name_hash,
                                           &g_CPlatformClassInfo);
-                      if ((pCVar6 == (CPlatform *)0x0) ||
-                         (pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                      if ((pCVar7 == (CPlatform *)0x0) ||
+                         (pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                               (local_29e4,g_CDemonActorClassInfo.name_hash,
                                                &g_CDemonActorClassInfo),
-                         pCVar11 == (CDemonActor *)0x0)) goto joined_r0x00546052;
+                         pCVar12 == (CDemonActor *)0x0)) goto joined_r0x00546052;
                       if (g_INT_01e810a8 == 0) {
-                        core_platfrm_cpp_CPlatform_attachActor_FUN_0053adb0(pCVar6,pCVar11);
+                        core_platfrm_cpp_CPlatform_attachActor_FUN_0053adb0(pCVar7,pCVar12);
                       }
                     }
                     else {
                       iVar5 = _strnicmp
-                                        (pcVar14,"beginFadeIn",0xb);
+                                        (pcVar15,"beginFadeIn",0xb);
                       if ((iVar5 == 0) &&
-                         ((g_CharacterClassificationTable[(byte)(pcVar14[0xb] + 1)] & 0xe0) == 0)) {
-                        local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 0xb);
+                         ((g_CharacterClassificationTable[(byte)(pcVar15[0xb] + 1)] & 0xe0) == 0)) {
+                        local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 0xb);
                         if (g_INT_01e810a8 == 0) {
                           core_game_cpp_CGame_beginFadeIn_FUN_004d6030(g_CGamePtr);
                         }
                       }
                       else {
                         iVar5 = _strnicmp
-                                          (pcVar14,"beginFadeOut",0xc);
+                                          (pcVar15,"beginFadeOut",0xc);
                         if ((iVar5 == 0) &&
-                           ((g_CharacterClassificationTable[(byte)(pcVar14[0xc] + 1)] & 0xe0) == 0))
+                           ((g_CharacterClassificationTable[(byte)(pcVar15[0xc] + 1)] & 0xe0) == 0))
                         {
-                          local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 0xc);
+                          local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 0xc);
                           if (g_INT_01e810a8 == 0) {
                             core_game_cpp_CGame_beginFadeOut_FUN_004d6070(g_CGamePtr);
                           }
                         }
                         else {
                           iVar5 = _strnicmp
-                                            (pcVar14,"breakPoint",10);
+                                            (pcVar15,"breakPoint",10);
                           if ((iVar5 == 0) &&
-                             ((g_CharacterClassificationTable[(byte)(pcVar14[10] + 1)] & 0xe0) == 0)
+                             ((g_CharacterClassificationTable[(byte)(pcVar15[10] + 1)] & 0xe0) == 0)
                              ) {
-                            local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 10);
+                            local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 10);
                             if (g_INT_01e810a8 == 0) {
-                              _sprintf(local_720,"Script breakpoint reached at line %d");
+                              _sprintf(local_720,"Script breakpoint reached at line %d",local_168);
                               core_game_cpp_CGame_displayMessage_FUN_004cc190
                                         (g_CGamePtr,local_720,5.0);
                               this_ptr->script_state = 2;
@@ -640,11 +640,11 @@ LAB_00545bc9:
                           }
                           else {
                             iVar5 = _strnicmp
-                                              (pcVar14,"cancelCameraHold",0x10);
+                                              (pcVar15,"cancelCameraHold",0x10);
                             if ((iVar5 == 0) &&
-                               ((g_CharacterClassificationTable[(byte)(pcVar14[0x10] + 1)] & 0xe0)
+                               ((g_CharacterClassificationTable[(byte)(pcVar15[0x10] + 1)] & 0xe0)
                                 == 0)) {
-                              local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar14 + 0x10)
+                              local_34 = core_script_cpp_skipWhitespace_FUN_005432b0(pcVar15 + 0x10)
                               ;
                               if (g_INT_01e810a8 == 0) {
                                 core_setdir_cpp_CDemonSet_clearCameraSwitchCooldown_FUN_0055b200
@@ -653,26 +653,26 @@ LAB_00545bc9:
                             }
                             else {
                               iVar5 = _strnicmp
-                                                (pcVar14,"cancelWalkTo",0xc);
+                                                (pcVar15,"cancelWalkTo",0xc);
                               if ((iVar5 == 0) &&
-                                 ((g_CharacterClassificationTable[(byte)(pcVar14[0xc] + 1)] & 0xe0)
+                                 ((g_CharacterClassificationTable[(byte)(pcVar15[0xc] + 1)] & 0xe0)
                                   == 0)) {
                                 local_34 = core_script_cpp_skipWhitespace_FUN_005432b0
-                                                     (pcVar14 + 0xc);
-                                pcVar14 = core_script_cpp_parseArgument_FUN_005432d0
+                                                     (pcVar15 + 0xc);
+                                pcVar15 = core_script_cpp_parseArgument_FUN_005432d0
                                                     (&local_34,local_101c,200);
-                                if (pcVar14 != (char *)0x0) {
-                                  pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                if (pcVar15 != (char *)0x0) {
+                                  pcVar17 = g_CHAR_ARRAY_01e810b0;
                                   do {
-                                    cVar2 = *pcVar14;
-                                    *pcVar16 = cVar2;
+                                    cVar2 = *pcVar15;
+                                    *pcVar17 = cVar2;
                                     if (cVar2 == '\0') {
                                       return -1;
                                     }
-                                    cVar2 = pcVar14[1];
-                                    pcVar14 = pcVar14 + 2;
-                                    pcVar16[1] = cVar2;
-                                    pcVar16 = pcVar16 + 2;
+                                    cVar2 = pcVar15[1];
+                                    pcVar15 = pcVar15 + 2;
+                                    pcVar17[1] = cVar2;
+                                    pcVar17 = pcVar17 + 2;
                                   } while (cVar2 != '\0');
                                   return -1;
                                 }
@@ -681,56 +681,56 @@ LAB_00545bc9:
                                 if (iVar5 == 0) {
                                   if (g_INT_01e810a8 == 0) {
                                     iVar5 = 0;
-                                    for (iVar9 = 0; iVar9 < g_CDemonSetPtr->actor_count;
-                                        iVar9 = iVar9 + 1) {
-                                      pCVar10 = (CCharacter *)
+                                    for (iVar10 = 0; iVar10 < g_CDemonSetPtr->actor_count;
+                                        iVar10 = iVar10 + 1) {
+                                      pCVar11 = (CCharacter *)
                                                 core_actor_cpp_castToClassHash_FUN_0040c600
                                                           (*(CDemonActor **)
                                                             ((int)g_CDemonSetPtr->actors + iVar5),
                                                            g_CCharacterClassInfo.name_hash);
-                                      if (pCVar10 != (CCharacter *)0x0) {
-                                        (*(((pCVar10->base).vtable._uc)->_uc).setWalkTarget)
-                                                  (pCVar10,(CDemonActor *)0x0,0.0,0.0);
+                                      if (pCVar11 != (CCharacter *)0x0) {
+                                        (*(((pCVar11->base).vtable._uc)->_uc).setWalkTarget)
+                                                  (pCVar11,(CDemonActor *)0x0,0.0,0.0);
                                       }
                                       iVar5 = iVar5 + 4;
                                     }
                                   }
                                 }
                                 else {
-                                  pCVar10 = (CCharacter *)
+                                  pCVar11 = (CCharacter *)
                                             core_script_cpp_getActor_FUN_005433c0
                                                       (local_101c,g_CCharacterClassInfo.name_hash,
                                                        &g_CCharacterClassInfo);
-                                  if (pCVar10 == (CCharacter *)0x0) goto joined_r0x00546052;
+                                  if (pCVar11 == (CCharacter *)0x0) goto joined_r0x00546052;
                                   if (g_INT_01e810a8 == 0) {
-                                    (*(((pCVar10->base).vtable._uc)->_uc).setWalkTarget)
-                                              (pCVar10,(CDemonActor *)0x0,0.0,0.0);
+                                    (*(((pCVar11->base).vtable._uc)->_uc).setWalkTarget)
+                                              (pCVar11,(CDemonActor *)0x0,0.0,0.0);
                                   }
                                 }
                               }
                               else {
                                 iVar5 = _strnicmp
-                                                  (pcVar14,"chainToMission",0xe);
+                                                  (pcVar15,"chainToMission",0xe);
                                 if ((iVar5 == 0) &&
-                                   ((g_CharacterClassificationTable[(byte)(pcVar14[0xe] + 1)] & 0xe0
+                                   ((g_CharacterClassificationTable[(byte)(pcVar15[0xe] + 1)] & 0xe0
                                     ) == 0)) {
                                   local_34 = core_script_cpp_skipWhitespace_FUN_005432b0
-                                                       (pcVar14 + 0xe);
-                                  pcVar14 = core_script_cpp_parseArgument_FUN_005432d0
+                                                       (pcVar15 + 0xe);
+                                  pcVar15 = core_script_cpp_parseArgument_FUN_005432d0
                                                       (&local_34,local_246c,200);
-                                  if (pcVar14 != (char *)0x0) {
+                                  if (pcVar15 != (char *)0x0) {
 LAB_0054630a:
-                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                     do {
-                                      cVar2 = *pcVar14;
-                                      *pcVar16 = cVar2;
+                                      cVar2 = *pcVar15;
+                                      *pcVar17 = cVar2;
                                       if (cVar2 == '\0') {
                                         return -1;
                                       }
-                                      cVar2 = pcVar14[1];
-                                      pcVar14 = pcVar14 + 2;
-                                      pcVar16[1] = cVar2;
-                                      pcVar16 = pcVar16 + 2;
+                                      cVar2 = pcVar15[1];
+                                      pcVar15 = pcVar15 + 2;
+                                      pcVar17[1] = cVar2;
+                                      pcVar17 = pcVar17 + 2;
                                     } while (cVar2 != '\0');
                                     return -1;
                                   }
@@ -745,14 +745,16 @@ LAB_0054630a:
                                 }
                                 else {
                                   iVar5 = _strnicmp
-                                                    (pcVar14,"changeSetFilename",0x11);
+                                                    (pcVar15,"changeSetFilename",0x11);
                                   if ((iVar5 == 0) &&
-                                     ((g_CharacterClassificationTable[(byte)(pcVar14[0x11] + 1)] &
+                                     ((g_CharacterClassificationTable[(byte)(pcVar15[0x11] + 1)] &
                                       0xe0) == 0)) {
                                     local_34 = core_script_cpp_skipWhitespace_FUN_005432b0
-                                                         (pcVar14 + 0x11);
+                                                         (pcVar15 + 0x11);
                                     local_f4 = -1;
-                                    sscanf(local_34,"(%d , %[^)])%n");
+                                    sscanf
+                                              (local_34,"(%d , %[^)])%n",&local_160,local_3bac,
+                                               &local_f4);
                                     if (local_f4 < 2) {
                                       _sprintf(g_CHAR_ARRAY_01e810b0,
                                                  "Error parsing changeSetFilename command parms");
@@ -770,32 +772,33 @@ LAB_0054630a:
                                               (local_3bac,(char *)0x0,(char *)0x0,(char *)0x0,
                                                local_3cac);
                                     if (local_3cac[0] == '\0') {
-                                      pcVar16 = g_CHAR_ARRAY_005ee9c0;
+                                      pcVar17 = g_CHAR_ARRAY_005ee9c0;
                                       iVar5 = -1;
-                                      pcVar14 = local_3bac;
+                                      pcVar15 = local_3bac;
                                       do {
-                                        pcVar15 = pcVar14;
+                                        pcVar16 = pcVar15;
                                         if (iVar5 == 0) break;
                                         iVar5 = iVar5 + -1;
-                                        pcVar15 = pcVar14 + (uint)bVar17 * -2 + 1;
-                                        cVar2 = *pcVar14;
-                                        pcVar14 = pcVar15;
+                                        pcVar16 = pcVar15 + (uint)bVar19 * -2 + 1;
+                                        cVar2 = *pcVar15;
+                                        pcVar15 = pcVar16;
                                       } while (cVar2 != '\0');
-                                      pcVar15 = pcVar15 + -1;
+                                      pcVar16 = pcVar16 + -1;
                                       do {
-                                        cVar2 = *pcVar16;
-                                        *pcVar15 = cVar2;
+                                        cVar2 = *pcVar17;
+                                        *pcVar16 = cVar2;
                                         if (cVar2 == '\0') break;
-                                        cVar2 = pcVar16[1];
+                                        cVar2 = pcVar17[1];
+                                        pcVar17 = pcVar17 + 2;
+                                        pcVar16[1] = cVar2;
                                         pcVar16 = pcVar16 + 2;
-                                        pcVar15[1] = cVar2;
-                                        pcVar15 = pcVar15 + 2;
                                       } while (cVar2 != '\0');
                                     }
                                     iVar5 = engine_dosio_cpp_getFileSize_FUN_00478fb0
                                                       (g_CHAR_ARRAY_005ee9c0 + 5,local_3bac);
                                     if (iVar5 < 1) {
-                                      _sprintf(g_CHAR_ARRAY_01e810b0,g_CHAR_ARRAY_005ee9c0 + 0xc);
+                                      _sprintf(g_CHAR_ARRAY_01e810b0,g_CHAR_ARRAY_005ee9c0 + 0xc,
+                                                 local_3bac);
                                       return -1;
                                     }
                                     if (g_INT_01e810a8 == 0) {
@@ -805,15 +808,16 @@ LAB_0054630a:
                                   }
                                   else {
                                     iVar5 = _strnicmp
-                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0 + 0x29,5);
+                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0 + 0x29,5);
                                     if ((iVar5 == 0) &&
-                                       ((g_CharacterClassificationTable[(byte)(pcVar14[5] + 1)] &
+                                       ((g_CharacterClassificationTable[(byte)(pcVar15[5] + 1)] &
                                         0xe0) == 0)) {
                                       local_34 = core_script_cpp_skipWhitespace_FUN_005432b0
-                                                           (pcVar14 + 5);
+                                                           (pcVar15 + 5);
                                       local_15c = -1;
                                       sscanf
-                                                (local_34,g_CHAR_ARRAY_005ee9c0 + 0x2f);
+                                                (local_34,g_CHAR_ARRAY_005ee9c0 + 0x2f,local_39c,
+                                                 &local_15c);
                                       if (local_15c < 3) {
                                         _sprintf(g_CHAR_ARRAY_01e810b0,
                                                    g_CHAR_ARRAY_005ee9c0 + 0x39);
@@ -826,7 +830,8 @@ LAB_0054630a:
                                       if (iVar5 < 0) {
                                         local_154 = local_38bc;
                                         local_158 = g_CHAR_ARRAY_005ee9c0 + 0x57;
-                                        _sprintf(local_38bc,g_CHAR_ARRAY_005ee9c0 + 0x59);
+                                        _sprintf(local_38bc,g_CHAR_ARRAY_005ee9c0 + 0x59,local_39c
+                                                  );
                                         shape_edittool_cpp_CStrList_add_FUN_004994d0
                                                   (&g_ScriptPickList.base,local_38bc);
                                       }
@@ -834,16 +839,16 @@ LAB_0054630a:
                                         pSVar3 = this_ptr->dialog_entries;
                                         local_158 = pSVar3[iVar5].speaker;
                                         local_154 = pSVar3[iVar5].text;
-                                        pcVar16 = local_39c;
-                                        pcVar14 = pSVar3[iVar5].sound_filename;
+                                        pcVar17 = local_39c;
+                                        pcVar15 = pSVar3[iVar5].sound_filename;
                                         do {
-                                          cVar2 = *pcVar14;
-                                          *pcVar16 = cVar2;
+                                          cVar2 = *pcVar15;
+                                          *pcVar17 = cVar2;
                                           if (cVar2 == '\0') break;
-                                          cVar2 = pcVar14[1];
-                                          pcVar14 = pcVar14 + 2;
-                                          pcVar16[1] = cVar2;
-                                          pcVar16 = pcVar16 + 2;
+                                          cVar2 = pcVar15[1];
+                                          pcVar15 = pcVar15 + 2;
+                                          pcVar17[1] = cVar2;
+                                          pcVar17 = pcVar17 + 2;
                                         } while (cVar2 != '\0');
                                       }
                                       if (this_ptr->dialog_wav_time < 0.0) {
@@ -867,15 +872,16 @@ LAB_0054630a:
                                     }
                                     else {
                                       iVar5 = _strnicmp
-                                                        (pcVar14,g_CHAR_ARRAY_005ee9c0 + 0x75,10);
+                                                        (pcVar15,g_CHAR_ARRAY_005ee9c0 + 0x75,10);
                                       if ((iVar5 == 0) &&
-                                         ((g_CharacterClassificationTable[(byte)(pcVar14[10] + 1)] &
+                                         ((g_CharacterClassificationTable[(byte)(pcVar15[10] + 1)] &
                                           0xe0) == 0)) {
                                         local_34 = core_script_cpp_skipWhitespace_FUN_005432b0
-                                                             (pcVar14 + 10);
+                                                             (pcVar15 + 10);
                                         local_150 = -1;
                                         sscanf
-                                                  (local_34,g_CHAR_ARRAY_005ee9c0 + 0x80);
+                                                  (local_34,g_CHAR_ARRAY_005ee9c0 + 0x80,local_b08,
+                                                   &local_150);
                                         if (local_150 < 3) {
                                           _sprintf(g_CHAR_ARRAY_01e810b0,
                                                      g_CHAR_ARRAY_005ee9c0 + 0x8a);
@@ -888,7 +894,8 @@ LAB_0054630a:
                                         if (iVar5 < 0) {
                                           local_144 = local_3024;
                                           local_148 = g_CHAR_ARRAY_005ee9c0 + 0xa8;
-                                          _sprintf(local_3024,g_CHAR_ARRAY_005ee9c0 + 0xaa);
+                                          _sprintf(local_3024,g_CHAR_ARRAY_005ee9c0 + 0xaa,
+                                                     local_b08);
                                           shape_edittool_cpp_CStrList_add_FUN_004994d0
                                                     (&g_ScriptPickList.base,local_3024);
                                         }
@@ -896,16 +903,16 @@ LAB_0054630a:
                                           pSVar3 = this_ptr->dialog_entries;
                                           local_148 = pSVar3[iVar5].speaker;
                                           local_144 = pSVar3[iVar5].text;
-                                          pcVar16 = local_b08;
-                                          pcVar14 = pSVar3[iVar5].sound_filename;
+                                          pcVar17 = local_b08;
+                                          pcVar15 = pSVar3[iVar5].sound_filename;
                                           do {
-                                            cVar2 = *pcVar14;
-                                            *pcVar16 = cVar2;
+                                            cVar2 = *pcVar15;
+                                            *pcVar17 = cVar2;
                                             if (cVar2 == '\0') break;
-                                            cVar2 = pcVar14[1];
-                                            pcVar14 = pcVar14 + 2;
-                                            pcVar16[1] = cVar2;
-                                            pcVar16 = pcVar16 + 2;
+                                            cVar2 = pcVar15[1];
+                                            pcVar15 = pcVar15 + 2;
+                                            pcVar17[1] = cVar2;
+                                            pcVar17 = pcVar17 + 2;
                                           } while (cVar2 != '\0');
                                         }
                                         local_14 = 
@@ -913,24 +920,25 @@ LAB_0054630a:
                                                             (this_ptr,local_148,local_b08,local_144)
                                         ;
                                         this_ptr->dialog_wav_time = local_14;
-                                        fVar1 = this_ptr->dialog_wav_time;
+                                        fVar6 = this_ptr->dialog_wav_time;
 joined_r0x0054a269:
-                                        if (fVar1 < 0.0) {
+                                        if (fVar6 < 0.0) {
                                           return -1;
                                         }
                                       }
                                       else {
                                         iVar5 = _strnicmp
-                                                          (pcVar14,g_CHAR_ARRAY_005ee9c0 + 0xc6,0xe)
+                                                          (pcVar15,g_CHAR_ARRAY_005ee9c0 + 0xc6,0xe)
                                         ;
                                         if ((iVar5 == 0) &&
                                            ((g_CharacterClassificationTable
-                                             [(byte)(pcVar14[0xe] + 1)] & 0xe0) == 0)) {
+                                             [(byte)(pcVar15[0xe] + 1)] & 0xe0) == 0)) {
                                           local_34 = core_script_cpp_skipWhitespace_FUN_005432b0
-                                                               (pcVar14 + 0xe);
+                                                               (pcVar15 + 0xe);
                                           local_140 = -1;
                                           sscanf
-                                                    (local_34,g_CHAR_ARRAY_005ee9c0 + 0xd5);
+                                                    (local_34,g_CHAR_ARRAY_005ee9c0 + 0xd5,local_52c
+                                                     ,&local_13c,&local_140);
                                           if (local_140 < 3) {
                                             _sprintf(g_CHAR_ARRAY_01e810b0,
                                                        g_CHAR_ARRAY_005ee9c0 + 0xe3);
@@ -942,34 +950,35 @@ joined_r0x0054a269:
                                                             (this_ptr,local_52c);
                                           if (iVar5 < 0) {
                                             local_118 = local_10e4;
-                                            _sprintf(local_10e4,g_CHAR_ARRAY_005ee9c0 + 0x10a);
+                                            _sprintf(local_10e4,g_CHAR_ARRAY_005ee9c0 + 0x10a,
+                                                       local_52c);
                                           }
                                           else {
                                             local_118 = this_ptr->dialog_entries[iVar5].text;
-                                            pcVar16 = local_52c;
-                                            pcVar14 = this_ptr->dialog_entries[iVar5].sound_filename
+                                            pcVar17 = local_52c;
+                                            pcVar15 = this_ptr->dialog_entries[iVar5].sound_filename
                                             ;
                                             do {
-                                              cVar2 = *pcVar14;
-                                              *pcVar16 = cVar2;
+                                              cVar2 = *pcVar15;
+                                              *pcVar17 = cVar2;
                                               if (cVar2 == '\0') break;
-                                              cVar2 = pcVar14[1];
-                                              pcVar14 = pcVar14 + 2;
-                                              pcVar16[1] = cVar2;
-                                              pcVar16 = pcVar16 + 2;
+                                              cVar2 = pcVar15[1];
+                                              pcVar15 = pcVar15 + 2;
+                                              pcVar17[1] = cVar2;
+                                              pcVar17 = pcVar17 + 2;
                                             } while (cVar2 != '\0');
                                           }
                                           if (g_INT_01e810a8 == 0) {
-                                            pcVar14 = this_ptr->current_message;
-                                            pcVar16 = local_118;
+                                            pcVar15 = this_ptr->current_message;
+                                            pcVar17 = local_118;
                                             do {
-                                              cVar2 = *pcVar16;
-                                              *pcVar14 = cVar2;
+                                              cVar2 = *pcVar17;
+                                              *pcVar15 = cVar2;
                                               if (cVar2 == '\0') break;
-                                              cVar2 = pcVar16[1];
-                                              pcVar16 = pcVar16 + 2;
-                                              pcVar14[1] = cVar2;
-                                              pcVar14 = pcVar14 + 2;
+                                              cVar2 = pcVar17[1];
+                                              pcVar17 = pcVar17 + 2;
+                                              pcVar15[1] = cVar2;
+                                              pcVar15 = pcVar15 + 2;
                                             } while (cVar2 != '\0');
                                             local_164 = 
                                                   core_script_cpp_CScript_processTimer_FUN_0054ac20
@@ -981,34 +990,36 @@ joined_r0x0054a269:
                                         }
                                         else {
                                           iVar5 = _strnicmp
-                                                            (pcVar14,g_CHAR_ARRAY_005ee9c0 + 0x126,5
+                                                            (pcVar15,g_CHAR_ARRAY_005ee9c0 + 0x126,5
                                                             );
                                           if ((iVar5 == 0) &&
                                              ((g_CharacterClassificationTable
-                                               [(byte)(pcVar14[5] + 1)] & 0xe0) == 0)) {
+                                               [(byte)(pcVar15[5] + 1)] & 0xe0) == 0)) {
                                             local_34 = core_script_cpp_skipWhitespace_FUN_005432b0
-                                                                 (pcVar14 + 5);
-                                            pcVar14 = core_script_cpp_parseArgument_FUN_005432d0
+                                                                 (pcVar15 + 5);
+                                            pcVar15 = core_script_cpp_parseArgument_FUN_005432d0
                                                                 (&local_34,local_3edc,300);
-                                            if (pcVar14 != (char *)0x0) goto LAB_0054630a;
+                                            if (pcVar15 != (char *)0x0) goto LAB_0054630a;
                                             if (g_INT_01e810a8 == 0) {
                                               shape_edittool_cpp_CEditorTools_showMessage_FUN_004942e0
                                                         (g_CEditorToolsPtr,
-                                                         g_CHAR_ARRAY_005ee9c0 + 300);
+                                                         g_CHAR_ARRAY_005ee9c0 + 300,local_168,
+                                                         local_3edc);
                                             }
                                           }
                                           else {
                                             iVar5 = _strnicmp
-                                                              (pcVar14,g_CHAR_ARRAY_005ee9c0 + 0x150
+                                                              (pcVar15,g_CHAR_ARRAY_005ee9c0 + 0x150
                                                                ,9);
                                             if ((iVar5 == 0) &&
                                                ((g_CharacterClassificationTable
-                                                 [(byte)(pcVar14[9] + 1)] & 0xe0) == 0)) {
+                                                 [(byte)(pcVar15[9] + 1)] & 0xe0) == 0)) {
                                               local_34 = core_script_cpp_skipWhitespace_FUN_005432b0
-                                                                   (pcVar14 + 9);
+                                                                   (pcVar15 + 9);
                                               local_134 = -1;
                                               sscanf
-                                                        (local_34,g_CHAR_ARRAY_005ee9c0 + 0x15a);
+                                                        (local_34,g_CHAR_ARRAY_005ee9c0 + 0x15a,
+                                                         local_1b0c,local_1bd4,&local_134);
                                               if (local_134 < 5) {
                                                 _sprintf(g_CHAR_ARRAY_01e810b0,
                                                            g_CHAR_ARRAY_005ee9c0 + 0x16b);
@@ -1035,7 +1046,9 @@ joined_r0x0054a269:
                                               if (*local_34 == ',') {
                                                 local_134 = -1;
                                                 sscanf
-                                                          (local_34,g_CHAR_ARRAY_005ee9c0 + 0x191);
+                                                          (local_34,g_CHAR_ARRAY_005ee9c0 + 0x191,
+                                                           &local_19c,&local_19c.y,&local_19c.z,
+                                                           &local_492c,&local_134);
                                                 if (local_134 < 5) {
                                                   _sprintf(g_CHAR_ARRAY_01e810b0,
                                                              g_CHAR_ARRAY_005ee9c0 + 0x1a4);
@@ -1043,44 +1056,44 @@ joined_r0x0054a269:
                                                 }
                                                 local_34 = local_34 + local_134;
                                                 if (0.0 < local_492c) {
-                                                  fVar1 = local_492c * 3.141593f *
-                                                          0.005555556f;
-                                                  z = 
+                                                  local_492c = local_492c * 3.141593f *
+                                                               0.005555556f;
+                                                  fVar6 = 
                                                   core_actor_cpp_getRandomFloatFromRange_FUN_0040cc00
-                                                            (-fVar1,fVar1);
+                                                            (-local_492c,local_492c);
                                                   y = 0.0;
-                                                  local_14 = z;
+                                                  local_14 = fVar6;
                                                   local_14 = 
                                                   core_actor_cpp_getRandomFloatFromRange_FUN_0040cc00
-                                                            (-fVar1,fVar1);
+                                                            (-local_492c,local_492c);
                                                   core_doc_cpp_makeVector_FUN_00476620
-                                                            (local_14,y,z,&local_1c0);
+                                                            (local_14,y,fVar6,&local_1c0);
                                                   local_1a8.x = local_1c0.x;
                                                   *(uint *)
-                                                   ((int)&local_1a8 + (uint)bVar17 * -8 + 4) =
+                                                   ((int)&local_1a8 + (uint)bVar19 * -8 + 4) =
                                                        *(uint *)
-                                                        ((int)&local_1c0 + (uint)bVar17 * -8 + 4);
+                                                        ((int)&local_1c0 + (uint)bVar19 * -8 + 4);
                                                   *(uint *)
                                                    ((int)&local_1a8 +
-                                                   (uint)bVar17 * -8 + (uint)bVar17 * -8 + 8) =
+                                                   (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =
                                                        *(uint *)
                                                         ((int)&local_1c0 +
-                                                        (uint)bVar17 * -8 + (uint)bVar17 * -8 + 8);
+                                                        (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);
                                                   core_dirmat_cpp_CMatrix3x3f_buildRotationMatrix_FUN_0045f3e0
                                                             (&local_20c,&local_1a8);
                                                   core_dirmat_cpp_CMatrix3x3f_transformVector_FUN_0045f690
                                                             (&local_20c,&local_19c,&local_1d8);
                                                   local_1b4.x = local_1d8.x;
                                                   *(uint *)
-                                                   ((int)&local_1b4 + (uint)bVar17 * -8 + 4) =
+                                                   ((int)&local_1b4 + (uint)bVar19 * -8 + 4) =
                                                        *(uint *)
-                                                        ((int)&local_1d8 + (uint)bVar17 * -8 + 4);
+                                                        ((int)&local_1d8 + (uint)bVar19 * -8 + 4);
                                                   *(uint *)
                                                    ((int)&local_1b4 +
-                                                   (uint)bVar17 * -8 + (uint)bVar17 * -8 + 8) =
+                                                   (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =
                                                        *(uint *)
                                                         ((int)&local_1d8 +
-                                                        (uint)bVar17 * -8 + (uint)bVar17 * -8 + 8);
+                                                        (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);
                                                   core_actor_cpp_copyVector_FUN_0040cff0
                                                             (&local_19c,&local_1b4);
                                                 }
@@ -1088,7 +1101,7 @@ joined_r0x0054a269:
                                               }
                                               if (*local_34 != ')') {
                                                 _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                           g_CHAR_ARRAY_005ee9c0 + 0x1ca);
+                                                           g_CHAR_ARRAY_005ee9c0 + 0x1ca,local_34);
                                                 return -1;
                                               }
                                               local_34 = local_34 + 1;
@@ -1100,15 +1113,15 @@ joined_r0x0054a269:
                                                              &(local_130->base).orient,
                                                              initial_velocity,&local_130->base,0,0,
                                                              local_130->blood_type);
-                                                iVar9 = 0;
+                                                iVar10 = 0;
                                                 do {
-                                                  if (*(int *)((int)local_39ac + iVar9) != 0) {
+                                                  if (*(int *)((int)local_39ac + iVar10) != 0) {
                                                                                                         
                                                   core_charactr_cpp_CCharacter_dismemberPartInternal_FUN_00431210
                                                             (local_130,local_12c,iVar5,0);
                                                   }
                                                   iVar5 = iVar5 + 1;
-                                                  iVar9 = iVar9 + 4;
+                                                  iVar10 = iVar10 + 4;
                                                 } while (iVar5 < 0x3c);
                                                 core_bodypart_cpp_CBodyPart_finalizeGeometry_FUN_00419b90
                                                           (local_12c);
@@ -1116,58 +1129,59 @@ joined_r0x0054a269:
                                             }
                                             else {
                                               iVar5 = _strnicmp
-                                                                (pcVar14,g_CHAR_ARRAY_005ee9c0 +
+                                                                (pcVar15,g_CHAR_ARRAY_005ee9c0 +
                                                                          0x1fa,7);
                                               if ((iVar5 == 0) &&
                                                  ((g_CharacterClassificationTable
-                                                   [(byte)(pcVar14[7] + 1)] & 0xe0) == 0)) {
+                                                   [(byte)(pcVar15[7] + 1)] & 0xe0) == 0)) {
                                                 local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 7);
-                                                pcVar14 = core_script_cpp_parseArgument_FUN_005432d0
+                                                            (pcVar15 + 7);
+                                                pcVar15 = core_script_cpp_parseArgument_FUN_005432d0
                                                                     (&local_34,
                                                                      this_ptr->current_message,0x400
                                                                     );
-                                                if (pcVar14 != (char *)0x0) {
+                                                if (pcVar15 != (char *)0x0) {
                                                   _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                             g_CHAR_ARRAY_005ee9c0 + 0x202);
+                                                             g_CHAR_ARRAY_005ee9c0 + 0x202,pcVar15);
                                                   return -1;
                                                 }
                                               }
                                               else {
                                                 iVar5 = _strnicmp
-                                                                  (pcVar14,g_CHAR_ARRAY_005ee9c0 +
+                                                                  (pcVar15,g_CHAR_ARRAY_005ee9c0 +
                                                                            0x236,4);
                                                 if ((iVar5 == 0) &&
                                                    ((g_CharacterClassificationTable
-                                                     [(byte)(pcVar14[4] + 1)] & 0xe0) == 0)) {
+                                                     [(byte)(pcVar15[4] + 1)] & 0xe0) == 0)) {
                                                   local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 4);
+                                                            (pcVar15 + 4);
                                                   iVar5 = 
                                                   core_script_cpp_CScript_skipCommands_FUN_0054ad20
                                                             (this_ptr,this_ptr->next_cmd,1);
                                                   if (iVar5 < 0) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               g_CHAR_ARRAY_005ee9c0 + 0x23b);
+                                                               g_CHAR_ARRAY_005ee9c0 + 0x23b,
+                                                               local_168);
                                                     return -1;
                                                   }
                                                   this_ptr->next_cmd = iVar5;
                                                 }
                                                 else {
                                                   iVar5 = _strnicmp
-                                                                    (pcVar14,g_CHAR_ARRAY_005ee9c0 +
+                                                                    (pcVar15,g_CHAR_ARRAY_005ee9c0 +
                                                                              0x273,0xc);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xc] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xc] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xc);
+                                                            (pcVar15 + 0xc);
                                                   local_128 = -1;
                                                   sscanf
-                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x280)
-                                                  ;
+                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x280,
+                                                             local_25fc,local_2534,&local_128);
                                                   if (local_128 < 3) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                g_CHAR_ARRAY_005ee9c0 + 0x291);
@@ -1183,32 +1197,33 @@ joined_r0x0054a269:
                                                             (g_CDemonSetPtr,local_25fc);
                                                   if (iVar5 < 0) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               g_CHAR_ARRAY_005ee9c0 + 0x2b2);
+                                                               g_CHAR_ARRAY_005ee9c0 + 0x2b2,
+                                                               local_25fc);
                                                     return -1;
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
-                                                    iVar9 = 
+                                                    iVar10 = 
                                                   core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
                                                             (g_CEventListPtr,local_2534);
                                                   core_set_cpp_CDemonSet_setCameraEnabled_FUN_005559b0
-                                                            (g_CDemonSetPtr,iVar5,iVar9);
+                                                            (g_CDemonSetPtr,iVar5,iVar10);
                                                   }
                                                   else {
-                                                    pcVar14 = 
+                                                    pcVar15 = 
                                                   core_event_cpp_CEventList_validateCondition_FUN_004a6c90
                                                             (g_CEventListPtr,local_2534);
-                                                  if (pcVar14 != (char *)0x0) {
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                  if (pcVar15 != (char *)0x0) {
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
@@ -1216,19 +1231,19 @@ joined_r0x0054a269:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x2ce,0x11);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[0x11] + 1)] & 0xe0) == 0))
+                                                         [(byte)(pcVar15[0x11] + 1)] & 0xe0) == 0))
                                                     {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0x11);
+                                                            (pcVar15 + 0x11);
                                                   local_124 = -1;
                                                   sscanf
-                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x2e0)
-                                                  ;
+                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x2e0,
+                                                             &local_60,local_3344,&local_124);
                                                   if (local_124 < 3) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                g_CHAR_ARRAY_005ee9c0 + 0x2ef);
@@ -1245,22 +1260,22 @@ joined_r0x0054a269:
                                                             (g_CDemonSetPtr,local_60,iVar5);
                                                   }
                                                   else {
-                                                    pcVar14 = 
+                                                    pcVar15 = 
                                                   core_event_cpp_CEventList_validateCondition_FUN_004a6c90
                                                             (g_CEventListPtr,local_3344);
-                                                  if (pcVar14 != (char *)0x0) {
+                                                  if (pcVar15 != (char *)0x0) {
 LAB_00546ffc:
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
@@ -1268,18 +1283,18 @@ LAB_00546ffc:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x315,0xf);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[0xf] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[0xf] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xf);
+                                                            (pcVar15 + 0xf);
                                                   local_120 = -1;
                                                   sscanf
-                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x325)
-                                                  ;
+                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x325,
+                                                             local_2dcc,local_372c,&local_120);
                                                   if (local_120 < 3) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                g_CHAR_ARRAY_005ee9c0 + 0x336);
@@ -1290,18 +1305,19 @@ LAB_00546ffc:
                                                             (local_2dcc);
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_372c);
-                                                  pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                  pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                       (local_2dcc,
                                                                        g_CCharacterClassInfo.
                                                                        name_hash,
                                                                        &g_CCharacterClassInfo);
-                                                  if (pCVar11 == (CDemonActor *)0x0)
+                                                  if (pCVar12 == (CDemonActor *)0x0)
                                                   goto joined_r0x00546052;
-                                                  iVar9 = _stricmp
-                                                                    (local_372c,
-                                                                     g_CHAR_ARRAY_005ee9c0 + 0x35a);
+                                                  iVar10 = _stricmp
+                                                                     (local_372c,
+                                                                      g_CHAR_ARRAY_005ee9c0 + 0x35a)
+                                                  ;
                                                   iVar5 = 0;
-                                                  if (iVar9 != 0) {
+                                                  if (iVar10 != 0) {
                                                     iVar5 = _stricmp
                                                                       (local_372c,
                                                                        g_CHAR_ARRAY_005ee9c0 + 0x360
@@ -1316,26 +1332,27 @@ LAB_00546ffc:
                                                                          0x365);
                                                       if (iVar5 != 0) {
                                                         _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                                   g_CHAR_ARRAY_005ee9c0 + 0x36c);
+                                                                   g_CHAR_ARRAY_005ee9c0 + 0x36c,
+                                                                   local_372c);
                                                         return -1;
                                                       }
                                                       iVar5 = 2;
                                                     }
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
-                                                    pCVar11[0x1b].is_renderable = iVar5;
+                                                    pCVar12[0x1b].is_renderable = iVar5;
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x389,3);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[3] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[3] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 3);
+                                                            (pcVar15 + 3);
                                                   if (g_INT_01e810a8 == 0) {
                                                     local_164 = g_INT_01e810a8;
                                                     this_ptr->mission_ended = 1;
@@ -1343,21 +1360,21 @@ LAB_00546ffc:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x38d,6);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[6] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[6] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 6);
+                                                            (pcVar15 + 6);
                                                   if (g_INT_01e810a8 == 0) {
                                                     local_164 = g_INT_01e810a8;
                                                     if (0.0 <= this_ptr->cmd_timer) {
-                                                      uVar12 = 
+                                                      uVar13 = 
                                                   core_game_cpp_CGame_fadeIn_FUN_004d62e0
                                                             (g_CGamePtr);
-                                                  if (uVar12 != 0) {
+                                                  if (uVar13 != 0) {
                                                     local_164 = 1;
                                                     g_CGamePtr->allow_damage_flag = 1;
                                                   }
@@ -1371,23 +1388,23 @@ LAB_00546ffc:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x394,7);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[7] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[7] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 7);
+                                                            (pcVar15 + 7);
                                                   iVar5 = g_INT_01e810a8;
                                                   pCVar4 = g_CGamePtr;
                                                   if (g_INT_01e810a8 == 0) {
                                                     g_CGamePtr->allow_damage_flag = 0;
                                                     local_164 = iVar5;
                                                     if (0.0 <= this_ptr->cmd_timer) {
-                                                      uVar12 = 
+                                                      uVar13 = 
                                                   core_game_cpp_CGame_fadeIn_FUN_004d62e0(pCVar4);
-                                                  if (uVar12 != 0) {
+                                                  if (uVar13 != 0) {
                                                     local_164 = 1;
                                                   }
                                                   }
@@ -1400,18 +1417,18 @@ LAB_00546ffc:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x39c,7);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[7] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[7] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 7);
+                                                            (pcVar15 + 7);
                                                   local_48 = -1;
                                                   sscanf
-                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x3a4)
-                                                  ;
+                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x3a4,
+                                                             local_17ec,local_dc4,&local_48);
                                                   if (local_48 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                g_CHAR_ARRAY_005ee9c0 + 0x3b5);
@@ -1427,7 +1444,7 @@ LAB_00546ffc:
                                                     local_48 = -1;
                                                     sscanf
                                                               (local_34,g_CHAR_ARRAY_005ee9c0 +
-                                                                        0x3d9);
+                                                                        0x3d9,&local_114,&local_48);
                                                     if (local_48 < 1) {
                                                       _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                  g_CHAR_ARRAY_005ee9c0 + 0x3e1);
@@ -1441,54 +1458,55 @@ LAB_00546ffc:
                                                     return -1;
                                                   }
                                                   local_34 = local_34 + 1;
-                                                  pCVar10 = (CCharacter *)
+                                                  pCVar11 = (CCharacter *)
                                                             core_script_cpp_getActor_FUN_005433c0
                                                                       (local_17ec,
                                                                        g_CCharacterClassInfo.
                                                                        name_hash,
                                                                        &g_CCharacterClassInfo);
-                                                  if (pCVar10 == (CCharacter *)0x0)
+                                                  if (pCVar11 == (CCharacter *)0x0)
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
-                                                    uVar12 = 
+                                                    uVar13 = 
                                                   core_charactr_cpp_CCharacter_initGesture_FUN_00432c70
-                                                            (pCVar10,local_dc4);
-                                                  pCVar10->gesture_looping = local_114;
+                                                            (pCVar11,local_dc4);
+                                                  pCVar11->gesture_looping = local_114;
                                                   }
                                                   else {
                                                     iVar5 = 0;
-                                                    pcVar14 = local_dc4;
+                                                    pcVar15 = local_dc4;
                                                     this_ptr_00 = 
                                                   core_motion_cpp_CMotionController_getMotionList_FUN_00524a00
-                                                            (&(pCVar10->model).base);
+                                                            (&(pCVar11->model).base);
                                                   iVar5 = 
                                                   core_motion_cpp_CMotionList_findMotionIndex_FUN_005240c0
-                                                            (this_ptr_00,pcVar14,iVar5);
-                                                  uVar12 = (uint)(-1 < iVar5);
+                                                            (this_ptr_00,pcVar15,iVar5);
+                                                  uVar13 = (uint)(-1 < iVar5);
                                                   }
-                                                  if (uVar12 == 0) {
-                                                                                                        
+                                                  if (uVar13 == 0) {
+                                                    pcVar15 = 
                                                   core_bugs_cpp_getDeformableModelName_FUN_00428120
-                                                            (&pCVar10->model);
+                                                            (&pCVar11->model);
                                                   _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                             g_CHAR_ARRAY_005ee9c0 + 0x43a);
+                                                             g_CHAR_ARRAY_005ee9c0 + 0x43a,local_dc4
+                                                             ,local_17ec,pcVar15);
                                                   return -1;
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x46e,9);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[9] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[9] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 9);
+                                                            (pcVar15 + 9);
                                                   local_110 = -1;
                                                   sscanf
-                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x478)
-                                                  ;
+                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x478,
+                                                             local_327c,local_1d64,&local_110);
                                                   if (local_110 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                g_CHAR_ARRAY_005ee9c0 + 0x48b);
@@ -1517,18 +1535,18 @@ LAB_00546ffc:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x4ca,0xf);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[0xf] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[0xf] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xf);
+                                                            (pcVar15 + 0xf);
                                                   local_108 = -1;
                                                   sscanf
-                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x4da)
-                                                  ;
+                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x4da,
+                                                             local_1ef4,local_340c,&local_108);
                                                   if (local_108 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                g_CHAR_ARRAY_005ee9c0 + 0x4eb);
@@ -1545,37 +1563,40 @@ LAB_00546ffc:
                                                   if (iVar5 == 0) {
                                                     return -1;
                                                   }
-                                                  pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                  pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                       (local_340c,
                                                                        g_CTriggerClassInfo.name_hash
                                                                        ,&g_CTriggerClassInfo);
-                                                  if (pCVar11 == (CDemonActor *)0x0)
+                                                  if (pCVar12 == (CDemonActor *)0x0)
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   core_event_cpp_CEventList_setActorVariable_FUN_004a9ff0
                                                             (g_CEventListPtr,local_1ef4,
                                                              (CDemonActor *)
-                                                             pCVar11[2].orient_matrix.m[1].z);
+                                                             pCVar12[2].orient_matrix.m[1].z);
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x517,5);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[5] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[5] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 5);
+                                                            (pcVar15 + 5);
                                                   iVar5 = 
                                                   core_script_cpp_CScript_findLabelIndex_FUN_0054acc0
                                                             (this_ptr,local_34);
                                                   if (iVar5 < 0) {
-                                                    pcVar14 = g_CHAR_ARRAY_005ee9c0 + 0x51d;
+                                                    dVar1 = __BITCAST_DOUBLE(CONCAT44(local_168,local_34));
+                                                    pcVar15 = g_CHAR_ARRAY_005ee9c0 + 0x51d;
 LAB_005445cf:
-                                                    _sprintf(g_CHAR_ARRAY_01e810b0,pcVar14);
+                                                    _sprintf(g_CHAR_ARRAY_01e810b0,pcVar15,
+                                                               SUB84(__BITCAST_UINT64(dVar1),0),
+                                                               (int)((ulonglong)dVar1 >> 0x20));
                                                     return -1;
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
@@ -1584,15 +1605,28 @@ LAB_005445cf:
                                                                              0x556,
                                                   g_CHAR_ARRAY_005ee9c0 + 0x553);
                                                   _fprintf(local_104,g_CHAR_ARRAY_005ee9c0 + 0x560
-                                                            );
-                                                  iVar5 = this_ptr->call_stack_count;
-                                                  while (iVar5 = iVar5 + -1, -1 < iVar5) {
-                                                    _fprintf(local_104,
-                                                               g_CHAR_ARRAY_005ee9c0 + 0x56d);
+                                                             ,local_168,pcVar15);
+                                                  iVar5 = this_ptr->call_stack_count + -1;
+                                                  if (-1 < iVar5) {
+                                                    pfVar18 = (float *)(this_ptr->current_message +
+                                                                       this_ptr->call_stack_count *
+                                                                       4 + -0x54);
+                                                    do {
+                                                      piVar8 = (int *)(pfVar18 + 0x117);
+                                                      pfVar18 = pfVar18 + -1;
+                                                      iVar5 = iVar5 + -1;
+                                                      _fprintf(local_104,
+                                                                 g_CHAR_ARRAY_005ee9c0 + 0x56d,
+                                                                 this_ptr->parsed_lines[*piVar8].
+                                                                 line_number,
+                                                                 this_ptr->parsed_lines[*piVar8].
+                                                                 text);
+                                                    } while (-1 < iVar5);
                                                   }
                                                   _fclose(local_104);
                                                   _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                             g_CHAR_ARRAY_005ee9c0 + 0x57a);
+                                                             g_CHAR_ARRAY_005ee9c0 + 0x57a,local_168
+                                                            );
                                                   return -1;
                                                   }
                                                   this_ptr->call_stack[this_ptr->call_stack_count] =
@@ -1608,19 +1642,20 @@ LAB_005445cf:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x5c9,4);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[4] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[4] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 4);
+                                                            (pcVar15 + 4);
                                                   iVar5 = 
                                                   core_script_cpp_CScript_findLabelIndex_FUN_0054acc0
                                                             (this_ptr,local_34);
                                                   if (iVar5 < 0) {
-                                                    pcVar14 = g_CHAR_ARRAY_005ee9c0 + 0x5ce;
+                                                    dVar1 = __BITCAST_DOUBLE(CONCAT44(local_168,local_34));
+                                                    pcVar15 = g_CHAR_ARRAY_005ee9c0 + 0x5ce;
                                                     goto LAB_005445cf;
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
@@ -1633,41 +1668,42 @@ LAB_005445cf:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x604,4);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[4] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[4] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 4);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 4);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_4134,300);
-                                                  if (pcVar14 != (char *)0x0) goto LAB_00546ffc;
+                                                  if (pcVar15 != (char *)0x0) goto LAB_00546ffc;
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
                                                             (g_CEditorToolsPtr,
-                                                             g_CHAR_ARRAY_005ee9c0 + 0x609);
+                                                             g_CHAR_ARRAY_005ee9c0 + 0x609,local_168
+                                                             ,local_4134);
                                                   this_ptr->mission_ended = 1;
                                                   local_164 = 0;
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x639,0xd);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xd);
+                                                            (pcVar15 + 0xd);
                                                   local_100 = 0xffffffff;
                                                   sscanf
-                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x647)
-                                                  ;
+                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x647,
+                                                             local_197c,&local_100);
                                                   if ((int)local_100 < 2) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                g_CHAR_ARRAY_005ee9c0 + 0x651);
@@ -1686,47 +1722,47 @@ LAB_005445cf:
                                                   local_f8 = 1;
                                                   if (*local_34 == ',') {
                                                     local_34 = local_34 + 1;
-                                                    uVar12 = 0xffffffff;
-                                                    pcVar14 = local_34;
+                                                    uVar13 = 0xffffffff;
+                                                    pcVar15 = local_34;
                                                     do {
-                                                      if (uVar12 == 0) break;
-                                                      uVar12 = uVar12 - 1;
-                                                      cVar2 = *pcVar14;
-                                                      pcVar14 = pcVar14 + (uint)bVar17 * -2 + 1;
+                                                      if (uVar13 == 0) break;
+                                                      uVar13 = uVar13 - 1;
+                                                      cVar2 = *pcVar15;
+                                                      pcVar15 = pcVar15 + (uint)bVar19 * -2 + 1;
                                                     } while (cVar2 != '\0');
-                                                    local_100 = ~uVar12 - 2;
+                                                    local_100 = ~uVar13 - 2;
                                                     if ((int)local_100 < 1) {
                                                       _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                  g_CHAR_ARRAY_005ee9c0 + 0x67b);
                                                       return -1;
                                                     }
-                                                    pcVar14 = local_34;
-                                                    pcVar16 = acStack_23a6 + 2;
-                                                    for (uVar13 = local_100 >> 2; uVar13 != 0;
-                                                        uVar13 = uVar13 - 1) {
-                                                      *(uint *)pcVar16 =
-                                                           *(uint *)pcVar14;
-                                                      pcVar14 = pcVar14 + (uint)bVar17 * -8 + 4;
-                                                      pcVar16 = pcVar16 + (uint)bVar17 * -8 + 4;
+                                                    pcVar15 = local_34;
+                                                    pcVar17 = acStack_23a6 + 2;
+                                                    for (uVar14 = local_100 >> 2; uVar14 != 0;
+                                                        uVar14 = uVar14 - 1) {
+                                                      *(uint *)pcVar17 =
+                                                           *(uint *)pcVar15;
+                                                      pcVar15 = pcVar15 + (uint)bVar19 * -8 + 4;
+                                                      pcVar17 = pcVar17 + (uint)bVar19 * -8 + 4;
                                                     }
-                                                    for (uVar13 = local_100 & 3; uVar13 != 0;
-                                                        uVar13 = uVar13 - 1) {
-                                                      *pcVar16 = *pcVar14;
-                                                      pcVar14 = pcVar14 + (uint)bVar17 * -2 + 1;
-                                                      pcVar16 = pcVar16 + (uint)bVar17 * -2 + 1;
+                                                    for (uVar14 = local_100 & 3; uVar14 != 0;
+                                                        uVar14 = uVar14 - 1) {
+                                                      *pcVar17 = *pcVar15;
+                                                      pcVar15 = pcVar15 + (uint)bVar19 * -2 + 1;
+                                                      pcVar17 = pcVar17 + (uint)bVar19 * -2 + 1;
                                                     }
                                                     local_34 = local_34 + local_100;
-                                                    acStack_23a6[~uVar12] = '\0';
+                                                    acStack_23a6[~uVar13] = '\0';
                                                     if (g_INT_01e810a8 == 0) {
                                                       local_f8 = 
                                                   core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
                                                             (g_CEventListPtr,acStack_23a6 + 2);
                                                   }
                                                   else {
-                                                    pcVar14 = 
+                                                    pcVar15 = 
                                                   core_event_cpp_CEventList_validateCondition_FUN_004a6c90
                                                             (g_CEventListPtr,acStack_23a6 + 2);
-                                                  if (pcVar14 != (char *)0x0) goto LAB_00547aee;
+                                                  if (pcVar15 != (char *)0x0) goto LAB_00547aee;
                                                   }
                                                   }
                                                   if (*local_34 != ')') {
@@ -1743,31 +1779,31 @@ LAB_005445cf:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x6d2,4);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[4] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[4] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 4);
+                                                            (pcVar15 + 4);
                                                   local_30 = (char *)this_ptr->next_cmd;
                                                   local_164 = 0;
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x6d7,2);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[2] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[2] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 2);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 2);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseConditionExpr_FUN_00543380
                                                             (&local_34,local_590);
-                                                  if (pcVar14 != (char *)0x0) goto LAB_00547aee;
+                                                  if (pcVar15 != (char *)0x0) goto LAB_00547aee;
                                                   if ((g_INT_01e810a8 == 0) &&
                                                      (iVar5 = 
                                                   core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
@@ -1778,14 +1814,15 @@ LAB_005445cf:
                                                             (this_ptr,this_ptr->next_cmd,0);
                                                   if (iVar5 < 0) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               g_CHAR_ARRAY_005ee9c0 + 0x6da);
+                                                               g_CHAR_ARRAY_005ee9c0 + 0x6da,
+                                                               local_168);
                                                     return -1;
                                                   }
-                                                  iVar9 = _strnicmp
-                                                                    (this_ptr->parsed_lines[iVar5].
-                                                                     text,g_CHAR_ARRAY_005ee9c0 +
-                                                                          0x710,4);
-                                                  if (iVar9 == 0) {
+                                                  iVar10 = _strnicmp
+                                                                     (this_ptr->parsed_lines[iVar5].
+                                                                      text,g_CHAR_ARRAY_005ee9c0 +
+                                                                           0x710,4);
+                                                  if (iVar10 == 0) {
                                                     iVar5 = iVar5 + 1;
                                                   }
                                                   this_ptr->next_cmd = iVar5;
@@ -1793,18 +1830,18 @@ LAB_005445cf:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x715,0xb);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[0xb] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[0xb] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xb);
+                                                            (pcVar15 + 0xb);
                                                   local_f0 = -1;
                                                   sscanf
-                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x721)
-                                                  ;
+                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x721,
+                                                             &local_f0);
                                                   pCVar4 = g_CGamePtr;
                                                   if (local_f0 < 2) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
@@ -1820,61 +1857,62 @@ LAB_005445cf:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x74a,9);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[9] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[9] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 9);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 9);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_658,100);
-                                                  if (pcVar14 != (char *)0x0) {
+                                                  if (pcVar15 != (char *)0x0) {
 LAB_00547aee:
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
-                                                  iVar9 = -1;
+                                                  iVar10 = -1;
                                                   iVar5 = _stricmp
                                                                     (local_658,
                                                                      g_CHAR_ARRAY_005ee9c0 + 0x754);
                                                   if (iVar5 == 0) {
-                                                    iVar9 = 0;
+                                                    iVar10 = 0;
                                                   }
                                                   iVar5 = _stricmp
                                                                     (local_658,
                                                                      g_CHAR_ARRAY_005ee9c0 + 0x75a);
                                                   if (iVar5 == 0) {
-                                                    iVar9 = 1;
+                                                    iVar10 = 1;
                                                   }
                                                   iVar5 = _stricmp
                                                                     (local_658,
                                                                      g_CHAR_ARRAY_005ee9c0 + 0x75f);
                                                   pCVar4 = g_CGamePtr;
                                                   if (iVar5 == 0) {
-                                                    iVar9 = 2;
+                                                    iVar10 = 2;
                                                   }
-                                                  else if (iVar9 < 0) {
+                                                  else if (iVar10 < 0) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               g_CHAR_ARRAY_005ee9c0 + 0x766);
+                                                               g_CHAR_ARRAY_005ee9c0 + 0x766,
+                                                               local_658);
                                                     return -1;
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
-                                                    g_CGamePtr->letterbox_mode = iVar9;
-                                                    pCVar4->allow_damage_flag = (uint)(iVar9 == 0);
+                                                    g_CGamePtr->letterbox_mode = iVar10;
+                                                    pCVar4->allow_damage_flag = (uint)(iVar10 == 0);
                                                     pCVar4->allow_enemy_attack_flag =
                                                          (uint)(pCVar4->letterbox_mode == 0);
                                                     pCVar4->hero_controls_blocked =
@@ -1901,31 +1939,31 @@ LAB_00547aee:
                                                              g_CScriptPtr->focus_actor,1);
                                                   set_ptr = g_CDemonSetPtr;
                                                   g_CScriptPtr->focus_actor_changed = 0;
-                                                  iVar9 = 
+                                                  iVar10 = 
                                                   core_event_cpp_getSelectedCameraIndex_FUN_004aafe0
                                                             (set_ptr);
-                                                  if (iVar5 == iVar9) {
+                                                  if (iVar5 == iVar10) {
                                                                                                         
                                                   core_set_cpp_CDemonSet_setCameraView_FUN_0054f0d0
-                                                            (g_CDemonSetPtr,iVar9);
+                                                            (g_CDemonSetPtr,iVar10);
                                                   }
                                                   }
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x781,0xe);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[0xe] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[0xe] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xe);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 0xe);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_3db0,0x104);
-                                                  if (pcVar14 != (char *)0x0) goto LAB_00547aee;
+                                                  if (pcVar15 != (char *)0x0) goto LAB_00547aee;
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   core_fldnotes_cpp_CFieldNotes_loadFile_FUN_004bcba0
@@ -1948,18 +1986,18 @@ joined_r0x00549128:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x790,0xe);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[0xe] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[0xe] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xe);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 0xe);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseConditionExpr_FUN_00543380
                                                             (&local_34,local_914);
-                                                  if (pcVar14 != (char *)0x0) goto LAB_00547aee;
+                                                  if (pcVar15 != (char *)0x0) goto LAB_00547aee;
                                                   if (g_INT_01e810a8 == 0) {
                                                     iVar5 = 
                                                   core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
@@ -1969,18 +2007,18 @@ joined_r0x00549128:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,g_CHAR_ARRAY_005ee9c0
+                                                                      (pcVar15,g_CHAR_ARRAY_005ee9c0
                                                                                + 0x79f,6);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[6] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[6] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 6);
+                                                            (pcVar15 + 6);
                                                   local_ec = -1;
                                                   sscanf
-                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x7a6)
-                                                  ;
+                                                            (local_34,g_CHAR_ARRAY_005ee9c0 + 0x7a6,
+                                                             local_1a44,&local_ec);
                                                   if (local_ec < 2) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                g_CHAR_ARRAY_005ee9c0 + 0x7b0);
@@ -1989,25 +2027,25 @@ joined_r0x00549128:
                                                   local_34 = local_34 + local_ec;
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_1a44);
-                                                  pCVar10 = (CCharacter *)
+                                                  pCVar11 = (CCharacter *)
                                                             core_script_cpp_getActor_FUN_005433c0
                                                                       (local_1a44,
                                                                        g_CCharacterClassInfo.
                                                                        name_hash,
                                                                        &g_CCharacterClassInfo);
-                                                  if (pCVar10 == (CCharacter *)0x0) {
+                                                  if (pCVar11 == (CCharacter *)0x0) {
 joined_r0x00546052:
                                                     if (g_INT_01e818bc == 0) {
                                                       return -1;
                                                     }
                                                     goto LAB_00544524;
                                                   }
-                                                  pCVar11 = (CDemonActor *)0x0;
+                                                  pCVar12 = (CDemonActor *)0x0;
                                                   if (*local_34 == ',') {
                                                     local_ec = -1;
                                                     sscanf
                                                               (local_34,g_CHAR_ARRAY_005ee9c0 +
-                                                                        0x7d3);
+                                                                        0x7d3,local_2b74,&local_ec);
                                                     if (local_ec < 3) {
                                                       _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                  g_CHAR_ARRAY_005ee9c0 + 0x7dd);
@@ -2016,12 +2054,12 @@ joined_r0x00546052:
                                                     local_34 = local_34 + local_ec;
                                                     core_script_cpp_trimString_FUN_00543240
                                                               (local_2b74);
-                                                    pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                    pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                         (local_2b74,
                                                                          g_CDemonActorClassInfo.
                                                                          name_hash,
                                                                          &g_CDemonActorClassInfo);
-                                                    if (pCVar11 == (CDemonActor *)0x0)
+                                                    if (pCVar12 == (CDemonActor *)0x0)
                                                     goto joined_r0x00546052;
                                                   }
                                                   if (*local_34 != ')') {
@@ -2033,23 +2071,24 @@ joined_r0x00546052:
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   core_charactr_cpp_CCharacter_setLookAtTarget_FUN_00433c50
-                                                            (pCVar10,pCVar11);
+                                                            (pCVar11,pCVar12);
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "monsterVision",0xd);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xd);
+                                                            (pcVar15 + 0xd);
                                                   local_78 = 0xffffffff;
                                                   local_e8 = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %d )%n");
+                                                            (local_34,"(%[^,], %d )%n",local_18b4,
+                                                             &local_78,&local_e8);
                                                   if (local_e8 < 3) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing monsterVision command parms");
@@ -2058,16 +2097,16 @@ joined_r0x00546052:
                                                   local_34 = local_34 + local_e8;
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_18b4);
-                                                  pCVar10 = (CCharacter *)
+                                                  pCVar11 = (CCharacter *)
                                                             core_script_cpp_getActor_FUN_005433c0
                                                                       (local_18b4,
                                                                        g_CCharacterClassInfo.
                                                                        name_hash,
                                                                        &g_CCharacterClassInfo);
-                                                  if (pCVar10 == (CCharacter *)0x0)
+                                                  if (pCVar11 == (CCharacter *)0x0)
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
-                                                    this_ptr->monster_vision_actor = pCVar10;
+                                                    this_ptr->monster_vision_actor = pCVar11;
                                                     local_78 = (uint)(g_CGamePtr->
                                                                       special_view_active == 0);
                                                     (**(code **)((int)g_CGamePtr->vtable + 4))
@@ -2076,17 +2115,18 @@ joined_r0x00546052:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "movePlatform",0xc);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xc] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xc] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xc);
+                                                            (pcVar15 + 0xc);
                                                   local_e4 = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %f , %f )%n");
+                                                            (local_34,"(%[^,], %f , %f )%n",local_1fbc,
+                                                             &local_4938,&local_4928,&local_e4);
                                                   if (local_e4 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing movePlatform command parms");
@@ -2095,41 +2135,43 @@ joined_r0x00546052:
                                                   local_34 = local_34 + local_e4;
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_1fbc);
-                                                  pCVar6 = (CPlatform *)
+                                                  pCVar7 = (CPlatform *)
                                                            core_script_cpp_getActor_FUN_005433c0
                                                                      (local_1fbc,
                                                                       g_CPlatformClassInfo.name_hash
                                                                       ,&g_CPlatformClassInfo);
-                                                  if (pCVar6 == (CPlatform *)0x0)
+                                                  if (pCVar7 == (CPlatform *)0x0)
                                                   goto joined_r0x00546052;
                                                   if ((local_4938 < 0.0) || (1.0 < local_4938)) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Paramater must be in range 0.0 .. 1.0");
                                                     return -1;
                                                   }
-                                                  if (local_4928 <= 0.0) {
-                                                    pcVar14 = "Invalid movement rate %f";
+                                                  dVar1 = (double)local_4928;
+                                                  if (dVar1 <= 0.0) {
+                                                    pcVar15 = "Invalid movement rate %f";
                                                     goto LAB_005445cf;
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   core_platfrm_cpp_CPlatform_startMovement_FUN_0053a340
-                                                            (pCVar6,local_4938,local_4928);
+                                                            (pCVar7,local_4938,local_4928);
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"openDoor",8
+                                                                      (pcVar15,"openDoor",8
                                                                       );
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[8] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[8] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 8);
+                                                            (pcVar15 + 8);
                                                   local_e0 = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %[^)])%n");
+                                                            (local_34,"(%[^,], %[^)])%n",local_2c3c,
+                                                             local_2aac,&local_e0);
                                                   if (local_e0 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing openDoor command parms");
@@ -2145,43 +2187,44 @@ joined_r0x00546052:
                                                             (local_2aac,g_CDoorClassInfo.name_hash,
                                                              &g_CDoorClassInfo);
                                                   if ((door_target == (CDoor *)0x0) ||
-                                                     (pCVar10 = (CCharacter *)
+                                                     (pCVar11 = (CCharacter *)
                                                                                                                                 
                                                   core_script_cpp_getActor_FUN_005433c0
                                                             (local_2c3c,
                                                              g_CCharacterClassInfo.name_hash,
                                                              &g_CCharacterClassInfo),
-                                                  pCVar10 == (CCharacter *)0x0))
+                                                  pCVar11 == (CCharacter *)0x0))
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
                                                     local_164 = g_INT_01e810a8;
                                                     if (0.0 <= this_ptr->cmd_timer) {
-                                                      iVar5 = (*(((pCVar10->base).vtable._uc)->_uc).
-                                                                hasNoDoorTarget)(pCVar10);
+                                                      iVar5 = (*(((pCVar11->base).vtable._uc)->_uc).
+                                                                hasNoDoorTarget)(pCVar11);
                                                       if (iVar5 != 0) {
                                                         local_160 = 1;
                                                       }
                                                     }
                                                     else {
-                                                      (*(((pCVar10->base).vtable._uc)->_uc).
-                                                        setDoorTarget)(pCVar10,door_target);
+                                                      (*(((pCVar11->base).vtable._uc)->_uc).
+                                                        setDoorTarget)(pCVar11,door_target);
                                                       this_ptr->cmd_timer = 1.0;
                                                     }
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "pressButton",0xb);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xb] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xb] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xb);
+                                                            (pcVar15 + 0xb);
                                                   local_dc = -1;
                                                   sscanf
-                                                            (local_34,"( %[^,], %[^)])%n");
+                                                            (local_34,"( %[^,], %[^)])%n",local_aa4,
+                                                             local_a40,&local_dc);
                                                   if (local_dc < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing pressButton() command parms");
@@ -2192,21 +2235,22 @@ joined_r0x00546052:
                                                   ;
                                                   core_script_cpp_trimString_FUN_00543240(local_a40)
                                                   ;
-                                                  pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                  pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                       (local_aa4,
                                                                        g_CHeroClassInfo.name_hash,
                                                                        &g_CHeroClassInfo);
-                                                  if (pCVar11 == (CDemonActor *)0x0)
+                                                  if (pCVar12 == (CDemonActor *)0x0)
                                                   goto joined_r0x00546052;
-                                                  piVar7 = 
+                                                  piVar8 = 
                                                   core_script_cpp_getActionState_FUN_00543540
                                                             ((SPlayerActionState *)
-                                                             &pCVar11[0x90].orient_matrix.m[2].y,
+                                                             &pCVar12[0x90].orient_matrix.m[2].y,
                                                              local_a40);
                                                   iVar5 = g_INT_01e810a8;
-                                                  if (piVar7 == (int *)0x0) {
+                                                  if (piVar8 == (int *)0x0) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               "Invalid button name: %s");
+                                                               "Invalid button name: %s",
+                                                               local_a40);
                                                     return -1;
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
@@ -2216,24 +2260,25 @@ joined_r0x00546052:
                                                             (g_CGamePtr);
                                                   g_ScriptInputFlag = iVar5;
                                                   }
-                                                  *piVar7 = 1;
+                                                  *piVar8 = 1;
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"raise",5);
+                                                                      (pcVar15,"raise",5);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[5] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[5] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 5);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 5);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_400,100);
-                                                  if (pcVar14 != (char *)0x0) {
+                                                  if (pcVar15 != (char *)0x0) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               "Error parsing event expression on raise statament: %s");
+                                                               "Error parsing event expression on raise statament: %s",
+                                                               pcVar15);
                                                     return -1;
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
@@ -2242,21 +2287,21 @@ joined_r0x00546052:
                                                             (g_CEventListPtr,local_400);
                                                   }
                                                   else {
-                                                    pcVar14 = 
+                                                    pcVar15 = 
                                                   core_event_cpp_CEventList_validateCommands_FUN_004a6cd0
                                                             (g_CEventListPtr,local_400);
-                                                  if (pcVar14 != (char *)0x0) {
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                  if (pcVar15 != (char *)0x0) {
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
@@ -2264,17 +2309,18 @@ joined_r0x00546052:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "releaseButton",0xd);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xd);
+                                                            (pcVar15 + 0xd);
                                                   local_d8 = -1;
                                                   sscanf
-                                                            (local_34,"( %[^,], %[^)])%n");
+                                                            (local_34,"( %[^,], %[^)])%n",local_464,
+                                                             local_8b0,&local_d8);
                                                   if (local_d8 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing releaseButton() command parms");
@@ -2285,20 +2331,21 @@ joined_r0x00546052:
                                                   ;
                                                   core_script_cpp_trimString_FUN_00543240(local_8b0)
                                                   ;
-                                                  pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                  pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                       (local_464,
                                                                        g_CHeroClassInfo.name_hash,
                                                                        &g_CHeroClassInfo);
-                                                  if (pCVar11 == (CDemonActor *)0x0)
+                                                  if (pCVar12 == (CDemonActor *)0x0)
                                                   goto joined_r0x00546052;
-                                                  piVar7 = 
+                                                  piVar8 = 
                                                   core_script_cpp_getActionState_FUN_00543540
                                                             ((SPlayerActionState *)
-                                                             &pCVar11[0x90].orient_matrix.m[2].y,
+                                                             &pCVar12[0x90].orient_matrix.m[2].y,
                                                              local_8b0);
-                                                  if (piVar7 == (int *)0x0) {
+                                                  if (piVar8 == (int *)0x0) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               "Invalid button name: %s");
+                                                               "Invalid button name: %s",
+                                                               local_8b0);
                                                     return -1;
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
@@ -2308,22 +2355,23 @@ joined_r0x00546052:
                                                             (g_CGamePtr);
                                                   g_ScriptInputFlag = 0;
                                                   }
-                                                  *piVar7 = 0;
+                                                  *piVar8 = 0;
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "removeAllItemsFromInventory",0x1b);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0x1b] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0x1b] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0x1b);
+                                                            (pcVar15 + 0x1b);
                                                   local_d4 = -1;
                                                   sscanf
-                                                            (local_34," ( %[^)])%n");
+                                                            (local_34," ( %[^)])%n",local_22dc,
+                                                             &local_d4);
                                                   if (local_d4 < 3) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing removeAllItemsFromInventory command parms");
@@ -2332,32 +2380,33 @@ joined_r0x00546052:
                                                   local_34 = local_34 + local_d4;
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_22dc);
-                                                  pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                  pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                       (local_22dc,
                                                                        g_CHeroClassInfo.name_hash,
                                                                        &g_CHeroClassInfo);
-                                                  if (pCVar11 == (CDemonActor *)0x0)
+                                                  if (pCVar12 == (CDemonActor *)0x0)
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
                                                     core_inv_cpp_CInventory_initialize_FUN_004f7050
                                                               ((CInventory *)
-                                                               &pCVar11[0x179].orient_matrix.m[1].z)
+                                                               &pCVar12[0x179].orient_matrix.m[1].z)
                                                     ;
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "removeItemFromInventory",0x17);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0x17] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0x17] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0x17);
+                                                            (pcVar15 + 0x17);
                                                   local_d0 = -1;
                                                   sscanf
-                                                            (local_34," ( %[^,], %[^,)]%n");
+                                                            (local_34," ( %[^,], %[^,)]%n",local_278c,
+                                                             local_26c4,&local_d0);
                                                   if (local_d0 < 3) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing removeItemFromInventory command parms");
@@ -2378,7 +2427,8 @@ joined_r0x00546052:
                                                   if (*local_34 == ',') {
                                                     local_d0 = -1;
                                                     sscanf
-                                                              (local_34,", %[^)]%n");
+                                                              (local_34,", %[^)]%n",local_2d04,
+                                                               &local_d0);
                                                     if (local_d0 < 1) {
                                                       _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                  "Error parsing removeItemFromInventory command parms"
@@ -2392,21 +2442,21 @@ joined_r0x00546052:
                                                             (g_CEventListPtr,local_2d04);
                                                   }
                                                   else {
-                                                    pcVar14 = 
+                                                    pcVar15 = 
                                                   core_event_cpp_CEventList_validateCondition_FUN_004a6c90
                                                             (g_CEventListPtr,local_2d04);
-                                                  if (pcVar14 != (char *)0x0) {
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                  if (pcVar15 != (char *)0x0) {
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
@@ -2419,37 +2469,38 @@ joined_r0x00546052:
                                                   }
                                                   local_34 = local_34 + 1;
                                                   if (((g_INT_01e810a8 == 0) &&
-                                                      (pCVar11 = 
+                                                      (pCVar12 = 
                                                   core_inv_cpp_CInventory_findItemByName_FUN_004f8c40
                                                             (&g_CHero_PTR_ARRAY_01d06aa4
                                                               [g_INT_01d06ab4]->inventory,local_26c4
-                                                            ), pCVar11 != (CDemonActor *)0x0)) &&
+                                                            ), pCVar12 != (CDemonActor *)0x0)) &&
                                                   (core_inv_cpp_CInventory_removeItem_FUN_004f8d00
                                                              ((CInventory *)
                                                               &local_cc[0x179].orient_matrix.m[1].z,
-                                                              pCVar11,iVar5), iVar5 == 0)) {
+                                                              pCVar12,iVar5), iVar5 == 0)) {
                                                     core_event_cpp_copyQuaternion_FUN_004aafc0
-                                                              ((CQuaternion4f *)&pCVar11->location,
+                                                              ((CQuaternion4f *)&pCVar12->location,
                                                                (CQuaternion4f *)&local_cc->location)
                                                     ;
                                                                                                         
                                                   core_mission_cpp_CDemonMission_addActorToList_FUN_0051b160
-                                                            (g_CDemonMission_PTR_0061f650,pCVar11);
+                                                            (g_CDemonMission_PTR_0061f650,pCVar12);
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"removeKeys"
+                                                                      (pcVar15,"removeKeys"
                                                                        ,10);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[10] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[10] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 10);
+                                                            (pcVar15 + 10);
                                                   local_c4 = -1;
                                                   sscanf
-                                                            (local_34," (%d )%n");
+                                                            (local_34," (%d )%n",&local_c8,
+                                                             &local_c4);
                                                   if (local_c4 < 3) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing removeKeys() command parms");
@@ -2471,19 +2522,19 @@ joined_r0x00546052:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"return",6);
+                                                                      (pcVar15,"return",6);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[6] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[6] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 6);
+                                                            (pcVar15 + 6);
                                                   if (g_INT_01e810a8 == 0) {
                                                     iVar5 = this_ptr->call_stack_count;
                                                     if (iVar5 < 1) {
                                                       _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                  "Return without gosub detected on script line %d."
-                                                                );
+                                                                 ,local_168);
                                                       return -1;
                                                     }
                                                     this_ptr->call_stack_count = iVar5 + -1;
@@ -2493,17 +2544,17 @@ joined_r0x00546052:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "rollCredits",0xb);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xb] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xb] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xb);
+                                                            (pcVar15 + 0xb);
                                                   local_c0 = -1;
                                                   sscanf
-                                                            (local_34," ( )%n");
+                                                            (local_34," ( )%n",&local_c0);
                                                   pCVar4 = g_CGamePtr;
                                                   if (local_c0 < 2) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
@@ -2519,35 +2570,36 @@ joined_r0x00546052:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"say",3);
+                                                                      (pcVar15,"say",3);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[3] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[3] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 3);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 3);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_4328,500);
-                                                  if (pcVar14 != (char *)0x0) {
+                                                  if (pcVar15 != (char *)0x0) {
 LAB_00548d6a:
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
                                                   local_bc = -1;
                                                   sscanf
-                                                            (local_4328,"%[^,], %[^,], %n");
+                                                            (local_4328,"%[^,], %[^,], %n",local_34d4,
+                                                             local_37f4,&local_bc);
                                                   if (local_bc < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing speaker and wav arguments");
@@ -2558,12 +2610,12 @@ LAB_00548d6a:
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_37f4);
                                                   if (this_ptr->dialog_wav_time < 0.0) {
-                                                    pcVar14 = 
+                                                    pcVar15 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
                                                             (local_4328 + local_bc);
                                                   local_14 = 
                                                   core_script_cpp_CScript_startDialogLine_FUN_0054aa60
-                                                            (this_ptr,local_34d4,local_37f4,pcVar14)
+                                                            (this_ptr,local_34d4,local_37f4,pcVar15)
                                                   ;
                                                   this_ptr->dialog_wav_time = local_14;
                                                   if (this_ptr->dialog_wav_time < 0.0) {
@@ -2581,17 +2633,18 @@ LAB_00548d6a:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "selectWeapon",0xc);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xc] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xc] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xc);
+                                                            (pcVar15 + 0xc);
                                                   local_b8 = -1;
                                                   sscanf
-                                                            (local_34," (%[^,], %[^)])%n");
+                                                            (local_34," (%[^,], %[^)])%n",local_978,
+                                                             local_784,&local_b8);
                                                   if (local_b8 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing selectWeapon parameters.");
@@ -2602,19 +2655,18 @@ LAB_00548d6a:
                                                   core_script_cpp_trimString_FUN_00543240(local_784)
                                                   ;
                                                   local_34 = local_34 + local_b8;
-                                                  pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                  pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                       (local_978,
                                                                        g_CHeroClassInfo.name_hash,
                                                                        &g_CHeroClassInfo);
-                                                  if (pCVar11 == (CDemonActor *)0x0)
+                                                  if (pCVar12 == (CDemonActor *)0x0)
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
-                                                    inventory_ptr =
-                                                         &pCVar11[0x179].orient_matrix.m[1].z;
+                                                    pfVar18 = &pCVar12[0x179].orient_matrix.m[1].z;
                                                     local_b4 = g_INT_01e810a8;
                                                     actor_ptr = 
                                                   core_doc_cpp_getSelectedWeapon_FUN_004766f0
-                                                            ((CInventory *)inventory_ptr);
+                                                            ((CInventory *)pfVar18);
                                                   local_b0 = actor_ptr;
                                                   if (actor_ptr != (CWeapon *)0x0) {
                                                     do {
@@ -2630,33 +2682,35 @@ LAB_00548d6a:
                                                                     (&actor_ptr->base,local_784);
                                                   if (iVar5 != 0) goto LAB_0054450b;
                                                   core_inv_cpp_CInventory_selectWeapon_FUN_004f8dc0
-                                                            ((CInventory *)inventory_ptr,
+                                                            ((CInventory *)pfVar18,
                                                              (CDemonActor *)0x0,5,1);
                                                   actor_ptr = 
                                                   core_doc_cpp_getSelectedWeapon_FUN_004766f0
-                                                            ((CInventory *)inventory_ptr);
+                                                            ((CInventory *)pfVar18);
                                                   } while (actor_ptr != local_b0);
                                                   }
                                                   if (local_b4 == 0) {
                                                     engine_console_cpp_CConsole_printf_FUN_00445430
                                                               (g_CConsolePtr,
-                                                               "%s can't selectWeapon(%s)\n");
+                                                               "%s can't selectWeapon(%s)\n",
+                                                               local_978,local_784);
                                                   }
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setActorVariable",0x10);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0x10] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0x10] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0x10);
+                                                            (pcVar15 + 0x10);
                                                   local_ac = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %[^)])%n");
+                                                            (local_34,"(%[^,], %[^)])%n",local_291c,
+                                                             local_1e2c,&local_ac);
                                                   if (local_ac < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing setActorVariable command parms");
@@ -2673,7 +2727,7 @@ LAB_00548d6a:
                                                   if (iVar5 == 0) {
                                                     return -1;
                                                   }
-                                                  pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                  pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                       (local_1e2c,
                                                                        g_CDemonActorClassInfo.
                                                                        name_hash,
@@ -2681,28 +2735,28 @@ LAB_00548d6a:
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   core_event_cpp_CEventList_setActorVariable_FUN_004a9ff0
-                                                            (g_CEventListPtr,local_291c,pCVar11);
+                                                            (g_CEventListPtr,local_291c,pCVar12);
                                                   }
                                                   else {
                                                     iVar5 = g_INT_01e818bc;
-                                                    if (pCVar11 == (CDemonActor *)0x0)
+                                                    if (pCVar12 == (CDemonActor *)0x0)
                                                     goto joined_r0x00549128;
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setAmbientSound",0xf);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xf] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xf] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xf);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 0xf);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_c98,100);
-                                                  if (pcVar14 != (char *)0x0) goto LAB_00548d6a;
+                                                  if (pcVar15 != (char *)0x0) goto LAB_00548d6a;
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   core_sound_cpp_CSound_playAmbientSound_FUN_0057d810
@@ -2711,17 +2765,18 @@ LAB_00548d6a:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setCameraGroup",0xe);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xe] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xe] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xe);
+                                                            (pcVar15 + 0xe);
                                                   local_a4 = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %d)%n");
+                                                            (local_34,"(%[^,], %d)%n",local_1c9c,
+                                                             &local_a8,&local_a4);
                                                   if (local_a4 < 3) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing setCameragroup parms");
@@ -2732,15 +2787,15 @@ LAB_00548d6a:
                                                             (local_1c9c);
                                                   iVar5 = 0;
                                                   local_a0 = 0;
-                                                  for (iVar9 = 0;
-                                                      iVar9 < g_CDemonSetPtr->camera_count;
-                                                      iVar9 = iVar9 + 1) {
-                                                    iVar8 = 
+                                                  for (iVar10 = 0;
+                                                      iVar10 < g_CDemonSetPtr->camera_count;
+                                                      iVar10 = iVar10 + 1) {
+                                                    iVar9 = 
                                                   shape_edittool_cpp_wildcardStringMatch_FUN_0049dea0
                                                             (local_1c9c,
                                                              g_CDemonSetPtr->cameras[0].name + iVar5
                                                              ,0);
-                                                  if ((iVar8 != 0) &&
+                                                  if ((iVar9 != 0) &&
                                                      (local_a0 = 1, g_INT_01e810a8 == 0)) {
                                                     *(uint *)
                                                      ((int)(&g_CDemonSetPtr->cameras[0].
@@ -2751,23 +2806,25 @@ LAB_00548d6a:
                                                   }
                                                   if (local_a0 == 0) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               "No cameras found matching \"%s\"");
+                                                               "No cameras found matching \"%s\"",
+                                                               local_1c9c);
                                                     return -1;
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setCharacterHealth",0x12);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0x12] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0x12] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0x12);
+                                                            (pcVar15 + 0x12);
                                                   local_98 = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %f)%n");
+                                                            (local_34,"(%[^,], %f)%n",local_e8c,
+                                                             &local_9c,&local_98);
                                                   if (local_98 < 3) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing setCharacterHealth parms");
@@ -2776,32 +2833,34 @@ LAB_00548d6a:
                                                   local_34 = local_34 + local_98;
                                                   core_script_cpp_trimString_FUN_00543240(local_e8c)
                                                   ;
-                                                  pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                  pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                       (local_e8c,
                                                                        g_CCharacterClassInfo.
                                                                        name_hash,
                                                                        &g_CCharacterClassInfo);
-                                                  if (pCVar11 == (CDemonActor *)0x0)
+                                                  if (pCVar12 == (CDemonActor *)0x0)
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
-                                                    pCVar11[0x1b].platform_orientation_delta.y =
-                                                         pCVar11[0x1b].platform_orientation_delta.z
+                                                    pCVar12[0x1b].platform_orientation_delta.y =
+                                                         pCVar12[0x1b].platform_orientation_delta.z
                                                          * local_9c;
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"setEyes",7)
+                                                                      (pcVar15,"setEyes",7)
                                                     ;
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[7] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[7] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 7);
+                                                            (pcVar15 + 7);
                                                   local_88 = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %d, %d, %f)%n");
+                                                            (local_34,"(%[^,], %d, %d, %f)%n",local_214c,
+                                                             &local_94,&local_90,&local_8c,&local_88
+                                                            );
                                                   if (local_88 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing setEyes parms");
@@ -2810,48 +2869,48 @@ LAB_00548d6a:
                                                   local_34 = local_34 + local_88;
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_214c);
-                                                  pCVar10 = (CCharacter *)
+                                                  pCVar11 = (CCharacter *)
                                                             core_script_cpp_getActor_FUN_005433c0
                                                                       (local_214c,
                                                                        g_CCharacterClassInfo.
                                                                        name_hash,
                                                                        &g_CCharacterClassInfo);
-                                                  if (pCVar10 == (CCharacter *)0x0)
+                                                  if (pCVar11 == (CCharacter *)0x0)
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   core_charactr_cpp_CCharacter_setEyeFrame_FUN_0042e8e0
-                                                            (pCVar10,0,local_94,local_8c);
+                                                            (pCVar11,0,local_94,local_8c);
                                                   core_charactr_cpp_CCharacter_setEyeFrame_FUN_0042e8e0
-                                                            (pCVar10,1,local_90,local_8c);
+                                                            (pCVar11,1,local_90,local_8c);
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setSwitchmap",0xc);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xc] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xc] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xc);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 0xc);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_2e94,200);
-                                                  if (pcVar14 != (char *)0x0) {
+                                                  if (pcVar15 != (char *)0x0) {
 LAB_005494ec:
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
@@ -2866,18 +2925,18 @@ LAB_005494ec:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setFieldNotesImageSuffix",0x18);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0x18] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0x18] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0x18);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 0x18);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_3aac,0x100);
-                                                  if (pcVar14 != (char *)0x0) goto LAB_005494ec;
+                                                  if (pcVar15 != (char *)0x0) goto LAB_005494ec;
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   core_fldnotes_cpp_CFieldNotes_setImageSuffix_FUN_004be0b0
@@ -2886,57 +2945,58 @@ LAB_005494ec:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setFocusActor",0xd);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xd);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 0xd);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_5f4,100);
-                                                  if (pcVar14 != (char *)0x0) {
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                  if (pcVar15 != (char *)0x0) {
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
-                                                  pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                  pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                       (local_5f4,
                                                                        g_CDemonActorClassInfo.
                                                                        name_hash,
                                                                        &g_CDemonActorClassInfo);
-                                                  if (pCVar11 == (CDemonActor *)0x0)
+                                                  if (pCVar12 == (CDemonActor *)0x0)
                                                   goto joined_r0x00546052;
-                                                  if (pCVar11 != this_ptr->focus_actor) {
+                                                  if (pCVar12 != this_ptr->focus_actor) {
                                                     this_ptr->focus_actor_changed = 1;
-                                                    this_ptr->focus_actor = pCVar11;
+                                                    this_ptr->focus_actor = pCVar12;
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setHeroTask",0xb);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xb] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xb] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xb);
+                                                            (pcVar15 + 0xb);
                                                   local_84 = -1;
                                                   sscanf
-                                                            (local_34," (%[^,], %[^)])%n");
+                                                            (local_34," (%[^,], %[^)])%n",local_84c,
+                                                             local_2d4,&local_84);
                                                   if (local_84 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing setHeroTask parameters.");
@@ -2953,10 +3013,10 @@ LAB_005494ec:
                                                              &g_CHeroClassInfo);
                                                   if (this_ptr_01 == (CHero *)0x0)
                                                   goto joined_r0x00546052;
-                                                  iVar9 = _stricmp
-                                                                    (local_2d4,"stand");
+                                                  iVar10 = _stricmp
+                                                                     (local_2d4,"stand");
                                                   iVar5 = 0;
-                                                  if (iVar9 != 0) {
+                                                  if (iVar10 != 0) {
                                                     iVar5 = _stricmp
                                                                       (local_2d4,"follow");
                                                     if (iVar5 == 0) {
@@ -2981,7 +3041,8 @@ LAB_005494ec:
                                                                              "suspend");
                                                           if (iVar5 != 0) {
                                                             _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                                       "Invalid Task: %s");
+                                                                       "Invalid Task: %s",
+                                                                       local_2d4);
                                                             return -1;
                                                           }
                                                           iVar5 = 4;
@@ -2996,17 +3057,18 @@ LAB_005494ec:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"setIniInt",
+                                                                      (pcVar15,"setIniInt",
                                                                        9);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[9] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[9] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 9);
+                                                            (pcVar15 + 9);
                                                   local_7c = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %d )%n");
+                                                            (local_34,"(%[^,], %d )%n",local_165c,
+                                                             &local_80,&local_7c);
                                                   if (local_7c < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing setIniInt command parms");
@@ -3028,17 +3090,18 @@ LAB_005494ec:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"setMouth",8
+                                                                      (pcVar15,"setMouth",8
                                                                       );
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[8] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[8] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 8);
+                                                            (pcVar15 + 8);
                                                   local_6c = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %d, %f)%n");
+                                                            (local_34,"(%[^,], %d, %f)%n",local_3664,
+                                                             &local_74,&local_70,&local_6c);
                                                   if (local_6c < 4) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing setMouth parms");
@@ -3047,33 +3110,34 @@ LAB_005494ec:
                                                   local_34 = local_34 + local_6c;
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_3664);
-                                                  pCVar10 = (CCharacter *)
+                                                  pCVar11 = (CCharacter *)
                                                             core_script_cpp_getActor_FUN_005433c0
                                                                       (local_3664,
                                                                        g_CCharacterClassInfo.
                                                                        name_hash,
                                                                        &g_CCharacterClassInfo);
-                                                  if (pCVar10 == (CCharacter *)0x0)
+                                                  if (pCVar11 == (CCharacter *)0x0)
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   core_charactr_cpp_CCharacter_setMouthFrame_FUN_0042e920
-                                                            (pCVar10,local_74,local_70);
+                                                            (pCVar11,local_74,local_70);
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setSayTimeOverride",0x12);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0x12] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0x12] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0x12);
+                                                            (pcVar15 + 0x12);
                                                   local_68 = -1;
                                                   sscanf
-                                                            (local_34," (%n %n");
+                                                            (local_34," (%n %n",&local_68,
+                                                             &local_68);
                                                   if (local_68 < 1) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing setSayTimeOverride parameters.");
@@ -3087,7 +3151,8 @@ LAB_005494ec:
                                                   else {
                                                     local_68 = -1;
                                                     sscanf
-                                                              (local_34,"%f )%n");
+                                                              (local_34,"%f )%n",&local_64,
+                                                               &local_68);
                                                     if (local_68 < 1) {
                                                       _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                  "Error parsing setSayTimeOverride parameters."
@@ -3102,30 +3167,30 @@ LAB_005494ec:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setSkipLabel",0xc);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xc] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xc] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xc);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 0xc);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_c34,100);
-                                                  if (pcVar14 != (char *)0x0) {
+                                                  if (pcVar15 != (char *)0x0) {
 LAB_00549af2:
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
@@ -3134,7 +3199,8 @@ LAB_00549af2:
                                                             (this_ptr,local_c34);
                                                   if (iVar5 < 0) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               "Undefined label '%s'");
+                                                               "Undefined label '%s'",
+                                                               local_c34);
                                                     return -1;
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
@@ -3143,29 +3209,29 @@ LAB_00549af2:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"setSpeaker"
+                                                                      (pcVar15,"setSpeaker"
                                                                        ,10);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[10] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[10] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 10);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 10);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_4c8,100);
-                                                  if (pcVar14 != (char *)0x0) goto LAB_00549af2;
+                                                  if (pcVar15 != (char *)0x0) goto LAB_00549af2;
                                                   if (local_4c8[0] == '\0') {
                                                     this_ptr->who_is_speaking = (CDemonActor *)0x0;
                                                   }
                                                   else {
-                                                    pCVar11 = core_script_cpp_getActor_FUN_005433c0
+                                                    pCVar12 = core_script_cpp_getActor_FUN_005433c0
                                                                         (local_4c8,
                                                                          g_CCharacterClassInfo.
                                                                          name_hash,
                                                                          &g_CCharacterClassInfo);
-                                                    this_ptr->who_is_speaking = pCVar11;
-                                                    if (pCVar11 == (CDemonActor *)0x0)
+                                                    this_ptr->who_is_speaking = pCVar12;
+                                                    if (pCVar12 == (CDemonActor *)0x0)
                                                     goto joined_r0x00546052;
                                                   }
                                                   this_ptr->last_speaker = this_ptr->who_is_speaking
@@ -3180,50 +3246,66 @@ LAB_00549af2:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setTimeFactor",0xd);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xd] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xd] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xd);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 0xd);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_7e8,100);
-                                                  if (pcVar14 == (char *)0x0) {
-                                                    sscanf
-                                                              (local_7e8,"%f");
-                                                    _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               "Invalid time factor %s");
+                                                  if (pcVar15 != (char *)0x0) {
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
+                                                    do {
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
+                                                      if (cVar2 == '\0') {
+                                                        return -1;
+                                                      }
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
+                                                    } while (cVar2 != '\0');
                                                     return -1;
                                                   }
-                                                  pcVar16 = g_CHAR_ARRAY_01e810b0;
-                                                  do {
-                                                    cVar2 = *pcVar14;
-                                                    *pcVar16 = cVar2;
-                                                    if (cVar2 == '\0') {
-                                                      return -1;
-                                                    }
-                                                    cVar2 = pcVar14[1];
-                                                    pcVar14 = pcVar14 + 2;
-                                                    pcVar16[1] = cVar2;
-                                                    pcVar16 = pcVar16 + 2;
-                                                  } while (cVar2 != '\0');
-                                                  return -1;
+                                                  local_4930 = -1.0;
+                                                  sscanf
+                                                            (local_7e8,"%f",&local_4930);
+                                                  if (((double)local_4930 <= 0.0) ||
+                                                     (4 < (double)local_4930)) {
+                                                    _sprintf(g_CHAR_ARRAY_01e810b0,
+                                                               "Invalid time factor %s",
+                                                               local_7e8);
+                                                    return -1;
                                                   }
-                                                  iVar5 = _strnicmp
-                                                                    (pcVar14,"setVictim",9)
-                                                  ;
-                                                  if ((iVar5 == 0) &&
-                                                     ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[9] + 1)] & 0xe0) == 0)) {
-                                                    local_34 = 
+                                                  if (g_INT_01e810a8 == 0) {
+                                                    if (local_4930 == 1.0) {
+                                                      g_CGamePtr->slow_motion_mode = 0;
+                                                    }
+                                                    else {
+                                                      g_CGamePtr->slow_motion_mode = 2;
+                                                    }
+                                                    g_CGamePtr->time_scale_factor = local_4930;
+                                                  }
+                                                  }
+                                                  else {
+                                                    iVar5 = _strnicmp
+                                                                      (pcVar15,"setVictim",
+                                                                       9);
+                                                    if ((iVar5 == 0) &&
+                                                       ((g_CharacterClassificationTable
+                                                         [(byte)(pcVar15[9] + 1)] & 0xe0) == 0)) {
+                                                      local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 9);
+                                                            (pcVar15 + 9);
                                                   local_5c = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,)]%n");
+                                                            (local_34,"(%[^,)]%n",local_2f5c,
+                                                             &local_5c);
                                                   if (local_5c < 2) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing setVictim command parms");
@@ -3239,11 +3321,12 @@ LAB_00549af2:
                                                              &g_CEnemyClassInfo);
                                                   if (this_ptr_02 == (CEnemy *)0x0)
                                                   goto joined_r0x00546052;
-                                                  pCVar11 = (CDemonActor *)0x0;
+                                                  pCVar12 = (CDemonActor *)0x0;
                                                   if (*local_34 == ',') {
                                                     local_5c = -1;
                                                     sscanf
-                                                              (local_34,", %[^)]%n");
+                                                              (local_34,", %[^)]%n",local_1594,
+                                                               &local_5c);
                                                     if (local_5c < 3) {
                                                       _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                  "Error parsing setVictim command parms")
@@ -3256,14 +3339,14 @@ LAB_00549af2:
                                                     iVar5 = _stricmp
                                                                       (local_1594,"disable"
                                                                       );
-                                                    pCVar11 = g_ScriptSentinelActor;
+                                                    pCVar12 = g_ScriptSentinelActor;
                                                     if ((iVar5 != 0) &&
-                                                       (pCVar11 = 
+                                                       (pCVar12 = 
                                                   core_script_cpp_getActor_FUN_005433c0
                                                             (local_1594,
                                                              g_CCharacterClassInfo.name_hash,
                                                              &g_CCharacterClassInfo),
-                                                  pCVar11 == (CDemonActor *)0x0))
+                                                  pCVar12 == (CDemonActor *)0x0))
                                                   goto joined_r0x00546052;
                                                   }
                                                   if (*local_34 != ')') {
@@ -3274,22 +3357,23 @@ LAB_00549af2:
                                                   local_34 = local_34 + 1;
                                                   if (g_INT_01e810a8 == 0) {
                                                     core_enemy_cpp_CEnemy_setVictim_FUN_004a0ee0
-                                                              (this_ptr_02,pCVar11);
+                                                              (this_ptr_02,pCVar12);
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "setWalkTimeout",0xe);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xe] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xe] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xe);
+                                                            (pcVar15 + 0xe);
                                                   local_54 = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %f)%n");
+                                                            (local_34,"(%[^,], %f)%n",local_359c,
+                                                             &local_58,&local_54);
                                                   if (local_54 < 3) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing setWalkTimeout parms");
@@ -3298,32 +3382,33 @@ LAB_00549af2:
                                                   local_34 = local_34 + local_54;
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_359c);
-                                                  pCVar10 = (CCharacter *)
+                                                  pCVar11 = (CCharacter *)
                                                             core_script_cpp_getActor_FUN_005433c0
                                                                       (local_359c,
                                                                        g_CCharacterClassInfo.
                                                                        name_hash,
                                                                        &g_CCharacterClassInfo);
-                                                  if (pCVar10 == (CCharacter *)0x0)
+                                                  if (pCVar11 == (CCharacter *)0x0)
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
-                                                    (*(((pCVar10->base).vtable._uc)->_uc).
-                                                      setWalkTimeout)(pCVar10,local_58);
+                                                    (*(((pCVar11->base).vtable._uc)->_uc).
+                                                      setWalkTimeout)(pCVar11,local_58);
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"snapToFace"
+                                                                      (pcVar15,"snapToFace"
                                                                        ,10);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[10] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[10] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 10);
+                                                            (pcVar15 + 10);
                                                   local_50 = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %[^)])%n");
+                                                            (local_34,"(%[^,], %[^)])%n",local_f54,
+                                                             local_1274,&local_50);
                                                   if (local_50 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error snaping turnToFace command parms");
@@ -3340,42 +3425,42 @@ LAB_00549af2:
                                                                         name_hash,
                                                                         &g_CDemonActorClassInfo);
                                                   if ((local_4c == (CDemonActor *)0x0) ||
-                                                     (pCVar11 = 
+                                                     (pCVar12 = 
                                                   core_script_cpp_getActor_FUN_005433c0
                                                             (local_1274,
                                                              g_CDemonActorClassInfo.name_hash,
                                                              &g_CDemonActorClassInfo),
-                                                  pCVar11 == (CDemonActor *)0x0))
+                                                  pCVar12 == (CDemonActor *)0x0))
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
                                                     core_bodypart_cpp_subtractVector_FUN_0041afe0
-                                                              (&(pCVar11->location).position,
+                                                              (&(pCVar12->location).position,
                                                                &(local_4c->location).position,
                                                                &local_1e4);
                                                     local_190.x = local_1e4.x;
                                                     *(uint *)
-                                                     ((int)&local_190 + (uint)bVar17 * -8 + 4) =
+                                                     ((int)&local_190 + (uint)bVar19 * -8 + 4) =
                                                          *(uint *)
-                                                          ((int)&local_1e4 + (uint)bVar17 * -8 + 4);
+                                                          ((int)&local_1e4 + (uint)bVar19 * -8 + 4);
                                                     *(uint *)
                                                      ((int)&local_190 +
-                                                     (uint)bVar17 * -8 + (uint)bVar17 * -8 + 8) =
+                                                     (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =
                                                          *(uint *)
                                                           ((int)&local_1e4 +
-                                                          (uint)bVar17 * -8 + (uint)bVar17 * -8 + 8)
+                                                          (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8)
                                                     ;
                                                                                                         
                                                   core_vecdir_cpp_convertDirectionVectorToEulerAngles_FUN_005a7520
                                                             (&local_190,&local_184);
                                                   local_1cc = local_184.x;
-                                                  local_1c8[(uint)bVar17 * -2] =
+                                                  local_1c8[(uint)bVar19 * -2] =
                                                        *(float *)((int)&local_184 +
-                                                                 (uint)bVar17 * -8 + 4);
-                                                  local_1c8[(uint)bVar17 * -2 +
-                                                            (uint)bVar17 * -2 + 1] =
+                                                                 (uint)bVar19 * -8 + 4);
+                                                  local_1c8[(uint)bVar19 * -2 +
+                                                            (uint)bVar19 * -2 + 1] =
                                                        *(float *)((int)&local_184 +
-                                                                 (uint)bVar17 * -8 +
-                                                                 (uint)bVar17 * -8 + 8);
+                                                                 (uint)bVar19 * -8 +
+                                                                 (uint)bVar19 * -8 + 8);
                                                   (local_4c->orient).vec.y = local_1c8[0];
                                                   core_actor_cpp_CDemonActor_updateOrientationMatrix_FUN_004088b0
                                                             (local_4c);
@@ -3383,35 +3468,36 @@ LAB_00549af2:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"startSay",8
+                                                                      (pcVar15,"startSay",8
                                                                       );
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[8] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[8] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 8);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 8);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_451c,500);
-                                                  if (pcVar14 != (char *)0x0) {
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                  if (pcVar15 != (char *)0x0) {
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
                                                   local_44 = -1;
                                                   sscanf
-                                                            (local_451c,"%[^,], %[^,], %n");
+                                                            (local_451c,"%[^,], %[^,], %n",local_11ac,
+                                                             local_1724,&local_44);
                                                   if (local_44 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing speaker and wav arguments");
@@ -3421,93 +3507,94 @@ LAB_00549af2:
                                                             (local_11ac);
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_1724);
-                                                  pcVar14 = 
+                                                  pcVar15 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
                                                             (local_451c + local_44);
                                                   local_14 = 
                                                   core_script_cpp_CScript_startDialogLine_FUN_0054aa60
-                                                            (this_ptr,local_11ac,local_1724,pcVar14)
+                                                            (this_ptr,local_11ac,local_1724,pcVar15)
                                                   ;
                                                   this_ptr->dialog_wav_time = local_14;
-                                                  fVar1 = this_ptr->dialog_wav_time;
+                                                  fVar6 = this_ptr->dialog_wav_time;
                                                   goto joined_r0x0054a269;
                                                   }
                                                   iVar5 = _strnicmp
-                                                                    (pcVar14,"switchCamera"
+                                                                    (pcVar15,"switchCamera"
                                                                      ,0xc);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xc] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xc] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xc);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 0xc);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_31b4,200);
-                                                  if (pcVar14 != (char *)0x0) {
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                  if (pcVar15 != (char *)0x0) {
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
-                                                  pcVar14 = local_31b4;
+                                                  pcVar15 = local_31b4;
                                                   do {
-                                                    pcVar16 = pcVar14;
-                                                    if (*pcVar14 == ',') goto LAB_0054a2ef;
-                                                    if (*pcVar14 == '\0') break;
-                                                    pcVar16 = pcVar14 + 1;
-                                                    if (*pcVar16 == ',') goto LAB_0054a2ef;
-                                                    pcVar14 = pcVar14 + 2;
-                                                  } while (*pcVar16 != '\0');
-                                                  pcVar16 = (char *)0x0;
+                                                    pcVar17 = pcVar15;
+                                                    if (*pcVar15 == ',') goto LAB_0054a2ef;
+                                                    if (*pcVar15 == '\0') break;
+                                                    pcVar17 = pcVar15 + 1;
+                                                    if (*pcVar17 == ',') goto LAB_0054a2ef;
+                                                    pcVar15 = pcVar15 + 2;
+                                                  } while (*pcVar17 != '\0');
+                                                  pcVar17 = (char *)0x0;
 LAB_0054a2ef:
                                                   local_40 = -1;
-                                                  pcVar15 = &DAT_005efb91;
-                                                  local_18 = (uint)(pcVar16 != (char *)0x0);
+                                                  pcVar16 = &DAT_005efb91;
+                                                  local_18 = (uint)(pcVar17 != (char *)0x0);
                                                   iVar5 = -1;
-                                                  pcVar14 = local_31b4;
+                                                  pcVar15 = local_31b4;
                                                   do {
-                                                    pcVar16 = pcVar14;
+                                                    pcVar17 = pcVar15;
                                                     if (iVar5 == 0) break;
                                                     iVar5 = iVar5 + -1;
-                                                    pcVar16 = pcVar14 + (uint)bVar17 * -2 + 1;
-                                                    cVar2 = *pcVar14;
-                                                    pcVar14 = pcVar16;
-                                                  } while (cVar2 != '\0');
-                                                  pcVar16 = pcVar16 + -1;
-                                                  do {
+                                                    pcVar17 = pcVar15 + (uint)bVar19 * -2 + 1;
                                                     cVar2 = *pcVar15;
-                                                    *pcVar16 = cVar2;
+                                                    pcVar15 = pcVar17;
+                                                  } while (cVar2 != '\0');
+                                                  pcVar17 = pcVar17 + -1;
+                                                  do {
+                                                    cVar2 = *pcVar16;
+                                                    *pcVar17 = cVar2;
                                                     if (cVar2 == '\0') break;
-                                                    cVar2 = pcVar15[1];
-                                                    pcVar15 = pcVar15 + 2;
-                                                    pcVar16[1] = cVar2;
+                                                    cVar2 = pcVar16[1];
                                                     pcVar16 = pcVar16 + 2;
+                                                    pcVar17[1] = cVar2;
+                                                    pcVar17 = pcVar17 + 2;
                                                   } while (cVar2 != '\0');
                                                   sscanf
-                                                            (local_31b4,"%[^,],%n");
+                                                            (local_31b4,"%[^,],%n",local_270,
+                                                             &local_40);
                                                   if (local_40 < 1) {
-                                                    pcVar14 = "Error parsing out camera name";
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                    pcVar15 = "Error parsing out camera name";
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
@@ -3516,70 +3603,76 @@ LAB_0054a2ef:
                                                   iVar5 = 
                                                   core_set_cpp_CDemonSet_findCameraByName_FUN_0054fba0
                                                             (g_CDemonSetPtr,local_270);
-                                                  if ((local_18 != 0) &&
-                                                     (sscanf
-                                                                (local_31b4 + local_40,"%f")
-                                                     , 99999 < 10000000000.0)) {
-                                                    _sprintf(g_CHAR_ARRAY_01e810b0,
-                                                               "Invalid hold time value");
-                                                    return -1;
+                                                  local_4934 = 1e+10;
+                                                  if (local_18 != 0) {
+                                                    sscanf
+                                                              (local_31b4 + local_40,"%f",
+                                                               &local_4934);
+                                                    if (((double)local_4934 < 0.0) ||
+                                                       (99999 < (double)local_4934)) {
+                                                      _sprintf(g_CHAR_ARRAY_01e810b0,
+                                                                 "Invalid hold time value")
+                                                      ;
+                                                      return -1;
+                                                    }
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
                                                                                                         
                                                   core_setdir_cpp_CDemonSet_setPendingCamera_FUN_0055b1e0
-                                                            (g_CDemonSetPtr,iVar5,1e+10);
+                                                            (g_CDemonSetPtr,iVar5,local_4934);
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,
+                                                                      (pcVar15,
                                                   "timedDisplay",0xc);
                                                   if ((iVar5 == 0) &&
                                                      ((g_CharacterClassificationTable
-                                                       [(byte)(pcVar14[0xc] + 1)] & 0xe0) == 0)) {
+                                                       [(byte)(pcVar15[0xc] + 1)] & 0xe0) == 0)) {
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 0xc);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 0xc);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseArgument_FUN_005432d0
                                                             (&local_34,local_4008,300);
-                                                  if (pcVar14 != (char *)0x0) {
+                                                  if (pcVar15 != (char *)0x0) {
 LAB_0054a484:
-                                                    pcVar16 = g_CHAR_ARRAY_01e810b0;
+                                                    pcVar17 = g_CHAR_ARRAY_01e810b0;
                                                     do {
-                                                      cVar2 = *pcVar14;
-                                                      *pcVar16 = cVar2;
+                                                      cVar2 = *pcVar15;
+                                                      *pcVar17 = cVar2;
                                                       if (cVar2 == '\0') {
                                                         return -1;
                                                       }
-                                                      cVar2 = pcVar14[1];
-                                                      pcVar14 = pcVar14 + 2;
-                                                      pcVar16[1] = cVar2;
-                                                      pcVar16 = pcVar16 + 2;
+                                                      cVar2 = pcVar15[1];
+                                                      pcVar15 = pcVar15 + 2;
+                                                      pcVar17[1] = cVar2;
+                                                      pcVar17 = pcVar17 + 2;
                                                     } while (cVar2 != '\0');
                                                     return -1;
                                                   }
                                                   local_3c = -1;
                                                   sscanf
-                                                            (local_4008,"%f,%n");
+                                                            (local_4008,"%f,%n",&local_38,
+                                                             &local_3c);
                                                   if (local_3c < 2) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing time value");
                                                     return -1;
                                                   }
                                                   if (g_INT_01e810a8 == 0) {
-                                                    pcVar14 = this_ptr->current_message;
-                                                    pcVar16 = 
+                                                    pcVar15 = this_ptr->current_message;
+                                                    pcVar17 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
                                                             (local_4008 + local_3c);
                                                   do {
-                                                    cVar2 = *pcVar16;
-                                                    *pcVar14 = cVar2;
+                                                    cVar2 = *pcVar17;
+                                                    *pcVar15 = cVar2;
                                                     if (cVar2 == '\0') break;
-                                                    cVar2 = pcVar16[1];
-                                                    pcVar16 = pcVar16 + 2;
-                                                    pcVar14[1] = cVar2;
-                                                    pcVar14 = pcVar14 + 2;
+                                                    cVar2 = pcVar17[1];
+                                                    pcVar17 = pcVar17 + 2;
+                                                    pcVar15[1] = cVar2;
+                                                    pcVar15 = pcVar15 + 2;
                                                   } while (cVar2 != '\0');
                                                   local_164 = 
                                                   core_script_cpp_CScript_processTimer_FUN_0054ac20
@@ -3591,17 +3684,18 @@ LAB_0054a484:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"turnToFace"
+                                                                      (pcVar15,"turnToFace"
                                                                        ,10);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[10] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[10] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 10);
+                                                            (pcVar15 + 10);
                                                   local_2c = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %[^)])%n");
+                                                            (local_34,"(%[^,], %[^)])%n",local_133c,
+                                                             local_2854,&local_2c);
                                                   if (local_2c < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing turnToFace command parms");
@@ -3612,37 +3706,38 @@ LAB_0054a484:
                                                             (local_133c);
                                                   core_script_cpp_trimString_FUN_00543240
                                                             (local_2854);
-                                                  pCVar10 = (CCharacter *)
+                                                  pCVar11 = (CCharacter *)
                                                             core_script_cpp_getActor_FUN_005433c0
                                                                       (local_133c,
                                                                        g_CCharacterClassInfo.
                                                                        name_hash,
                                                                        &g_CCharacterClassInfo);
-                                                  if ((pCVar10 == (CCharacter *)0x0) ||
-                                                     (pCVar11 = 
+                                                  if ((pCVar11 == (CCharacter *)0x0) ||
+                                                     (pCVar12 = 
                                                   core_script_cpp_getActor_FUN_005433c0
                                                             (local_2854,
                                                              g_CDemonActorClassInfo.name_hash,
                                                              &g_CDemonActorClassInfo),
-                                                  pCVar11 == (CDemonActor *)0x0))
+                                                  pCVar12 == (CDemonActor *)0x0))
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
-                                                    (*(((pCVar10->base).vtable._uc)->_uc).
-                                                      setWalkTargetImmediate)(pCVar10,pCVar11);
+                                                    (*(((pCVar11->base).vtable._uc)->_uc).
+                                                      setWalkTargetImmediate)(pCVar11,pCVar12);
                                                   }
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"wait",4);
+                                                                      (pcVar15,"wait",4);
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[4] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[4] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 4);
+                                                            (pcVar15 + 4);
                                                   local_28 = -1;
                                                   sscanf
-                                                            (local_34,"(%f)%n");
+                                                            (local_34,"(%f)%n",&local_24,
+                                                             &local_28);
                                                   if (local_28 < 1) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing time value on wait statament");
@@ -3657,18 +3752,18 @@ LAB_0054a484:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"waitFor",7)
+                                                                      (pcVar15,"waitFor",7)
                                                     ;
                                                     if ((iVar5 == 0) &&
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[7] + 1)] & 0xe0) == 0)) {
+                                                         [(byte)(pcVar15[7] + 1)] & 0xe0) == 0)) {
                                                       local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 7);
-                                                  pcVar14 = 
+                                                            (pcVar15 + 7);
+                                                  pcVar15 = 
                                                   core_script_cpp_parseConditionExpr_FUN_00543380
                                                             (&local_34,local_9dc);
-                                                  if (pcVar14 != (char *)0x0) goto LAB_0054a484;
+                                                  if (pcVar15 != (char *)0x0) goto LAB_0054a484;
                                                   if ((g_INT_01e810a8 == 0) &&
                                                      (iVar5 = 
                                                   core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
@@ -3679,19 +3774,21 @@ LAB_0054a484:
                                                   }
                                                   else {
                                                     iVar5 = _strnicmp
-                                                                      (pcVar14,"walkTo",6);
+                                                                      (pcVar15,"walkTo",6);
+                                                    dVar1 = __BITCAST_DOUBLE(CONCAT44(pcVar15,local_168));
                                                     if ((iVar5 != 0) ||
                                                        ((g_CharacterClassificationTable
-                                                         [(byte)(pcVar14[6] + 1)] & 0xe0) != 0)) {
-                                                      pcVar14 = "Unknown command on line %d: %s";
+                                                         [(byte)(pcVar15[6] + 1)] & 0xe0) != 0)) {
+                                                      pcVar15 = "Unknown command on line %d: %s";
                                                       goto LAB_005445cf;
                                                     }
                                                     local_34 = 
                                                   core_script_cpp_skipWhitespace_FUN_005432b0
-                                                            (pcVar14 + 6);
+                                                            (pcVar15 + 6);
                                                   local_20 = -1;
                                                   sscanf
-                                                            (local_34,"(%[^,], %[^,)] %n");
+                                                            (local_34,"(%[^,], %[^,)] %n",local_2214,
+                                                             local_2084,&local_20);
                                                   if (local_20 < 5) {
                                                     _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                "Error parsing walkTo command parms");
@@ -3706,7 +3803,8 @@ LAB_0054a484:
                                                   if (*local_34 == ',') {
                                                     local_20 = -1;
                                                     sscanf
-                                                              (local_34,",%f %n");
+                                                              (local_34,",%f %n",&local_1c,
+                                                               &local_20);
                                                     if (local_20 < 1) {
                                                       _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                  "Error parsing walkTo command parms"
@@ -3719,7 +3817,8 @@ LAB_0054a484:
                                                   if (*local_34 == ',') {
                                                     local_20 = -1;
                                                     sscanf
-                                                              (local_34,",%f %n");
+                                                              (local_34,",%f %n",&local_178,
+                                                               &local_20);
                                                     if (local_20 < 1) {
                                                       _sprintf(g_CHAR_ARRAY_01e810b0,
                                                                  "Error parsing walkTo command parms"
@@ -3734,24 +3833,25 @@ LAB_0054a484:
                                                     return -1;
                                                   }
                                                   local_34 = local_34 + 1;
-                                                  pCVar10 = (CCharacter *)
+                                                  pCVar11 = (CCharacter *)
                                                             core_script_cpp_getActor_FUN_005433c0
                                                                       (local_2214,
                                                                        g_CCharacterClassInfo.
                                                                        name_hash,
                                                                        &g_CCharacterClassInfo);
-                                                  if ((pCVar10 == (CCharacter *)0x0) ||
-                                                     (pCVar11 = 
+                                                  if ((pCVar11 == (CCharacter *)0x0) ||
+                                                     (pCVar12 = 
                                                   core_script_cpp_getActor_FUN_005433c0
                                                             (local_2084,
                                                              g_CDemonActorClassInfo.name_hash,
                                                              &g_CDemonActorClassInfo),
-                                                  pCVar11 == (CDemonActor *)0x0))
+                                                  pCVar12 == (CDemonActor *)0x0))
                                                   goto joined_r0x00546052;
                                                   if (g_INT_01e810a8 == 0) {
-                                                    (*(((pCVar10->base).vtable._uc)->_uc).
-                                                      setWalkTarget)(pCVar10,pCVar11,local_1c,
+                                                    (*(((pCVar11->base).vtable._uc)->_uc).
+                                                      setWalkTarget)(pCVar11,pCVar12,local_1c,
                                                                      local_178);
+                                                  }
                                                   }
                                                   }
                                                   }
@@ -3834,7 +3934,7 @@ LAB_0054a484:
   }
 LAB_0054450b:
   if ((g_INT_01e810a8 != 2) && (*local_30 != '\0')) {
-    _sprintf(g_CHAR_ARRAY_01e810b0,"Extra characters \"%s\" on line %d");
+    _sprintf(g_CHAR_ARRAY_01e810b0,"Extra characters \"%s\" on line %d",local_30,local_164);
     return -1;
   }
 LAB_00544524:

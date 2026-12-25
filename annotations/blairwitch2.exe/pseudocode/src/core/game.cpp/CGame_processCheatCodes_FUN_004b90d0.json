@@ -2,13 +2,13 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 2804,
-    "complexity_score": 2652,
+    "complexity_score": 2709,
     "cross_reference_count": 1,
     "function_call_count": 36,
     "global_count": 117,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 1437,
-    "suspect_count": 116,
+    "pseudocode_lines": 1444,
+    "suspect_count": 120,
     "suspect_types": [
       "concat_reconstruction",
       "nonstandard_int",
@@ -16,13 +16,15 @@
       "pointer_truncation",
       "shadow_pointer_walk",
       "stack_alignment_array",
+      "sub84_truncation",
+      "unknown_field",
       "unresolved_funcptr",
       "unrolled_strcpy",
       "unrolled_strlen",
       "warning_type_propagation",
       "wrong_global"
     ],
-    "total_lines": 4241
+    "total_lines": 4248
   },
   "cross_references": [
     {
@@ -163,7 +165,7 @@
     },
     {
       "addr": "005b7790",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005b7790"
     },
     {
@@ -188,12 +190,12 @@
     },
     {
       "addr": "0047be40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showError_FUN_0047be40"
     },
     {
       "addr": "0047bda0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showMessage_FUN_0047bda0"
     },
     {
@@ -1313,7 +1315,7 @@
     },
     {
       "description": "StackY array variable (stack alignment artifact)",
-      "line": 26,
+      "line": 28,
       "match": "afStackY_11b0",
       "severity": "moderate",
       "text": "float afStackY_11b0 [907];",
@@ -1321,31 +1323,63 @@
     },
     {
       "description": "Non-standard integer size (decompiler artifact)",
-      "line": 179,
+      "line": 181,
       "match": "int3",
       "severity": "mild",
-      "text": "iVar5 = CONCAT31((int3)((uint)iVar8 >> 8),bVar1);",
+      "text": "iVar7 = CONCAT31((int3)((uint)iVar10 >> 8),bVar1);",
       "type": "nonstandard_int"
     },
     {
+      "description": "Unknown/mangled field access",
+      "line": 283,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "local_1b0._4_4_ = (uint)((ulonglong)dVar4 >> 0x20);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 284,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "uVar5 = local_1b0._4_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 285,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "local_1b0._0_4_ = SUB84(__BITCAST_UINT64(dVar4),0);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
+      "line": 285,
+      "match": "SUB84(",
+      "severity": "moderate",
+      "text": "local_1b0._0_4_ = SUB84(__BITCAST_UINT64(dVar4),0);",
+      "type": "sub84_truncation"
+    },
+    {
       "description": "Complex pointer cast",
-      "line": 847,
+      "line": 854,
       "match": "(int *)((int)g_CDemonSetPtr",
       "severity": "moderate",
-      "text": "iVar5 = *(int *)((int)g_CDemonSetPtr->enemies + iStack_64);",
+      "text": "iVar7 = *(int *)((int)g_CDemonSetPtr->enemies + iStack_64);",
       "type": "pointer_cast"
     },
     {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 861,
+      "line": 868,
       "match": "code *",
       "severity": "moderate",
-      "text": "(**(code **)(*(int *)(iVar5 + 0x2b0) + 0x110))(iVar5,&SStack_204);",
+      "text": "(**(code **)(*(int *)(iVar7 + 0x2b0) + 0x110))(iVar7,&SStack_204);",
       "type": "unresolved_funcptr"
     },
     {
       "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
-      "line": 1020,
+      "line": 1027,
       "match": "(EAmmoType *)((int)(&actor_ptr->physics_box + 1) +",
       "severity": "moderate",
       "text": "if (*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {",
@@ -1353,7 +1387,7 @@
     },
     {
       "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
-      "line": 1022,
+      "line": 1029,
       "match": "(EAmmoType *)((int)(&actor_ptr->physics_box + 1) +",
       "severity": "moderate",
       "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;",
@@ -1361,7 +1395,7 @@
     },
     {
       "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
-      "line": 1035,
+      "line": 1042,
       "match": "(EAmmoType *)((int)(&actor_ptr->physics_box + 1) +",
       "severity": "moderate",
       "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;",
@@ -1369,207 +1403,207 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1275,
+      "line": 1282,
       "match": "(int *)((int)g_CDemonSetPtr",
       "severity": "moderate",
-      "text": "iVar5 = *(int *)((int)g_CDemonSetPtr->characters + iStack_30);",
+      "text": "iVar7 = *(int *)((int)g_CDemonSetPtr->characters + iStack_30);",
       "type": "pointer_cast"
     },
     {
       "description": "Scalar global g_BYTE_01cb80f8 accessed via (&g_BYTE_01cb80f8)[idx] \u2014 Watcom base-shift: the real target is likely the array following this scalar in memory. Likely true target: g_IrisFadeRadius (at 0x01cb810c, +20 bytes).",
-      "line": 178,
+      "line": 180,
       "match": "g_BYTE_01cb80f8",
       "severity": "moderate",
-      "text": "(&g_BYTE_01cb80f8)[iVar13] = bVar1;",
+      "text": "(&g_BYTE_01cb80f8)[iVar15] = bVar1;",
       "type": "wrong_global"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 177,
+      "line": 179,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 198,
+      "line": 200,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 232,
+      "line": 234,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 258,
+      "line": 260,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 301,
+      "line": 308,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 335,
+      "line": 342,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 375,
+      "line": 382,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 424,
+      "line": 431,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 463,
+      "line": 470,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 495,
+      "line": 502,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 529,
+      "line": 536,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 577,
+      "line": 584,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 606,
+      "line": 613,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 658,
+      "line": 665,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 698,
+      "line": 705,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 736,
+      "line": 743,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 787,
+      "line": 794,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 834,
+      "line": 841,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 881,
+      "line": 888,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 920,
+      "line": 927,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 950,
+      "line": 957,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 978,
+      "line": 985,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1006,
+      "line": 1013,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `(&actor_ptr->physics_box + 1)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1020,
+      "line": 1027,
       "match": "(int)(&actor_ptr->physics_box + 1)",
       "severity": "moderate",
       "text": "if (*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {",
@@ -1577,7 +1611,7 @@
     },
     {
       "description": "Pointer value `(&actor_ptr->physics_box + 1)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1022,
+      "line": 1029,
       "match": "(int)(&actor_ptr->physics_box + 1)",
       "severity": "moderate",
       "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;",
@@ -1585,7 +1619,7 @@
     },
     {
       "description": "Pointer value `(&actor_ptr->physics_box + 1)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1035,
+      "line": 1042,
       "match": "(int)(&actor_ptr->physics_box + 1)",
       "severity": "moderate",
       "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;",
@@ -1593,87 +1627,87 @@
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1060,
+      "line": 1067,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1091,
+      "line": 1098,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1123,
+      "line": 1130,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1162,
+      "line": 1169,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1194,
+      "line": 1201,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1222,
+      "line": 1229,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1250,
+      "line": 1257,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1363,
+      "line": 1370,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1392,
+      "line": 1399,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&g_HelpCharWidth` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1424,
+      "line": 1431,
       "match": "(int)&g_HelpCharWidth",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 626,
+      "line": 633,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1681,303 +1715,303 @@
     },
     {
       "description": "Ghidra CONCAT31 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
-      "line": 179,
+      "line": 181,
       "match": "CONCAT31",
       "severity": "moderate",
-      "text": "iVar5 = CONCAT31((int3)((uint)iVar8 >> 8),bVar1);",
+      "text": "iVar7 = CONCAT31((int3)((uint)iVar10 >> 8),bVar1);",
       "type": "concat_reconstruction"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 177,
+      "line": 179,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 198,
+      "line": 200,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 232,
+      "line": 234,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 258,
+      "line": 260,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 301,
+      "line": 308,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 335,
+      "line": 342,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 375,
+      "line": 382,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 424,
+      "line": 431,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 463,
+      "line": 470,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 495,
+      "line": 502,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 529,
+      "line": 536,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 577,
+      "line": 584,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 606,
+      "line": 613,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 658,
+      "line": 665,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 698,
+      "line": 705,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 736,
+      "line": 743,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 787,
+      "line": 794,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 834,
+      "line": 841,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 881,
+      "line": 888,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 920,
+      "line": 927,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 950,
+      "line": 957,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 978,
+      "line": 985,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1006,
+      "line": 1013,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1060,
+      "line": 1067,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1091,
+      "line": 1098,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1123,
+      "line": 1130,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1162,
+      "line": 1169,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1194,
+      "line": 1201,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1222,
+      "line": 1229,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1250,
+      "line": 1257,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1363,
+      "line": 1370,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1392,
+      "line": 1399,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar13 + 3);",
+      "text": "local_18 = (uint)*(byte *)((int)&g_HelpCharWidth + iVar15 + 3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1424,
+      "line": 1431,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar5 + 3);",
+      "text": "bVar1 = *(byte *)((int)&g_HelpCharWidth + iVar7 + 3);",
       "type": "pointer_cast"
     },
     {
-      "description": "Watcom shadow-pointer walk \u2014 `pCVar15` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar15->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 1297,
-      "match": "pCVar15 = (T *)((pCVar15->FIELD).ARRAY[N] + CONST)",
+      "description": "Watcom shadow-pointer walk \u2014 `pCVar17` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar17->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
+      "line": 1304,
+      "match": "pCVar17 = (T *)((pCVar17->FIELD).ARRAY[N] + CONST)",
       "severity": "moderate",
-      "text": "pCVar15 = (CSkeleton *)((pCVar15->motion_list).state_names[1] + 2);",
+      "text": "pCVar17 = (CSkeleton *)((pCVar17->motion_list).state_names[1] + 2);",
       "type": "shadow_pointer_walk"
     },
     {
-      "description": "Watcom shadow-pointer walk \u2014 `pCVar15` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar15->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 1318,
-      "match": "pCVar15 = (T *)((pCVar15->FIELD).ARRAY[N] + CONST)",
+      "description": "Watcom shadow-pointer walk \u2014 `pCVar17` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar17->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
+      "line": 1325,
+      "match": "pCVar17 = (T *)((pCVar17->FIELD).ARRAY[N] + CONST)",
       "severity": "moderate",
-      "text": "pCVar15 = (CSkeleton *)((pCVar15->motion_list).state_names[1] + 2);",
+      "text": "pCVar17 = (CSkeleton *)((pCVar17->motion_list).state_names[1] + 2);",
       "type": "shadow_pointer_walk"
     },
     {
-      "description": "Watcom shadow-pointer walk \u2014 `pCVar15` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar15->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 1339,
-      "match": "pCVar15 = (T *)((pCVar15->FIELD).ARRAY[N] + CONST)",
+      "description": "Watcom shadow-pointer walk \u2014 `pCVar17` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar17->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
+      "line": 1346,
+      "match": "pCVar17 = (T *)((pCVar17->FIELD).ARRAY[N] + CONST)",
       "severity": "moderate",
-      "text": "pCVar15 = (CSkeleton *)((pCVar15->motion_list).state_names[1] + 2);",
+      "text": "pCVar17 = (CSkeleton *)((pCVar17->motion_list).state_names[1] + 2);",
       "type": "shadow_pointer_walk"
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 187,
+      "line": 189,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1985,7 +2019,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 220,
+      "line": 222,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1993,7 +2027,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 247,
+      "line": 249,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2001,7 +2035,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 289,
+      "line": 296,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2009,7 +2043,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 324,
+      "line": 331,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2017,7 +2051,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 364,
+      "line": 371,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2025,7 +2059,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 413,
+      "line": 420,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2033,7 +2067,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 452,
+      "line": 459,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2041,7 +2075,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 484,
+      "line": 491,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2049,7 +2083,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 518,
+      "line": 525,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2057,7 +2091,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 566,
+      "line": 573,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2065,7 +2099,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 595,
+      "line": 602,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2073,7 +2107,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 647,
+      "line": 654,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2081,7 +2115,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 687,
+      "line": 694,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2089,7 +2123,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 725,
+      "line": 732,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2097,7 +2131,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 775,
+      "line": 782,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2105,7 +2139,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 822,
+      "line": 829,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2113,7 +2147,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 870,
+      "line": 877,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2121,7 +2155,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 909,
+      "line": 916,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2129,7 +2163,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 939,
+      "line": 946,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2137,7 +2171,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 967,
+      "line": 974,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2145,7 +2179,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 995,
+      "line": 1002,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2153,7 +2187,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1048,
+      "line": 1055,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2161,7 +2195,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1079,
+      "line": 1086,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2169,7 +2203,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1111,
+      "line": 1118,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2177,7 +2211,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1151,
+      "line": 1158,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2185,7 +2219,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1183,
+      "line": 1190,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2193,7 +2227,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1211,
+      "line": 1218,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2201,7 +2235,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1239,
+      "line": 1246,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2209,7 +2243,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1352,
+      "line": 1359,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2217,7 +2251,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1381,
+      "line": 1388,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2225,7 +2259,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1412,
+      "line": 1419,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",

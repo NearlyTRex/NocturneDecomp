@@ -27,14 +27,15 @@ void __cdecl cockpit_pkbmpset_cpp_CPackedBitmapSet_loadJoinedRAW_FUN_005177e0(CP
   p_Stack_14 = engine_dosio_cpp_getFile_FUN_00460c70
                          ("art",(char *)bitmap_width,"rb");
   if (p_Stack_14 == (_FILE *)0x0) {
-    _sprintf(&stack0xfffffe5c,"Unable to open %s in CPackedBitmapSet::loadJoinedRAW");
+    _sprintf(&stack0xfffffe5c,"Unable to open %s in CPackedBitmapSet::loadJoinedRAW",bitmap_width);
     g_CurrentFilename = "..\\cockpit\\pkbmpset.cpp";
     g_CurrentLineNumber = 186;
     core_main_c_displayErrorAndQuit_FUN_004e4500(&stack0xfffffe5c);
   }
   iVar2 = iVar1 / (bitmap_height * bitmap_height);
   if (bitmap_height * bitmap_height * iVar2 - iVar1 != 0) {
-    _sprintf(acStack_140,"Size of %s is %lu, must be a multiple of frame size %ux%u in CPackedBitmapSet::loadJoinedRAW");
+    _sprintf(acStack_140,"Size of %s is %lu, must be a multiple of frame size %ux%u in CPackedBitmapSet::loadJoinedRAW",bitmap_width,iVar1,bitmap_height,
+               bitmap_height);
     g_CurrentLineNumber = 199;
     g_CurrentFilename = "..\\cockpit\\pkbmpset.cpp";
     core_main_c_displayErrorAndQuit_FUN_004e4500(acStack_140);

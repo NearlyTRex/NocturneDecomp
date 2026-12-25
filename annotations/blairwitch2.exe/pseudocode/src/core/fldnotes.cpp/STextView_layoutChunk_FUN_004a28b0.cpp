@@ -36,11 +36,11 @@ int __cdecl core_fldnotes_cpp_STextView_layoutChunk_FUN_004a28b0(STextView *this
       cVar1 = *pcVar5;
       while (cVar1 != '>') {
         if (*pcVar5 == '\0') {
-          _sprintf(g_CHAR_ARRAY_01cab7f0,"Incomplete markup tag beginning with '%s'");
+          _sprintf(g_CHAR_ARRAY_01cab7f0,"Incomplete markup tag beginning with '%s'",text);
           return -1;
         }
         if (0xfe < uVar3) {
-          _sprintf(g_CHAR_ARRAY_01cab7f0,"Markup tag beginning with '%s' - tag text too long");
+          _sprintf(g_CHAR_ARRAY_01cab7f0,"Markup tag beginning with '%s' - tag text too long",text);
           return -1;
         }
         cVar1 = *pcVar5;
@@ -63,8 +63,7 @@ int __cdecl core_fldnotes_cpp_STextView_layoutChunk_FUN_004a28b0(STextView *this
     }
     else {
       if (cVar1 == '>') {
-        _sprintf(g_CHAR_ARRAY_01cab7f0,"Unexpected '>' found near '%s'")
-        ;
+        _sprintf(g_CHAR_ARRAY_01cab7f0,"Unexpected '>' found near '%s'",text);
         return -1;
       }
       bVar7 = this_ptr->word[0] != '\0';

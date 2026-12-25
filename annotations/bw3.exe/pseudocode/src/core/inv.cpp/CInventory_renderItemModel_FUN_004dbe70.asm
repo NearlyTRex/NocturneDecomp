@@ -82,13 +82,13 @@
 ;   crt_string.c__strcmp_FUN_005a3d00
 ;   crt_string.c__stricmp_FUN_005a3260
 ;   engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080
+;   engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046d320
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046ce90
 ;   engine_drender.cpp_CDemonRenderer_processCapturedFaces_FUN_0046e4e0
 ;   engine_drender.cpp_CDemonRenderer_pushViewport_FUN_0046d2f0
 ;   engine_drender.cpp_CDemonRenderer_setCameraOriginFromScaledPoint_FUN_0046cb90
 ;   engine_drender.cpp_CDemonRenderer_setProjectionScale_FUN_0046d090
-;   engine_drender.cpp_CDemonRenderer_setRenderAlpha_FUN_0046d4c0
-;   engine_drender.cpp_CDemonRenderer_setTextureCaptureMode_FUN_0046e120
 ;   ... and 5 more
 ;
 ; *****************************************************************************
@@ -552,18 +552,18 @@ section .text
     MOV EDI,dword ptr [0x005f2afc]      ; 004dc38d | g_CDemonRenderer_PTR_005f2afc
         ;   Label: LAB_004dc38d
     PUSH EDI                            ; 004dc393 | g_CDemonRenderer_01bdd7e4
-    CALL engine_drender.cpp_pop_FUN_0046d080 ; 004dc394
-        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046d080()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080 ; 004dc394
+        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004dc399
     MOV EAX,[0x005f2afc]                ; 004dc39c | g_CDemonRenderer_PTR_005f2afc
     PUSH EAX                            ; 004dc3a1 | g_CDemonRenderer_01bdd7e4
-    CALL engine_drender.cpp_pop_FUN_0046d080 ; 004dc3a2
-        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046d080()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080 ; 004dc3a2
+        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004dc3a7
     MOV EDX,dword ptr [0x005f2afc]      ; 004dc3aa | g_CDemonRenderer_PTR_005f2afc
     PUSH EDX                            ; 004dc3b0 | g_CDemonRenderer_01bdd7e4
-    CALL engine_drender.cpp_popViewport_FUN_0046d320 ; 004dc3b1
-        ;   XREF to: 0046d320 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_popViewport_FUN_0046d320()
+    CALL engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046d320 ; 004dc3b1
+        ;   XREF to: 0046d320 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046d320(CDemonRenderer * this_ptr)
     MOV EAX,[0x00603b28]                ; 004dc3b6 | g_CDemonSetPtr | g_CDemonSetInstance
     ADD ESP,0x4                         ; 004dc3bb
     MOV dword ptr [EAX + 0x15ae84],0x0  ; 004dc3be | g_CDemonSetInstance.rendering_mode

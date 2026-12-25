@@ -155,7 +155,7 @@ CColonel * __cdecl core_colonel_cpp_CColonel_dtor_FUN_00436600(CColonel *this_pt
 void __cdecl engine_console_cpp_staticInit_FUN_00436650(void);
 CConsole * __cdecl engine_console_cpp_CConsole_ctor_FUN_00436680(CConsole *this_ptr,int width,int height,int screen_x,int screen_y);
 CConsole * __cdecl engine_console_cpp_CConsole_dtor_FUN_00436700(CConsole *this_ptr,uint flags);
-void __cdecl engine_console_cpp_CConsole_printf_FUN_00436710(CConsole *this_ptr,char *format);
+void __cdecl engine_console_cpp_CConsole_printf_FUN_00436710(CConsole *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 void __cdecl engine_console_cpp_CConsole_writeChar_FUN_004367e0(CConsole *this_ptr,char character);
 void __cdecl engine_console_cpp_CConsole_reset_FUN_004368b0(CConsole *this_ptr);
 void __cdecl engine_console_cpp_CConsole_scrollUp_FUN_004368f0(CConsole *this_ptr);

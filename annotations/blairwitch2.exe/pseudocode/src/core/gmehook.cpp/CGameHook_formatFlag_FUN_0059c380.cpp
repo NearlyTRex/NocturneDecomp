@@ -10,9 +10,9 @@ void __cdecl core_gmehook_cpp_CGameHook_formatFlag_FUN_0059c380(CGameHook *this_
 
 {
   if (value == 0) {
-    _sprintf(buffer,"%s:OFF (%i)");
+    _sprintf(buffer,"%s:OFF (%i)",label,0);
     return;
   }
-  _sprintf(buffer,"%s:ON (%i)");
+  _sprintf(buffer,"%s:ON (%i)",label,value);
   return;
 }

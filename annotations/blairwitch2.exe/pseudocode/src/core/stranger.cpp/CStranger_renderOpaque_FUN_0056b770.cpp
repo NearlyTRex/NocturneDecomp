@@ -18,11 +18,9 @@ int __cdecl core_stranger_cpp_CStranger_renderOpaque_FUN_0056b770(CStranger *thi
   CMatrix3x4f *pCVar4;
   CMatrix3x4f *pCVar5;
   byte bVar6;
-  float afStackY_10b4 [36];
-  CGasMask *apCStackY_1024 [912];
+  CGasMask *apCStackY_10b4 [948];
   CVector3f *pCVar7;
   CVector3f *pCVar8;
-  CVector3f *in_stack_fffffe44;
   CMatrix3x4f CStack_18c;
   CMatrix3x4f CStack_15c;
   CMatrix3x4f CStack_12c;
@@ -37,8 +35,7 @@ int __cdecl core_stranger_cpp_CStranger_renderOpaque_FUN_0056b770(CStranger *thi
   CVector3f CStack_78;
   CVector3f CStack_6c;
   CVector3f CStack_60;
-  float fStack_54;
-  float afStack_50 [2];
+  CVector3f CStack_54;
   CVector3f CStack_48;
   uint uStack_3c;
   CGasMask *apCStack_38 [6];
@@ -200,11 +197,12 @@ LAB_0056ba07:
       pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);
       pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar6 * -2 + 1) * 4);
     }
-    core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&CStack_15c,in_stack_fffffe44);
-    CStack_c0.x = fStack_54;
-    *(float *)((int)&CStack_c0 + (uint)bVar6 * -8 + 4) = afStack_50[(uint)bVar6 * -2];
-    *(float *)((int)&CStack_c0 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-         afStack_50[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
+    core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&CStack_15c,&CStack_54);
+    CStack_c0.x = CStack_54.x;
+    *(uint *)((int)&CStack_c0 + (uint)bVar6 * -8 + 4) =
+         *(uint *)((int)&CStack_54 + (uint)bVar6 * -8 + 4);
+    *(uint *)((int)&CStack_c0 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+         *(uint *)((int)&CStack_54 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
     core_xform_cpp_getTranslation_FUN_00592720(&CStack_15c,&CStack_a8);
     pCVar8 = &CStack_78;
     CStack_78.x = CStack_a8.x;
@@ -216,7 +214,7 @@ LAB_0056ba07:
               (g_CDemonRenderer_PTR_0060b280,&CStack_c0,pCVar8);
     core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_0044fcc0
               (&apCStack_38[5]->model,0.0,-1);
-    engine_drender_cpp_pop_FUN_0046b4a0();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408a10((CDemonActor *)this_ptr);
   }
   if ((((this_ptr->base).base.model.part_data.visibility_flags[g_StrangerIndices[0x16]] == 0) &&

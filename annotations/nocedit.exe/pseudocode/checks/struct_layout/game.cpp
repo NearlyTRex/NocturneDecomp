@@ -1154,8 +1154,8 @@ static_assert(__builtin_offsetof(CCharacter_vtable, setDoorTarget) == 68,
               "offsetof(CCharacter_vtable, setDoorTarget) != 68");
 static_assert(__builtin_offsetof(CCharacter_vtable, clearDoorTarget) == 72,
               "offsetof(CCharacter_vtable, clearDoorTarget) != 72");
-static_assert(__builtin_offsetof(CCharacter_vtable, hasDoorTarget) == 76,
-              "offsetof(CCharacter_vtable, hasDoorTarget) != 76");
+static_assert(__builtin_offsetof(CCharacter_vtable, hasNoDoorTarget) == 76,
+              "offsetof(CCharacter_vtable, hasNoDoorTarget) != 76");
 static_assert(__builtin_offsetof(CCharacter_vtable, dropCarriedObject) == 80,
               "offsetof(CCharacter_vtable, dropCarriedObject) != 80");
 static_assert(__builtin_offsetof(CCharacter_vtable, getCarryObjToBodyXForm) == 84,
@@ -8746,10 +8746,10 @@ static_assert(__builtin_offsetof(SLaserInfo, transparency) == 80,
 // ---- SLayerAction (56 bytes) ----
 static_assert(sizeof(SLayerAction) == 56,
               "sizeof(SLayerAction) != 56");
-static_assert(__builtin_offsetof(SLayerAction, from_bone_index) == 0,
-              "offsetof(SLayerAction, from_bone_index) != 0");
-static_assert(__builtin_offsetof(SLayerAction, to_bone_index) == 4,
-              "offsetof(SLayerAction, to_bone_index) != 4");
+static_assert(__builtin_offsetof(SLayerAction, from_pose) == 0,
+              "offsetof(SLayerAction, from_pose) != 0");
+static_assert(__builtin_offsetof(SLayerAction, to_pose) == 4,
+              "offsetof(SLayerAction, to_pose) != 4");
 static_assert(__builtin_offsetof(SLayerAction, motion_name) == 8,
               "offsetof(SLayerAction, motion_name) != 8");
 static_assert(__builtin_offsetof(SLayerAction, direction) == 40,

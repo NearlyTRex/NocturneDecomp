@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 488,
-    "complexity_score": 324,
+    "complexity_score": 327,
     "cross_reference_count": 1,
     "function_call_count": 21,
     "global_count": 34,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 189,
+    "pseudocode_lines": 192,
     "suspect_count": 11,
     "suspect_types": [
       "pointer_cast",
@@ -16,7 +16,7 @@
       "unrolled_strcpy",
       "unrolled_strlen"
     ],
-    "total_lines": 677
+    "total_lines": 680
   },
   "cross_references": [
     {
@@ -61,7 +61,7 @@
     },
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -121,7 +121,7 @@
     },
     {
       "addr": "004943a0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showError_FUN_004943a0"
     },
     {
@@ -533,15 +533,15 @@
   "suspects": [
     {
       "description": "Complex pointer cast",
-      "line": 84,
+      "line": 86,
       "match": "(ushort *)((int)auStack_32c",
       "severity": "moderate",
-      "text": "*(ushort *)((int)auStack_32c + iVar6) =",
+      "text": "*(ushort *)((int)auStack_32c + iVar3) =",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 92,
+      "line": 94,
       "match": "(uint *)((int)auStack_a2c",
       "severity": "moderate",
       "text": "*(uint *)((int)auStack_a2c + local_1c) =",
@@ -549,7 +549,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 98,
+      "line": 100,
       "match": "(uint *)((int)auStack_a2c",
       "severity": "moderate",
       "text": "*(uint *)((int)auStack_a2c + local_1c) =",
@@ -557,15 +557,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 138,
+      "line": 141,
       "match": "(int *)((int)g_ScreenBufferArray",
       "severity": "moderate",
-      "text": "*(ushort *)(*(int *)((int)g_ScreenBufferArray + local_20) + iVar6) =",
+      "text": "*(ushort *)(*(int *)((int)g_ScreenBufferArray + local_20) + iVar3) =",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 142,
+      "line": 145,
       "match": "(int *)((int)g_ScreenBufferArray",
       "severity": "moderate",
       "text": "*(uint *)(*(int *)((int)g_ScreenBufferArray + local_20) + iVar7) =",
@@ -573,7 +573,7 @@
     },
     {
       "description": "Pointer value `local_18` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 136,
+      "line": 139,
       "match": "(int)local_18",
       "severity": "moderate",
       "text": "(int)local_18);",
@@ -581,15 +581,15 @@
     },
     {
       "description": "Pointer value `g_ScreenBufferArray` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 138,
+      "line": 141,
       "match": "(int)g_ScreenBufferArray",
       "severity": "moderate",
-      "text": "*(ushort *)(*(int *)((int)g_ScreenBufferArray + local_20) + iVar6) =",
+      "text": "*(ushort *)(*(int *)((int)g_ScreenBufferArray + local_20) + iVar3) =",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_ScreenBufferArray` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 142,
+      "line": 145,
       "match": "(int)g_ScreenBufferArray",
       "severity": "moderate",
       "text": "*(uint *)(*(int *)((int)g_ScreenBufferArray + local_20) + iVar7) =",
@@ -597,7 +597,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 59,
+      "line": 61,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -605,7 +605,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 50,
+      "line": 52,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -613,7 +613,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 50,
+      "line": 52,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",

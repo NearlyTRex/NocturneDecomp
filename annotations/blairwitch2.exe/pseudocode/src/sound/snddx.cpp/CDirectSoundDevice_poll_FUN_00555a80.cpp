@@ -11,6 +11,7 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_poll_FUN_00555a80(CDirectSoundDev
 {
   uint uVar1;
   int iVar2;
+  char *pcVar3;
   char acStack_19c [400];
   DWORD DStack_c;
   uint uStack_8;
@@ -21,8 +22,9 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_poll_FUN_00555a80(CDirectSoundDev
       uVar1 = (*g_DirectSoundSecondaryBuffer->vtable->GetCurrentPosition)
                         (g_DirectSoundSecondaryBuffer,&uStack_8,&DStack_c);
       if (uVar1 != 0) {
-        sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar1);
-        _sprintf(acStack_19c,"DirectSux: Unable to %s.  (%s)");
+        pcVar3 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar1);
+        _sprintf(acStack_19c,"DirectSux: Unable to %s.  (%s)",
+                   "Get position of secondary buffer",pcVar3);
         sound_sndmain_cpp_logSoundError_FUN_005549c0(acStack_19c);
         return 0;
       }

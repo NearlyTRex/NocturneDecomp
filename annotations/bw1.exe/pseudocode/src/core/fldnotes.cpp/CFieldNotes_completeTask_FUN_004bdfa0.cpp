@@ -32,7 +32,7 @@ LAB_004bdfd8:
     case 0:
     case 1:
       shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
-                (g_CEditorToolsPtr,"CFieldNotes::completeTask - entry '%s' was not a task");
+                (g_CEditorToolsPtr,"CFieldNotes::completeTask - entry '%s' was not a task",entry_name);
       g_INT_0061d2e4 = 1;
       return;
     case 2:
@@ -45,14 +45,15 @@ LAB_004bdfd8:
     default:
       g_CurrentFilename = "..\\core\\fldnotes.cpp";
       g_CurrentLineNumber = 2727;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("Field note %s has invalid type %d");
+      core_main_c_displayErrorAndQuit_FUN_005030e0
+                ("Field note %s has invalid type %d",pSVar1,pSVar1->kind);
 switchD_004bdfea_caseD_4:
       g_INT_0061d2e4 = 1;
       return;
     }
   }
   shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
-            (g_CEditorToolsPtr,"CFieldNotes::completeTask - entry '%s' not found");
+            (g_CEditorToolsPtr,"CFieldNotes::completeTask - entry '%s' not found",entry_name);
   g_INT_0061d2e4 = 1;
   return;
 }

@@ -10,7 +10,8 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
 
 {
   char *pcVar1;
-  int iVar2;
+  char *pcVar2;
+  int iVar3;
   char local_1f10 [256];
   char local_1e10 [256];
   char local_1d10 [256];
@@ -114,9 +115,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Forward");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_walk);
-  _sprintf(local_1d10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Forward");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_walk);
+  _sprintf(local_1d10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1d10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -124,9 +125,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Back");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_backup);
-  _sprintf(local_1610,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Back");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_backup);
+  _sprintf(local_1610,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1610,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -135,30 +136,30 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
   if (g_CGamePtr->always_run == 0) {
-    support_newmsg_cpp_getLocalizedString_FUN_00531090("Run");
-    core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_run);
-    _sprintf(local_1810,"%s = %s");
+    pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Run");
+    pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_run);
+    _sprintf(local_1810,"%s = %s",pcVar2,pcVar1);
     engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
               (g_ThemeFont,local_1810,g_HelpCursorX,g_HelpCursorY,7,-1);
     g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
-    iVar2 = g_INT_0061b49c + g_HelpLineHeight * -4;
+    iVar3 = g_INT_0061b49c + g_HelpLineHeight * -4;
   }
   else {
-    support_newmsg_cpp_getLocalizedString_FUN_00531090("Walk");
-    core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_run);
-    _sprintf(local_1f10,"%s = %s");
+    pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Walk");
+    pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_run);
+    _sprintf(local_1f10,"%s = %s",pcVar2,pcVar1);
     engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
               (g_ThemeFont,local_1f10,g_HelpCursorX,g_HelpCursorY,7,-1);
     g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
-    iVar2 = g_INT_0061b49c + g_HelpLineHeight * -4;
+    iVar3 = g_INT_0061b49c + g_HelpLineHeight * -4;
   }
-  if (iVar2 < g_HelpCursorY) {
+  if (iVar3 < g_HelpCursorY) {
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Strafe on");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_strafe);
-  _sprintf(local_1110,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Strafe on");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_strafe);
+  _sprintf(local_1110,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1110,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -166,9 +167,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Strafe left");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_strafe_left);
-  _sprintf(local_1c10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Strafe left");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_strafe_left);
+  _sprintf(local_1c10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1c10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -176,9 +177,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Strafe right");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_strafe_right);
-  _sprintf(local_1510,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Strafe right");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_strafe_right);
+  _sprintf(local_1510,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1510,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -186,9 +187,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Turn left");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_left);
-  _sprintf(local_d10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Turn left");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_left);
+  _sprintf(local_d10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_d10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -196,9 +197,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Turn right");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_right);
-  _sprintf(local_610,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Turn right");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_right);
+  _sprintf(local_610,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_610,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -206,9 +207,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Fire / Action");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_fire);
-  _sprintf(local_810,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Fire / Action");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_fire);
+  _sprintf(local_810,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_810,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -216,9 +217,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Use item");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_use_item);
-  _sprintf(local_a10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Use item");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_use_item);
+  _sprintf(local_a10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_a10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -226,9 +227,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Flashlight");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_light);
-  _sprintf(local_310,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Flashlight");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_light);
+  _sprintf(local_310,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_310,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -236,9 +237,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Night Vision");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_infrared);
-  _sprintf(local_910,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Night Vision");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_infrared);
+  _sprintf(local_910,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_910,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -246,9 +247,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Journal");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_field_notes);
-  _sprintf(local_210,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Journal");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_field_notes);
+  _sprintf(local_210,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_210,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -256,9 +257,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Map");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_map);
-  _sprintf(local_110,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Map");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_map);
+  _sprintf(local_110,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_110,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -266,9 +267,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Compass");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_compass);
-  _sprintf(local_1b10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Compass");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_compass);
+  _sprintf(local_1b10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1b10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -276,9 +277,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("SPS");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_sps);
-  _sprintf(local_1410,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("SPS");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_sps);
+  _sprintf(local_1410,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1410,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -286,9 +287,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Draw");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_draw);
-  _sprintf(local_1e10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Draw");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_draw);
+  _sprintf(local_1e10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1e10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -296,9 +297,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Point up");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_point_up);
-  _sprintf(local_1710,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Point up");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_point_up);
+  _sprintf(local_1710,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1710,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -306,9 +307,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Point down");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_point_down);
-  _sprintf(local_1010,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Point down");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_point_down);
+  _sprintf(local_1010,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1010,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -316,9 +317,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Quick turn");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_quick_turn);
-  _sprintf(local_1210,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Quick turn");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_quick_turn);
+  _sprintf(local_1210,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1210,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -326,9 +327,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Cycle pistol weapons");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_weapon_1);
-  _sprintf(local_b10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Cycle pistol weapons");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_weapon_1);
+  _sprintf(local_b10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_b10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -336,9 +337,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Cycle assault weapons");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_weapon_2);
-  _sprintf(local_410,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Cycle assault weapons");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_weapon_2);
+  _sprintf(local_410,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_410,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -346,9 +347,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Cycle energy weapons");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_weapon_3);
-  _sprintf(local_510,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Cycle energy weapons");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_weapon_3);
+  _sprintf(local_510,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_510,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -356,9 +357,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Cycle melee weapons");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_weapon_5);
-  _sprintf(local_710,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Cycle melee weapons");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_weapon_5);
+  _sprintf(local_710,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_710,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -366,9 +367,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Next weapon");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_next_weapon);
-  _sprintf(local_1a10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Next weapon");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_next_weapon);
+  _sprintf(local_1a10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1a10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -376,9 +377,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Previous weapon");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_prev_weapon);
-  _sprintf(local_1310,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Previous weapon");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_prev_weapon);
+  _sprintf(local_1310,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1310,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -386,9 +387,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Next item");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_next_item);
-  _sprintf(local_c10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Next item");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_next_item);
+  _sprintf(local_c10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_c10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -396,9 +397,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Previous item");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_prev_item);
-  _sprintf(local_e10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Previous item");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_prev_item);
+  _sprintf(local_e10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_e10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -406,9 +407,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Item description");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_item_desc);
-  _sprintf(local_f10,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Item description");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_item_desc);
+  _sprintf(local_f10,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_f10,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;
@@ -416,9 +417,9 @@ void __cdecl core_game_cpp_CGame_showCustomizableKeys_FUN_004ccc40(CGame *this_p
     g_HelpCursorY = g_HelpLineHeight * 6;
     g_HelpCursorX = g_HelpCursorX + g_INT_0061b498 / 3;
   }
-  support_newmsg_cpp_getLocalizedString_FUN_00531090("Next ammo");
-  core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_next_ammo);
-  _sprintf(local_1910,"%s = %s");
+  pcVar1 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Next ammo");
+  pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220(this_ptr->key_next_ammo);
+  _sprintf(local_1910,"%s = %s",pcVar2,pcVar1);
   engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
             (g_ThemeFont,local_1910,g_HelpCursorX,g_HelpCursorY,7,-1);
   g_HelpCursorY = g_HelpCursorY + g_HelpLineHeight;

@@ -2,15 +2,14 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 65,
-    "complexity_score": 109,
+    "complexity_score": 84,
     "cross_reference_count": 0,
     "function_call_count": 8,
     "global_count": 1,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 29,
-    "suspect_count": 6,
+    "suspect_count": 4,
     "suspect_types": [
-      "extra_output",
       "negative_offset",
       "pointer_cast",
       "pointer_truncation"
@@ -137,22 +136,6 @@
     ]
   },
   "suspects": [
-    {
-      "description": "Inferred extra output (wrong calling convention)",
-      "line": 5,
-      "match": "extraout_EAX",
-      "severity": "moderate",
-      "text": "int extraout_EAX;",
-      "type": "extra_output"
-    },
-    {
-      "description": "Inferred extra output (wrong calling convention)",
-      "line": 18,
-      "match": "extraout_EAX",
-      "severity": "moderate",
-      "text": "pCVar1 = core_armour_cpp_CFlame_arrdtor50_FUN_00410370((CFlame *)(extraout_EAX + -0x985c),0);",
-      "type": "extra_output"
-    },
     {
       "description": "Negative struct offset (wrong base type)",
       "line": 20,

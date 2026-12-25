@@ -9,10 +9,9 @@
 int __cdecl _isctype(int c,int type)
 
 {
-  LPCSTR lp_src_str;
+  int cch_src;
   BOOL BVar1;
   byte bVar2;
-  BOOL unaff_EBX;
   uint local_6;
   byte local_2;
   
@@ -21,19 +20,18 @@ int __cdecl _isctype(int c,int type)
   }
   bVar2 = (byte)((uint)c >> 8);
   if ((PTR_DAT_10017480[(uint)bVar2 * 2 + 1] & 0x80) == 0) {
-    lp_src_str = (LPCSTR)0x1;
-    local_6._0_3_ = CONCAT12((char)c,(ushort)local_6);
+    cch_src = 1;
+    local_6._0_3_ = CONCAT12((char)c,(WORD)local_6);
     local_6 = (uint)(uint3)local_6;
   }
   else {
-    lp_src_str = (LPCSTR)0x2;
-    local_6._0_3_ = CONCAT12(bVar2,(ushort)local_6);
+    cch_src = 2;
+    local_6._0_3_ = CONCAT12(bVar2,(WORD)local_6);
     local_2 = 0;
     local_6 = CONCAT13((char)c,(uint3)local_6);
   }
   BVar1 = _crtGetStringTypeA
-                    ((_locale_t)0x1,(int)&local_6 + 2,lp_src_str,(int)&local_6,(LPWORD)0x0,0,
-                     unaff_EBX);
+                    (1,(LPCSTR)((int)&local_6 + 2),cch_src,(LPWORD)&local_6,0,0);
   if (BVar1 == 0) {
     return 0;
   }

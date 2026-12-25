@@ -2,17 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 1208,
-    "complexity_score": 438,
+    "complexity_score": 442,
     "cross_reference_count": 1,
     "function_call_count": 63,
     "global_count": 80,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 423,
+    "pseudocode_lines": 427,
     "suspect_count": 1,
     "suspect_types": [
       "unrolled_strcpy"
     ],
-    "total_lines": 1631
+    "total_lines": 1635
   },
   "cross_references": [
     {
@@ -82,9 +82,19 @@
       "name": "core_game.cpp_CGame_fadeIn_FUN_004d62e0"
     },
     {
+      "addr": "004dc180",
+      "is_variadic": false,
+      "name": "core_game.cpp_CGame_freeCursorBitmaps_FUN_004dc180"
+    },
+    {
       "addr": "004d5e40",
       "is_variadic": false,
       "name": "core_game.cpp_CGame_loadAssets_FUN_004d5e40"
+    },
+    {
+      "addr": "004dc040",
+      "is_variadic": false,
+      "name": "core_game.cpp_CGame_loadCursorBitmaps_FUN_004dc040"
     },
     {
       "addr": "004d0860",
@@ -150,16 +160,6 @@
       "addr": "004cc810",
       "is_variadic": false,
       "name": "core_game.cpp_CGame_updateStatusDisplays_FUN_004cc810"
-    },
-    {
-      "addr": "004dc180",
-      "is_variadic": false,
-      "name": "core_game.cpp_freeCursorBitmaps_FUN_004dc180"
-    },
-    {
-      "addr": "004dc040",
-      "is_variadic": false,
-      "name": "core_game.cpp_loadCursorBitmaps_FUN_004dc040"
     },
     {
       "addr": "004f75a0",
@@ -253,7 +253,7 @@
     },
     {
       "addr": "00445430",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00445430"
     },
     {
@@ -288,7 +288,7 @@
     },
     {
       "addr": "00494d20",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_00494d20"
     },
     {
@@ -989,7 +989,7 @@
   "suspects": [
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 83,
+      "line": 87,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",

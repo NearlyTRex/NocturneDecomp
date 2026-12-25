@@ -75,7 +75,8 @@ void __cdecl core_shadow_cpp_CShadow_processChainConstraint_FUN_0053ece0(CShadow
          local_68[(uint)bVar2 * -2 + (uint)bVar2 * -2 + 1];
     local_20 = local_44[0] * local_44[0];
     local_28 = SQRT(local_44[1] * local_44[1] + local_48 * local_48 + local_20);
-    engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"Chain stretched to %f\n");
+    engine_console_cpp_CConsole_printf_FUN_00436710
+              (g_CConsolePtr,"Chain stretched to %f\n",(double)local_28);
     if ((this_ptr->chain_length < local_28) &&
        (fVar1 = this_ptr->chain_length * this_ptr->chain_length - local_20, local_30 = (double)fVar1
        , 0.0 <= local_30)) {

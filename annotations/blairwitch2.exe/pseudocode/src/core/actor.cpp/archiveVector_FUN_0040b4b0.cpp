@@ -19,7 +19,8 @@ void __cdecl core_actor_cpp_archiveVector_FUN_0040b4b0(CVector3f *vector_ptr,cha
     }
   }
   else {
-    _fprintf(g_ActorDataFile,"%s%g,%g,%g");
+    _fprintf(g_ActorDataFile,"%s%g,%g,%g",g_PropertyNamePrefix,(double)vector_ptr->x,
+               (double)vector_ptr->y,(double)vector_ptr->z);
   }
   core_actor_cpp_archiveDescription_FUN_0040b400("3D vector",property_name);
   return;

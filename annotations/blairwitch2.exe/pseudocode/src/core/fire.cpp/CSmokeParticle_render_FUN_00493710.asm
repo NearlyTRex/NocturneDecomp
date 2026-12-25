@@ -59,10 +59,10 @@
 ;   engine_drender.cpp_CDemonRenderer_applyDirectTransform_FUN_0046b300
 ;   engine_drender.cpp_CDemonRenderer_captureTexture_FUN_0046ca00
 ;   engine_drender.cpp_CDemonRenderer_depthTest_FUN_0046cad0
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0
 ;   engine_drender.cpp_CDemonRenderer_renderBlendedDirect_FUN_0046ab50
 ;   engine_drender.cpp_CDemonRenderer_setRenderAlpha_FUN_0046b8e0
-;   engine_drender.cpp_pop_FUN_0046b4a0
 ;   engine_special.cpp_transformAndProjectPoint_FUN_0055d723
 ;   engine_special.cpp_transformPoint_FUN_0055d9ec
 ;
@@ -313,8 +313,8 @@ section .text
     ADD ESP,0x8                         ; 00493a24
     MOV ESI,dword ptr [0x0060b280]      ; 00493a27 | g_CDemonRenderer_PTR_0060b280
     PUSH ESI                            ; 00493a2d | g_CDemonRenderer_01ba5c50
-    CALL engine_drender.cpp_pop_FUN_0046b4a0 ; 00493a2e
-        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046b4a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0 ; 00493a2e
+        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 00493a33
     ADD ESP,0x60                        ; 00493a36
         ;   Label: LAB_00493a36

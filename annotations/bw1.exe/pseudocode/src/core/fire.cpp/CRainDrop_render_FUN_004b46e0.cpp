@@ -118,6 +118,6 @@ void __cdecl core_fire_cpp_CRainDrop_render_FUN_004b46e0(CRainDrop *this_ptr)
   engine_drender_cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_00482e30
             (g_CDemonRenderer_PTR_00612560,(SMRGLHeaderPrimitive *)&stack0xffffff54);
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00483dd0(g_CDemonRenderer_PTR_00612560,0);
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   return;
 }

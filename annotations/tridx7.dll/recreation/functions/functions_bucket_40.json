@@ -909,15 +909,6 @@
         }
       },
       {
-        "name":"size_in_bytes",
-        "type":{
-          "header":"crtdefs",
-          "kind":"system",
-          "name":"size_t",
-          "ptr":0
-        }
-      },
-      {
         "name":"digits",
         "type":{
           "kind":"builtin",
@@ -937,9 +928,8 @@
     ],
     "receiver":false,
     "ret":{
-      "header":"crtdefs",
-      "kind":"system",
-      "name":"errno_t",
+      "kind":"builtin",
+      "name":"void",
       "ptr":0
     },
     "tu":"crt/stdio.c",
@@ -998,15 +988,6 @@
     "name":"crt_locale.c__crtGetStringTypeA_FUN_1000bfc0",
     "params":[
       {
-        "name":"plocinfo",
-        "type":{
-          "header":"crtdefs",
-          "kind":"system",
-          "name":"_locale_t",
-          "ptr":0
-        }
-      },
-      {
         "name":"dw_info_type",
         "type":{
           "header":"windef",
@@ -1050,11 +1031,11 @@
         }
       },
       {
-        "name":"b_error",
+        "name":"lcid",
         "type":{
-          "header":"windef",
+          "header":"winnt",
           "kind":"system",
-          "name":"BOOL",
+          "name":"LCID",
           "ptr":0
         }
       }

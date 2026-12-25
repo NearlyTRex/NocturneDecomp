@@ -31,7 +31,7 @@
 ;
 ; Called Functions:
 ;   core_dstrendr.cpp_memcpyMMX_FUN_004886f1
-;   engine_drender.cpp_popViewport_FUN_00483c40
+;   engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40
 ;   engine_special.cpp_masterZBuffer_FUN_00582a80
 ;
 ; *****************************************************************************
@@ -58,8 +58,8 @@ section .text
     MOV EBX,dword ptr [0x00612560]      ; 0044d8dc | g_CDemonRenderer_PTR_00612560
         ;   Label: LAB_0044d8dc
     PUSH EBX                            ; 0044d8e2 | g_CDemonRenderer_01bc120c
-    CALL engine_drender.cpp_popViewport_FUN_00483c40 ; 0044d8e3
-        ;   XREF to: 00483c40 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_popViewport_FUN_00483c40()
+    CALL engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40 ; 0044d8e3
+        ;   XREF to: 00483c40 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40(CDemonRenderer * this_ptr)
     MOV EAX,[0x01c4eff8]                ; 0044d8e8 | g_INT_01c4eff8
     MOV dword ptr [EBP + 0x1c0],EAX     ; 0044d8ed
     MOV EAX,[0x01c4effc]                ; 0044d8f3 | g_INT_01c4effc

@@ -1,7 +1,7 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; int __cdecl crt_unknown_c_sprintf_FUN_005bfb40(char *buffer,char *format)
+; int __cdecl crt_unknown_c_sprintf_FUN_005bfb40(char *buffer,char *format,...)
 ;
 ; Parameters:
 ; char *           Stack[0x4]:4   buffer

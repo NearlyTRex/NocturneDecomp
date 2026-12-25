@@ -23,13 +23,6 @@ int __cdecl core_dcamera_cpp_CDemonCamera_isBoundingBoxVisible_FUN_00441720(CDem
   double dVar12;
   CVector3f *euler_angles;
   CVector3f *translation;
-  CVector3i CStack_13c;
-  float local_130;
-  float local_12c;
-  float local_128;
-  float local_124;
-  float local_120;
-  float local_11c;
   CVector3i local_118;
   float local_10c;
   float local_108;
@@ -80,8 +73,6 @@ int __cdecl core_dcamera_cpp_CDemonCamera_isBoundingBoxVisible_FUN_00441720(CDem
   float local_24;
   float local_20;
   
-  CStack_13c.z = (int)g_CDemonRenderer_PTR_0060b280;
-  CStack_13c.y = 0x441752;
   engine_drender_cpp_matrixPush_FUN_0046b490();
   fVar7 = (float)256;
   fVar2 = (this_ptr->base).position.f.z;
@@ -90,12 +81,9 @@ int __cdecl core_dcamera_cpp_CDemonCamera_isBoundingBoxVisible_FUN_00441720(CDem
   fVar5 = position->z;
   g_INT_01c38b9c = (this_ptr->source_matrix).m[0].x;
   g_INT_01c38ba0 = (this_ptr->source_matrix).m[0].y;
-  CStack_13c.z = 0;
   g_INT_01c38ba4 = (this_ptr->source_matrix).m[0].z;
   g_INT_01c38ba8 = (this_ptr->source_matrix).m[1].x;
-  CStack_13c.y = (int)orientation;
   iVar8 = (this_ptr->source_matrix).m[1].y;
-  CStack_13c.x = 0x4417be;
   dVar10 = round
                      ((double)(((this_ptr->base).position.f.x - position->x) * fVar7));
   iVar6 = (this_ptr->source_matrix).m[1].z;
@@ -114,15 +102,12 @@ int __cdecl core_dcamera_cpp_CDemonCamera_isBoundingBoxVisible_FUN_00441720(CDem
   g_INT_01c38bb4 = iVar8;
   engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046b350
             (g_CDemonRenderer_PTR_0060b280,euler_angles,translation);
-  local_124 = bbox_max->x;
-  local_120 = bbox_min->y;
-  local_11c = bbox_max->z;
-  local_f4.x = (int)ROUND(local_124 * 256.0f);
-  local_f4.y = (int)ROUND(local_120 * 256.0f);
-  local_f4.z = (int)ROUND(local_11c * 256.0f);
-  local_78 = local_124;
-  local_74 = local_120;
-  local_60 = local_11c;
+  local_78 = bbox_max->x;
+  local_74 = bbox_min->y;
+  local_60 = bbox_max->z;
+  local_f4.x = (int)ROUND(local_78 * 256.0f);
+  local_f4.y = (int)ROUND(local_74 * 256.0f);
+  local_f4.z = (int)ROUND(local_60 * 256.0f);
   engine_special_cpp_transformAndProjectPoint_FUN_0055d723
             (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[0x4e18].projected_vertex,&local_f4);
   local_e8 = bbox_min->x;
@@ -147,29 +132,23 @@ int __cdecl core_dcamera_cpp_CDemonCamera_isBoundingBoxVisible_FUN_00441720(CDem
   local_34 = local_8c;
   engine_special_cpp_transformAndProjectPoint_FUN_0055d723
             (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[0x4e1a].projected_vertex,&local_100);
-  local_130 = bbox_max->x;
-  local_12c = bbox_min->y;
-  local_128 = bbox_min->z;
-  local_118.x = (int)ROUND(local_130 * 256.0f);
-  local_118.y = (int)ROUND(local_12c * 256.0f);
-  local_118.z = (int)ROUND(local_128 * 256.0f);
-  local_64 = local_12c;
-  local_24 = local_130;
-  local_20 = local_128;
+  local_24 = bbox_max->x;
+  local_64 = bbox_min->y;
+  local_20 = bbox_min->z;
+  local_118.x = (int)ROUND(local_24 * 256.0f);
+  local_118.y = (int)ROUND(local_64 * 256.0f);
+  local_118.z = (int)ROUND(local_20 * 256.0f);
   engine_special_cpp_transformAndProjectPoint_FUN_0055d723
             (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[0x4e1b].projected_vertex,&local_118);
   local_ac = bbox_max->x;
   local_a8 = bbox_max->y;
   local_a4 = bbox_max->z;
-  CStack_13c.x = (int)ROUND(local_ac * 256.0f);
-  CStack_13c.y = (int)ROUND(local_a8 * 256.0f);
-  CStack_13c.z = (int)ROUND(local_a4 * 256.0f);
   local_5c = local_a4;
   local_48 = local_ac;
   local_44 = local_a8;
   engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-            (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[0x4e1c].projected_vertex,&CStack_13c)
-  ;
+            (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[0x4e1c].projected_vertex,
+             (CVector3i *)&stack0xfffffec4);
   local_a0 = bbox_min->x;
   local_9c = bbox_max->y;
   local_98 = bbox_max->z;
@@ -215,7 +194,7 @@ int __cdecl core_dcamera_cpp_CDemonCamera_isBoundingBoxVisible_FUN_00441720(CDem
   if (((uVar9 & 0x80000000) != 0) && ((char)uVar9 != '\0')) {
     iVar8 = 0;
   }
-  engine_drender_cpp_pop_FUN_0046b4a0();
-  engine_drender_cpp_pop_FUN_0046b4a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
   return iVar8;
 }

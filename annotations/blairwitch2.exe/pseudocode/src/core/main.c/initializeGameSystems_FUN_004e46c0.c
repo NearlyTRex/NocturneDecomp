@@ -84,7 +84,8 @@ void __cdecl core_main_c_initializeGameSystems_FUN_004e46c0(int argc,char **argv
       pcVar5[1] = cVar2;
       pcVar5 = pcVar5 + 2;
     } while (cVar2 != '\0');
-    _sprintf(acStack_328,"%.1f");
+    _sprintf(acStack_328,"%.1f",
+               (double)((float)g_TotalPhysicalMemory * 9.536743e-07f));
     pcVar5 = acStack_328;
     iVar6 = -1;
     pcVar7 = acStack_528;
@@ -311,7 +312,8 @@ void __cdecl core_main_c_initializeGameSystems_FUN_004e46c0(int argc,char **argv
       pcVar11[1] = cVar2;
       pcVar11 = pcVar11 + 2;
     } while (cVar2 != '\0');
-    _sprintf(acStack_128,"%.1f");
+    _sprintf(acStack_128,"%.1f",
+               (double)((float)g_INT_0266463c * 9.536743e-07f));
     pcVar11 = acStack_128;
     iVar6 = -1;
     pcVar5 = &stack0xfffff8d8;

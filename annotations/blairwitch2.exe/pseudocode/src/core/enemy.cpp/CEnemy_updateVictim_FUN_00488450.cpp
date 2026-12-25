@@ -115,7 +115,8 @@ void __cdecl core_enemy_cpp_CEnemy_updateVictim_FUN_00488450(CEnemy *this_ptr,fl
         iVar6 = core_enemy_cpp_CEnemy_canSeeTarget_FUN_00488320(this_ptr,(CDemonActor *)target);
         if (iVar6 != 0) {
           this_ptr->victim = target;
-          engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s can see hero\n");
+          engine_console_cpp_CConsole_printf_FUN_00436710
+                    (g_CConsolePtr,"%s can see hero\n",this_ptr);
           return;
         }
         if (((this_ptr->allow_pathfind_to_new_targets != 0) || (target == pCVar1)) &&

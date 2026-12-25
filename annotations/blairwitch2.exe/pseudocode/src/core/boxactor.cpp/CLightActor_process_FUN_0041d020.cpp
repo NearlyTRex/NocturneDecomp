@@ -15,7 +15,6 @@ void __cdecl core_boxactor_cpp_CLightActor_process_FUN_0041d020(CLightActor *thi
   uint uVar3;
   int iVar4;
   CDemonGlobe *this_ptr_01;
-  CVector3f *unaff_ESI;
   CMatrix3x4f *pCVar5;
   CMatrix3x4f *pCVar6;
   byte bVar7;
@@ -28,8 +27,7 @@ void __cdecl core_boxactor_cpp_CLightActor_process_FUN_0041d020(CLightActor *thi
   CMatrix3x4f CStack_c4;
   CMatrix3x4f CStack_94;
   CMatrix3x4f CStack_64;
-  float fStack_34;
-  float afStack_30 [2];
+  CVector3f CStack_34;
   CVector3f CStack_28;
   float fStack_1c;
   float afStack_18 [4];
@@ -76,11 +74,12 @@ void __cdecl core_boxactor_cpp_CLightActor_process_FUN_0041d020(CLightActor *thi
       pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar7 * -2 + 1) * 4);
       pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar7 * -2 + 1) * 4);
     }
-    core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&CStack_c4,unaff_ESI);
-    CStack_28.x = fStack_34;
-    *(float *)((int)&CStack_28 + (uint)bVar7 * -8 + 4) = afStack_30[(uint)bVar7 * -2];
-    *(float *)((int)&CStack_28 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
-         afStack_30[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
+    core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&CStack_c4,&CStack_34);
+    CStack_28.x = CStack_34.x;
+    *(uint *)((int)&CStack_28 + (uint)bVar7 * -8 + 4) =
+         *(uint *)((int)&CStack_34 + (uint)bVar7 * -8 + 4);
+    *(uint *)((int)&CStack_28 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+         *(uint *)((int)&CStack_34 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
     core_dirmat_cpp_CMatrix3x3f_buildRotationMatrix_FUN_00449280
               (&(this_ptr->light).base.base.rotation_matrix,&CStack_28);
     core_set_cpp_CDemonSet_addDynamicLight_FUN_00530630(g_CDemonSetPtr,&this_ptr->light);

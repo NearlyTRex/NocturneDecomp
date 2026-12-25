@@ -70,24 +70,26 @@ void __cdecl core_fldnotes_cpp_CFieldNotes_draw_FUN_004a5700(CFieldNotes *this_p
     g_CHAR_01caf4a0 = '\0';
     engine_dosio_cpp_splitPath_FUN_00461070
               (&g_CHAR_01cab7a8,(char *)0x0,(char *)0x0,local_420,(char *)0x0);
-    _sprintf(local_320,"%s%s");
+    _sprintf(local_320,"%s%s",local_420,&DAT_01cab788);
     engine_alphabit_cpp_CAlphaBitmap_load_FUN_0040d5a0(&CAlphaBitmap_01caf114,local_320,0x280,0x1e0)
     ;
     iVar1 = 9;
     iVar4 = 0;
     engine_alphabit_cpp_CAlphaBitmap_fillOpa_FUN_0040dd20(&CAlphaBitmap_01caf114,0xff);
     if (0 < g_INT_01cab9f0) {
+      pSVar3 = SNotesSection_ARRAY_01cab9f4;
       pCVar5 = CAlphaBitmap_ARRAY_01caf128;
       do {
         local_20 = iVar4 * 0x2e4;
-        _sprintf(local_220,"tab_%s");
+        _sprintf(local_220,"tab_%s",pSVar3);
         local_1c = iVar4 * 0x14;
         engine_dosio_cpp_splitPath_FUN_00461070
                   (local_220,(char *)0x0,(char *)0x0,local_120,(char *)0x0);
-        _sprintf(local_520,"%s%s");
+        _sprintf(local_520,"%s%s",local_120,&DAT_01cab788);
         engine_alphabit_cpp_CAlphaBitmap_load_FUN_0040d5a0(pCVar5,local_520,0x5a,0x36);
         *(uint *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + local_20 + -0xc) = 0x215;
         *(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + local_20 + -8) = iVar1;
+        pSVar3 = pSVar3 + 1;
         iVar4 = iVar4 + 1;
         pCVar5 = pCVar5 + 1;
         iVar1 = iVar1 + *(int *)((int)&CAlphaBitmap_ARRAY_01caf128[0].height + local_1c) + 10;

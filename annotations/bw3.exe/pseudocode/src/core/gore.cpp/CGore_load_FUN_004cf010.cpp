@@ -17,7 +17,7 @@ int __cdecl core_gore_cpp_CGore_load_FUN_004cf010(CGore *this_ptr,_FILE *file_ha
   
   _fgets(local_110,0xff,file_handle);
   iVar1 = 0;
-  _fscanf(file_handle,"%d\n");
+  _fscanf(file_handle,"%d\n",&g_BloodPoolCount);
   if (0 < g_BloodPoolCount) {
     this_ptr_00 = g_CBloodPool_ARRAY_01d4a944;
     do {
@@ -27,7 +27,7 @@ int __cdecl core_gore_cpp_CGore_load_FUN_004cf010(CGore *this_ptr,_FILE *file_ha
     } while (iVar1 < g_BloodPoolCount);
   }
   iVar2 = 0;
-  iVar1 = _fscanf(file_handle,"%d\n");
+  iVar1 = _fscanf(file_handle,"%d\n",&g_BloodSplatCount);
   if (0 < g_BloodSplatCount) {
     this_ptr_01 = g_CBloodSplat_ARRAY_01d276bc;
     do {

@@ -38,16 +38,17 @@ void __cdecl core_menu_cpp_configureCustomKeyBindings_FUN_0050d640(void)
   int iVar27;
   int iVar28;
   int *piVar29;
-  EInputCodeType EVar30;
-  int iVar31;
+  char (*pacVar30) [40];
+  EInputCodeType EVar31;
   int iVar32;
-  EInputCodeType EVar33;
-  char *pcVar34;
-  int iVar35;
-  char *pcVar36;
-  bool bVar37;
-  byte bVar38;
-  uint uVar39;
+  int iVar33;
+  EInputCodeType EVar34;
+  char *pcVar35;
+  int iVar36;
+  char *pcVar37;
+  bool bVar38;
+  byte bVar39;
+  uint uVar40;
   CPickList local_c94;
   char local_8d4 [512];
   char acStack_6d4 [512];
@@ -56,9 +57,9 @@ void __cdecl core_menu_cpp_configureCustomKeyBindings_FUN_0050d640(void)
   char local_d4 [200];
   int local_c;
   
-  bVar38 = 0;
+  bVar39 = 0;
   if (((g_CGamePtr->game_control != CONTROL_MODE_GAMEPAD) || (g_CGamePtr->x_center != 0)) ||
-     (iVar32 = core_menu_cpp_calibrateGamepad_FUN_0050a2b0(), iVar32 != 0)) {
+     (iVar33 = core_menu_cpp_calibrateGamepad_FUN_0050a2b0(), iVar33 != 0)) {
     local_c = 0;
 LAB_0050d66e:
     g_CustomKeyCount = 0;
@@ -70,16 +71,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Forward");
@@ -89,16 +90,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Back");
@@ -108,16 +109,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Strafe on");
@@ -127,16 +128,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Strafe left");
@@ -146,16 +147,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Strafe right");
@@ -165,16 +166,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Turn left");
@@ -184,16 +185,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Turn right");
@@ -203,16 +204,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Point up");
@@ -222,16 +223,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Point down");
@@ -241,16 +242,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Quick turn");
@@ -260,16 +261,16 @@ LAB_0050d66e:
         g_CurrentLineNumber = 2223;
         core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
       }
-      pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+      pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
       g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
       do {
         cVar1 = *pcVar2;
-        *pcVar34 = cVar1;
+        *pcVar35 = cVar1;
         if (cVar1 == '\0') break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 2;
-        pcVar34[1] = cVar1;
-        pcVar34 = pcVar34 + 2;
+        pcVar35[1] = cVar1;
+        pcVar35 = pcVar35 + 2;
       } while (cVar1 != '\0');
       g_CustomKeyCount = g_CustomKeyCount + 1;
     }
@@ -286,16 +287,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Use item");
@@ -305,16 +306,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Flashlight");
@@ -324,16 +325,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Night Vision");
@@ -343,16 +344,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Journal");
@@ -362,16 +363,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Map");
@@ -381,16 +382,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Compass");
@@ -400,16 +401,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("SPS");
@@ -419,16 +420,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Draw");
@@ -438,16 +439,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Select pistol weapons");
@@ -457,16 +458,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Select assault weapons");
@@ -476,16 +477,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Select energy weapons");
@@ -495,16 +496,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Select melee weapons");
@@ -514,16 +515,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Next weapon");
@@ -533,16 +534,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Previous weapon");
@@ -552,16 +553,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Next item");
@@ -571,16 +572,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Previous item");
@@ -590,16 +591,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Item description");
@@ -609,16 +610,16 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Next ammo");
@@ -628,84 +629,86 @@ LAB_0050d66e:
       g_CurrentLineNumber = 2223;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many custom keys!");
     }
-    pcVar34 = g_CustomKeyNames[g_CustomKeyCount];
+    pcVar35 = g_CustomKeyNames[g_CustomKeyCount];
     g_CustomKeyPointers[g_CustomKeyCount] = piVar29;
     do {
       cVar1 = *pcVar2;
-      *pcVar34 = cVar1;
+      *pcVar35 = cVar1;
       if (cVar1 == '\0') break;
       cVar1 = pcVar2[1];
       pcVar2 = pcVar2 + 2;
-      pcVar34[1] = cVar1;
-      pcVar34 = pcVar34 + 2;
+      pcVar35[1] = cVar1;
+      pcVar35 = pcVar35 + 2;
     } while (cVar1 != '\0');
     g_CustomKeyCount = g_CustomKeyCount + 1;
     engine_special_cpp_clearScreen_FUN_0057dc40();
     wincore_wddvmem_cpp_swapBuffers_FUN_005acff0();
     shape_edittool_cpp_CPickList_ctor_FUN_0049a620(&local_c94);
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Restore defaults");
-    iVar32 = 0;
+    iVar33 = 0;
     shape_edittool_cpp_CStrList_add_FUN_004994d0(&local_c94.base,pcVar2);
     if (0 < g_CustomKeyCount) {
-      iVar35 = 0;
+      pacVar30 = g_CustomKeyNames;
+      iVar36 = 0;
       do {
-        core_menu_cpp_getKeyDisplayName_FUN_0050d220
-                  (**(EInputCodeType **)((int)g_CustomKeyPointers + iVar35));
-        _sprintf(local_d4,"%s\t%s");
-        iVar35 = iVar35 + 4;
-        iVar32 = iVar32 + 1;
+        pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_0050d220
+                           (**(EInputCodeType **)((int)g_CustomKeyPointers + iVar36));
+        _sprintf(local_d4,"%s\t%s",pacVar30,pcVar2);
+        iVar36 = iVar36 + 4;
+        iVar33 = iVar33 + 1;
+        pacVar30 = pacVar30 + 1;
         shape_edittool_cpp_CStrList_add_FUN_004994d0(&local_c94.base,local_d4);
-      } while (iVar32 < g_CustomKeyCount);
+      } while (iVar33 < g_CustomKeyCount);
     }
     shape_edittool_cpp_CPickList_setOkButtonText_FUN_0049a7b0(&local_c94,"Select");
     shape_edittool_cpp_CPickList_setCancelButtonText_FUN_0049a820(&local_c94,"Close");
     shape_edittool_cpp_CPickList_setSelectedResult_FUN_0049a8a0(&local_c94,1);
-    uVar39 = 0;
-    iVar32 = local_c;
+    uVar40 = 0;
+    iVar33 = local_c;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Edit key settings");
-    iVar32 = shape_edittool_cpp_CPickList_displayChoicesAndWaitForInput_FUN_0049a8b0
-                       (&local_c94,pcVar2,iVar32,uVar39);
-    if (-1 < iVar32) {
-      if (iVar32 != 0) {
-        iVar35 = iVar32 + -1;
-        local_c = iVar32;
-        switch(*g_CustomKeyPointers[iVar35]) {
+    iVar33 = shape_edittool_cpp_CPickList_displayChoicesAndWaitForInput_FUN_0049a8b0
+                       (&local_c94,pcVar2,iVar33,uVar40);
+    if (-1 < iVar33) {
+      if (iVar33 != 0) {
+        iVar36 = iVar33 + -1;
+        local_c = iVar33;
+        switch(*g_CustomKeyPointers[iVar36]) {
         case 0x251:
         case 0x252:
         case 0x253:
         case 0x254:
           pcVar2 = local_8d4;
-          pcVar34 = g_CustomKeyNames[iVar35];
+          pcVar35 = g_CustomKeyNames[iVar36];
           do {
-            cVar1 = *pcVar34;
+            cVar1 = *pcVar35;
             *pcVar2 = cVar1;
             if (cVar1 == '\0') break;
-            cVar1 = pcVar34[1];
-            pcVar34 = pcVar34 + 2;
+            cVar1 = pcVar35[1];
+            pcVar35 = pcVar35 + 2;
             pcVar2[1] = cVar1;
             pcVar2 = pcVar2 + 2;
           } while (cVar1 != '\0');
-          pcVar34 = support_newmsg_cpp_getLocalizedString_FUN_00531090
+          pcVar35 = support_newmsg_cpp_getLocalizedString_FUN_00531090
                               (" is assigned to the gamepad.  Can't assign a key.");
-          iVar32 = -1;
+          iVar33 = -1;
           pcVar2 = local_8d4;
           do {
-            pcVar36 = pcVar2;
-            if (iVar32 == 0) break;
-            iVar32 = iVar32 + -1;
-            pcVar36 = pcVar2 + (uint)bVar38 * -2 + 1;
+            pcVar37 = pcVar2;
+            if (iVar33 == 0) break;
+            iVar33 = iVar33 + -1;
+            pcVar37 = pcVar2 + (uint)bVar39 * -2 + 1;
             cVar1 = *pcVar2;
-            pcVar2 = pcVar36;
+            pcVar2 = pcVar37;
           } while (cVar1 != '\0');
-          pcVar36 = pcVar36 + -1;
+          pcVar37 = pcVar37 + -1;
           do {
-            cVar1 = *pcVar34;
-            *pcVar36 = cVar1;
+            cVar1 = *pcVar35;
+            *pcVar37 = cVar1;
             if (cVar1 == '\0') break;
-            cVar1 = pcVar34[1];
-            pcVar34 = pcVar34 + 2;
-            pcVar36[1] = cVar1;
-            pcVar36 = pcVar36 + 2;
+            cVar1 = pcVar35[1];
+            pcVar35 = pcVar35 + 2;
+            pcVar37[1] = cVar1;
+            pcVar37 = pcVar37 + 2;
           } while (cVar1 != '\0');
           shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_00494400
                     (g_CEditorToolsPtr,local_8d4);
@@ -713,37 +716,37 @@ LAB_0050d66e:
         case 0x255:
         case 0x256:
           pcVar2 = local_2d4;
-          pcVar34 = g_CustomKeyNames[iVar35];
+          pcVar35 = g_CustomKeyNames[iVar36];
           do {
-            cVar1 = *pcVar34;
+            cVar1 = *pcVar35;
             *pcVar2 = cVar1;
             if (cVar1 == '\0') break;
-            cVar1 = pcVar34[1];
-            pcVar34 = pcVar34 + 2;
+            cVar1 = pcVar35[1];
+            pcVar35 = pcVar35 + 2;
             pcVar2[1] = cVar1;
             pcVar2 = pcVar2 + 2;
           } while (cVar1 != '\0');
-          pcVar34 = support_newmsg_cpp_getLocalizedString_FUN_00531090
+          pcVar35 = support_newmsg_cpp_getLocalizedString_FUN_00531090
                               (" is assigned to the mouse.  Can't assign a key.");
-          iVar32 = -1;
+          iVar33 = -1;
           pcVar2 = local_2d4;
           do {
-            pcVar36 = pcVar2;
-            if (iVar32 == 0) break;
-            iVar32 = iVar32 + -1;
-            pcVar36 = pcVar2 + (uint)bVar38 * -2 + 1;
+            pcVar37 = pcVar2;
+            if (iVar33 == 0) break;
+            iVar33 = iVar33 + -1;
+            pcVar37 = pcVar2 + (uint)bVar39 * -2 + 1;
             cVar1 = *pcVar2;
-            pcVar2 = pcVar36;
+            pcVar2 = pcVar37;
           } while (cVar1 != '\0');
-          pcVar36 = pcVar36 + -1;
+          pcVar37 = pcVar37 + -1;
           do {
-            cVar1 = *pcVar34;
-            *pcVar36 = cVar1;
+            cVar1 = *pcVar35;
+            *pcVar37 = cVar1;
             if (cVar1 == '\0') break;
-            cVar1 = pcVar34[1];
-            pcVar34 = pcVar34 + 2;
-            pcVar36[1] = cVar1;
-            pcVar36 = pcVar36 + 2;
+            cVar1 = pcVar35[1];
+            pcVar35 = pcVar35 + 2;
+            pcVar37[1] = cVar1;
+            pcVar37 = pcVar37 + 2;
           } while (cVar1 != '\0');
           shape_edittool_cpp_CEditorTools_showError_FUN_004943a0(g_CEditorToolsPtr,local_2d4);
           break;
@@ -752,60 +755,60 @@ LAB_0050d66e:
             if (g_CGamePtr->game_control == CONTROL_MODE_GAMEPAD) {
               core_game_cpp_CGame_resetKeyState_FUN_004d0960(g_CGamePtr);
             }
-            EVar33 = 0xffffffff;
-            EVar30 = 0;
+            EVar34 = 0xffffffff;
+            EVar31 = 0;
             do {
-              iVar32 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,EVar30);
-              if ((iVar32 != 0) && (bVar37 = -1 < (int)EVar33, EVar33 = EVar30, bVar37))
+              iVar33 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,EVar31);
+              if ((iVar33 != 0) && (bVar38 = -1 < (int)EVar34, EVar34 = EVar31, bVar38))
               goto LAB_0050e832;
-              EVar30 = EVar30 + DIK_ESCAPE;
-            } while ((int)EVar30 < 600);
+              EVar31 = EVar31 + DIK_ESCAPE;
+            } while ((int)EVar31 < 600);
             if (((g_CGamePtr->game_control != CONTROL_MODE_POINT_AND_CLICK) ||
-                ((EVar33 != DIM_LBUTTON && (EVar33 != DIM_RBUTTON)))) && (EVar33 == 0xffffffff))
+                ((EVar34 != DIM_LBUTTON && (EVar34 != DIM_RBUTTON)))) && (EVar34 == 0xffffffff))
             break;
 LAB_0050e832:
             pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090
                                ("OK - you can release the key now...");
             shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_00494400
                       (g_CEditorToolsPtr,pcVar2);
-            iVar32 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,DIK_ESCAPE);
-            if (iVar32 != 0) break;
+            iVar33 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,DIK_ESCAPE);
+            if (iVar33 != 0) break;
             wincore_wddvmem_cpp_swapBuffers_FUN_005acff0();
           }
-          iVar32 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,DIK_ESCAPE);
-          if (iVar32 != 0) goto LAB_0050ea74;
-          pcVar34 = support_newmsg_cpp_getLocalizedString_FUN_00531090
+          iVar33 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,DIK_ESCAPE);
+          if (iVar33 != 0) goto LAB_0050ea74;
+          pcVar35 = support_newmsg_cpp_getLocalizedString_FUN_00531090
                               ("Press new key or button for ");
           pcVar2 = acStack_4d4;
           do {
-            cVar1 = *pcVar34;
+            cVar1 = *pcVar35;
             *pcVar2 = cVar1;
             if (cVar1 == '\0') break;
-            cVar1 = pcVar34[1];
-            pcVar34 = pcVar34 + 2;
+            cVar1 = pcVar35[1];
+            pcVar35 = pcVar35 + 2;
             pcVar2[1] = cVar1;
             pcVar2 = pcVar2 + 2;
           } while (cVar1 != '\0');
-          pcVar34 = g_CustomKeyNames[iVar35];
-          iVar32 = -1;
+          pcVar35 = g_CustomKeyNames[iVar36];
+          iVar33 = -1;
           pcVar2 = acStack_4d4;
           do {
-            pcVar36 = pcVar2;
-            if (iVar32 == 0) break;
-            iVar32 = iVar32 + -1;
-            pcVar36 = pcVar2 + (uint)bVar38 * -2 + 1;
+            pcVar37 = pcVar2;
+            if (iVar33 == 0) break;
+            iVar33 = iVar33 + -1;
+            pcVar37 = pcVar2 + (uint)bVar39 * -2 + 1;
             cVar1 = *pcVar2;
-            pcVar2 = pcVar36;
+            pcVar2 = pcVar37;
           } while (cVar1 != '\0');
-          pcVar36 = pcVar36 + -1;
+          pcVar37 = pcVar37 + -1;
           do {
-            cVar1 = *pcVar34;
-            *pcVar36 = cVar1;
+            cVar1 = *pcVar35;
+            *pcVar37 = cVar1;
             if (cVar1 == '\0') break;
-            cVar1 = pcVar34[1];
-            pcVar34 = pcVar34 + 2;
-            pcVar36[1] = cVar1;
-            pcVar36 = pcVar36 + 2;
+            cVar1 = pcVar35[1];
+            pcVar35 = pcVar35 + 2;
+            pcVar37[1] = cVar1;
+            pcVar37 = pcVar37 + 2;
           } while (cVar1 != '\0');
           shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_00494400
                     (g_CEditorToolsPtr,acStack_4d4);
@@ -816,23 +819,23 @@ LAB_0050e940:
             if (g_CGamePtr->game_control == CONTROL_MODE_GAMEPAD) {
               core_game_cpp_CGame_resetKeyState_FUN_004d0960(g_CGamePtr);
             }
-            EVar33 = 0xffffffff;
-            EVar30 = 0;
+            EVar34 = 0xffffffff;
+            EVar31 = 0;
             do {
-              iVar32 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,EVar30);
-              if ((iVar32 != 0) && (bVar37 = -1 < (int)EVar33, EVar33 = EVar30, bVar37))
+              iVar33 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,EVar31);
+              if ((iVar33 != 0) && (bVar38 = -1 < (int)EVar34, EVar34 = EVar31, bVar38))
               goto LAB_0050e940;
-              EVar30 = EVar30 + DIK_ESCAPE;
-            } while ((int)EVar30 < 600);
+              EVar31 = EVar31 + DIK_ESCAPE;
+            } while ((int)EVar31 < 600);
             if (((g_CGamePtr->game_control == CONTROL_MODE_POINT_AND_CLICK) &&
-                ((EVar33 == DIM_LBUTTON || (EVar33 == DIM_RBUTTON)))) || (EVar33 == ~DIK_1)) {
-              pcVar34 = support_newmsg_cpp_getLocalizedString_FUN_00531090
+                ((EVar34 == DIM_LBUTTON || (EVar34 == DIM_RBUTTON)))) || (EVar34 == ~DIK_1)) {
+              pcVar35 = support_newmsg_cpp_getLocalizedString_FUN_00531090
                                   ("Mouse buttons cannot be redefined");
               pcVar2 = acStack_6d4;
               goto LAB_0050e9b4;
             }
-          } while ((int)EVar33 < 0);
-          *g_CustomKeyPointers[iVar35] = EVar33;
+          } while ((int)EVar34 < 0);
+          *g_CustomKeyPointers[iVar36] = EVar34;
           goto LAB_0050ea16;
         }
         goto LAB_0050e771;
@@ -842,7 +845,7 @@ LAB_0050e940:
       goto LAB_0050d66e;
     }
     shape_edittool_cpp_CPickList_dtor_FUN_0049a710(&local_c94,0);
-    uVar39 = 0;
+    uVar40 = 0;
     if (g_CGamePtr->game_control != CONTROL_MODE_POINT_AND_CLICK) {
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Forward");
       uVar3 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
@@ -875,10 +878,10 @@ LAB_0050e940:
       uVar12 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
                          ((EInputCodeType *)&g_CGamePtr->key_point_down,pcVar2);
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Quick turn");
-      uVar39 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
+      uVar40 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
                          ((EInputCodeType *)&g_CGamePtr->key_quick_turn,pcVar2);
-      uVar39 = uVar3 | uVar4 | uVar5 | uVar6 | uVar7 | uVar8 | uVar9 | uVar10 | uVar11 | uVar12 |
-               uVar39;
+      uVar40 = uVar3 | uVar4 | uVar5 | uVar6 | uVar7 | uVar8 | uVar9 | uVar10 | uVar11 | uVar12 |
+               uVar40;
     }
     if (g_CGamePtr->always_run == 0) {
       pcVar2 = "Run";
@@ -887,13 +890,13 @@ LAB_0050e940:
       pcVar2 = "Walk";
     }
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090(pcVar2);
-    iVar32 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
+    iVar33 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
                        ((EInputCodeType *)&g_CGamePtr->key_run,pcVar2);
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Use item");
-    iVar35 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
+    iVar36 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
                        ((EInputCodeType *)&g_CGamePtr->key_use_item,pcVar2);
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Flashlight");
-    iVar31 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
+    iVar32 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
                        ((EInputCodeType *)&g_CGamePtr->key_light,pcVar2);
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Night Vision");
     iVar13 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
@@ -943,7 +946,7 @@ LAB_0050e940:
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Item description");
     iVar28 = core_menu_cpp_isKeyCodeValidForMode_FUN_0050d470
                        ((EInputCodeType *)&g_CGamePtr->key_item_desc,pcVar2);
-    if (((((((((((((((((((uVar39 != 0 || iVar32 != 0) || iVar35 != 0) || iVar31 != 0) || iVar13 != 0
+    if (((((((((((((((((((uVar40 != 0 || iVar33 != 0) || iVar36 != 0) || iVar32 != 0) || iVar13 != 0
                       ) || iVar14 != 0) || iVar15 != 0) || iVar16 != 0) || iVar17 != 0) ||
                  iVar18 != 0) || iVar19 != 0) || iVar20 != 0) || iVar21 != 0) || iVar22 != 0) ||
             iVar23 != 0) || iVar24 != 0) || iVar25 != 0) || iVar26 != 0) || iVar27 != 0) ||
@@ -960,36 +963,36 @@ LAB_0050ea74:
   shape_edittool_cpp_CPickList_dtor_FUN_0049a710(&local_c94,0);
   goto LAB_0050d66e;
   while( true ) {
-    cVar1 = pcVar34[1];
-    pcVar34 = pcVar34 + 2;
+    cVar1 = pcVar35[1];
+    pcVar35 = pcVar35 + 2;
     pcVar2[1] = cVar1;
     pcVar2 = pcVar2 + 2;
     if (cVar1 == '\0') break;
 LAB_0050e9b4:
-    cVar1 = *pcVar34;
+    cVar1 = *pcVar35;
     *pcVar2 = cVar1;
     if (cVar1 == '\0') break;
   }
-  pcVar34 = g_CustomKeyNames[iVar35];
-  iVar32 = -1;
+  pcVar35 = g_CustomKeyNames[iVar36];
+  iVar33 = -1;
   pcVar2 = acStack_6d4;
   do {
-    pcVar36 = pcVar2;
-    if (iVar32 == 0) break;
-    iVar32 = iVar32 + -1;
-    pcVar36 = pcVar2 + (uint)bVar38 * -2 + 1;
+    pcVar37 = pcVar2;
+    if (iVar33 == 0) break;
+    iVar33 = iVar33 + -1;
+    pcVar37 = pcVar2 + (uint)bVar39 * -2 + 1;
     cVar1 = *pcVar2;
-    pcVar2 = pcVar36;
+    pcVar2 = pcVar37;
   } while (cVar1 != '\0');
-  pcVar36 = pcVar36 + -1;
+  pcVar37 = pcVar37 + -1;
   do {
-    cVar1 = *pcVar34;
-    *pcVar36 = cVar1;
+    cVar1 = *pcVar35;
+    *pcVar37 = cVar1;
     if (cVar1 == '\0') break;
-    cVar1 = pcVar34[1];
-    pcVar34 = pcVar34 + 2;
-    pcVar36[1] = cVar1;
-    pcVar36 = pcVar36 + 2;
+    cVar1 = pcVar35[1];
+    pcVar35 = pcVar35 + 2;
+    pcVar37[1] = cVar1;
+    pcVar37 = pcVar37 + 2;
   } while (cVar1 != '\0');
   shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_00494400
             (g_CEditorToolsPtr,acStack_6d4);
@@ -1001,29 +1004,29 @@ LAB_0050ea16:
     if (g_CGamePtr->game_control == CONTROL_MODE_GAMEPAD) {
       core_game_cpp_CGame_resetKeyState_FUN_004d0960(g_CGamePtr);
     }
-    EVar33 = 0xffffffff;
-    EVar30 = 0;
+    EVar34 = 0xffffffff;
+    EVar31 = 0;
     do {
-      iVar32 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,EVar30);
-      if ((iVar32 != 0) && (bVar37 = -1 < (int)EVar33, EVar33 = EVar30, bVar37)) goto LAB_0050ea66;
-      EVar30 = EVar30 + DIK_ESCAPE;
-    } while ((int)EVar30 < 600);
+      iVar33 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,EVar31);
+      if ((iVar33 != 0) && (bVar38 = -1 < (int)EVar34, EVar34 = EVar31, bVar38)) goto LAB_0050ea66;
+      EVar31 = EVar31 + DIK_ESCAPE;
+    } while ((int)EVar31 < 600);
     if (((g_CGamePtr->game_control != CONTROL_MODE_POINT_AND_CLICK) ||
-        ((EVar33 != DIM_LBUTTON && (EVar33 != DIM_RBUTTON)))) && (EVar33 == 0xffffffff)) break;
+        ((EVar34 != DIM_LBUTTON && (EVar34 != DIM_RBUTTON)))) && (EVar34 == 0xffffffff)) break;
 LAB_0050ea66:
     wincore_wddvmem_cpp_swapBuffers_FUN_005acff0();
   }
-  iVar32 = 0;
+  iVar33 = 0;
   if (0 < g_CustomKeyCount) {
-    iVar31 = 0;
+    iVar32 = 0;
     do {
-      if ((iVar32 != iVar35) &&
-         (**(int **)((int)g_CustomKeyPointers + iVar31) == *g_CustomKeyPointers[iVar35])) {
-        **(int **)((int)g_CustomKeyPointers + iVar31) = 599;
+      if ((iVar33 != iVar36) &&
+         (**(int **)((int)g_CustomKeyPointers + iVar32) == *g_CustomKeyPointers[iVar36])) {
+        **(int **)((int)g_CustomKeyPointers + iVar32) = 599;
       }
-      iVar32 = iVar32 + 1;
-      iVar31 = iVar31 + 4;
-    } while (iVar32 < g_CustomKeyCount);
+      iVar33 = iVar33 + 1;
+      iVar32 = iVar32 + 4;
+    } while (iVar33 < g_CustomKeyCount);
   }
   engine_keys_cpp_CKeys_toggleInputMask_FUN_004fd2b0(g_CKeys_PTR_0061f2a4,0);
 LAB_0050e771:

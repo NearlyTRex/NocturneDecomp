@@ -2,18 +2,19 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 121,
-    "complexity_score": 74,
+    "complexity_score": 123,
     "cross_reference_count": 0,
     "function_call_count": 4,
     "global_count": 0,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 34,
-    "suspect_count": 3,
+    "pseudocode_lines": 48,
+    "suspect_count": 6,
     "suspect_types": [
       "bitcast_double_pair",
-      "pointer_cast"
+      "pointer_cast",
+      "unknown_field"
     ],
-    "total_lines": 155
+    "total_lines": 169
   },
   "cross_references": [],
   "function": {
@@ -32,17 +33,17 @@
   "function_calls": [
     {
       "addr": "005c2cac",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_sscanf_FUN_005c2cac"
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
       "addr": "004943a0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showError_FUN_004943a0"
     },
     {
@@ -193,24 +194,48 @@
   },
   "suspects": [
     {
+      "description": "Complex pointer cast",
+      "line": 19,
+      "match": "(uint *)((int)result_ptr",
+      "severity": "moderate",
+      "text": "*(uint *)((int)result_ptr + 4));",
+      "type": "pointer_cast"
+    },
+    {
       "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
-      "line": 29,
+      "line": 40,
       "match": "__BITCAST_DOUBLE(CONCAT44(",
       "severity": "moderate",
-      "text": "((min_value <= __BITCAST_DOUBLE(CONCAT44(uStack_44,uStack_48)) &&",
+      "text": "((uStack_40 <= __BITCAST_DOUBLE(CONCAT44(uStack_44,uStack_48)) &&",
       "type": "bitcast_double_pair"
     },
     {
       "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
-      "line": 30,
+      "line": 41,
       "match": "__BITCAST_DOUBLE(CONCAT44(",
       "severity": "moderate",
-      "text": "(__BITCAST_DOUBLE(CONCAT44(uStack_44,uStack_48)) <= max_value)))) break;",
+      "text": "(__BITCAST_DOUBLE(CONCAT44(uStack_44,uStack_48)) <= uStack_38)))) break;",
       "type": "bitcast_double_pair"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 43,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "(this_ptr,\"Please enter a valid integer between %.15g and %.15g.\",(uint)uStack_40,uStack_40._4_4_,",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 44,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "(uint)uStack_38,uStack_38._4_4_);",
+      "type": "unknown_field"
     },
     {
       "description": "Complex pointer cast",
-      "line": 35,
+      "line": 49,
       "match": "(uint *)((int)result_ptr",
       "severity": "moderate",
       "text": "*(uint *)((int)result_ptr + 4) = uStack_44;",

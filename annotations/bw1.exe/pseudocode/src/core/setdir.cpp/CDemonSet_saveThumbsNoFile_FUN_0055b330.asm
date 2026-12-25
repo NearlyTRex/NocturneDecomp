@@ -30,12 +30,12 @@
 ;   core_set.cpp_CDemonSet_renderSceneGeometry_FUN_0054e3c0
 ;   engine_drender.cpp_CDemonRenderer_copyAndTransform3DPoint_FUN_00483780
 ;   engine_drender.cpp_CDemonRenderer_isShadowPass_FUN_00483e60
+;   engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40
 ;   engine_drender.cpp_CDemonRenderer_pushViewport_FUN_00483c10
 ;   engine_drender.cpp_CDemonRenderer_setCameraOriginFromScaledPoint_FUN_004834b0
 ;   engine_drender.cpp_CDemonRenderer_setProjectionScale_FUN_004839b0
 ;   engine_drender.cpp_CDemonRenderer_setShadowPass_FUN_00483e40
 ;   engine_drender.cpp_CDemonRenderer_setupSceneRendering_FUN_00483530
-;   engine_drender.cpp_popViewport_FUN_00483c40
 ;   engine_special.cpp_clearZBufferNative_FUN_0057dca4
 ;
 ; *****************************************************************************
@@ -161,8 +161,8 @@ section .text
     MOV EBP,dword ptr [0x00612560]      ; 0055b48d | g_CDemonRenderer_PTR_00612560
         ;   Label: LAB_0055b48d
     PUSH EBP                            ; 0055b493 | g_CDemonRenderer_01bc120c
-    CALL engine_drender.cpp_popViewport_FUN_00483c40 ; 0055b494
-        ;   XREF to: 00483c40 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_popViewport_FUN_00483c40()
+    CALL engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40 ; 0055b494
+        ;   XREF to: 00483c40 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 0055b499
     MOV EAX,dword ptr [ESP]             ; 0055b49c
     PUSH EAX                            ; 0055b49f

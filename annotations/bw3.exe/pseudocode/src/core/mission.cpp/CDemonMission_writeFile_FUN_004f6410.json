@@ -2,19 +2,19 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 315,
-    "complexity_score": 124,
+    "complexity_score": 158,
     "cross_reference_count": 2,
     "function_call_count": 9,
     "global_count": 28,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 79,
-    "suspect_count": 3,
+    "pseudocode_lines": 93,
+    "suspect_count": 5,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
       "shadow_pointer_walk"
     ],
-    "total_lines": 394
+    "total_lines": 408
   },
   "cross_references": [
     {
@@ -75,7 +75,7 @@
     },
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -85,7 +85,7 @@
     },
     {
       "addr": "005a3140",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fprintf_FUN_005a3140"
     }
   ],
@@ -378,27 +378,43 @@
   },
   "suspects": [
     {
-      "description": "Pointer value `&pCVar2[0x182].orient` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 60,
-      "match": "(int)&pCVar2[0x182].orient",
+      "description": "Complex pointer cast",
+      "line": 38,
+      "match": "(int *)((int)g_ActorClassRegistrations",
       "severity": "moderate",
-      "text": "this_ptr_00 = (CInventory *)((int)&pCVar2[0x182].orient + 8);",
+      "text": "piVar1 = (int *)((int)g_ActorClassRegistrations + iVar8);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Pointer value `g_ActorClassRegistrations` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 38,
+      "match": "(int)g_ActorClassRegistrations",
+      "severity": "moderate",
+      "text": "piVar1 = (int *)((int)g_ActorClassRegistrations + iVar8);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&pCVar3[0x182].orient` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 74,
+      "match": "(int)&pCVar3[0x182].orient",
+      "severity": "moderate",
+      "text": "this_ptr_00 = (CInventory *)((int)&pCVar3[0x182].orient + 8);",
       "type": "pointer_truncation"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 60,
+      "line": 74,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "this_ptr_00 = (CInventory *)((int)&pCVar2[0x182].orient + 8);",
+      "text": "this_ptr_00 = (CInventory *)((int)&pCVar3[0x182].orient + 8);",
       "type": "pointer_cast"
     },
     {
-      "description": "Watcom shadow-pointer walk \u2014 `pCVar3` self-updates via the address of ONE sibling scalar field whose byte offset equals the array element stride (e.g. `(T *)&pCVar3->owner`). Replace `pCVar3->some_array[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 69,
-      "match": "pCVar3 = (T *)&pCVar3->FIELD",
+      "description": "Watcom shadow-pointer walk \u2014 `pCVar6` self-updates via the address of ONE sibling scalar field whose byte offset equals the array element stride (e.g. `(T *)&pCVar6->owner`). Replace `pCVar6->some_array[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
+      "line": 83,
+      "match": "pCVar6 = (T *)&pCVar6->FIELD",
       "severity": "moderate",
-      "text": "pCVar3 = (CInventory *)&pCVar3->owner;",
+      "text": "pCVar6 = (CInventory *)&pCVar6->owner;",
       "type": "shadow_pointer_walk"
     }
   ]

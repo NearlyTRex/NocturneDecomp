@@ -21,7 +21,8 @@ void __cdecl sound_sndmain_cpp_convertMixBufToOutput_FUN_0056f890(float *input_s
 LAB_0056f9dd:
     g_CurrentFilename = "..\\sound\\sndmain.cpp";
     g_CurrentLineNumber = 1559;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("convertMixBufToOutput - invalid bits: %d");
+    core_main_c_displayErrorAndQuit_FUN_005030e0
+              ("convertMixBufToOutput - invalid bits: %d",bits_per_sample);
     return;
   }
   if ((uint)bits_per_sample < 9) {

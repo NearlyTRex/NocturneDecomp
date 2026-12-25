@@ -76,7 +76,8 @@ void __cdecl cockpit_pkbitmap_cpp_CPackedBitmap_load_FUN_0050fa90(CPackedBitmap 
             puVar4 = (ushort *)realloc(this_ptr->packed_data,uStack_14);
             this_ptr->packed_data = puVar4;
             if (puVar4 == (ushort *)0x0) {
-              _sprintf(acStack_150,"Out of memory packing file \"%s\" on row %u trying to get %u bytes");
+              _sprintf(acStack_150,"Out of memory packing file \"%s\" on row %u trying to get %u bytes",this_ptr,iStack_20,
+                         uStack_14);
               g_CurrentFilename = "..\\cockpit\\pkbitmap.cpp";
               g_CurrentLineNumber = 950;
               core_main_c_displayErrorAndQuit_FUN_004e4330(acStack_150);

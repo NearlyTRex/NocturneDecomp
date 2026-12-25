@@ -14,6 +14,7 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_startSfx_FUN_0055cc40(CDirectSoun
   uint uVar3;
   int iVar4;
   IDirectSoundBuffer *dwFrequency;
+  char *pcVar5;
   char acStack_af8 [400];
   char acStack_968 [400];
   char acStack_7d8 [400];
@@ -28,7 +29,7 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_startSfx_FUN_0055cc40(CDirectSoun
      (g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9] == (IDirectSoundBuffer *)0x0)) {
     g_CurrentFilename = "..\\sound\\snddx.cpp";
     g_CurrentLineNumber = 1554;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("DirectSoundDevice::startSfx - invalid handle: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("DirectSoundDevice::startSfx - invalid handle: %d",iVar1);
   }
   iVar2 = (*((this_ptr->base).vtable)->applySfxChanges)(&this_ptr->base,slot,-1);
   iVar4 = 0;
@@ -56,24 +57,27 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_startSfx_FUN_0055cc40(CDirectSoun
       uVar3 = (*g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9]->vtable->SetFrequency)
                         (g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9],0);
       if (uVar3 != 0) {
-        sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
-        _sprintf(acStack_7d8,"DirectSux: Unable to %s.  (%s)");
+        pcVar5 = sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
+        _sprintf(acStack_7d8,"DirectSux: Unable to %s.  (%s)",
+                   "Set frequency hardware sfx secondary buffer",pcVar5);
         sound_sndmain_cpp_logSoundError_FUN_0055a560(acStack_7d8);
         return 0;
       }
       uVar3 = (*g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9]->vtable->SetVolume)
                         (g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9],-10000);
       if (uVar3 != 0) {
-        sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
-        _sprintf(acStack_648,"DirectSux: Unable to %s.  (%s)");
+        pcVar5 = sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
+        _sprintf(acStack_648,"DirectSux: Unable to %s.  (%s)","Set volume hardware sfx secondary buffer"
+                   ,pcVar5);
         sound_sndmain_cpp_logSoundError_FUN_0055a560(acStack_648);
         return 0;
       }
       uVar3 = (*g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9]->vtable->Play)
                         (g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9],0,0,dwFlags);
       if (uVar3 != 0) {
-        sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
-        _sprintf(acStack_328,"DirectSux: Unable to %s.  (%s)");
+        pcVar5 = sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
+        _sprintf(acStack_328,"DirectSux: Unable to %s.  (%s)",
+                   "Play hardware sfx secondary buffer",pcVar5);
         sound_sndmain_cpp_logSoundError_FUN_0055a560(acStack_328);
         return 0;
       }
@@ -90,8 +94,9 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_startSfx_FUN_0055cc40(CDirectSoun
         uVar3 = (*g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9]->vtable->SetFrequency)
                           (g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9],(DWORD)dwFrequency);
         if (uVar3 != 0) {
-          sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
-          _sprintf(acStack_4b8,"DirectSux: Unable to %s.  (%s)");
+          pcVar5 = sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
+          _sprintf(acStack_4b8,"DirectSux: Unable to %s.  (%s)",
+                     "Set hardware sfx secondary buffer frequency",pcVar5);
           sound_sndmain_cpp_logSoundError_FUN_0055a560(acStack_4b8);
         }
         g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9 + 7] = dwFrequency;
@@ -99,8 +104,9 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_startSfx_FUN_0055cc40(CDirectSoun
       uVar3 = (*g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9]->vtable->SetCurrentPosition)
                         (g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9],0);
       if (uVar3 != 0) {
-        sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
-        _sprintf(acStack_198,"DirectSux: Unable to %s.  (%s)");
+        pcVar5 = sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
+        _sprintf(acStack_198,"DirectSux: Unable to %s.  (%s)",
+                   "Set hardware sfx secondary buffer playback position",pcVar5);
         sound_sndmain_cpp_logSoundError_FUN_0055a560(acStack_198);
         return 0;
       }
@@ -108,15 +114,17 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_startSfx_FUN_0055cc40(CDirectSoun
                         (g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9],
                          (long)g_IDirectSoundBuffer_PTR_ARRAY_02cf500c[iVar1 * 9 + 5]);
       if (uVar3 != 0) {
-        sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
-        _sprintf(acStack_968,"DirectSux: Unable to %s.  (%s)");
+        pcVar5 = sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
+        _sprintf(acStack_968,"DirectSux: Unable to %s.  (%s)",
+                   "Set hardware sfx secondary buffer volume",pcVar5);
         sound_sndmain_cpp_logSoundError_FUN_0055a560(acStack_968);
         return 0;
       }
     }
     else if (uVar3 != 0) {
-      sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
-      _sprintf(acStack_af8,"DirectSux: Unable to %s.  (%s)");
+      pcVar5 = sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar3);
+      _sprintf(acStack_af8,"DirectSux: Unable to %s.  (%s)","Play hardware sfx secondary buffer",
+                 pcVar5);
       sound_sndmain_cpp_logSoundError_FUN_0055a560(acStack_af8);
       return 0;
     }

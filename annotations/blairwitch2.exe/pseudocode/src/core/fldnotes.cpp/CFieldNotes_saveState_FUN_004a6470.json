@@ -2,17 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 198,
-    "complexity_score": 134,
+    "complexity_score": 146,
     "cross_reference_count": 1,
     "function_call_count": 2,
     "global_count": 20,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 89,
-    "suspect_count": 4,
+    "pseudocode_lines": 91,
+    "suspect_count": 5,
     "suspect_types": [
       "pointer_cast"
     ],
-    "total_lines": 287
+    "total_lines": 289
   },
   "cross_references": [
     {
@@ -37,12 +37,12 @@
   "function_calls": [
     {
       "addr": "004e4500",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4500"
     },
     {
       "addr": "005b8010",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fprintf_FUN_005b8010"
     }
   ],
@@ -282,7 +282,7 @@
   "suspects": [
     {
       "description": "Complex pointer cast",
-      "line": 24,
+      "line": 25,
       "match": "(int *)((int)SNotesSection_ARRAY_01cab9f4",
       "severity": "moderate",
       "text": "if (0 < *(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + local_14 + -4)) {",
@@ -290,26 +290,34 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 27,
+      "line": 28,
       "match": "(int *)((int)SNotesSection_ARRAY_01cab9f4",
       "severity": "moderate",
-      "text": "(*(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + iVar3) + 0x140)) {",
+      "text": "(*(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + iVar4) + 0x140)) {",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 45,
+      "line": 46,
       "match": "(int *)((int)SNotesSection_ARRAY_01cab9f4",
       "severity": "moderate",
-      "text": "} while (iVar1 < *(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + local_14 + -4));",
+      "text": "} while (iVar2 < *(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + local_14 + -4));",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 61,
+      "line": 62,
       "match": "(int *)((int)SNotesSection_ARRAY_01cab9f4",
       "severity": "moderate",
-      "text": "(*(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + iVar3) + 0x140)) {",
+      "text": "(*(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + iVar4) + 0x140)) {",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 71,
+      "match": "(int *)((int)SNotesSection_ARRAY_01cab9f4",
+      "severity": "moderate",
+      "text": "iVar1 = *(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + iVar4);",
       "type": "pointer_cast"
     }
   ]

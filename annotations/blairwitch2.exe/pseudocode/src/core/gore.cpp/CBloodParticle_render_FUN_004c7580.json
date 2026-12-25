@@ -2,19 +2,20 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 589,
-    "complexity_score": 583,
+    "complexity_score": 758,
     "cross_reference_count": 0,
     "function_call_count": 10,
     "global_count": 27,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 258,
-    "suspect_count": 31,
+    "pseudocode_lines": 268,
+    "suspect_count": 47,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
-      "stack_alignment_array"
+      "stack_alignment_array",
+      "unknown_field"
     ],
-    "total_lines": 847
+    "total_lines": 857
   },
   "cross_references": [],
   "function": {
@@ -52,6 +53,11 @@
       "name": "engine_drender.cpp_CDemonRenderer_captureTexture_FUN_0046ca00"
     },
     {
+      "addr": "0046b4a0",
+      "is_variadic": false,
+      "name": "engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0"
+    },
+    {
       "addr": "0046b2b0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0"
@@ -65,11 +71,6 @@
       "addr": "0046b8e0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_setRenderAlpha_FUN_0046b8e0"
-    },
-    {
-      "addr": "0046b4a0",
-      "is_variadic": false,
-      "name": "engine_drender.cpp_pop_FUN_0046b4a0"
     },
     {
       "addr": "0055d723",
@@ -360,14 +361,38 @@
     {
       "description": "StackY array variable (stack alignment artifact)",
       "line": 13,
-      "match": "afStackY_10d4",
+      "match": "afStackY_10d0",
       "severity": "moderate",
-      "text": "float afStackY_10d4 [1000];",
+      "text": "float afStackY_10d0 [999];",
       "type": "stack_alignment_array"
     },
     {
+      "description": "Unknown/mangled field access",
+      "line": 83,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_64._8_4_ = (uint)ROUND(256.0f * 0.1);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 92,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_100._8_4_ = (uint)ROUND(256.0f * -0.1);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 106,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_b8._8_4_ = (uint)ROUND((this_ptr->base).position.x * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
       "description": "Complex pointer cast",
-      "line": 155,
+      "line": 161,
       "match": "(uint *)((int)this_ptr",
       "severity": "moderate",
       "text": "puVar5 = (uint *)((int)this_ptr + (uint)bVar7 * -8 + 4);",
@@ -375,15 +400,87 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 163,
+      "line": 169,
       "match": "(float *)((int)this_ptr",
       "severity": "moderate",
       "text": "pfVar6 = (float *)((int)this_ptr + (uint)bVar7 * -8 + 0x10);",
       "type": "pointer_cast"
     },
     {
+      "description": "Unknown/mangled field access",
+      "line": 214,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_64._0_4_ = (uint)ROUND((float)piStack_dc * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 215,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_64._4_4_ = (uint)ROUND(fStack_1c * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 216,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_64._8_4_ = (uint)ROUND(256.0f * 0.0);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 224,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_100._0_4_ = (uint)ROUND((float)piStack_24 * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 225,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_100._4_4_ = (uint)ROUND((float)piStack_24 * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 226,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_100._8_4_ = (uint)ROUND(256.0f * 0.0);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 233,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_b8._0_4_ = (uint)ROUND(fStack_1c * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 234,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_b8._4_4_ = (uint)ROUND((float)piStack_24 * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 235,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_b8._8_4_ = (uint)ROUND(256.0f * 0.0);",
+      "type": "unknown_field"
+    },
+    {
       "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].r` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 133,
+      "line": 139,
       "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].r",
       "severity": "moderate",
       "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3);",
@@ -391,7 +488,7 @@
     },
     {
       "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].r` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 134,
+      "line": 140,
       "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].r",
       "severity": "moderate",
       "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3) =",
@@ -399,71 +496,7 @@
     },
     {
       "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].g` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 137,
-      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].g",
-      "severity": "moderate",
-      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].g` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 138,
-      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].g",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].b` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 142,
-      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].b",
-      "severity": "moderate",
-      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].b` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
       "line": 143,
-      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].b",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_d4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 157,
-      "match": "(int)&CStack_d4",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_d4 + (uint)bVar7 * -8 + 4) = *puVar5;",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_d4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 158,
-      "match": "(int)&CStack_d4",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_d4 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].r` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 237,
-      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].r",
-      "severity": "moderate",
-      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].r` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 238,
-      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].r",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].g` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 241,
       "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].g",
       "severity": "moderate",
       "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3);",
@@ -471,7 +504,7 @@
     },
     {
       "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].g` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 242,
+      "line": 144,
       "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].g",
       "severity": "moderate",
       "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3) =",
@@ -479,7 +512,7 @@
     },
     {
       "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].b` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 246,
+      "line": 148,
       "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].b",
       "severity": "moderate",
       "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3);",
@@ -487,7 +520,87 @@
     },
     {
       "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].b` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 149,
+      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].b",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3) =",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&CStack_d0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 163,
+      "match": "(int)&CStack_d0",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&CStack_d0 + (uint)bVar7 * -8) = *puVar5;",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&CStack_d0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 164,
+      "match": "(int)&CStack_d0",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&CStack_d0 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 4) =",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&CStack_98` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 180,
+      "match": "(int)&CStack_98",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&CStack_98 + (uint)bVar7 * -8 + (uint)bVar7 * -8) =",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&CStack_80` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 181,
+      "match": "(int)&CStack_80",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&CStack_80 + (uint)bVar7 * -8 + (uint)bVar7 * -8);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].r` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
       "line": 247,
+      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].r",
+      "severity": "moderate",
+      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].r` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 248,
+      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].r",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3) =",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].g` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 251,
+      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].g",
+      "severity": "moderate",
+      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].g` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 252,
+      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].g",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3) =",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].b` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 256,
+      "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].b",
+      "severity": "moderate",
+      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&g_SRenderVertex_ARRAY_00622014[0].b` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 257,
       "match": "(int)&g_SRenderVertex_ARRAY_00622014[0].b",
       "severity": "moderate",
       "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3) =",
@@ -495,7 +608,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 133,
+      "line": 139,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3);",
@@ -503,34 +616,10 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 134,
+      "line": 140,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 137,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 138,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 142,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3);",
       "type": "pointer_cast"
     },
     {
@@ -538,52 +627,12 @@
       "line": 143,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 157,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_d4 + (uint)bVar7 * -8 + 4) = *puVar5;",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 158,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_d4 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 237,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 238,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 241,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
       "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 242,
+      "line": 144,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3) =",
@@ -591,7 +640,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 246,
+      "line": 148,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3);",
@@ -599,7 +648,87 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 149,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3) =",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 163,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&CStack_d0 + (uint)bVar7 * -8) = *puVar5;",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 164,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&CStack_d0 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 4) =",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 180,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&CStack_98 + (uint)bVar7 * -8 + (uint)bVar7 * -8) =",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 181,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&CStack_80 + (uint)bVar7 * -8 + (uint)bVar7 * -8);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
       "line": 247,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 248,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].r + iVar3) =",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 251,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 252,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].g + iVar3) =",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 256,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "(longlong)*(int *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 257,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(uint *)((int)&g_SRenderVertex_ARRAY_00622014[0].b + iVar3) =",

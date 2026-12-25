@@ -1,10 +1,11 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; void __cdecl core_gmehook_cpp_CGameHook_showDebugMenu_FUN_0059c3d0(CGameHook *this_ptr)
+; void __cdecl core_gmehook_cpp_CGameHook_showDebugMenu_FUN_0059c3d0(CGameHook *this_ptr,int developer_mode_enabled)
 ;
 ; Parameters:
 ; CGameHook *      Stack[0x4]:4   this_ptr
+; int              Stack[0x8]:4   developer_mode_enabled
 ;
 ; XREF[1]:
 ;   core_game.cpp_CGame_processHotkeys_FUN_004b82e0 at 004b8d7f

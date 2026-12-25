@@ -19,7 +19,7 @@ CConsole * __cdecl CConsole::dtor(CConsole *this_ptr,uint flags);
 
 // Original: engine_console.cpp_CConsole_printf_FUN_00436710
 // Address: 00436710
-void __cdecl CConsole::printf(CConsole *this_ptr,char *format);
+void __cdecl CConsole::printf(CConsole *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: engine_console.cpp_CConsole_writeChar_FUN_004367e0
 // Address: 004367e0

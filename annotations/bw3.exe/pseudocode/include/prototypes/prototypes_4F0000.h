@@ -226,7 +226,7 @@ CBoundingBox3D * __cdecl core_box_cpp_CBoundingBox3D_ctor_FUN_004fb160(CBounding
 CBoundingBox3D * __cdecl core_box_cpp_CBoundingBox3D_dtor_FUN_004fb170(CBoundingBox3D *this_ptr,uint flags);
 CMorphModel * __cdecl core_morph_cpp_CMorphModel_arrdtor2_FUN_004fb180(CMorphModel *this_ptr,uint flags);
 CMotionList * __cdecl core_morph_cpp_CMotionList_ctor_FUN_004fb1c0(CMotionList *this_ptr);
-CMotionList * __cdecl core_morph_cpp_CMotionList_dtor_FUN_004fb1f0(CMotionList *this_ptr);
+CMotionList * __cdecl core_morph_cpp_CMotionList_dtor_FUN_004fb1f0(CMotionList *this_ptr,uint flags);
 void __cdecl core_morph_cpp_CMotionList_free_FUN_004fb210(CMotionList *this_ptr);
 void __cdecl core_motion_cpp_CMotionList_load_FUN_004fb280(CMotionList *this_ptr,_FILE *file_handle);
 void __cdecl core_motion_cpp_CMotionList_save_FUN_004fb6b0(CMotionList *this_ptr,_FILE *file_handle);

@@ -51,10 +51,10 @@
 ;   engine_drender.cpp_CDemonRenderer_depthTest_FUN_0046cad0
 ;   engine_drender.cpp_CDemonRenderer_getCameraRotationFixed_FUN_0046b650
 ;   engine_drender.cpp_CDemonRenderer_isShadowPass_FUN_0046b960
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0
 ;   engine_drender.cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046a930
 ;   engine_drender.cpp_CDemonRenderer_setBlendMode_FUN_0046b8d0
-;   engine_drender.cpp_pop_FUN_0046b4a0
 ;   engine_special.cpp_transformAndProjectPoint_FUN_0055d723
 ;   engine_special.cpp_transformPoint_FUN_0055d9ec
 ;
@@ -498,8 +498,8 @@ section .text
     ADD ESP,0x8                         ; 005a8c75
     MOV EDX,dword ptr [0x0060b280]      ; 005a8c78 | g_CDemonRenderer_PTR_0060b280
     PUSH EDX                            ; 005a8c7e | g_CDemonRenderer_01ba5c50
-    CALL engine_drender.cpp_pop_FUN_0046b4a0 ; 005a8c7f
-        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046b4a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0 ; 005a8c7f
+        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 005a8c84
     MOV ESP,EBP                         ; 005a8c87
     POP EBP                             ; 005a8c89

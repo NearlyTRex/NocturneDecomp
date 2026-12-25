@@ -11,6 +11,7 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_hasHardware3D_FUN_00578590(CDirec
 {
   int iVar1;
   uint error_code;
+  char *pcVar2;
   char acStack_1f4 [400];
   DSCAPS DStack_64;
   
@@ -22,8 +23,9 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_hasHardware3D_FUN_00578590(CDirec
     DStack_64.dwSize = 0x60;
     error_code = (*g_DirectSound->vtable->GetCaps)(g_DirectSound,&DStack_64);
     if (error_code != 0) {
-      sound_snddx_cpp_getDirectSoundErrorString_FUN_00577500(error_code);
-      _sprintf(acStack_1f4,"DirectSux: Unable to %s.  (%s)");
+      pcVar2 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00577500(error_code);
+      _sprintf(acStack_1f4,"DirectSux: Unable to %s.  (%s)","Querry DirectSound capabilities",
+                 pcVar2);
       sound_sndmain_cpp_logSoundError_FUN_005773f0(acStack_1f4);
       return 0;
     }

@@ -2,20 +2,20 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 135,
-    "complexity_score": 153,
+    "complexity_score": 164,
     "cross_reference_count": 1,
     "function_call_count": 10,
     "global_count": 8,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 63,
-    "suspect_count": 7,
+    "pseudocode_lines": 64,
+    "suspect_count": 8,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
       "shadow_pointer_walk",
       "unrolled_memcpy"
     ],
-    "total_lines": 198
+    "total_lines": 199
   },
   "cross_references": [
     {
@@ -54,6 +54,11 @@
       "name": "engine_drender.cpp_CDemonRenderer_isShadowPass_FUN_0046d540"
     },
     {
+      "addr": "0046d320",
+      "is_variadic": false,
+      "name": "engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046d320"
+    },
+    {
       "addr": "0046d2f0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_pushViewport_FUN_0046d2f0"
@@ -77,11 +82,6 @@
       "addr": "0046cc10",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_setupSceneRendering_FUN_0046cc10"
-    },
-    {
-      "addr": "0046d320",
-      "is_variadic": false,
-      "name": "engine_drender.cpp_popViewport_FUN_0046d320"
     },
     {
       "addr": "00560dd4",
@@ -280,6 +280,14 @@
       "match": "(int)g_ZBufferScanlineArray",
       "severity": "moderate",
       "text": "pcVar5 = *(char **)((int)g_ZBufferScanlineArray + iVar3);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `local_20` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 65,
+      "match": "(int)local_20",
+      "severity": "moderate",
+      "text": "(g_CDemonRenderer_PTR_005f2afc,(int)local_20);",
       "type": "pointer_truncation"
     },
     {

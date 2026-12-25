@@ -77,7 +77,8 @@ int __cdecl core_boneguy_cpp_CBoneGuy_updatePickupBehavior_FUN_00418930(CBoneGuy
         pCVar3 = (*((pCVar3->vtable)._ub)->getCarrier)(pCVar3);
         if (pCVar3 != (CDemonActor *)0x0) {
           engine_console_cpp_CConsole_printf_FUN_00441ff0
-                    (g_CConsolePtr,"%s can't pick up %s, sombody else beat me to it!\n");
+                    (g_CConsolePtr,"%s can't pick up %s, sombody else beat me to it!\n",this_ptr,
+                     this_ptr->pickup_target);
           this_ptr->pickup_target = (CDemonActor *)0x0;
           this_ptr->pickup_cooldown = 0.0;
           core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0
@@ -141,12 +142,14 @@ int __cdecl core_boneguy_cpp_CBoneGuy_updatePickupBehavior_FUN_00418930(CBoneGuy
             return 1;
           }
           engine_console_cpp_CConsole_printf_FUN_00441ff0
-                    (g_CConsolePtr,"%s beginning to pickup %s\n");
+                    (g_CConsolePtr,"%s beginning to pickup %s\n",this_ptr,
+                     this_ptr->pickup_target);
           core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0(&this_ptr_01->base,7,1);
           return 1;
         }
         engine_console_cpp_CConsole_printf_FUN_00441ff0
-                  (g_CConsolePtr,"%s can't pick up %s, giving up!!!!\n");
+                  (g_CConsolePtr,"%s can't pick up %s, giving up!!!!\n",this_ptr,
+                   this_ptr->pickup_target);
         this_ptr->pickup_target = (CDemonActor *)0x0;
         this_ptr->pickup_cooldown = 20.0;
         core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0(&this_ptr_01->base,1,1);
@@ -214,7 +217,8 @@ int __cdecl core_boneguy_cpp_CBoneGuy_updatePickupBehavior_FUN_00418930(CBoneGuy
         this_ptr->pickup_cooldown = -40.0;
         this_ptr->pickup_attempt_count = this_ptr->pickup_attempt_count + 1;
         engine_console_cpp_CConsole_printf_FUN_00441ff0
-                  (this_ptr_00,"%s is going to try to pick up %s\n");
+                  (this_ptr_00,"%s is going to try to pick up %s\n",this_ptr,this_ptr->pickup_target)
+        ;
         return 1;
       }
     }

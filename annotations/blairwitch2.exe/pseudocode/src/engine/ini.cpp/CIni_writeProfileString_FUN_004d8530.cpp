@@ -62,7 +62,7 @@ int __cdecl engine_ini_cpp_CIni_writeProfileString_FUN_004d8530(CIni *this_ptr,c
     core_main_c_displayErrorAndQuit_FUN_004e4500("cIni::writeProfileString: Unable to open output");
   }
   if (iVar2 == 0) {
-    _sprintf(local_114,"[%s]\n");
+    _sprintf(local_114,"[%s]\n",section);
     bVar6 = (byte)stream->_flag;
     while (((bVar6 & 0x10) == 0 &&
            (pcVar3 = _fgets(local_314,0xff,stream), pcVar3 != (char *)0x0)))
@@ -70,14 +70,14 @@ int __cdecl engine_ini_cpp_CIni_writeProfileString_FUN_004d8530(CIni *this_ptr,c
       _fprintf(file,local_314);
       iVar2 = _strcmp(local_114,local_314);
       if (iVar2 == 0) {
-        _fprintf(file,"%s=%s\n");
+        _fprintf(file,"%s=%s\n",key,value);
         local_14 = 1;
       }
       bVar6 = (byte)stream->_flag;
     }
     if (local_14 == 0) {
       _fprintf(file,local_114);
-      _fprintf(file,"%s=%s\n");
+      _fprintf(file,"%s=%s\n",key,value);
     }
   }
   else {
@@ -85,7 +85,7 @@ int __cdecl engine_ini_cpp_CIni_writeProfileString_FUN_004d8530(CIni *this_ptr,c
       _fgets(local_314,0xff,stream);
       _fprintf(file,local_314);
     }
-    _fprintf(file,"%s=%s\n");
+    _fprintf(file,"%s=%s\n",key,value);
     _fgets(local_314,0xff,stream);
     bVar6 = (byte)stream->_flag;
     while (((bVar6 & 0x10) == 0 &&

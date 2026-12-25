@@ -13,16 +13,15 @@ _ptiddata __cdecl _getptd(void)
   _ptiddata ptd;
   BOOL BVar1;
   DWORD DVar2;
-  pthreadlocinfo unaff_EDI;
   
   dwErrCode = GetLastError();
-  ptd = TlsGetValue((DWORD)DAT_10016da4);
+  ptd = TlsGetValue(DAT_10016da4);
   if (ptd == (_ptiddata)0x0) {
     ptd = calloc(1,0x74);
     if (ptd != (_ptiddata)0x0) {
-      BVar1 = TlsSetValue((DWORD)DAT_10016da4,ptd);
+      BVar1 = TlsSetValue(DAT_10016da4,ptd);
       if (BVar1 != 0) {
-        _initptd(ptd,unaff_EDI);
+        _initptd(ptd);
         DVar2 = GetCurrentThreadId();
         ptd->_tid = DVar2;
         ptd->_thandle = 0xffffffff;

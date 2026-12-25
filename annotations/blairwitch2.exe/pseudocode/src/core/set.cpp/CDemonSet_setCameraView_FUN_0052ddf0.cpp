@@ -69,7 +69,7 @@ void __cdecl core_set_cpp_CDemonSet_setCameraView_FUN_0052ddf0(CDemonSet *this_p
   if ((index < 0) || (this_ptr->camera_count <= index)) {
     g_CurrentFilename = "..\\core\\set.cpp";
     g_CurrentLineNumber = 1143;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("CDemonSet::setCameraView - invalid index: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4500("CDemonSet::setCameraView - invalid index: %d",index);
   }
   iVar4 = 0;
   if (0 < g_INT_01fc9608) {
@@ -165,7 +165,7 @@ void __cdecl core_set_cpp_CDemonSet_setCameraView_FUN_0052ddf0(CDemonSet *this_p
     g_InMirrorRenderPass = 0;
     core_dcamera_cpp_CDemonCamera_precomputeNormals_FUN_0043d870(&g_CDemonCameraInstance);
     core_dcamera_cpp_CDemonCamera_restoreZBufferScanlines_FUN_00443aa0(&g_CDemonCameraInstance);
-    _sprintf(local_198,"%s.raw");
+    _sprintf(local_198,"%s.raw",this_ptr->cameras[index].name);
     core_dcamera_cpp_CDemonCamera_loadImage_FUN_0043e930(&g_CDemonCameraInstance,local_198);
     core_set_cpp_CDemonSet_renderBackgroundActors_FUN_0052dc10(this_ptr,1);
     core_dcamera_cpp_CDemonCamera_endBackgroundScene_FUN_0043c200(&g_CDemonCameraInstance,0);

@@ -19474,6 +19474,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaWithWidthPrintf_FUN_00480d90",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -19950,8 +19951,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"engine_drender.cpp_matrixPush_FUN_00483990",
-    "ret":"void"
+    "name":"engine_drender.cpp_CDemonRenderer_matrixPush_FUN_00483990",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CDemonRenderer*"
+        }
+      ]
+    }
   },
   {
     "addr":"00483c10",
@@ -22783,6 +22804,7 @@
     "importable":true,
     "name":"core_event.cpp_formatEventError_FUN_004a1210",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -26486,6 +26508,7 @@
     "importable":true,
     "name":"engine_font.cpp_CBitFont_printF_FUN_004c2190",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -50903,8 +50926,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_sound.cpp_shutdownSoundSystem_FUN_0057cb90",
-    "ret":"void"
+    "name":"core_sound.cpp_CSound_dtor_FUN_0057cb90",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CSound*"
+        }
+      ]
+    }
   },
   {
     "addr":"0057ce10",

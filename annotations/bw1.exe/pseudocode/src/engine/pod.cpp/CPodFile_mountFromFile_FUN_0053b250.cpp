@@ -19,10 +19,11 @@ int __cdecl engine_pod_cpp_CPodFile_mountFromFile_FUN_0053b250(CPodFile *this_pt
   uint uVar7;
   int iVar8;
   ulong uVar9;
-  uint uVar10;
-  char *pcVar11;
-  byte bVar12;
-  bool bVar13;
+  char *pcVar10;
+  uint uVar11;
+  char *pcVar12;
+  byte bVar13;
+  bool bVar14;
   SFoundFileInfo local_8cc;
   char local_6b8 [512];
   byte local_4b8 [8];
@@ -65,14 +66,14 @@ int __cdecl engine_pod_cpp_CPodFile_mountFromFile_FUN_0053b250(CPodFile *this_pt
   int local_18;
   int local_14;
   
-  bVar12 = 0;
+  bVar13 = 0;
   local_1c = 0;
   pcVar2 = "(Unknown error)";
-  pcVar11 = local_6b8;
+  pcVar10 = local_6b8;
   for (iVar6 = 0x80; iVar6 != 0; iVar6 = iVar6 + -1) {
-    *(uint *)pcVar11 = *(uint *)pcVar2;
+    *(uint *)pcVar10 = *(uint *)pcVar2;
     pcVar2 = pcVar2 + 4;
-    pcVar11 = pcVar11 + 4;
+    pcVar10 = pcVar10 + 4;
   }
   support_trstream_cpp_CInStreamFile_ctor_FUN_005a08d0(&local_84);
   engine_pod_cpp_CPodFile_cleanup_FUN_0053be30(this_ptr);
@@ -84,22 +85,24 @@ int __cdecl engine_pod_cpp_CPodFile_mountFromFile_FUN_0053b250(CPodFile *this_pt
     _sprintf(local_6b8,pcVar2);
   }
   else {
-    pcVar2 = local_8cc.target_path;
-    pcVar11 = this_ptr->filename;
+    pcVar2 = this_ptr->filename;
+    pcVar10 = local_8cc.target_path;
+    pcVar12 = pcVar2;
     do {
-      cVar1 = *pcVar2;
-      *pcVar11 = cVar1;
+      cVar1 = *pcVar10;
+      *pcVar12 = cVar1;
       if (cVar1 == '\0') break;
-      cVar1 = pcVar2[1];
-      pcVar2 = pcVar2 + 2;
-      pcVar11[1] = cVar1;
-      pcVar11 = pcVar11 + 2;
+      cVar1 = pcVar10[1];
+      pcVar10 = pcVar10 + 2;
+      pcVar12[1] = cVar1;
+      pcVar12 = pcVar12 + 2;
     } while (cVar1 != '\0');
     this_ptr->timestamp = local_8cc.timestamp;
-    iVar6 = support_trstream_cpp_CInStreamFile_open_FUN_005a0f60(&local_84,this_ptr->filename,1);
+    iVar6 = support_trstream_cpp_CInStreamFile_open_FUN_005a0f60(&local_84,pcVar2,1);
     if (iVar6 == 0) {
-      pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Unable to open file '%s'");
-      _sprintf(local_6b8,pcVar2);
+      pcVar10 = support_newmsg_cpp_getLocalizedString_FUN_00531090("Unable to open file '%s'")
+      ;
+      _sprintf(local_6b8,pcVar10,pcVar2);
     }
     else {
       engine_dosio_cpp_splitPath_FUN_00479580
@@ -109,15 +112,15 @@ int __cdecl engine_pod_cpp_CPodFile_mountFromFile_FUN_0053b250(CPodFile *this_pt
          (iVar6 = _stricmp(local_288,".epd"), iVar6 == 0)) {
         iVar6 = support_trstream_cpp_CInStreamFile_read_FUN_005a0c10(&local_84,local_398,0x110);
         if (iVar6 == 0x110) {
-          pcVar11 = local_394;
+          pcVar10 = local_394;
           pcVar2 = this_ptr->description;
           this_ptr->file_count = local_294;
           do {
-            cVar1 = *pcVar11;
+            cVar1 = *pcVar10;
             *pcVar2 = cVar1;
             if (cVar1 == '\0') break;
-            cVar1 = pcVar11[1];
-            pcVar11 = pcVar11 + 2;
+            cVar1 = pcVar10[1];
+            pcVar10 = pcVar10 + 2;
             pcVar2[1] = cVar1;
             pcVar2 = pcVar2 + 2;
           } while (cVar1 != '\0');
@@ -141,7 +144,7 @@ int __cdecl engine_pod_cpp_CPodFile_mountFromFile_FUN_0053b250(CPodFile *this_pt
                 if (uVar7 == 0) break;
                 uVar7 = uVar7 - 1;
                 cVar1 = *pcVar2;
-                pcVar2 = pcVar2 + (uint)bVar12 * -2 + 1;
+                pcVar2 = pcVar2 + (uint)bVar13 * -2 + 1;
               } while (cVar1 != '\0');
               uVar9 = uVar9 + ~uVar7;
               if ((int)local_28 < (int)uVar9) {
@@ -151,16 +154,16 @@ int __cdecl engine_pod_cpp_CPodFile_mountFromFile_FUN_0053b250(CPodFile *this_pt
                 this_ptr->file_data_buffer = pcVar2;
               }
               pcVar2 = local_d4;
-              pcVar11 = this_ptr->file_data_buffer +
+              pcVar10 = this_ptr->file_data_buffer +
                         *(int *)((int)&this_ptr->directory_entries->name + local_2c);
               do {
                 cVar1 = *pcVar2;
-                *pcVar11 = cVar1;
+                *pcVar10 = cVar1;
                 if (cVar1 == '\0') break;
                 cVar1 = pcVar2[1];
                 pcVar2 = pcVar2 + 2;
-                pcVar11[1] = cVar1;
-                pcVar11 = pcVar11 + 2;
+                pcVar10[1] = cVar1;
+                pcVar10 = pcVar10 + 2;
               } while (cVar1 != '\0');
               *(uint *)((int)&this_ptr->directory_entries->size + local_2c) = local_94;
               *(uint *)((int)&this_ptr->directory_entries->offset + local_2c) = local_90;
@@ -172,15 +175,15 @@ int __cdecl engine_pod_cpp_CPodFile_mountFromFile_FUN_0053b250(CPodFile *this_pt
               local_2c = iVar6;
             } while (local_20 < this_ptr->file_count);
           }
-          bVar13 = SBORROW4(uVar9,local_28);
+          bVar14 = SBORROW4(uVar9,local_28);
           iVar6 = uVar9 - local_28;
 LAB_0053b650:
-          if (bVar13 != iVar6 < 0) {
+          if (bVar14 != iVar6 < 0) {
             local_1c = 1;
           }
 LAB_0053b65d:
-          bVar13 = support_trstream_cpp_CInStreamFile_isOpen_FUN_005a0d70(&local_84);
-          if (CONCAT31(extraout_var,bVar13) != 0) {
+          bVar14 = support_trstream_cpp_CInStreamFile_isOpen_FUN_005a0d70(&local_84);
+          if (CONCAT31(extraout_var,bVar14) != 0) {
             support_trstream_cpp_CInStreamFile_close_FUN_005a0dc0(&local_84);
             if (local_1c != 0) {
               pcVar2 = (char *)realloc(this_ptr->file_data_buffer,uVar9);
@@ -218,37 +221,37 @@ LAB_0053b65d:
           {
             iVar6 = support_trstream_cpp_CInStreamFile_read_FUN_005a0c10(&local_84,local_4b8,0x120);
             if (iVar6 == 0x120) {
-              pcVar11 = local_4b0;
+              pcVar10 = local_4b0;
               pcVar2 = this_ptr->description;
               this_ptr->pod_format_version = 300;
               do {
-                cVar1 = *pcVar11;
+                cVar1 = *pcVar10;
                 *pcVar2 = cVar1;
                 if (cVar1 == '\0') break;
-                cVar1 = pcVar11[1];
-                pcVar11 = pcVar11 + 2;
+                cVar1 = pcVar10[1];
+                pcVar10 = pcVar10 + 2;
                 pcVar2[1] = cVar1;
                 pcVar2 = pcVar2 + 2;
               } while (cVar1 != '\0');
-              pcVar11 = local_450;
+              pcVar10 = local_450;
               pcVar2 = this_ptr->author_info;
               do {
-                cVar1 = *pcVar11;
+                cVar1 = *pcVar10;
                 *pcVar2 = cVar1;
                 if (cVar1 == '\0') break;
-                cVar1 = pcVar11[1];
-                pcVar11 = pcVar11 + 2;
+                cVar1 = pcVar10[1];
+                pcVar10 = pcVar10 + 2;
                 pcVar2[1] = cVar1;
                 pcVar2 = pcVar2 + 2;
               } while (cVar1 != '\0');
-              pcVar11 = local_400;
+              pcVar10 = local_400;
               pcVar2 = this_ptr->copyright_info;
               do {
-                cVar1 = *pcVar11;
+                cVar1 = *pcVar10;
                 *pcVar2 = cVar1;
                 if (cVar1 == '\0') break;
-                cVar1 = pcVar11[1];
-                pcVar11 = pcVar11 + 2;
+                cVar1 = pcVar10[1];
+                pcVar10 = pcVar10 + 2;
                 pcVar2[1] = cVar1;
                 pcVar2 = pcVar2 + 2;
               } while (cVar1 != '\0');
@@ -262,26 +265,26 @@ LAB_0053b65d:
               this_ptr->directory_entries = pCVar3;
               if (pCVar3 == (CPodDirectoryEntry *)0x0) {
 LAB_0053b733:
-                pcVar11 = support_newmsg_cpp_getLocalizedString_FUN_00531090
+                pcVar10 = support_newmsg_cpp_getLocalizedString_FUN_00531090
                                     ("Out of memory");
                 pcVar2 = local_6b8;
                 do {
-                  cVar1 = *pcVar11;
+                  cVar1 = *pcVar10;
                   *pcVar2 = cVar1;
                   if (cVar1 == '\0') break;
-                  cVar1 = pcVar11[1];
-                  pcVar11 = pcVar11 + 2;
+                  cVar1 = pcVar10[1];
+                  pcVar10 = pcVar10 + 2;
                   pcVar2[1] = cVar1;
                   pcVar2 = pcVar2 + 2;
                 } while (cVar1 != '\0');
                 goto LAB_0053b2de;
               }
               support_trstream_cpp_CInStreamFile_seek_FUN_005a0d00(&local_84,local_3b0,0);
-              uVar10 = this_ptr->file_count * 0x14;
+              uVar11 = this_ptr->file_count * 0x14;
               uVar7 = support_trstream_cpp_CInStreamFile_read_FUN_005a0c10
-                                (&local_84,this_ptr->directory_entries,uVar10);
-              if (uVar7 == uVar10) {
-                uVar7 = uVar7 ^ uVar10;
+                                (&local_84,this_ptr->directory_entries,uVar11);
+              if (uVar7 == uVar11) {
+                uVar7 = uVar7 ^ uVar11;
                 if (0 < this_ptr->file_count) {
                   do {
                     uVar7 = uVar7 + 1;
@@ -309,15 +312,15 @@ LAB_0053b733:
                   (local_2d == '2')) {
             iVar6 = support_trstream_cpp_CInStreamFile_read_FUN_005a0c10(&local_84,local_188,0x60);
             if (iVar6 == 0x60) {
-              pcVar11 = local_180;
+              pcVar10 = local_180;
               pcVar2 = this_ptr->description;
               this_ptr->pod_format_version = 200;
               do {
-                cVar1 = *pcVar11;
+                cVar1 = *pcVar10;
                 *pcVar2 = cVar1;
                 if (cVar1 == '\0') break;
-                cVar1 = pcVar11[1];
-                pcVar11 = pcVar11 + 2;
+                cVar1 = pcVar10[1];
+                pcVar10 = pcVar10 + 2;
                 pcVar2[1] = cVar1;
                 pcVar2 = pcVar2 + 2;
               } while (cVar1 != '\0');
@@ -328,10 +331,10 @@ LAB_0053b733:
               pCVar3 = (CPodDirectoryEntry *)malloc(iVar6 * 0x14);
               this_ptr->directory_entries = pCVar3;
               if (pCVar3 == (CPodDirectoryEntry *)0x0) goto LAB_0053b733;
-              uVar10 = this_ptr->file_count * 0x14;
-              uVar7 = support_trstream_cpp_CInStreamFile_read_FUN_005a0c10(&local_84,pCVar3,uVar10);
-              if (uVar7 == uVar10) {
-                uVar7 = uVar7 ^ uVar10;
+              uVar11 = this_ptr->file_count * 0x14;
+              uVar7 = support_trstream_cpp_CInStreamFile_read_FUN_005a0c10(&local_84,pCVar3,uVar11);
+              if (uVar7 == uVar11) {
+                uVar7 = uVar7 ^ uVar11;
                 if (0 < this_ptr->file_count) {
                   do {
                     uVar7 = uVar7 + 1;
@@ -359,15 +362,15 @@ LAB_0053b733:
             this_ptr->pod_format_version = 1;
             iVar6 = support_trstream_cpp_CInStreamFile_read_FUN_005a0c10(&local_84,&local_128,0x54);
             if (iVar6 == 4) {
-              pcVar11 = local_124;
+              pcVar10 = local_124;
               pcVar2 = this_ptr->description;
               this_ptr->file_count = local_128;
               do {
-                cVar1 = *pcVar11;
+                cVar1 = *pcVar10;
                 *pcVar2 = cVar1;
                 if (cVar1 == '\0') break;
-                cVar1 = pcVar11[1];
-                pcVar11 = pcVar11 + 2;
+                cVar1 = pcVar10[1];
+                pcVar10 = pcVar10 + 2;
                 pcVar2[1] = cVar1;
                 pcVar2 = pcVar2 + 2;
               } while (cVar1 != '\0');
@@ -392,7 +395,7 @@ LAB_0053b733:
                         if (uVar7 == 0) break;
                         uVar7 = uVar7 - 1;
                         cVar1 = *pcVar2;
-                        pcVar2 = pcVar2 + (uint)bVar12 * -2 + 1;
+                        pcVar2 = pcVar2 + (uint)bVar13 * -2 + 1;
                       } while (cVar1 != '\0');
                       uVar9 = uVar9 + ~uVar7;
                       if ((int)local_24 < (int)uVar9) {
@@ -408,16 +411,16 @@ LAB_0053b733:
                            ((int)(local_8cc.file_size - local_38) < (int)local_34))))))
                       goto LAB_0053b6fe;
                       pcVar2 = local_58;
-                      pcVar11 = this_ptr->file_data_buffer +
+                      pcVar10 = this_ptr->file_data_buffer +
                                 *(int *)((int)&this_ptr->directory_entries->name + local_14);
                       do {
                         cVar1 = *pcVar2;
-                        *pcVar11 = cVar1;
+                        *pcVar10 = cVar1;
                         if (cVar1 == '\0') break;
                         cVar1 = pcVar2[1];
                         pcVar2 = pcVar2 + 2;
-                        pcVar11[1] = cVar1;
-                        pcVar11 = pcVar11 + 2;
+                        pcVar10[1] = cVar1;
+                        pcVar10 = pcVar10 + 2;
                       } while (cVar1 != '\0');
                       *(int *)((int)&this_ptr->directory_entries->size + local_14) = local_38;
                       *(uint *)((int)&this_ptr->directory_entries->offset + local_14) = local_34;
@@ -429,22 +432,22 @@ LAB_0053b733:
                       local_14 = iVar6;
                     } while (local_18 < this_ptr->file_count);
                   }
-                  bVar13 = SBORROW4(uVar9,local_24);
+                  bVar14 = SBORROW4(uVar9,local_24);
                   iVar6 = uVar9 - local_24;
                   goto LAB_0053b650;
                 }
                 goto LAB_0053b733;
               }
 LAB_0053b6fe:
-              pcVar11 = support_newmsg_cpp_getLocalizedString_FUN_00531090
+              pcVar10 = support_newmsg_cpp_getLocalizedString_FUN_00531090
                                   ("File is corrupt");
               pcVar2 = local_6b8;
               do {
-                cVar1 = *pcVar11;
+                cVar1 = *pcVar10;
                 *pcVar2 = cVar1;
                 if (cVar1 == '\0') break;
-                cVar1 = pcVar11[1];
-                pcVar11 = pcVar11 + 2;
+                cVar1 = pcVar10[1];
+                pcVar10 = pcVar10 + 2;
                 pcVar2[1] = cVar1;
                 pcVar2 = pcVar2 + 2;
               } while (cVar1 != '\0');
@@ -454,15 +457,15 @@ LAB_0053b6fe:
         }
       }
 LAB_0053b40b:
-      pcVar11 = support_newmsg_cpp_getLocalizedString_FUN_00531090
+      pcVar10 = support_newmsg_cpp_getLocalizedString_FUN_00531090
                           ("I/O Error accessing file, or file is corrupt");
       pcVar2 = local_6b8;
       do {
-        cVar1 = *pcVar11;
+        cVar1 = *pcVar10;
         *pcVar2 = cVar1;
         if (cVar1 == '\0') break;
-        cVar1 = pcVar11[1];
-        pcVar11 = pcVar11 + 2;
+        cVar1 = pcVar10[1];
+        pcVar10 = pcVar10 + 2;
         pcVar2[1] = cVar1;
         pcVar2 = pcVar2 + 2;
       } while (cVar1 != '\0');

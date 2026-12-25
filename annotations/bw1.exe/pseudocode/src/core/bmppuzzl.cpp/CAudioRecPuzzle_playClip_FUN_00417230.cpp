@@ -37,8 +37,8 @@ void __cdecl core_bmppuzzl_cpp_CAudioRecPuzzle_playClip_FUN_00417230(CAudioRecPu
   fStack_18 = ABS((float)(knob0 - this_ptr->solution[0]));
   iStack_14 = knob1 - this_ptr->solution[1];
   fStack_1c = ABS((float)iStack_14);
-  _sprintf(acStack_64c,"%f");
-  _sprintf(acStack_44c,"%f");
+  _sprintf(acStack_64c,"%f",(double)(fStack_18 * 2.0f));
+  _sprintf(acStack_44c,"%f",(double)(fStack_1c * 2.0f));
   pcVar4 = "AB_1.wav @ ";
   pcVar5 = acStack_24c;
   do {
@@ -103,7 +103,8 @@ void __cdecl core_bmppuzzl_cpp_CAudioRecPuzzle_playClip_FUN_00417230(CAudioRecPu
     pcVar6[1] = cVar1;
     pcVar6 = pcVar6 + 2;
   } while (cVar1 != '\0');
-  _sprintf(acStack_54c,"%f");
+  _sprintf(acStack_54c,"%f",
+             (double)(1.0 / (fStack_18 * 6.0f + fStack_1c * 6.0f + 1.0)));
   _sprintf(acStack_28,"AR%d_");
   pcVar5 = acStack_28;
   pcVar4 = acStack_34c;

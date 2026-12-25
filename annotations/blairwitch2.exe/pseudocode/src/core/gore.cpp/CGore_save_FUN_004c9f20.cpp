@@ -16,7 +16,7 @@ int __cdecl core_gore_cpp_CGore_save_FUN_004c9f20(CGore *this_ptr,_FILE *file_ha
   
   _fprintf(file_handle,"--- Gore ---\n");
   iVar2 = 0;
-  _fprintf(file_handle,"%d\n");
+  _fprintf(file_handle,"%d\n",g_BloodPoolCount);
   if (0 < g_BloodPoolCount) {
     this_ptr_00 = g_BloodPools;
     do {
@@ -26,7 +26,7 @@ int __cdecl core_gore_cpp_CGore_save_FUN_004c9f20(CGore *this_ptr,_FILE *file_ha
     } while (iVar2 < g_BloodPoolCount);
   }
   iVar1 = 0;
-  iVar2 = _fprintf(file_handle,"%d\n");
+  iVar2 = _fprintf(file_handle,"%d\n",g_BloodSplatCount);
   if (0 < g_BloodSplatCount) {
     this_ptr_01 = g_BloodSplats;
     do {

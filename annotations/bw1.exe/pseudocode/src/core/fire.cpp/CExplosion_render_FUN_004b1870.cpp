@@ -117,6 +117,6 @@ void __cdecl core_fire_cpp_CExplosion_render_FUN_004b1870(CExplosion *this_ptr)
   engine_drender_cpp_CDemonRenderer_renderTexturedDirect_FUN_00482170
             (g_CDemonRenderer_PTR_00612560,(SMRGLHeaderPrimitive *)&stack0xffffff60,0x123);
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00483dd0(g_CDemonRenderer_PTR_00612560,0);
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   return;
 }

@@ -42,16 +42,16 @@ void __cdecl support_newmsg_cpp_readMessageFile_FUN_0050f9e0(char *message_file)
   lVar4 = _ftell(file_handle);
   local_18 = iVar3 + lVar4;
   _fgets(local_21c,0xff,file_handle);
-  _fscanf(file_handle,"%d\n");
+  _fscanf(file_handle,"%d\n",&local_1c);
   _fgets(local_21c,0xff,file_handle);
-  _fscanf(file_handle,"%d\n");
+  _fscanf(file_handle,"%d\n",&g_UseOSFonts);
   if (local_1c != 0) {
     g_CurrentFilename = "..\\support\\newmsg.cpp";
     g_CurrentLineNumber = 87;
     core_main_c_displayErrorAndQuit_FUN_004e4500("Unknown message file version");
   }
   _fgets(local_21c,0xff,file_handle);
-  _fscanf(file_handle,"\"%[^\"]\"\n");
+  _fscanf(file_handle,"\"%[^\"]\"\n",g_OSFontName);
   do {
     _fscanf(file_handle," ");
     lVar4 = _ftell(file_handle);
@@ -97,16 +97,16 @@ void __cdecl support_newmsg_cpp_readMessageFile_FUN_0050f9e0(char *message_file)
       g_LocalizationLoaded = 1;
       return;
     }
-    iVar3 = _fscanf(file_handle,"\"%[^\"]\", \"%[^\"]\"\n");
+    iVar3 = _fscanf(file_handle,"\"%[^\"]\", \"%[^\"]\"\n",local_11c,local_31c);
     if (iVar3 != 2) {
       g_CurrentFilename = "..\\support\\newmsg.cpp";
       g_CurrentLineNumber = 104;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("Error reading %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("Error reading %s",message_file);
     }
     if (499 < g_INT_01d63258) {
       g_CurrentFilename = "..\\support\\newmsg.cpp";
       g_CurrentLineNumber = 109;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("Too many messages in %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("Too many messages in %s",message_file);
     }
     uVar10 = 0xffffffff;
     pcVar9 = local_11c;
@@ -121,7 +121,7 @@ void __cdecl support_newmsg_cpp_readMessageFile_FUN_0050f9e0(char *message_file)
     if (pvVar8 == (void *)0x0) {
       g_CurrentFilename = "..\\support\\newmsg.cpp";
       g_CurrentLineNumber = 112;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("Out of memory mallocing message tag : %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("Out of memory mallocing message tag : %s",local_11c);
     }
     uVar10 = 0xffffffff;
     pcVar9 = local_31c;
@@ -136,7 +136,7 @@ void __cdecl support_newmsg_cpp_readMessageFile_FUN_0050f9e0(char *message_file)
     if (pcVar9 == (char *)0x0) {
       g_CurrentFilename = "..\\support\\newmsg.cpp";
       g_CurrentLineNumber = 115;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("Out of memory mallocing message tag : %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("Out of memory mallocing message tag : %s",local_31c);
     }
     pcVar9 = local_11c;
     pcVar12 = (char *)g_INT_ARRAY_01d641fc[g_INT_01d63258];

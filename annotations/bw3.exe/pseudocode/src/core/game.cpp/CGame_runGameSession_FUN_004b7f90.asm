@@ -46,12 +46,12 @@
 ;   core_game.cpp_CGame_beginFadeOut_FUN_004bd660
 ;   core_game.cpp_CGame_clearOverlay_FUN_004b4710
 ;   core_game.cpp_CGame_fadeIn_FUN_004bd8d0
+;   core_game.cpp_CGame_freeCursorBitmaps_FUN_004c49f0
 ;   core_game.cpp_CGame_loadAssets_FUN_004bd430
+;   core_game.cpp_CGame_loadCursorBitmaps_FUN_004c48b0
 ;   core_game.cpp_CGame_playerControls_FUN_004b92e0
 ;   core_game.cpp_CGame_processFrame_FUN_004b6f30
 ;   core_game.cpp_CGame_processFudge_FUN_004b4f00
-;   core_game.cpp_CGame_processHotkeys_FUN_004ba540
-;   core_game.cpp_CGame_promptLoadGame_FUN_004bfa40
 ;   ... and 52 more
 ;
 ; *****************************************************************************
@@ -193,8 +193,8 @@ section .text
     MOV EDI,dword ptr [EBP + 0x14]      ; 004b81e6
     PUSH EDI                            ; 004b81e9
     MOV ESI,0x5c2679                    ; 004b81ea | = "Flashlight"
-    CALL core_game.cpp_loadCursorBitmaps_FUN_004c48b0 ; 004b81ef
-        ;   XREF to: 004c48b0 (UNCONDITIONAL_CALL)  ; void core_game.cpp_loadCursorBitmaps_FUN_004c48b0()
+    CALL core_game.cpp_CGame_loadCursorBitmaps_FUN_004c48b0 ; 004b81ef
+        ;   XREF to: 004c48b0 (UNCONDITIONAL_CALL)  ; void core_game.cpp_CGame_loadCursorBitmaps_FUN_004c48b0(CGame * this_ptr)
     ADD ESP,0x4                         ; 004b81f4
     MOV EDI,0x1d1e3a0                   ; 004b81f7
     MOV EDX,0x42000000                  ; 004b81fc
@@ -565,8 +565,8 @@ section .text
         ;   XREF to: 00411a40 (UNCONDITIONAL_CALL)  ; void core_bmppuzzl.cpp_releasePuzzleGraphics_FUN_00411a40()
     MOV EAX,dword ptr [EBP + 0x14]      ; 004b8606
     PUSH EAX                            ; 004b8609
-    CALL core_game.cpp_freeCursorBitmaps_FUN_004c49f0 ; 004b860a
-        ;   XREF to: 004c49f0 (UNCONDITIONAL_CALL)  ; void core_game.cpp_freeCursorBitmaps_FUN_004c49f0()
+    CALL core_game.cpp_CGame_freeCursorBitmaps_FUN_004c49f0 ; 004b860a
+        ;   XREF to: 004c49f0 (UNCONDITIONAL_CALL)  ; void core_game.cpp_CGame_freeCursorBitmaps_FUN_004c49f0(CGame * this_ptr)
     ADD ESP,0x4                         ; 004b860f
     MOV EDX,dword ptr [EBP + 0x14]      ; 004b8612
     PUSH EDX                            ; 004b8615

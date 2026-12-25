@@ -11,6 +11,7 @@ void __cdecl core_level_cpp_CLevelLoader_update_FUN_004fe9c0(CLevelLoader *this_
 {
   CDemonRenderer *pCVar1;
   CDemonSet *pCVar2;
+  CBitFont *this_ptr_00;
   int iVar3;
   int iVar4;
   int iVar5;
@@ -29,8 +30,7 @@ void __cdecl core_level_cpp_CLevelLoader_update_FUN_004fe9c0(CLevelLoader *this_
   float local_24;
   CVector3f local_20;
   float local_14;
-  int local_10;
-  CBitFont *local_c;
+  int local_c;
   
   if (this_ptr->enabled != 0) {
     if (clear_screen != 0) {
@@ -145,14 +145,14 @@ void __cdecl core_level_cpp_CLevelLoader_update_FUN_004fe9c0(CLevelLoader *this_
       core_dmodel_cpp_CKeyFramedModel_prepareForRender_FUN_00467270
                 (&g_LoadingMoonModel,0,(CKeyFramedModelInstance *)0x0,0x205);
       if (this_ptr->use_custom_viewport != 0) {
-        engine_drender_cpp_popViewport_FUN_00483c40();
+        engine_drender_cpp_CDemonRenderer_popViewport_FUN_00483c40(g_CDemonRenderer_PTR_00612560);
       }
       g_CDemonSetPtr->rendering_mode = 0;
-      local_c = g_ThemeFont;
+      this_ptr_00 = g_ThemeFont;
       iVar3 = (g_INT_0061b498 * 0x240) / 0x280;
       iVar6 = (g_INT_0061b49c * 0x18) / 0x1e0;
       iVar4 = (g_INT_0061b498 << 5) / 0x280;
-      local_10 = (g_INT_0061b49c * 0x1c0) / 0x1e0;
+      local_c = (g_INT_0061b49c * 0x1c0) / 0x1e0;
       iVar5 = this_ptr->current_frame + 1;
       this_ptr->current_frame = iVar5;
       if (this_ptr->total_frames < iVar5) {
@@ -160,12 +160,13 @@ void __cdecl core_level_cpp_CLevelLoader_update_FUN_004fe9c0(CLevelLoader *this_
       }
       if (this_ptr->use_custom_viewport == 0) {
         engine_2d_c_fillRectColor_FUN_004031c0
-                  (iVar4 + -1,local_10 + -1,iVar3 + 1 + iVar4,local_10 + iVar6 + 1,0);
-        if (text != (char *)0x0) {
-          iVar5 = engine_font_cpp_CBitFont_getTextWidth_FUN_004c3ea0(local_c,text);
+                  (iVar4 + -1,local_c + -1,iVar3 + 1 + iVar4,local_c + iVar6 + 1,0);
+        if (clear_screen != 0) {
+          iVar5 = engine_font_cpp_CBitFont_getTextWidth_FUN_004c3ea0
+                            (this_ptr_00,(char *)clear_screen);
           engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
-                    (local_c,text,(iVar4 + iVar3 / 2) - iVar5 / 2,
-                     (local_10 + iVar6 / 2) - local_c->max_char_height / 2,0xf8,-1);
+                    (this_ptr_00,(char *)clear_screen,(iVar4 + iVar3 / 2) - iVar5 / 2,
+                     (local_c + iVar6 / 2) - this_ptr_00->max_char_height / 2,0xf8,-1);
         }
       }
       wincore_wddvmem_cpp_swapBuffers_FUN_005acff0();

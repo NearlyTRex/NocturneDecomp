@@ -171,7 +171,7 @@ void __cdecl core_dlight_cpp_CDemonLight_renderCoronaGeometry_FUN_0045d170(CDemo
                core_dcamera_cpp_renderCoronaDepthScanline_FUN_0044d060);
     iVar2 = iVar3;
   } while (iVar3 < 0xe);
-  engine_drender_cpp_pop_FUN_0046d080();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
   engine_drender_cpp_CDemonRenderer_setRenderingState_FUN_0046d460(g_CDemonRenderer_PTR_005f2afc,0);
   core_dlight_cpp_CDemonLight_renderExternalVolumetricShafts_FUN_0045ed70(this_ptr);
   return;

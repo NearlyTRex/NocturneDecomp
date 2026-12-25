@@ -13,8 +13,8 @@ int __cdecl core_vampboss_cpp_CVampireBoss_renderOpaque_FUN_0054dac0(CVampireBos
   CDeformableModelInstance *model_ptr;
   CMorph *this_ptr_00;
   CBoundingBox3D *this_ptr_01;
-  int iVar2;
   CCloth *this_ptr_02;
+  int iVar2;
   CBoundingBox3D local_2c;
   int iStack_14;
   CDeformableModelInstance *pCStack_10;
@@ -24,9 +24,10 @@ int __cdecl core_vampboss_cpp_CVampireBoss_renderOpaque_FUN_0054dac0(CVampireBos
     return 0;
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20((CDemonActor *)this_ptr);
+  iVar2 = 0;
   this_ptr_01 = (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
                           ((CDemonActor *)this_ptr,&local_2c);
-  iStack_14 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01);
+  iStack_14 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01,iVar2);
   if (iStack_14 == 0) goto LAB_0054db8e;
   pCStack_c = &this_ptr->skirt_cloth;
   pCVar1 = &this_ptr->cape_cloth;

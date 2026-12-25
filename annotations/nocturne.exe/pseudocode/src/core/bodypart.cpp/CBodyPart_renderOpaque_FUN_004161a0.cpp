@@ -11,16 +11,17 @@ int __cdecl core_bodypart_cpp_CBodyPart_renderOpaque_FUN_004161a0(CBodyPart *thi
 {
   SBodyPartModel *pSVar1;
   CBoundingBox3D *this_ptr_00;
-  int iVar2;
   CVector3f *euler_angles;
+  int iVar2;
   CBoundingBox3D local_20;
   SBodyPartModel *pSStack_8;
   
   if (this_ptr->render_in_background < 2) {
     g_CDemonSetPtr->disable_directional_lighting = this_ptr->dont_use_normals;
     core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20(&this_ptr->base);
+    iVar2 = 0;
     this_ptr_00 = (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&local_20);
-    iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00);
+    iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00,iVar2);
     this_ptr->is_visible = iVar2;
     if (iVar2 != 0) {
       if ((this_ptr->transparent_geometry_flag == 0) ||

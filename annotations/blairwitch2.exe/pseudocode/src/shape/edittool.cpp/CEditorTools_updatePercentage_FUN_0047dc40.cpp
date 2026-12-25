@@ -25,6 +25,7 @@ void __cdecl shape_edittool_cpp_CEditorTools_updatePercentage_FUN_0047dc40(CEdit
   double dVar8;
   double dVar9;
   uint uVar10;
+  uint uVar11;
   float local_58;
   float local_54;
   int local_30;
@@ -56,7 +57,7 @@ void __cdecl shape_edittool_cpp_CEditorTools_updatePercentage_FUN_0047dc40(CEdit
     engine_mini3d_cpp_setAlpha_FUN_004f3570(1.0);
     engine_font_cpp_CBitFont_drawTextCenterInBoundsF_FUN_004a93f0
               (g_EditorFont,g_INT_01c35e48,g_ClipRight,g_INT_01c35e4c,g_WindowStatusTextColor,-1,
-               "%d%% complete");
+               "%d%% complete",(int)ROUND(dVar8));
     iVar3 = g_ClipRight;
     iVar7 = g_INT_01c35e48;
     iVar5 = g_ProgressBarBackgroundColor;
@@ -137,19 +138,23 @@ void __cdecl shape_edittool_cpp_CEditorTools_updatePercentage_FUN_0047dc40(CEdit
               (float)8.4771050347222196e-07;
       dVar8 = (double)fVar4;
       if ((float)5 < fVar4) {
-        uVar10 = 0x47e02c;
+        uVar11 = 0x47e02c;
         dVar9 = round
                           ((double)(((total_progress - current_progress) * fVar4) / current_progress
                                    + (float)0.5));
-        if (0 < (int)ROUND(dVar9)) {
-          local_30 = (int)ROUND(dVar9) % 0x3c;
-          round(__BITCAST_DOUBLE(CONCAT44(SUB84(__BITCAST_UINT64(dVar8),0),uVar10)) + 0.5)
-          ;
+        iVar5 = (int)ROUND(dVar9);
+        if (0 < iVar5) {
+          local_30 = iVar5 % 0x3c;
+          uVar10 = 0x47e065;
+          dVar9 = round
+                            (__BITCAST_DOUBLE(CONCAT44(SUB84(__BITCAST_UINT64(dVar8),0),uVar11)) + 0.5);
           engine_3d_c_setRenderAlpha_FUN_00406da0(0xffff);
           engine_mini3d_cpp_setAlpha_FUN_004f3570(1.0);
           engine_font_cpp_CBitFont_drawTextCenterInBoundsF_FUN_004a93f0
                     (g_EditorFont,g_INT_01c35e48,g_ClipRight,g_INT_01c35e54 - g_INT_01c25f7c,
-                     g_WindowStatusTextColor,-1,"%d:%02d elapsed, approximately %d:%02d remaining");
+                     g_WindowStatusTextColor,-1,"%d:%02d elapsed, approximately %d:%02d remaining",
+                     (int)ROUND(dVar9) / 0x3c,(int)ROUND(dVar9) % 0x3c,iVar5 / 0x3c,local_30,uVar10,
+                     uVar11,SUB84(__BITCAST_UINT64(dVar8),0),(int)((ulonglong)dVar8 >> 0x20));
         }
       }
     }

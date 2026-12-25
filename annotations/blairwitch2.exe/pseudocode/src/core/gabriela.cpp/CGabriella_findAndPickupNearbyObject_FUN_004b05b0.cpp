@@ -170,7 +170,7 @@ LAB_004b07bf:
 LAB_004b0a06:
       g_CurrentFilename = "..\\core\\gabriela.cpp";
       g_CurrentLineNumber = 1591;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("Hell froze - invalid pickUpType: %d");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("Hell froze - invalid pickUpType: %d",local_3c[2]);
       return 1;
     }
     desired_state_index = 0xe;

@@ -50,7 +50,7 @@ int __cdecl engine_texture_cpp_CTextureCache_loadTexture_FUN_005967a0(CTextureCa
   if (0x3f < ~uVar7 - 1) {
     g_CurrentFilename = "..\\engine\\texture.cpp";
     g_CurrentLineNumber = 251;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("Texture name is too big : %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("Texture name is too big : %s",texture_name);
   }
   memset(g_CHAR_ARRAY_02c8a688,0,0x214);
   memset(g_CHAR_ARRAY_02c8a89c,0,0x214);
@@ -61,7 +61,7 @@ int __cdecl engine_texture_cpp_CTextureCache_loadTexture_FUN_005967a0(CTextureCa
   if (iVar5 == 0) {
     g_CurrentFilename = "..\\engine\\texture.cpp";
     g_CurrentLineNumber = 263;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CTextureCache::load - Can't get file info on %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("CTextureCache::load - Can't get file info on %s",texture_name);
   }
   size = g_ULONG_02c8a88c;
   local_1c = engine_texture_cpp_CTextureCache_findFreeSlot_FUN_00596680(this_ptr);
@@ -112,7 +112,7 @@ int __cdecl engine_texture_cpp_CTextureCache_loadTexture_FUN_005967a0(CTextureCa
     if (size < 0x10000) {
       if (size < 0x1000) {
 LAB_00596e18:
-        _sprintf(local_dc,"CTextureCache::load - Bad texture length : %s,%d");
+        _sprintf(local_dc,"CTextureCache::load - Bad texture length : %s,%d",texture_name,size);
         g_CurrentFilename = "..\\engine\\texture.cpp";
         g_CurrentLineNumber = 404;
         core_main_c_displayErrorAndQuit_FUN_005030e0(local_dc);
@@ -163,7 +163,7 @@ LAB_00596e18:
   if (size < 0x4000) {
     if (size < 0x400) {
 LAB_005969d1:
-      _sprintf(local_dc,"CTextureCache::load - Bad texture length : %s,%d");
+      _sprintf(local_dc,"CTextureCache::load - Bad texture length : %s,%d",texture_name,size);
       g_CurrentFilename = "..\\engine\\texture.cpp";
       g_CurrentLineNumber = 330;
       core_main_c_displayErrorAndQuit_FUN_005030e0(local_dc);

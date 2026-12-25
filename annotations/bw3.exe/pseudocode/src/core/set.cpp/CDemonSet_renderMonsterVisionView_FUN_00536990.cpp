@@ -17,7 +17,8 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_00536990(CDemonS
   CDemonSet *pCVar3;
   byte bVar4;
   float afStackY_106c [1012];
-  CVector3f *pCVar5;
+  CVector3f *input_local_point;
+  float local_84;
   float local_80;
   float local_7c;
   CVector3f local_78;
@@ -28,7 +29,8 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_00536990(CDemonS
   CVector3f local_54;
   CVector3f local_48;
   float local_3c;
-  float local_38 [5];
+  float local_38 [2];
+  CVector3f local_30;
   CVector3f local_24;
   CMatrix3x4f *local_18;
   CDemonLight *local_14;
@@ -45,33 +47,34 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_00536990(CDemonS
     local_60.z = 0.75;
     local_60.x = 0.0;
     core_xform_cpp_transformVector3x4_FUN_00583260(&local_60,local_18,&local_54);
-    pCVar5 = &local_78;
+    input_local_point = &local_78;
     local_78.x = local_54.x;
     *(uint *)((int)&local_78 + (uint)bVar4 * -8 + 4) =
          *(uint *)((int)&local_54 + (uint)bVar4 * -8 + 4);
     *(uint *)((int)&local_78 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
          *(uint *)((int)&local_54 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
-    core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80(&this_ptr_00->base,pCVar5,&local_24);
+    core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80
+              (&this_ptr_00->base,input_local_point,&local_24);
     matrix_in = local_18;
+    local_84 = local_24.x;
     *(uint *)((int)&stack0xffffff80 + (uint)bVar4 * -8) =
          *(uint *)((int)&local_24 + (uint)bVar4 * -8 + 4);
-    pCVar5 = (CVector3f *)local_24.x;
     *(uint *)((int)&stack0xffffff84 + (uint)bVar4 * -8 + (uint)bVar4 * -8) =
          *(uint *)((int)&local_24 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
-    core_xform_cpp_matrixToEulerAngles_FUN_00583b10(matrix_in,pCVar5);
+    core_xform_cpp_matrixToEulerAngles_FUN_00583b10(matrix_in,&local_30);
     local_48.y = 0.0;
     local_48.z = 0.0;
-    local_3c = local_38[2];
-    local_38[(uint)bVar4 * -2] = local_38[(uint)bVar4 * -2 + 3];
+    local_3c = local_30.x;
+    local_38[(uint)bVar4 * -2] = *(float *)((int)&local_30 + (uint)bVar4 * -8 + 4);
     local_38[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1] =
-         local_38[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 4];
+         *(float *)((int)&local_30 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
     g_CDemonLightInstance.volumetric_enabled = 0;
     local_48.x = local_3c + (float)0.261799387791667;
     local_48.y = local_38[0] + (this_ptr_00->base).orient.vec.y;
     if (&stack0x00000000 != g_CDemonLightInstance.base.camera_name + 0x48) {
+      g_CDemonLightInstance.base.base.position.f.x = local_84;
       g_CDemonLightInstance.base.base.position.f.y = local_80;
       g_CDemonLightInstance.base.base.position.f.z = local_7c;
-      g_CDemonLightInstance.base.base.position._0_4_ = pCVar5;
     }
     core_dirmat_cpp_CMatrix3x3f_buildRotationMatrix_FUN_0045b550
               (&(local_14->base).base.rotation_matrix,&local_48);
@@ -79,9 +82,9 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_00536990(CDemonS
     (local_14->base).base.focal_length = 26.0;
     core_dlight_cpp_CDemonLight_setVolumetricIntensity_FUN_0045fab0(local_14,1.0);
     if (&stack0x00000000 != g_CDemonCameraInstance.camera_name + 0x48) {
+      g_CDemonCameraInstance.base.position.f.x = local_84;
       g_CDemonCameraInstance.base.position.f.y = local_80;
       g_CDemonCameraInstance.base.position.f.z = local_7c;
-      g_CDemonCameraInstance.base.position.f.x = (float)pCVar5;
     }
     core_dlight_cpp_CDemonLight_beginScene_FUN_0045c530(local_14,0);
     g_RenderMirrorsFlag = 0;
@@ -106,7 +109,7 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_00536990(CDemonS
     core_gore_cpp_CGore_renderParticles_FUN_004ce5b0(g_CGorePtr);
     core_fire_cpp_CFireEffect_render_FUN_004a1ad0(g_CFireEffect_PTR_005fc5a0);
     core_dlight_cpp_CDemonLight_endScene_FUN_0045c7e0(local_14,1);
-    local_6c = (int)ROUND((float)pCVar5 * 256.0f);
+    local_6c = (int)ROUND(local_84 * 256.0f);
     local_68 = (int)ROUND(local_80 * 256.0f);
     local_64 = (int)ROUND(local_7c * 256.0f);
     core_set_cpp_CDemonSet_setLightingParameters_FUN_005375c0

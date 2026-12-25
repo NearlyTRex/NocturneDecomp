@@ -29,7 +29,7 @@ void __cdecl core_charactr_cpp_CCharacter_applyLookAt_FUN_00429b40(CCharacter *t
     if (this_ptr->look_at_head_bone < 0) {
       g_CurrentFilename = "..\\core\\charactr.cpp";
       g_CurrentLineNumber = 4188;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("CCharacter::applyLookAt - never set lookAtHeadBone for actor %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("CCharacter::applyLookAt - never set lookAtHeadBone for actor %s",this_ptr);
     }
     core_xform_cpp_quaternionFromAngleX_FUN_00593fa0(this_ptr->look_at_pitch,&local_24);
     local_54.w = local_24.w;

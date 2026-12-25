@@ -101,7 +101,7 @@ joined_r0x0054bce7:
         memmove(local_484,local_484 + 1,~uVar8 - 1);
       }
       if (local_484[0] != '\0') {
-        iVar5 = sscanf(local_484,"refDist =%f");
+        iVar5 = sscanf(local_484,"refDist =%f",local_28);
         if (iVar5 == 1) {
           if (local_20 != 0) {
             g_CurrentFilename = "..\\sound\\sndmain.cpp";
@@ -112,7 +112,9 @@ joined_r0x0054bce7:
           if ((int)(this_ptr->sample_info).reference_distance < 0x3dcccccd) {
             g_CurrentLineNumber = 743;
             g_CurrentFilename = "..\\sound\\sndmain.cpp";
-            core_main_c_displayErrorAndQuit_FUN_004e4500("Reference volume distance %g is too small in %s line %d!");
+            core_main_c_displayErrorAndQuit_FUN_004e4500
+                      ("Reference volume distance %g is too small in %s line %d!",
+                       (double)(this_ptr->sample_info).reference_distance,local_358,local_18);
           }
           if (local_1c == 0) {
             (this_ptr->sample_info).reference_volume_distance =
@@ -120,7 +122,7 @@ joined_r0x0054bce7:
           }
         }
         else {
-          iVar5 = sscanf(local_484,"minDist =%f");
+          iVar5 = sscanf(local_484,"minDist =%f",local_2c);
           if (iVar5 == 1) {
             if (local_1c != 0) {
               g_CurrentFilename = "..\\sound\\sndmain.cpp";
@@ -131,18 +133,22 @@ joined_r0x0054bce7:
             if ((int)(this_ptr->sample_info).reference_volume_distance < 0x3dcccccd) {
               g_CurrentFilename = "..\\sound\\sndmain.cpp";
               g_CurrentLineNumber = 751;
-              core_main_c_displayErrorAndQuit_FUN_004e4500("Reference volume distance %g is too small in %s line %d!");
+              core_main_c_displayErrorAndQuit_FUN_004e4500
+                        ("Reference volume distance %g is too small in %s line %d!",
+                         (double)(this_ptr->sample_info).reference_volume_distance,local_358,
+                         local_18);
             }
           }
           else {
-            iVar5 = sscanf(local_484,"maxDist =%f");
+            iVar5 = sscanf(local_484,"maxDist =%f",local_24);
             if (iVar5 != 1) {
-              iVar5 = sscanf(local_484,"maxVol =%f");
+              iVar5 = sscanf(local_484,"maxVol =%f",&local_488);
               if (iVar5 == 1) {
                 if (local_20 == 0) {
                   g_CurrentFilename = "..\\sound\\sndmain.cpp";
                   g_CurrentLineNumber = 761;
-                  core_main_c_displayErrorAndQuit_FUN_004e4500("%s specified maxVol on line %d without first specifying reference distance");
+                  core_main_c_displayErrorAndQuit_FUN_004e4500
+                            ("%s specified maxVol on line %d without first specifying reference distance",local_358,local_18);
                 }
                 if (local_1c != 0) {
                   g_CurrentFilename = "..\\sound\\sndmain.cpp";
@@ -153,13 +159,15 @@ joined_r0x0054bce7:
                 if ((int)local_488 < 0x3a83126f) {
                   g_CurrentLineNumber = 764;
                   g_CurrentFilename = "..\\sound\\sndmain.cpp";
-                  core_main_c_displayErrorAndQuit_FUN_004e4500("maxVol %g is too small in %s line %d!");
+                  core_main_c_displayErrorAndQuit_FUN_004e4500
+                            ("maxVol %g is too small in %s line %d!",(double)local_488,local_358,
+                             local_18);
                 }
                 (this_ptr->sample_info).reference_volume_distance =
                      (this_ptr->sample_info).reference_distance / local_488;
               }
               else {
-                iVar5 = sscanf(local_484,"length =%d");
+                iVar5 = sscanf(local_484,"length =%d",&local_30);
                 if (iVar5 == 1) {
                   if (-1 < (this_ptr->sample_info).sample_count) {
                     g_CurrentFilename = "..\\sound\\sndmain.cpp";

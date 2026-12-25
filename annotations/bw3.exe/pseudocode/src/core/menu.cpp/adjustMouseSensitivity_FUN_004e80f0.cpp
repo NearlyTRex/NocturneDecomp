@@ -16,6 +16,7 @@ void __cdecl core_menu_cpp_adjustMouseSensitivity_FUN_004e80f0(int *sensitivity_
   int iVar5;
   char *format_string;
   CKeys *pCVar6;
+  double dVar7;
   
   iVar3 = g_INT_005fba18 * 3 >> 0x1f;
   shape_edittool_cpp_CEditorTools_createCenteredModal_FUN_0047f3e0
@@ -70,6 +71,7 @@ LAB_004e8153:
               (iVar5,iVar1,
                (int)(((longlong)(iVar4 - iVar5) * (longlong)(iVar3 + -0x4000)) / 0x3c000) + iVar5,
                iVar2,4);
+    dVar7 = (double)iVar3 * 1.52587890625e-05;
     format_string = "%4.2f";
     iVar5 = 0;
     iVar4 = 0xff;
@@ -77,7 +79,7 @@ LAB_004e8153:
     iVar1 = engine_font_cpp_CBitFont_getCharHeight_FUN_004b30f0(g_CBitFont_PTR_01c5b0e0,0x41);
     engine_font_cpp_CBitFont_drawTextCenterInBoundsF_FUN_004b0ff0
               (g_CBitFont_PTR_01c5b0e0,g_INT_01c6b5a8,g_INT_01c6b5b0,(iVar2 - iVar1) / 2,iVar4,iVar5
-               ,format_string);
+               ,format_string,dVar7);
     wincore_wddvmem_cpp_swapBuffers_FUN_0057a8a0();
     pCVar6 = g_CKeysPtr;
     iVar1 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_ESCAPE);

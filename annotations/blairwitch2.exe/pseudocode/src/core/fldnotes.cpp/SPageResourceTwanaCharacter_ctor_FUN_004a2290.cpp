@@ -17,8 +17,8 @@ SPageResourceTwanaCharacter * __cdecl core_fldnotes_cpp_SPageResourceTwanaCharac
   
   pSVar2 = (SPageResourceTwanaCharacter *)
            core_fldnotes_cpp_SPageResourceBitmap_ctor_FUN_004a2140(&this_ptr->base);
-  pcVar3 = pSVar2->character;
   (pSVar2->base).base.vtable = &g_SPageResourceTwanaCharacterVTable;
+  pcVar3 = pSVar2->character;
   do {
     cVar1 = *character;
     *pcVar3 = cVar1;
@@ -28,7 +28,7 @@ SPageResourceTwanaCharacter * __cdecl core_fldnotes_cpp_SPageResourceTwanaCharac
     pcVar3[1] = cVar1;
     pcVar3 = pcVar3 + 2;
   } while (cVar1 != '\0');
-  _sprintf(local_10c,"l_%s");
+  _sprintf(local_10c,"l_%s",pSVar2->character);
   (pSVar2->base).base.height = 0x4b;
   height = (pSVar2->base).base.height;
   (pSVar2->base).base.width = 0x38;

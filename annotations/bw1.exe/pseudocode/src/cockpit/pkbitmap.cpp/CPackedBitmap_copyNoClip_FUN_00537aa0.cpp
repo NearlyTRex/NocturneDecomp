@@ -48,7 +48,7 @@ void __cdecl cockpit_pkbitmap_cpp_CPackedBitmap_copyNoClip_FUN_00537aa0(CPackedB
   }
   g_CurrentFilename = "..\\cockpit\\pkbitmap.cpp";
   g_CurrentLineNumber = 674;
-  core_main_c_displayErrorAndQuit_FUN_005030e0("CPackedBitmap::copyNoClip - invalid destBitsPerPixel: %d");
+  core_main_c_displayErrorAndQuit_FUN_005030e0("CPackedBitmap::copyNoClip - invalid destBitsPerPixel: %d",row_stride);
 LAB_00537af0:
   iStack_1c = 0;
   puVar5 = (ushort *)((int)this_ptr->packed_data + *this_ptr->row_offsets);

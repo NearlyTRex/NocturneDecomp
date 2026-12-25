@@ -2,11 +2,11 @@
 // Address: 0059dfc0
 // Address Range: [[0059dfc0, 0059e03f]]
 // Convention: __cdecl
-// Signature: void __cdecl support_trisock_cpp_dnsRequestUnlink_FUN_0059dfc0(void *request)
+// Signature: void __cdecl support_trisock_cpp_dnsRequestUnlink_FUN_0059dfc0(void *request,int unused_flag)
 
 #include "nocturne.h"
 
-void __cdecl support_trisock_cpp_dnsRequestUnlink_FUN_0059dfc0(void *request)
+void __cdecl support_trisock_cpp_dnsRequestUnlink_FUN_0059dfc0(void *request,int unused_flag)
 
 {
   byte *puVar1;

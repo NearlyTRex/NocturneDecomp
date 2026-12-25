@@ -45,7 +45,7 @@ void __cdecl sound_mp3_cpp_CMP3Decoder_huffmanDecodeLayer3Samples_FUN_00507240(C
     local_1c = g_HuffmanTables;
     do {
       pSVar4 = local_1c;
-      _sprintf(local_1c->table_id,"%d");
+      _sprintf(local_1c->table_id,"%d",iVar6);
       *(uint *)(g_HuffmanTables[0].huffman_data + iVar8 + 0x804) =
            *(uint *)((int)&g_HuffmanTableSources[0].table_size + local_18);
       *(uint *)(g_HuffmanTables[0].table_id + iVar8 + 4) =
@@ -56,11 +56,12 @@ void __cdecl sound_mp3_cpp_CMP3Decoder_huffmanDecodeLayer3Samples_FUN_00507240(C
            *(uint *)((int)&g_HuffmanTableSources[0].bits + local_18);
       *(int *)(g_HuffmanTables[0].table_id + iVar8 + 0x10) =
            (1 << (g_HuffmanTables[0].table_id[iVar8 + 0xc] & 0x1fU)) + -1;
-      sscanf(pSVar4->table_id,"%u");
+      sscanf(pSVar4->table_id,"%u",&local_38);
       if (iVar6 != local_38) {
         g_CurrentFilename = "..\\sound\\mp3.cpp";
         g_CurrentLineNumber = 3579;
-        core_main_c_displayErrorAndQuit_FUN_004e4500("wrong table number %u.  File: %s");
+        core_main_c_displayErrorAndQuit_FUN_004e4500
+                  ("wrong table number %u.  File: %s",iVar6,g_CurrentMp3Filename);
       }
       iVar7 = *(int *)((int)&g_HuffmanTableSources[0].reference_index + local_18);
       if (iVar7 < 0) {
@@ -79,7 +80,8 @@ void __cdecl sound_mp3_cpp_CMP3Decoder_huffmanDecodeLayer3Samples_FUN_00507240(C
         if (0x400 < uVar9) {
           g_CurrentFilename = "..\\sound\\mp3.cpp";
           g_CurrentLineNumber = 3598;
-          core_main_c_displayErrorAndQuit_FUN_004e4500("MP3 Huffman tree overflow!  File: %s");
+          core_main_c_displayErrorAndQuit_FUN_004e4500
+                    ("MP3 Huffman tree overflow!  File: %s",g_CurrentMp3Filename);
         }
         uVar9 = 0;
         pcVar12 = *(char **)((int)&g_HuffmanTableSources[0].huffman_data_ptr + local_18);
@@ -116,7 +118,7 @@ void __cdecl sound_mp3_cpp_CMP3Decoder_huffmanDecodeLayer3Samples_FUN_00507240(C
           g_CurrentLineNumber = 3590;
           pcVar12 = "wrong table %u reference.  File: %s";
 LAB_005075d4:
-          core_main_c_displayErrorAndQuit_FUN_004e4500(pcVar12);
+          core_main_c_displayErrorAndQuit_FUN_004e4500(pcVar12,iVar6,g_CurrentMp3Filename);
         }
       }
       iVar8 = iVar8 + 0x828;
@@ -127,7 +129,8 @@ LAB_005075d4:
     if (iVar6 != 0x22) {
       g_CurrentFilename = "..\\sound\\mp3.cpp";
       g_CurrentLineNumber = 3634;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("decoder table read error.  File: %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500
+                ("decoder table read error.  File: %s",g_CurrentMp3Filename);
     }
     g_HuffmanTablesInitialized = 1;
   }

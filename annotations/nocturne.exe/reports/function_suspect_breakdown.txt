@@ -4,26 +4,26 @@ FUNCTION SUSPECT BREAKDOWN
 
 SUSPECT COUNT DISTRIBUTION
 --------------------------------------------------
-  0 suspects: 3108 functions
-  1 suspects: 510 functions
+  0 suspects: 3112 functions
+  1 suspects: 507 functions
   2 suspects: 313 functions
   3 suspects: 139 functions
   4 suspects: 141 functions
   5 suspects: 80 functions
-  6 suspects: 102 functions
+  6 suspects: 101 functions
   7 suspects: 58 functions
   8 suspects: 54 functions
   9 suspects: 41 functions
-  10 suspects: 25 functions
+  10 suspects: 26 functions
   11 suspects: 29 functions
-  12 suspects: 25 functions
+  12 suspects: 27 functions
   13 suspects: 21 functions
-  14 suspects: 18 functions
-  15 suspects: 14 functions
+  14 suspects: 17 functions
+  15 suspects: 13 functions
   16 suspects: 15 functions
   17 suspects: 15 functions
   18 suspects: 12 functions
-  19 suspects: 19 functions
+  19 suspects: 18 functions
   20 suspects: 5 functions
   21 suspects: 9 functions
   22 suspects: 18 functions
@@ -31,19 +31,19 @@ SUSPECT COUNT DISTRIBUTION
   24 suspects: 8 functions
   25 suspects: 5 functions
   26 suspects: 5 functions
-  27 suspects: 5 functions
-  28 suspects: 6 functions
+  27 suspects: 6 functions
+  28 suspects: 7 functions
   29 suspects: 7 functions
   30 suspects: 2 functions
-  31 suspects: 9 functions
-  32 suspects: 9 functions
-  33 suspects: 6 functions
+  31 suspects: 7 functions
+  32 suspects: 8 functions
+  33 suspects: 7 functions
   34 suspects: 2 functions
   35 suspects: 1 functions
   36 suspects: 2 functions
-  37 suspects: 6 functions
+  37 suspects: 7 functions
   38 suspects: 3 functions
-  39 suspects: 4 functions
+  39 suspects: 3 functions
   40 suspects: 1 functions
   41 suspects: 2 functions
   42 suspects: 3 functions
@@ -287,7 +287,7 @@ EASY WINS: FUNCTIONS WITH 1 SUSPECT
     core_stranger.cpp_CStranger_aimLeftPistol_FUN_0053 (128 lines)
       CStack_90.x = CStack_b4.x;...
 
-  [shadow_pointer_walk] (67 functions)
+  [shadow_pointer_walk] (66 functions)
   ------------------------------------------------------------
     core_dmodel.cpp_CKeyFramedModelInstance_init_FUN_0 ( 10 lines)
       this_ptr = (CKeyFramedModelInstance *)(this_ptr->part_visibi...
@@ -383,8 +383,6 @@ EASY WINS: FUNCTIONS WITH 1 SUSPECT
       pSVar1 = (SMRGLHeaderPrimitive *)&(pSVar1->base).count;...
     core_netgame.cpp_CNetGame_gameSettingsChanged_FUN_ ( 39 lines)
       pCVar4 = (CNetGame *)&pCVar4->players[0].player_input.action...
-    core_set.cpp_CDemonSet_buildMirrorList_FUN_0050e21 ( 39 lines)
-      pCVar3 = (CDemonSet *)pCVar3->cameras;...
     core_dlight.cpp_CDemonLight_endScene_FUN_0044e720  ( 40 lines)
       pCVar4 = (CDemonLight *)((pCVar4->base).camera_name + 4);...
     core_inv.cpp_CInventory_checkHasMatchingKey_FUN_00 ( 41 lines)
@@ -397,7 +395,7 @@ EASY WINS: FUNCTIONS WITH 1 SUSPECT
       pSVar3 = (SInputFace *)&(pSVar3->vertex_indices).vertex_inde...
     core_skeleton.cpp_CDeformableModel_allocMemory_FUN ( 44 lines)
       pCVar1 = (CDeformableModel *)&pCVar1->lod_info[0].shadow_onl...
-    core_bodypart.cpp_CBodyPart_renderOpaque_FUN_00416 ( 46 lines)
+    core_bodypart.cpp_CBodyPart_renderOpaque_FUN_00416 ( 47 lines)
       euler_angles = (CVector3f *)&euler_angles[0x21].z;...
     core_skeleton.cpp_CDeformableModelInstance_compute ( 47 lines)
       local_18 = (CDeformableModel *)local_18->lod_info;...
@@ -411,13 +409,13 @@ EASY WINS: FUNCTIONS WITH 1 SUSPECT
       pCVar4 = (CInventory *)&pCVar4->owner;...
     core_dlight.cpp_CDemonLight_beginScene_FUN_0044e47 ( 61 lines)
       pCVar3 = (CDemonLight *)((pCVar3->base).camera_name + 4);...
-    core_glass.cpp_CGlass_renderTransparent_FUN_004ac6 ( 65 lines)
-      pCVar5 = (CGlass *)((pCVar5->base).orient_matrix.m + 1);...
-    core_glass.cpp_CGlass_renderBackground_FUN_004ac9b ( 65 lines)
-      pCVar3 = (CGlass *)((pCVar3->base).orient_matrix.m + 1);...
     core_charactr.cpp_CCharacter_archive_FUN_004244b0  ( 66 lines)
       pCVar1 = (CCharacter *)&(pCVar1->base).orient_matrix.m[0].z;...
-    core_glass.cpp_CGlass_renderOpaque_FUN_004ac440    ( 67 lines)
+    core_glass.cpp_CGlass_renderBackground_FUN_004ac9b ( 66 lines)
+      pCVar3 = (CGlass *)((pCVar3->base).orient_matrix.m + 1);...
+    core_glass.cpp_CGlass_renderTransparent_FUN_004ac6 ( 67 lines)
+      pCVar5 = (CGlass *)((pCVar5->base).orient_matrix.m + 1);...
+    core_glass.cpp_CGlass_renderOpaque_FUN_004ac440    ( 68 lines)
       pCVar5 = (CGlass *)((pCVar5->base).orient_matrix.m + 1);...
     core_box.cpp_CBox_setupN_FUN_0041a910              ( 76 lines)
       pCVar2 = (CVector3f *)&pCVar2[4].y;...
@@ -619,7 +617,7 @@ EASY WINS: FUNCTIONS WITH 1 SUSPECT
       (*(CDemonActor **)((int)g_CDemonSetPtr->actors + iVar3),...
     core_hero.cpp_CHero_tryOpenNearbyDoor_FUN_004b5110 ( 53 lines)
       (*(CDemonActor **)((int)g_CDemonSetPtr->actors + local_14),...
-    core_flame.cpp_CFlame_renderBackground_FUN_0048df2 ( 54 lines)
+    core_flame.cpp_CFlame_renderBackground_FUN_0048df2 ( 55 lines)
       (*(CDemonActor **)((int)g_CDemonSetPtr->actors + iVar4),...
     core_hero.cpp_CHero_closestEnemy_FUN_004b5d00      ( 58 lines)
       this_ptr_00 = *(CEnemy **)((int)g_CDemonSetPtr->enemies + iV...
@@ -787,7 +785,7 @@ EASY WINS: FUNCTIONS WITH 1 SUSPECT
       local_14 = &stack0x0000000c;...
     shape_edittool.cpp_CEditorTools_drawWindowStatusMe ( 22 lines)
       local_14 = &stack0x0000000c;...
-    core_trash.cpp_CTrash_renderOpaque_FUN_00547670    ( 26 lines)
+    core_trash.cpp_CTrash_renderOpaque_FUN_00547670    ( 27 lines)
       (&this_ptr->base,(CBoundingBox3D *)&stack0xffffffc4);...
     shape_edittool.cpp_CEditorTools_showWarning_FUN_00 ( 43 lines)
       local_18 = &stack0x0000000c;...
@@ -1154,7 +1152,7 @@ EASY WINS: FUNCTIONS WITH 1 SUSPECT
   ------------------------------------------------------------
     core_game.cpp_giveHeroWeapon_FUN_004a02e0          ( 18 lines)
       pCVar1[4].location.position.x = 7.00649e-43;...
-    core_filmreel.cpp_CFilmProjector_renderOpaque_FUN_ ( 32 lines)
+    core_filmreel.cpp_CFilmProjector_renderOpaque_FUN_ ( 33 lines)
       local_3c = 6.624588e-39;...
 
   [undefined_data] (2 functions)
@@ -1177,13 +1175,6 @@ EASY WINS: FUNCTIONS WITH 1 SUSPECT
       if (&fStack_50 != &fStack_38) {...
     core_shotgun.cpp_CShotgun_renderAimBeam_FUN_005167 ( 63 lines)
       if (&fStack_50 != &fStack_38) {...
-
-  [param_count_too_many] (2 functions)
-  ------------------------------------------------------------
-    core_gore.cpp_CBloodPool_render_FUN_004af340       (128 lines)
-      Function declares 2 params but call sites push 1 (1 extra)...
-    core_gore.cpp_CBloodSplat_render_FUN_004aeb70      (190 lines)
-      Function declares 2 params but call sites push 1 (1 extra)...
 
   [warning_noreturn] (1 functions)
   ------------------------------------------------------------
@@ -1444,8 +1435,6 @@ FUNCTIONS WITH 2-3 SUSPECTS
     File: core/beast.cpp, Lines: 31, Types: ['negative_offset']
   core_boxactor.cpp_CBoxActor_constrainToExtents_FUN_0041f190
     File: core/boxactor.cpp, Lines: 31, Types: ['unrolled_memcpy']
-  core_dcamera.cpp_CDemonCamera_lockAndRenderToBuffer_FUN_0044
-    File: core/dcamera.cpp, Lines: 31, Types: ['unaffected_reg']
   core_imp.cpp_CImp_dtor_FUN_004bcfd0
     File: core/imp.cpp, Lines: 31, Types: ['negative_offset']
   core_armour.cpp_CArmour_dtor_FUN_0040fc30
@@ -1582,6 +1571,8 @@ FUNCTIONS WITH 2-3 SUSPECTS
     File: shape/edittool.cpp, Lines: 42, Types: ['undefined_data', 'unrolled_strcpy']
   core_mobster.cpp_CMobster_dismountVehicle_FUN_004da670
     File: core/mobster.cpp, Lines: 42, Types: ['unrolled_memcpy', 'warning_type_propagation']
+  core_set.cpp_CDemonSet_buildMirrorList_FUN_0050e210
+    File: core/set.cpp, Lines: 42, Types: ['pointer_truncation', 'shadow_pointer_walk']
   core_bodypart.cpp_CBodyPart_setupPhysicsBox_FUN_00417d70
     File: core/bodypart.cpp, Lines: 43, Types: ['unrolled_memcpy']
   core_fire.cpp_initProcess_FUN_00487fd0
@@ -1612,8 +1603,6 @@ FUNCTIONS WITH 2-3 SUSPECTS
     File: sound/sndmain.cpp, Lines: 47, Types: ['format_string_mismatch', 'pointer_truncation']
   core_sound.cpp_CSound_findRandomSoundFile_FUN_0052d030
     File: core/sound.cpp, Lines: 47, Types: ['unrolled_strcpy']
-  engine_special.cpp_setResolutionAndColorTable_FUN_005324a0
-    File: engine/special.cpp, Lines: 47, Types: ['unaffected_reg']
   core_dstrendr.cpp_renderScreenDepthTestInterlacedProfiled_FU
     File: core/dstrendr.cpp, Lines: 48, Types: ['pointer_cast', 'pointer_truncation']
   core_event.cpp_CEventList_setSfxHandle_FUN_00480c30
@@ -1714,6 +1703,8 @@ FUNCTIONS WITH 2-3 SUSPECTS
     File: sound/snddx.cpp, Lines: 60, Types: ['pointer_cast', 'pointer_truncation']
   engine_3d.c_renderPolygonWithRenderFlagsUV_FUN_00408d10
     File: engine/3d.c, Lines: 61, Types: ['pointer_cast', 'shadow_pointer_walk']
+  core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0
+    File: core/box.cpp, Lines: 61, Types: ['pointer_truncation', 'self_copy_guard']
   core_dcube.cpp_CDemonCube_rayIntersectTriangles_FUN_0044b290
     File: core/dcube.cpp, Lines: 62, Types: ['pointer_cast']
   core_wateract.cpp_CWaterActor_customRayIntersect_FUN_005520d
@@ -2004,14 +1995,14 @@ FUNCTIONS WITH 2-3 SUSPECTS
     File: core/bodypart.cpp, Lines: 47, Types: ['pointer_cast', 'pointer_truncation', 'shadow_pointer_walk']
   core_netgame.cpp_CNetGame_addPlayer_FUN_004eb440
     File: core/netgame.cpp, Lines: 47, Types: ['pointer_cast', 'pointer_truncation', 'unrolled_strcpy']
-  core_vessel.cpp_CCryptVessel_renderOpaque_FUN_00550210
-    File: core/vessel.cpp, Lines: 48, Types: ['unknown_field']
   core_cloth.cpp_CClothList_remove_FUN_00438410
     File: core/cloth.cpp, Lines: 49, Types: ['stale_struct_offset_64bit', 'unrolled_strcpy']
   core_fire.cpp_CGunFlame_activate_FUN_00488280
     File: core/fire.cpp, Lines: 49, Types: ['unrolled_memcpy']
   core_morph.cpp_CMorphModel_addPartFromPolygon_FUN_004df2f0
     File: core/morph.cpp, Lines: 49, Types: ['alloc_magic_size', 'pointer_cast']
+  core_vessel.cpp_CCryptVessel_renderOpaque_FUN_00550210
+    File: core/vessel.cpp, Lines: 49, Types: ['unknown_field']
   core_xform.cpp_multiplyMatrix3x4_FUN_0055aa00
     File: core/xform.cpp, Lines: 50, Types: ['memcpy_oversized_source', 'unrolled_memcpy']
   engine_3d.c_renderPolygonLitAlphaPlaneMaskedUVOp24_FUN_00405

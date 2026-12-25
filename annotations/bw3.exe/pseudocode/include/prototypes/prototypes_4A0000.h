@@ -205,7 +205,7 @@ void __cdecl core_firestff_cpp_CFirestaff_setWeaponState_FUN_004a5770(CFirestaff
 int __cdecl core_firestff_cpp_CFirestaff_renderOpaque_FUN_004a57c0(CFirestaff *this_ptr);
 void __cdecl core_firestff_cpp_CFirestaff_setup_FUN_004a5870(CFirestaff *this_ptr);
 CFirestaff * __cdecl core_firestff_cpp_CFirestaff_dtor_FUN_004a58c0(CFirestaff *this_ptr,uint flags);
-void __cdecl core_firestff_cpp_CFlame_arrdtor12_FUN_004a5930(CFlame *this_ptr);
+CFlame * __cdecl core_firestff_cpp_CFlame_arrdtor12_FUN_004a5930(CFlame *this_ptr,uint flags);
 void __cdecl core_flame_cpp_staticInit_FUN_004a5950(void);
 CFlame * __cdecl core_flame_cpp_factoryFuncFlame_FUN_004a5980(void);
 CDemonActorType * __cdecl core_flame_cpp_CFlame_getActorType_FUN_004a59a0(CFlame *this_ptr);
@@ -299,7 +299,7 @@ void __cdecl core_fldnotes_cpp_STextView_appendWord_FUN_004a97d0(STextView *this
 void __cdecl core_fldnotes_cpp_STextView_ensurePage_FUN_004a9830(STextView *this_ptr);
 void __cdecl core_fldnotes_cpp_STextView_drawPage_FUN_004a98b0(STextView *this_ptr,int page);
 void __cdecl core_fldnotes_cpp_SNotesEntry_ctor_FUN_004a98f0(SNotesEntry *this_ptr);
-char *** __cdecl core_fldnotes_cpp_SNotesEntry_dtor_FUN_004a9930(SNotesEntry *this_ptr);
+SNotesEntry * __cdecl core_fldnotes_cpp_SNotesEntry_dtor_FUN_004a9930(SNotesEntry *this_ptr,uint flags);
 int __cdecl core_fldnotes_cpp_SNotesEntry_layout_FUN_004a9950(SNotesEntry *this_ptr,STextView *view);
 SNotesSection * __cdecl core_fldnotes_cpp_SNotesSection_ctor_FUN_004a9b70(SNotesSection *this_ptr);
 SNotesSection * __cdecl core_fldnotes_cpp_SNotesSection_dtor_FUN_004a9ba0(SNotesSection *this_ptr,uint flags);

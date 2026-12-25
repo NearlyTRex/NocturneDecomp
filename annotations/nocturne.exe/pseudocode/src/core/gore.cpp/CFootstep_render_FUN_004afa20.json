@@ -2,15 +2,14 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 242,
-    "complexity_score": 200,
+    "complexity_score": 185,
     "cross_reference_count": 1,
     "function_call_count": 4,
     "global_count": 35,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 125,
-    "suspect_count": 6,
+    "suspect_count": 5,
     "suspect_types": [
-      "param_count_too_many",
       "raw_address_constant",
       "warning_overlapping_globals"
     ],
@@ -34,7 +33,7 @@
     ],
     "convention": "__cdecl",
     "name": "core_gore.cpp_CFootstep_render_FUN_004afa20",
-    "signature": "void __cdecl core_gore_cpp_CFootstep_render_FUN_004afa20(CFootstep *this_ptr,int expire_flag)"
+    "signature": "void __cdecl core_gore_cpp_CFootstep_render_FUN_004afa20(CFootstep *this_ptr)"
   },
   "function_calls": [
     {
@@ -296,11 +295,11 @@
         "stack_params": 1
       }
     ],
-    "confidence": "medium",
-    "declared_params": 2,
-    "declared_stack_bytes": 8,
+    "confidence": "high",
+    "declared_params": 1,
+    "declared_stack_bytes": 4,
     "estimated_params": 1,
-    "matches_declared": false
+    "matches_declared": true
   },
   "pcode_summary": {
     "avg_pcode_per_instr": 3.1139896373056994,
@@ -360,10 +359,10 @@
     }
   },
   "stack_frame": {
-    "frame_size": 40,
+    "frame_size": 36,
     "local_size": 32,
     "param_offset": 4,
-    "param_size": 8,
+    "param_size": 4,
     "return_addr_offset": 0,
     "variables": [
       {
@@ -393,13 +392,6 @@
         "offset": 4,
         "size": 4,
         "type": "CFootstep *"
-      },
-      {
-        "is_param": true,
-        "name": "expire_flag",
-        "offset": 8,
-        "size": 4,
-        "type": "int"
       }
     ]
   },
@@ -443,17 +435,6 @@
       "severity": "moderate",
       "text": "g_SRenderVertex_ARRAY_005c5014[3].v = 0xf80000;",
       "type": "raw_address_constant"
-    },
-    {
-      "call_site_count": 2,
-      "declared_params": 2,
-      "description": "Signature has too many params - likely wrong calling convention",
-      "estimated_params": 1,
-      "fix_type": "remove_params",
-      "match": "declared:2 vs estimated:1",
-      "param_delta": -1,
-      "text": "Function declares 2 params but call sites push 1 (1 extra)",
-      "type": "param_count_too_many"
     }
   ]
 }

@@ -31,7 +31,6 @@ void __cdecl core_manpuz_cpp_CMansionPuzzleCircle_setup_FUN_00503c90(CMansionPuz
   float afStackY_10a0 [930];
   float fStack_204;
   CVector3f *position;
-  CVector3f *in_stack_fffffe10;
   CMatrix3x4f CStack_1dc;
   CMatrix3x4f CStack_1ac;
   CMatrix3x4f CStack_17c;
@@ -51,7 +50,8 @@ void __cdecl core_manpuz_cpp_CMansionPuzzleCircle_setup_FUN_00503c90(CMansionPuz
   CVector3f CStack_a0;
   CVector3f CStack_94;
   float fStack_88;
-  float afStack_84 [5];
+  float afStack_84 [2];
+  CVector3f CStack_7c;
   CVector3f CStack_70;
   CVector3f CStack_64;
   CVector3f CStack_58;
@@ -174,11 +174,11 @@ void __cdecl core_manpuz_cpp_CMansionPuzzleCircle_setup_FUN_00503c90(CMansionPuz
       pCStack_2c->y = afStack_84[0];
       pCStack_2c->z = afStack_84[1];
     }
-    core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&CStack_1dc,in_stack_fffffe10);
-    fStack_4c = afStack_84[2];
-    afStack_48[(uint)bVar16 * -2] = afStack_84[(uint)bVar16 * -2 + 3];
+    core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&CStack_1dc,&CStack_7c);
+    fStack_4c = CStack_7c.x;
+    afStack_48[(uint)bVar16 * -2] = *(float *)((int)&CStack_7c + (uint)bVar16 * -8 + 4);
     afStack_48[(uint)bVar16 * -2 + (uint)bVar16 * -2 + 1] =
-         afStack_84[(uint)bVar16 * -2 + (uint)bVar16 * -2 + 4];
+         *(float *)((int)&CStack_7c + (uint)bVar16 * -8 + (uint)bVar16 * -8 + 8);
     if (&pSVar10->rotation != (CVector3f *)&fStack_4c) {
       (pSVar10->rotation).x = fStack_4c;
       (pSVar10->rotation).y = afStack_48[0];

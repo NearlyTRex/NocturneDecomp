@@ -245,7 +245,7 @@ section .text
     PUSH EAX                            ; 1000adfa
     PUSH ESI                            ; 1000adfb
     CALL crt_locale.c__expandlocale_FUN_1000b150 ; 1000adfc
-        ;   XREF to: 1000b150 (UNCONDITIONAL_CALL)  ; int crt_locale.c__expandlocale_FUN_1000b150(char * locale, char * cat, LC_ID * lc_id, UINT * code_page)
+        ;   XREF to: 1000b150 (UNCONDITIONAL_CALL)  ; int crt_locale.c__expandlocale_FUN_1000b150(char * locale, char * cat, LC_ID * lc_id, UINT * code_page, ...)
     ADD ESP,0x14                        ; 1000ae01
     MOV ESI,EAX                         ; 1000ae04
     TEST ESI,ESI                        ; 1000ae06

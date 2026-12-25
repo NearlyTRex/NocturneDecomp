@@ -9,10 +9,11 @@
 void __cdecl core_game_cpp_drawKeyBindingEntry_FUN_004b50f0(EInputCodeType key_code,char *action_name)
 
 {
+  char *pcVar1;
   char acStack_110 [256];
   
-  core_menu_cpp_getKeyDisplayName_FUN_004eaa60(key_code);
-  _sprintf(acStack_110,"%s = %s");
+  pcVar1 = core_menu_cpp_getKeyDisplayName_FUN_004eaa60(key_code);
+  _sprintf(acStack_110,"%s = %s",pcVar1,action_name);
   engine_font_cpp_CBitFont_drawText_FUN_004b0a20
             (g_CBitFont_PTR_01549aa8,acStack_110,g_INT_01d22c54 + 2,g_INT_01d22c58 + 2,0,-1);
   engine_font_cpp_CBitFont_drawText_FUN_004b0a20

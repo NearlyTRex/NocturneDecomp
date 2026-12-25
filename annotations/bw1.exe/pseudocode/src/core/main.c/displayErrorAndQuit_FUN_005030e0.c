@@ -2,24 +2,21 @@
 // Address: 005030e0
 // Address Range: [[005030e0, 005031a6]]
 // Convention: __cdecl
-// Signature: void __cdecl core_main_c_displayErrorAndQuit_FUN_005030e0(char *format)
+// Signature: void __cdecl core_main_c_displayErrorAndQuit_FUN_005030e0(char *format,...)
 
 #include "nocturne.h"
 
-void __cdecl core_main_c_displayErrorAndQuit_FUN_005030e0(char *format)
+void __cdecl core_main_c_displayErrorAndQuit_FUN_005030e0(char *format,...)
 
 {
   char *pcVar1;
   char *pcVar2;
-  byte *local_c;
   
   if (g_INT_01d1d408 != 0) {
     notifyAbnormalTermination();
   }
-  local_c = &stack0x00000008;
   g_INT_01d1d408 = 1;
-  _vsprintf(g_CHAR_ARRAY_01d1c300,format,(va_list_t)&local_c);
-  local_c = (byte *)0x0;
+  _vsprintf(g_CHAR_ARRAY_01d1c300,format,(va_list_t)&stack0xfffffff4);
   pcVar2 = g_CurrentFilename;
   do {
     pcVar1 = pcVar2;
@@ -33,7 +30,7 @@ LAB_00503144:
       pcVar1 = (char *)0x0;
 LAB_00503146:
       if (pcVar1 == (char *)0x0) {
-        core_sound_cpp_shutdownSoundSystem_FUN_0057cb90();
+        core_sound_cpp_CSound_dtor_FUN_0057cb90(g_CSound_PTR_006236b8);
         engine_2d_c_cleanupGraphicsSystem_FUN_00401120();
         wincore_winrun_cpp_endPeriod_FUN_005b2410();
         wincore_winrun_cpp_displayMessageBoxAndQuit_FUN_005b3080(g_CHAR_ARRAY_01d1c300);

@@ -14,9 +14,11 @@ int __cdecl sound_sndmain_cpp_CSfxSlot_compute_FUN_0054e8c0(CSfxSlot *this_ptr,f
   float fVar3;
   float fVar4;
   int iVar5;
-  float10 fVar6;
-  float10 fVar7;
+  int iVar6;
+  CSfxSlot *pCVar7;
   float10 fVar8;
+  float10 fVar9;
+  float10 fVar10;
   float local_28;
   
   if (g_SoundLockCount < 1) {
@@ -62,24 +64,27 @@ int __cdecl sound_sndmain_cpp_CSfxSlot_compute_FUN_0054e8c0(CSfxSlot *this_ptr,f
       sound_sndmain_cpp_CSfxSlot_autoCalcDelayRemaining_FUN_0054e820(this_ptr);
     }
     if (this_ptr->is_active == 1) {
-      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"  delayRemaining = %7.2fs\n")
-      ;
+      engine_console_cpp_CConsole_printf_FUN_00436710
+                (g_CConsolePtr,"  delayRemaining = %7.2fs\n",
+                 (double)(this_ptr->options).delay_remaining);
     }
     this_ptr->effective_frequency = (this_ptr->options).base_frequency;
     if (this_ptr->is_active == 1) {
-      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"  freq = %5.2f\n");
+      engine_console_cpp_CConsole_printf_FUN_00436710
+                (g_CConsolePtr,"  freq = %5.2f\n",(double)this_ptr->effective_frequency);
     }
     if (((this_ptr->options).flags & 1) == 0) {
-      fVar6 = (float10)(this_ptr->options).position.x -
+      fVar8 = (float10)(this_ptr->options).position.x -
               (float10)(&g_DOUBLE_02648428)[g_INT_026484b8];
-      fVar7 = (float10)(this_ptr->options).position.y -
+      fVar9 = (float10)(this_ptr->options).position.y -
               (float10)(&g_DOUBLE_02648438)[g_INT_026484b8];
-      fVar8 = (float10)(this_ptr->options).position.z -
-              (float10)(&g_DOUBLE_02648448)[g_INT_026484b8];
-      fVar1 = (float)SQRT(fVar8 * (float10)(double)fVar8 +
-                          fVar7 * (float10)(double)fVar7 + fVar6 * (float10)(double)fVar6);
+      fVar10 = (float10)(this_ptr->options).position.z -
+               (float10)(&g_DOUBLE_02648448)[g_INT_026484b8];
+      fVar1 = (float)SQRT(fVar10 * (float10)(double)fVar10 +
+                          fVar9 * (float10)(double)fVar9 + fVar8 * (float10)(double)fVar8);
       if (this_ptr->is_active == 1) {
-        engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"  distToEar = %7.2fs\n");
+        engine_console_cpp_CConsole_printf_FUN_00436710
+                  (g_CConsolePtr,"  distToEar = %7.2fs\n",(double)fVar1);
       }
       fVar2 = *(float *)((int)&g_CVector3d_02648458.x + g_INT_026484b8 * 4) -
               (this_ptr->options).velocity.x;
@@ -91,11 +96,12 @@ int __cdecl sound_sndmain_cpp_CSfxSlot_compute_FUN_0054e8c0(CSfxSlot *this_ptr,f
         fVar1 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar2 * fVar2);
       }
       else {
-        fVar1 = (fVar4 * (float)fVar8 + fVar3 * (float)fVar7 + fVar2 * (float)fVar6) / fVar1;
+        fVar1 = (fVar4 * (float)fVar10 + fVar3 * (float)fVar9 + fVar2 * (float)fVar8) / fVar1;
       }
       local_28 = (fVar1 * g_FLOAT_0061bcb4 + 1116.4f) / 1116.4f;
       if (this_ptr->is_active == 1) {
-        engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"  doppler = %5.2f\n");
+        engine_console_cpp_CConsole_printf_FUN_00436710
+                  (g_CConsolePtr,"  doppler = %5.2f\n",(double)local_28);
       }
       if (local_28 < 1.0 / 4.0f) {
         local_28 = 1.0 / 4.0f;
@@ -105,7 +111,7 @@ int __cdecl sound_sndmain_cpp_CSfxSlot_compute_FUN_0054e8c0(CSfxSlot *this_ptr,f
       }
       if (this_ptr->is_active == 1) {
         engine_console_cpp_CConsole_printf_FUN_00436710
-                  (g_CConsolePtr,"  doppler (clamped) = %5.2f\n");
+                  (g_CConsolePtr,"  doppler (clamped) = %5.2f\n",(double)local_28);
       }
       this_ptr->effective_frequency = this_ptr->effective_frequency * local_28;
     }
@@ -115,14 +121,20 @@ int __cdecl sound_sndmain_cpp_CSfxSlot_compute_FUN_0054e8c0(CSfxSlot *this_ptr,f
     sound_sndmain_cpp_CSfxSlot_computeDistancesToSpeakers_FUN_0054e560(this_ptr);
     sound_sndmain_cpp_CSfxSlot_computeChannelDelays_FUN_0054e5d0(this_ptr);
     if (this_ptr->is_active == 1) {
-      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"  vol = %5.2f\n");
+      engine_console_cpp_CConsole_printf_FUN_00436710
+                (g_CConsolePtr,"  vol = %5.2f\n",(double)(this_ptr->options).current_volume);
     }
     sound_sndmain_cpp_CSfxSlot_computeChannelVolumes_FUN_0054e6e0(this_ptr);
-    if ((this_ptr->is_active == 1) && (iVar5 = 0, 0 < g_AudioChannelCount)) {
+    if ((this_ptr->is_active == 1) && (iVar5 = 0, pCVar7 = this_ptr, 0 < g_AudioChannelCount)) {
       do {
-        iVar5 = iVar5 + 1;
-        engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"  channelVol[%d] = %5.2f\n");
-      } while (iVar5 < g_AudioChannelCount);
+        iVar6 = iVar5 + 1;
+        engine_console_cpp_CConsole_printf_FUN_00436710
+                  (g_CConsolePtr,"  channelVol[%d] = %5.2f\n",iVar5,
+                   (double)((float)(1 << ((char)(this_ptr->sample->sample_info).bit_depth - 1U &
+                                         0x1f)) * pCVar7->channel_volumes[0]));
+        iVar5 = iVar6;
+        pCVar7 = (CSfxSlot *)&(pCVar7->options).position;
+      } while (iVar6 < g_AudioChannelCount);
     }
     if (this_ptr->effective_frequency < 1.0 / 20.0f) {
       this_ptr->effective_frequency = 1.0 / 20.0f;
@@ -131,7 +143,8 @@ int __cdecl sound_sndmain_cpp_CSfxSlot_compute_FUN_0054e8c0(CSfxSlot *this_ptr,f
       this_ptr->effective_frequency = 20.0f;
     }
     if (this_ptr->is_active == 1) {
-      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"  effFreq = %5.2f\n");
+      engine_console_cpp_CConsole_printf_FUN_00436710
+                (g_CConsolePtr,"  effFreq = %5.2f\n",(double)this_ptr->effective_frequency);
     }
     return 1;
   }

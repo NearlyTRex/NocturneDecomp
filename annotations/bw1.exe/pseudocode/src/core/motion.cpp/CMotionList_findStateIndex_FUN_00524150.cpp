@@ -30,6 +30,6 @@ int __cdecl core_motion_cpp_CMotionList_findStateIndex_FUN_00524150(CMotionList 
   }
   g_CurrentFilename = "..\\core\\motion.cpp";
   g_CurrentLineNumber = 338;
-  core_main_c_displayErrorAndQuit_FUN_005030e0("Can't find state \"%s\" in motion list");
+  core_main_c_displayErrorAndQuit_FUN_005030e0("Can't find state \"%s\" in motion list",state_name);
   return -1;
 }

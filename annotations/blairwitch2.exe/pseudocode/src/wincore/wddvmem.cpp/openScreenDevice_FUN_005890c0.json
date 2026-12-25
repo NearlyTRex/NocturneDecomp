@@ -56,7 +56,7 @@
   "function_calls": [
     {
       "addr": "004e4500",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4500"
     },
     {
@@ -127,6 +127,60 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 4,
+    "call_sites": [
+      {
+        "call_addr": "004b5265",
+        "call_type": "direct",
+        "caller": "core_game.cpp_CGame_processFrame_FUN_004b5190",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "004bcddd",
+        "call_type": "direct",
+        "caller": "core_game.cpp_CGame_showFullscreenBitmap_FUN_004bcbf0",
+        "estimated_params": 0,
+        "instructions_analyzed": 30,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0055ffaf",
+        "call_type": "direct",
+        "caller": "engine_special.cpp_presentToExternalRenderer_FUN_0055ff40",
+        "estimated_params": 3,
+        "instructions_analyzed": 30,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "005895ab",
+        "call_type": "direct",
+        "caller": "wincore_wddvmem.cpp_swapBuffers_FUN_00589560",
+        "estimated_params": 0,
+        "instructions_analyzed": 13,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.0,
     "instruction_count": 60,

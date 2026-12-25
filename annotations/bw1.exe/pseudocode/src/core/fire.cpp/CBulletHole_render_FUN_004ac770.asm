@@ -60,9 +60,9 @@
 ;   core_actor.cpp_CDemonActor_transformVector_FUN_00408ac0
 ;   core_set.cpp_CDemonSet_computeLighting_FUN_00552a70
 ;   engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_00483850
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_004837b0
 ;   engine_drender.cpp_CDemonRenderer_renderBlendedDirect_FUN_00483050
-;   engine_drender.cpp_pop_FUN_004839a0
 ;   engine_special.cpp_transformAndProjectPoint_FUN_00580173
 ;
 ; *****************************************************************************
@@ -243,8 +243,8 @@ section .text
         ;   XREF to: 004acaa1 (CONDITIONAL_JUMP)  ; LAB_004acaa1
     MOV EAX,[0x00612560]                ; 004ac9d9 | g_CDemonRenderer_PTR_00612560
     PUSH EAX                            ; 004ac9de | g_CDemonRenderer_01bc120c
-    CALL engine_drender.cpp_pop_FUN_004839a0 ; 004ac9df
-        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_004839a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0 ; 004ac9df
+        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004ac9e4
     ADD ESP,0x6c                        ; 004ac9e7
     POP EBP                             ; 004ac9ea
@@ -321,8 +321,8 @@ section .text
     ADD ESP,0x4                         ; 004acaa7
     MOV EBP,dword ptr [0x00612560]      ; 004acaaa | g_CDemonRenderer_PTR_00612560
     PUSH EBP                            ; 004acab0 | g_CDemonRenderer_01bc120c
-    CALL engine_drender.cpp_pop_FUN_004839a0 ; 004acab1
-        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_004839a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0 ; 004acab1
+        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004acab6
     ADD ESP,0x6c                        ; 004acab9
     POP EBP                             ; 004acabc

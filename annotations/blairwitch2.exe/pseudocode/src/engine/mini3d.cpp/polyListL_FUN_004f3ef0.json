@@ -2,19 +2,19 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 168,
-    "complexity_score": 266,
+    "complexity_score": 267,
     "cross_reference_count": 0,
     "function_call_count": 10,
     "global_count": 11,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 61,
+    "pseudocode_lines": 62,
     "suspect_count": 19,
     "suspect_types": [
       "pointer_cast",
       "stack_param",
       "unresolved_funcptr"
     ],
-    "total_lines": 229
+    "total_lines": 230
   },
   "cross_references": [],
   "function": {
@@ -32,7 +32,7 @@
   "function_calls": [
     {
       "addr": "004e4500",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4500"
     },
     {
@@ -299,7 +299,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 40,
+      "line": 41,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[7] = ((CVector3f *)((int)vertices + 0x18))->y;",
@@ -307,7 +307,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 42,
+      "line": 43,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[8] = ((CVector3f *)((int)vertices + 0x18))->z;",
@@ -315,7 +315,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 43,
+      "line": 44,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[9] = ((CVector3f *)((int)vertices + 0xc))->x;",
@@ -323,7 +323,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 44,
+      "line": 45,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[10] = ((CVector3f *)((int)vertices + 0xc))->y;",
@@ -331,7 +331,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 45,
+      "line": 46,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[0xb] = ((CVector3f *)((int)vertices + 0xc))->z;",
@@ -339,7 +339,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 46,
+      "line": 47,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[0xc] = ((CVector3f *)((int)vertices + 0x18))->x;",
@@ -347,7 +347,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 48,
+      "line": 49,
       "match": "(float *)((int)vertices",
       "severity": "moderate",
       "text": "vertices = (float *)((int)vertices + 0x24);",
@@ -355,7 +355,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 49,
+      "line": 50,
       "match": "in_stack_0000001c",
       "severity": "moderate",
       "text": "} while (iVar1 < in_stack_0000001c);",
@@ -363,7 +363,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 53,
+      "line": 54,
       "match": "in_stack_00000014",
       "severity": "moderate",
       "text": "(g_FLOAT_PTR_01d09b7c,triangle_count,in_stack_00000014,in_stack_00000018,clip_flags)",
@@ -371,7 +371,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 53,
+      "line": 54,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "(g_FLOAT_PTR_01d09b7c,triangle_count,in_stack_00000014,in_stack_00000018,clip_flags)",
@@ -379,7 +379,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 58,
+      "line": 59,
       "match": "in_stack_00000014",
       "severity": "moderate",
       "text": "(g_FLOAT_PTR_01d09b7c,triangle_count,in_stack_00000014,in_stack_00000018);",
@@ -387,7 +387,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 58,
+      "line": 59,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "(g_FLOAT_PTR_01d09b7c,triangle_count,in_stack_00000014,in_stack_00000018);",

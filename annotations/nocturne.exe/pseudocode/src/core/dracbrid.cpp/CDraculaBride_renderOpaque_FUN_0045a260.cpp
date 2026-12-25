@@ -29,7 +29,7 @@ int __cdecl core_dracbrid_cpp_CDraculaBride_renderOpaque_FUN_0045a260(CDraculaBr
       core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20((CDemonActor *)this_ptr);
       this_ptr_00 = (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
                               ((CDemonActor *)this_ptr,&local_2c);
-      iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00);
+      iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00,iVar1);
       if (iVar1 != 0) {
         iVar2 = this_ptr->mist_state;
         (this_ptr->base).base.was_rendered_opaque = 1;

@@ -24,7 +24,7 @@ int __cdecl sound_snddx_cpp_enumerateDirectSoundDevice_FUN_0055d3c0(UINT device_
     device_info->has_hardware_mixing = DVar1;
     device_info->is_emulated = g_DirectSoundDevices[device_id].is_emulated;
     device_info->is_primary_device = g_DirectSoundDevices[device_id].is_primary_device;
-    _sprintf(device_info->device_name,"DirectSound: %s");
+    _sprintf(device_info->device_name,"DirectSound: %s",device_id * 0x11c + 0x2cf3c88);
     return 1;
   }
   return 0;

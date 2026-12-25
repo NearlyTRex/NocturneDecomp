@@ -39,7 +39,7 @@ void __cdecl CBasicEnemy::processStates(CBasicEnemy *this_ptr,float delta_time,i
 
 // Original: core_basicene.cpp_CBasicEnemy_processNothingState_FUN_0059ebc0
 // Address: 0059ebc0
-void __cdecl CBasicEnemy::processNothingState(CBasicEnemy *this_ptr);
+void __cdecl CBasicEnemy::processNothingState(CBasicEnemy *this_ptr,float delta_time);
 
 // Original: core_basicene.cpp_CBasicEnemy_processAnimationState_FUN_0059ebe0
 // Address: 0059ebe0

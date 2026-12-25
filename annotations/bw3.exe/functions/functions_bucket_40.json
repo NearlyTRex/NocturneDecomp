@@ -12862,6 +12862,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00469f40",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -16444,6 +16445,7 @@
     "importable":true,
     "name":"shape_edittool.cpp_CEditorTools_showError_FUN_0047cf40",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -16528,6 +16530,7 @@
     "importable":true,
     "name":"shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_0047d8c0",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -48084,8 +48087,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_sound.cpp_shutdownSoundSystem_FUN_0055fcc0",
-    "ret":"void"
+    "name":"core_sound.cpp_CSound_dtor_FUN_0055fcc0",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CSound*"
+        }
+      ]
+    }
   },
   {
     "addr":"0055ff40",
@@ -54333,6 +54356,7 @@
     "importable":true,
     "name":"crt_unknown.c_sprintf_FUN_005a28c0",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -54430,6 +54454,7 @@
     "importable":true,
     "name":"crt_stdio.c_fprintf_FUN_005a3140",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -54526,11 +54551,51 @@
     "conv":"__cdecl",
     "importable":true,
     "name":"crt_stdio.c_fclose_FUN_005a3bc0",
-    "ret":"undefined1",
-    "sig":"default",
+    "ret":"int",
     "vars":{
+      "params":[
+        {
+          "name":"file_handle",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"_FILE*"
+        },
+        {
+          "name":"force_close_flag",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"int"
+        }
+      ],
       "ret_storage":{
-        "invalid":true
+        "reg":"EAX",
+        "size":4,
+        "varnodes":[
+          {
+            "addr":"register:00000000",
+            "size":4
+          }
+        ]
       }
     }
   },

@@ -21,7 +21,7 @@ SNotesEntry * __cdecl core_fldnotes_cpp_SNotesSection_addEntry_FUN_004a3630(SNot
   if (99 < this_ptr->entry_count) {
     g_CurrentFilename = "..\\core\\fldnotes.cpp";
     g_CurrentLineNumber = 1734;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("Too many field note entries in section %s, adding entry %s");
+    core_main_c_displayErrorAndQuit_FUN_004e4500("Too many field note entries in section %s, adding entry %s",this_ptr,name);
   }
   pSVar2 = operator_new(0x15c);
   pSVar3 = (SNotesEntry *)0x0;
@@ -46,7 +46,7 @@ SNotesEntry * __cdecl core_fldnotes_cpp_SNotesSection_addEntry_FUN_004a3630(SNot
   if (0x3f < ~uVar4 - 1) {
     g_CurrentFilename = "..\\core\\fldnotes.cpp";
     g_CurrentLineNumber = 1745;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("Entry name '%s' is too long");
+    core_main_c_displayErrorAndQuit_FUN_004e4500("Entry name '%s' is too long",name);
   }
   do {
     cVar1 = *name;

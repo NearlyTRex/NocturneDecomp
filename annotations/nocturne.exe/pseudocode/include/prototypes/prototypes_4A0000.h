@@ -135,21 +135,21 @@ int __cdecl core_gore_cpp_CBloodParticle_onCollision_FUN_004ae900(CBloodParticle
 void __cdecl core_gore_cpp_CBloodSplat_initGroundSplat_FUN_004ae960(CBloodSplat *this_ptr,CVector3f *position,int blood_type);
 void __cdecl core_gore_cpp_CBloodSplat_initWallSplat_FUN_004aea00(CBloodSplat *this_ptr,CVector3f *position,CVector3f *normal,int blood_type);
 void __cdecl core_gore_cpp_CBloodSplat_setupRenderState_FUN_004aeae0(CBloodSplat *this_ptr);
-void __cdecl core_gore_cpp_CBloodSplat_render_FUN_004aeb70(CBloodSplat *this_ptr,int expire_flag);
+void __cdecl core_gore_cpp_CBloodSplat_render_FUN_004aeb70(CBloodSplat *this_ptr);
 void __cdecl core_gore_cpp_CBloodSplat_processAge_FUN_004af130(CBloodSplat *this_ptr);
 int __cdecl core_gore_cpp_CBloodSplat_load_FUN_004af160(CBloodSplat *this_ptr,_FILE *file_handle);
 int __cdecl core_gore_cpp_CBloodSplat_save_FUN_004af1f0(CBloodSplat *this_ptr,_FILE *file_handle);
 int __cdecl core_gore_cpp_CBloodPool_setupRenderState_FUN_004af2a0(CBloodPool *this_ptr);
-void __cdecl core_gore_cpp_CBloodPool_render_FUN_004af340(CBloodPool *this_ptr,int expire_flag);
+void __cdecl core_gore_cpp_CBloodPool_render_FUN_004af340(CBloodPool *this_ptr);
 void __cdecl core_gore_cpp_CBloodPool_processAge_FUN_004af700(CBloodPool *this_ptr);
 void __cdecl core_gore_cpp_CBloodPool_init_FUN_004af730(CBloodPool *this_ptr,CVector3f *position,int blood_type);
 int __cdecl core_gore_cpp_CBloodPool_load_FUN_004af7c0(CBloodPool *this_ptr,_FILE *file_handle);
 int __cdecl core_gore_cpp_CBloodPool_save_FUN_004af820(CBloodPool *this_ptr,_FILE *file_handle);
 void __cdecl core_gore_cpp_CFootstep_init_FUN_004af8a0(CFootstep *this_ptr,CVector3f *position,UOrientationVector *orientation,int is_bloody,int alpha,int blood_type);
-void __cdecl core_gore_cpp_CFootstep_render_FUN_004afa20(CFootstep *this_ptr,int expire_flag);
+void __cdecl core_gore_cpp_CFootstep_render_FUN_004afa20(CFootstep *this_ptr);
 CGore * __cdecl core_gore_cpp_CGore_ctor_FUN_004afd80(CGore *this_ptr);
 CGore * __cdecl core_gore_cpp_CGore_dtor_FUN_004afda0(CGore *this_ptr,uint flags);
 void __cdecl core_gore_cpp_CGore_reset_FUN_004afdb0(CGore *this_ptr);
 void __cdecl core_gore_cpp_CGore_renderParticles_FUN_004afe00(CGore *this_ptr);
-void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int render_all,int expire_flag);
+void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int render_all);
 

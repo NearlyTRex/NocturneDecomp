@@ -2,13 +2,13 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 4789,
-    "complexity_score": 4647,
+    "complexity_score": 4699,
     "cross_reference_count": 1,
     "function_call_count": 45,
     "global_count": 223,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 2372,
-    "suspect_count": 222,
+    "pseudocode_lines": 2379,
+    "suspect_count": 226,
     "suspect_types": [
       "concat_reconstruction",
       "nonstandard_int",
@@ -16,13 +16,14 @@
       "pointer_truncation",
       "shadow_pointer_walk",
       "stack_alignment_array",
+      "sub84_truncation",
       "unknown_field",
       "unresolved_funcptr",
       "unrolled_strcpy",
       "unrolled_strlen",
       "warning_type_propagation"
     ],
-    "total_lines": 7161
+    "total_lines": 7168
   },
   "cross_references": [
     {
@@ -193,7 +194,7 @@
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -233,12 +234,12 @@
     },
     {
       "addr": "004943a0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showError_FUN_004943a0"
     },
     {
       "addr": "004942e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showMessage_FUN_004942e0"
     },
     {
@@ -2008,7 +2009,7 @@
     },
     {
       "description": "StackY array variable (stack alignment artifact)",
-      "line": 36,
+      "line": 38,
       "match": "afStackY_12f8",
       "severity": "moderate",
       "text": "float afStackY_12f8 [391];",
@@ -2016,63 +2017,47 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 275,
+      "line": 277,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "uVar3 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar19 + 7);",
+      "text": "uVar3 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar21 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 276,
+      "line": 278,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "*(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar19 + 8) = uVar3;",
+      "text": "*(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar21 + 8) = uVar3;",
       "type": "pointer_cast"
     },
     {
       "description": "Non-standard integer size (decompiler artifact)",
-      "line": 277,
+      "line": 279,
       "match": "int3",
       "severity": "mild",
-      "text": "iVar9 = CONCAT31((int3)((uint)iVar12 >> 8),uVar3);",
+      "text": "iVar11 = CONCAT31((int3)((uint)iVar14 >> 8),uVar3);",
       "type": "nonstandard_int"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 280,
+      "line": 282,
       "match": "._0_1_",
       "severity": "mild",
-      "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = (byte)((uint)iVar12 >> 8);",
+      "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = (byte)((uint)iVar14 >> 8);",
       "type": "unknown_field"
     },
     {
       "description": "Complex pointer cast",
-      "line": 296,
+      "line": 298,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 307,
-      "match": "._0_1_",
-      "severity": "mild",
-      "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 332,
-      "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
-      "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 342,
+      "line": 309,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2080,15 +2065,63 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 375,
+      "line": 334,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 385,
+      "line": 344,
+      "match": "._0_1_",
+      "severity": "mild",
+      "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 357,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "local_2f8._4_4_ = (uint)((ulonglong)dVar7 >> 0x20);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 358,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "uVar9 = local_2f8._4_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 359,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "local_2f8._0_4_ = SUB84(__BITCAST_UINT64(dVar7),0);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
+      "line": 359,
+      "match": "SUB84(",
+      "severity": "moderate",
+      "text": "local_2f8._0_4_ = SUB84(__BITCAST_UINT64(dVar7),0);",
+      "type": "sub84_truncation"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 382,
+      "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
+      "severity": "moderate",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 392,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2096,15 +2129,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 409,
+      "line": 416,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 419,
+      "line": 426,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2112,15 +2145,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 451,
+      "line": 458,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 461,
+      "line": 468,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2128,15 +2161,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 503,
+      "line": 510,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 513,
+      "line": 520,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = (byte)local_2bc ^ (byte)local_2c0;",
@@ -2144,15 +2177,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 544,
+      "line": 551,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 554,
+      "line": 561,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ =",
@@ -2160,15 +2193,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 579,
+      "line": 586,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 590,
+      "line": 597,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2176,15 +2209,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 614,
+      "line": 621,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 624,
+      "line": 631,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2192,15 +2225,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 662,
+      "line": 669,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 672,
+      "line": 679,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2208,15 +2241,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 691,
+      "line": 698,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 701,
+      "line": 708,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2224,15 +2257,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 745,
+      "line": 752,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 755,
+      "line": 762,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2240,15 +2273,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 788,
+      "line": 795,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 798,
+      "line": 805,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2256,15 +2289,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 831,
+      "line": 838,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 841,
+      "line": 848,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = (byte)iStack_274 ^ (byte)iStack_278;",
@@ -2272,15 +2305,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 866,
+      "line": 873,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 876,
+      "line": 883,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2288,15 +2321,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 900,
+      "line": 907,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 910,
+      "line": 917,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2304,15 +2337,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 934,
+      "line": 941,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 944,
+      "line": 951,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2320,15 +2353,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 969,
+      "line": 976,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 979,
+      "line": 986,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2336,15 +2369,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1004,
+      "line": 1011,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1014,
+      "line": 1021,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2352,15 +2385,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1039,
+      "line": 1046,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1049,
+      "line": 1056,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2368,15 +2401,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1074,
+      "line": 1081,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1084,
+      "line": 1091,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2384,15 +2417,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1105,
+      "line": 1112,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1115,
+      "line": 1122,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = (byte)iStack_1fc ^ (byte)iStack_200;",
@@ -2400,15 +2433,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1213,
+      "line": 1220,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1223,
+      "line": 1230,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ =",
@@ -2416,15 +2449,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1253,
+      "line": 1260,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1263,
+      "line": 1270,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2432,15 +2465,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1302,
+      "line": 1309,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1312,
+      "line": 1319,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2448,31 +2481,31 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1317,
+      "line": 1324,
       "match": "(int *)((int)g_CDemonSetPtr",
       "severity": "moderate",
-      "text": "iVar9 = *(int *)((int)g_CDemonSetPtr->enemies + iStack_84);",
+      "text": "iVar11 = *(int *)((int)g_CDemonSetPtr->enemies + iStack_84);",
       "type": "pointer_cast"
     },
     {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 1331,
+      "line": 1338,
       "match": "code *",
       "severity": "moderate",
-      "text": "(**(code **)(*(int *)(iVar9 + 0x154) + 0x108))(iVar9,&SStack_34c);",
+      "text": "(**(code **)(*(int *)(iVar11 + 0x154) + 0x108))(iVar11,&SStack_34c);",
       "type": "unresolved_funcptr"
     },
     {
       "description": "Complex pointer cast",
-      "line": 1351,
+      "line": 1358,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1361,
+      "line": 1368,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2480,15 +2513,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1392,
+      "line": 1399,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1402,
+      "line": 1409,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2496,15 +2529,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1426,
+      "line": 1433,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1436,
+      "line": 1443,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2512,15 +2545,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1456,
+      "line": 1463,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1466,
+      "line": 1473,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2528,15 +2561,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1486,
+      "line": 1493,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1496,
+      "line": 1503,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = (byte)iStack_1b8 ^ (byte)iStack_1bc;",
@@ -2544,7 +2577,7 @@
     },
     {
       "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
-      "line": 1499,
+      "line": 1506,
       "match": "(EAmmoType *)((int)(&pCVar5->physics_box + 1) +",
       "severity": "moderate",
       "text": "if (*(EAmmoType *)((int)(&pCVar5->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {",
@@ -2552,7 +2585,7 @@
     },
     {
       "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
-      "line": 1501,
+      "line": 1508,
       "match": "(EAmmoType *)((int)(&pCVar5->physics_box + 1) +",
       "severity": "moderate",
       "text": "*(EAmmoType *)((int)(&pCVar5->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;",
@@ -2560,7 +2593,7 @@
     },
     {
       "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
-      "line": 1514,
+      "line": 1521,
       "match": "(EAmmoType *)((int)(&pCVar5->physics_box + 1) +",
       "severity": "moderate",
       "text": "*(EAmmoType *)((int)(&pCVar5->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;",
@@ -2568,15 +2601,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1541,
+      "line": 1548,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1551,
+      "line": 1558,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ =",
@@ -2584,15 +2617,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1575,
+      "line": 1582,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1585,
+      "line": 1592,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2600,15 +2633,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1607,
+      "line": 1614,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1617,
+      "line": 1624,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2616,15 +2649,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1646,
+      "line": 1653,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1657,
+      "line": 1664,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2632,15 +2665,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1680,
+      "line": 1687,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1690,
+      "line": 1697,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2648,15 +2681,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1708,
+      "line": 1715,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1718,
+      "line": 1725,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2664,15 +2697,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1736,
+      "line": 1743,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1746,
+      "line": 1753,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2680,23 +2713,23 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1761,
+      "line": 1768,
       "match": "(int *)((int)g_CDemonSetPtr",
       "severity": "moderate",
-      "text": "iVar9 = *(int *)((int)g_CDemonSetPtr->characters + iStack_54);",
+      "text": "iVar11 = *(int *)((int)g_CDemonSetPtr->characters + iStack_54);",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 1867,
+      "line": 1874,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1877,
+      "line": 1884,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2704,15 +2737,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1896,
+      "line": 1903,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1906,
+      "line": 1913,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2720,15 +2753,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1937,
+      "line": 1944,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1947,
+      "line": 1954,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2736,15 +2769,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 1978,
+      "line": 1985,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1988,
+      "line": 1995,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2752,15 +2785,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 2023,
+      "line": 2030,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 2033,
+      "line": 2040,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2768,15 +2801,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 2068,
+      "line": 2075,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 2078,
+      "line": 2085,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = (byte)iStack_120 ^ (byte)iStack_124;",
@@ -2784,15 +2817,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 2113,
+      "line": 2120,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 2123,
+      "line": 2130,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ =",
@@ -2800,15 +2833,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 2159,
+      "line": 2166,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 2170,
+      "line": 2177,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2816,15 +2849,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 2190,
+      "line": 2197,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 2200,
+      "line": 2207,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2832,15 +2865,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 2229,
+      "line": 2236,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 2239,
+      "line": 2246,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2848,15 +2881,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 2272,
+      "line": 2279,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 2282,
+      "line": 2289,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2864,15 +2897,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 2315,
+      "line": 2322,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 2325,
+      "line": 2332,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2880,15 +2913,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 2359,
+      "line": 2366,
       "match": "(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 2369,
+      "line": 2376,
       "match": "._0_1_",
       "severity": "mild",
       "text": "g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = 0;",
@@ -2896,263 +2929,263 @@
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 275,
+      "line": 277,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "uVar3 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar19 + 7);",
+      "text": "uVar3 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar21 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 276,
+      "line": 278,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "*(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar19 + 8) = uVar3;",
+      "text": "*(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar21 + 8) = uVar3;",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 296,
+      "line": 298,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 332,
+      "line": 334,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 375,
+      "line": 382,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 409,
+      "line": 416,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 451,
+      "line": 458,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 503,
+      "line": 510,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 544,
+      "line": 551,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 579,
+      "line": 586,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 614,
+      "line": 621,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 662,
+      "line": 669,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 691,
+      "line": 698,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 745,
+      "line": 752,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 788,
+      "line": 795,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 831,
+      "line": 838,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 866,
+      "line": 873,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 900,
+      "line": 907,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 934,
+      "line": 941,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 969,
+      "line": 976,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1004,
+      "line": 1011,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1039,
+      "line": 1046,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1074,
+      "line": 1081,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1105,
+      "line": 1112,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1213,
+      "line": 1220,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1253,
+      "line": 1260,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1302,
+      "line": 1309,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1351,
+      "line": 1358,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1392,
+      "line": 1399,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1426,
+      "line": 1433,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1456,
+      "line": 1463,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1486,
+      "line": 1493,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `(&pCVar5->physics_box + 1)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1499,
+      "line": 1506,
       "match": "(int)(&pCVar5->physics_box + 1)",
       "severity": "moderate",
       "text": "if (*(EAmmoType *)((int)(&pCVar5->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {",
@@ -3160,7 +3193,7 @@
     },
     {
       "description": "Pointer value `(&pCVar5->physics_box + 1)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1501,
+      "line": 1508,
       "match": "(int)(&pCVar5->physics_box + 1)",
       "severity": "moderate",
       "text": "*(EAmmoType *)((int)(&pCVar5->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;",
@@ -3168,7 +3201,7 @@
     },
     {
       "description": "Pointer value `(&pCVar5->physics_box + 1)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1514,
+      "line": 1521,
       "match": "(int)(&pCVar5->physics_box + 1)",
       "severity": "moderate",
       "text": "*(EAmmoType *)((int)(&pCVar5->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;",
@@ -3176,167 +3209,167 @@
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1541,
+      "line": 1548,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1575,
+      "line": 1582,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1607,
+      "line": 1614,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1646,
+      "line": 1653,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1680,
+      "line": 1687,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1708,
+      "line": 1715,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1736,
+      "line": 1743,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1867,
+      "line": 1874,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1896,
+      "line": 1903,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1937,
+      "line": 1944,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1978,
+      "line": 1985,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2023,
+      "line": 2030,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2068,
+      "line": 2075,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2113,
+      "line": 2120,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2159,
+      "line": 2166,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2190,
+      "line": 2197,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2229,
+      "line": 2236,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2272,
+      "line": 2279,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2315,
+      "line": 2322,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01cd0c60` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 2359,
+      "line": 2366,
       "match": "(int)g_CHero_PTR_ARRAY_01cd0c60",
       "severity": "moderate",
-      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar9 + 7);",
+      "text": "bVar2 = *(byte *)((int)g_CHero_PTR_ARRAY_01cd0c60 + iVar11 + 7);",
       "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 711,
+      "line": 718,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -3344,39 +3377,39 @@
     },
     {
       "description": "Ghidra CONCAT31 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
-      "line": 277,
+      "line": 279,
       "match": "CONCAT31",
       "severity": "moderate",
-      "text": "iVar9 = CONCAT31((int3)((uint)iVar12 >> 8),uVar3);",
+      "text": "iVar11 = CONCAT31((int3)((uint)iVar14 >> 8),uVar3);",
       "type": "concat_reconstruction"
     },
     {
-      "description": "Watcom shadow-pointer walk \u2014 `pCVar20` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar20->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 1784,
-      "match": "pCVar20 = (T *)((pCVar20->FIELD).ARRAY[N] + CONST)",
+      "description": "Watcom shadow-pointer walk \u2014 `pCVar22` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar22->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
+      "line": 1791,
+      "match": "pCVar22 = (T *)((pCVar22->FIELD).ARRAY[N] + CONST)",
       "severity": "moderate",
-      "text": "pCVar20 = (CSkeleton *)((pCVar20->motion_list).state_names[1] + 2);",
+      "text": "pCVar22 = (CSkeleton *)((pCVar22->motion_list).state_names[1] + 2);",
       "type": "shadow_pointer_walk"
     },
     {
-      "description": "Watcom shadow-pointer walk \u2014 `pCVar20` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar20->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 1806,
-      "match": "pCVar20 = (T *)((pCVar20->FIELD).ARRAY[N] + CONST)",
+      "description": "Watcom shadow-pointer walk \u2014 `pCVar22` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar22->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
+      "line": 1813,
+      "match": "pCVar22 = (T *)((pCVar22->FIELD).ARRAY[N] + CONST)",
       "severity": "moderate",
-      "text": "pCVar20 = (CSkeleton *)((pCVar20->motion_list).state_names[1] + 2);",
+      "text": "pCVar22 = (CSkeleton *)((pCVar22->motion_list).state_names[1] + 2);",
       "type": "shadow_pointer_walk"
     },
     {
-      "description": "Watcom shadow-pointer walk \u2014 `pCVar20` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar20->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 1828,
-      "match": "pCVar20 = (T *)((pCVar20->FIELD).ARRAY[N] + CONST)",
+      "description": "Watcom shadow-pointer walk \u2014 `pCVar22` self-updates via byte arithmetic on a sibling field, where the chosen field/index/constant sum to one element-size step. Replace `pCVar22->bone_list[0]` (or whatever) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
+      "line": 1835,
+      "match": "pCVar22 = (T *)((pCVar22->FIELD).ARRAY[N] + CONST)",
       "severity": "moderate",
-      "text": "pCVar20 = (CSkeleton *)((pCVar20->motion_list).state_names[1] + 2);",
+      "text": "pCVar22 = (CSkeleton *)((pCVar22->motion_list).state_names[1] + 2);",
       "type": "shadow_pointer_walk"
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 284,
+      "line": 286,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3384,7 +3417,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 321,
+      "line": 323,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3392,7 +3425,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 363,
+      "line": 370,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3400,7 +3433,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 398,
+      "line": 405,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3408,7 +3441,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 439,
+      "line": 446,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3416,7 +3449,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 492,
+      "line": 499,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3424,7 +3457,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 532,
+      "line": 539,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3432,7 +3465,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 567,
+      "line": 574,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3440,7 +3473,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 603,
+      "line": 610,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3448,7 +3481,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 651,
+      "line": 658,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3456,7 +3489,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 680,
+      "line": 687,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3464,7 +3497,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 734,
+      "line": 741,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3472,7 +3505,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 776,
+      "line": 783,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3480,7 +3513,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 818,
+      "line": 825,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3488,7 +3521,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 854,
+      "line": 861,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3496,7 +3529,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 888,
+      "line": 895,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3504,7 +3537,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 921,
+      "line": 928,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3512,7 +3545,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 957,
+      "line": 964,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3520,7 +3553,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 992,
+      "line": 999,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3528,7 +3561,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1026,
+      "line": 1033,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3536,7 +3569,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1062,
+      "line": 1069,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3544,7 +3577,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1094,
+      "line": 1101,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3552,7 +3585,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1201,
+      "line": 1208,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3560,7 +3593,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1242,
+      "line": 1249,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3568,7 +3601,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1290,
+      "line": 1297,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3576,7 +3609,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1339,
+      "line": 1346,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3584,7 +3617,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1381,
+      "line": 1388,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3592,7 +3625,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1414,
+      "line": 1421,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3600,7 +3633,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1445,
+      "line": 1452,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3608,7 +3641,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1475,
+      "line": 1482,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3616,7 +3649,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1530,
+      "line": 1537,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3624,7 +3657,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1564,
+      "line": 1571,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3632,7 +3665,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1595,
+      "line": 1602,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3640,7 +3673,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1634,
+      "line": 1641,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3648,7 +3681,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1669,
+      "line": 1676,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3656,7 +3689,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1697,
+      "line": 1704,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3664,7 +3697,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1724,
+      "line": 1731,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3672,7 +3705,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1856,
+      "line": 1863,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3680,7 +3713,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1885,
+      "line": 1892,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3688,7 +3721,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1926,
+      "line": 1933,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3696,7 +3729,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 1967,
+      "line": 1974,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3704,7 +3737,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 2011,
+      "line": 2018,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3712,7 +3745,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 2056,
+      "line": 2063,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3720,7 +3753,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 2101,
+      "line": 2108,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3728,7 +3761,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 2147,
+      "line": 2154,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3736,7 +3769,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 2178,
+      "line": 2185,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3744,7 +3777,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 2218,
+      "line": 2225,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3752,7 +3785,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 2260,
+      "line": 2267,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3760,7 +3793,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 2303,
+      "line": 2310,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -3768,7 +3801,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 2348,
+      "line": 2355,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",

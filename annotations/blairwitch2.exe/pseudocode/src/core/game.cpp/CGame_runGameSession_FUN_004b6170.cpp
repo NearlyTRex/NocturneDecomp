@@ -33,16 +33,20 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004b6170(CGame *this_ptr)
   engine_console_cpp_CConsole_reset_FUN_004368b0(g_CConsolePtr);
   engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"Nocturne is alive and kicking\n")
   ;
-  engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"game.cpp built on %s %s\n\n");
-  engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"System RAM: %d\n");
-  engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"Swap file: %d\n");
+  engine_console_cpp_CConsole_printf_FUN_00436710
+            (g_CConsolePtr,"game.cpp built on %s %s\n\n","Oct 16 2000",
+             "23:00:23");
+  engine_console_cpp_CConsole_printf_FUN_00436710
+            (g_CConsolePtr,"System RAM: %d\n",g_TotalPhysicalMemory);
+  engine_console_cpp_CConsole_printf_FUN_00436710
+            (g_CConsolePtr,"Swap file: %d\n",g_INT_0266463c);
   engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr," ");
   shape_edittool_cpp_CEditorTools_displayMemoryDiagnostics_FUN_004807e0(g_CEditorToolsPtr,local_11c)
   ;
-  engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s\n");
+  engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s\n",local_11c);
   core_gmehook_cpp_CGameHook_printBanner_FUN_0059c2c0(g_CGameHookPtr);
   local_1c = (byte *)&local_89c;
-  engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"ESP: %08X\n");
+  engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"ESP: %08X\n",&local_89c);
   this_ptr->camera_view_index = 0;
   this_ptr->is_paused = 0;
   this_ptr->is_game_active = 1;

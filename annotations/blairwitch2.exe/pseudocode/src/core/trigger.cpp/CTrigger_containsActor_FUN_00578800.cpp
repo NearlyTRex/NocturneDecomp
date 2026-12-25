@@ -124,7 +124,8 @@ int __cdecl core_trigger_cpp_CTrigger_containsActor_FUN_00578800(CTrigger *this_
         if (this_ptr->trigger_shape != TRIGGER_SHAPE_CYLINDER) {
           g_CurrentFilename = "..\\core\\trigger.cpp";
           g_CurrentLineNumber = 913;
-          core_main_c_displayErrorAndQuit_FUN_004e4500("CTrigger::containsActor - invalid trigger shape %d for %s");
+          core_main_c_displayErrorAndQuit_FUN_004e4500
+                    ("CTrigger::containsActor - invalid trigger shape %d for %s",this_ptr->trigger_shape,this_ptr);
           g_CurrentFilename = "..\\core\\trigger.cpp";
           g_CurrentLineNumber = 919;
           core_main_c_displayErrorAndQuit_FUN_004e4500("Hell froze...");

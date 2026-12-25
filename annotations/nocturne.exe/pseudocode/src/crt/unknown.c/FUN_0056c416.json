@@ -2,15 +2,16 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 8,
-    "complexity_score": 52,
+    "complexity_score": 67,
     "cross_reference_count": 2,
     "function_call_count": 1,
     "global_count": 0,
     "max_suspect_severity": "mild",
     "pseudocode_lines": 7,
-    "suspect_count": 4,
+    "suspect_count": 5,
     "suspect_types": [
-      "fpu_register_input"
+      "fpu_register_input",
+      "param_count_too_few"
     ],
     "total_lines": 15
   },
@@ -48,6 +49,64 @@
     }
   ],
   "globals": [],
+  "param_estimates": {
+    "call_site_count": 4,
+    "call_sites": [
+      {
+        "call_addr": "0056c4f2",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_FUN_0056c4d4",
+        "estimated_params": 1,
+        "instructions_analyzed": 9,
+        "method": "push_count",
+        "reg_params": [
+          "EAX"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0056c507",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_FUN_0056c4d4",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0056c53e",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_FUN_0056c520",
+        "estimated_params": 1,
+        "instructions_analyzed": 9,
+        "method": "push_count",
+        "reg_params": [
+          "EAX"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0056c553",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_FUN_0056c520",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "low",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 1,
+    "matches_declared": false
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 7.5,
     "instruction_count": 6,
@@ -110,6 +169,17 @@
       "severity": "mild",
       "text": "fdiv(in_ST2,in_ST3);",
       "type": "fpu_register_input"
+    },
+    {
+      "call_site_count": 4,
+      "declared_params": 0,
+      "description": "Signature has too few params - likely missing this ptr or other params",
+      "estimated_params": 1,
+      "fix_type": "add_params",
+      "match": "declared:0 vs estimated:1",
+      "param_delta": 1,
+      "text": "Function declares 0 params but call sites push 1 (1 missing)",
+      "type": "param_count_too_few"
     }
   ]
 }

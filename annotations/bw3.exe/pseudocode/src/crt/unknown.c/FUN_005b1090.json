@@ -2,14 +2,15 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 205,
-    "complexity_score": 369,
+    "complexity_score": 384,
     "cross_reference_count": 2,
     "function_call_count": 2,
     "global_count": 0,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 79,
-    "suspect_count": 27,
+    "suspect_count": 28,
     "suspect_types": [
+      "param_count_too_few",
       "pointer_cast",
       "pointer_truncation",
       "unnamed_param",
@@ -64,8 +65,8 @@
         "call_type": "direct",
         "caller": "crt_unknown.c_FUN_005b121c",
         "estimated_params": 7,
-        "instructions_analyzed": 8,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [
           "EBX",
           "ECX",
@@ -79,8 +80,8 @@
         "call_type": "direct",
         "caller": "crt_unknown.c_FUN_005b1200",
         "estimated_params": 7,
-        "instructions_analyzed": 8,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [
           "EBX",
           "ECX",
@@ -378,6 +379,17 @@
       "severity": "moderate",
       "text": "puVar7 = (byte *)-(int)puVar7;",
       "type": "pointer_truncation"
+    },
+    {
+      "call_site_count": 2,
+      "declared_params": 0,
+      "description": "Signature has too few params - likely missing this ptr or other params",
+      "estimated_params": 7,
+      "fix_type": "add_params",
+      "match": "declared:0 vs estimated:7",
+      "param_delta": 7,
+      "text": "Function declares 0 params but call sites push 7 (7 missing)",
+      "type": "param_count_too_few"
     }
   ]
 }

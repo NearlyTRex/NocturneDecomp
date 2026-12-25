@@ -1,13 +1,12 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; errno_t __cdecl crt_stdio_c__fptostr_FUN_1000a2c0(char *buf,size_t size_in_bytes,int digits,STRFLT pt_flt)
+; void __cdecl crt_stdio_c__fptostr_FUN_1000a2c0(char *buf,int digits,STRFLT pt_flt)
 ;
 ; Parameters:
 ; char *           Stack[0x4]:4   buf
-; size_t           Stack[0x8]:4   size_in_bytes
-; int              Stack[0xc]:4   digits
-; STRFLT           Stack[0x10]:4   pt_flt
+; int              Stack[0x8]:4   digits
+; STRFLT           Stack[0xc]:4   pt_flt
 ;
 ; XREF[3]:
 ;   crt_stdio.c__cftoe_FUN_10007030 at 10007081

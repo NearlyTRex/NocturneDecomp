@@ -13,6 +13,7 @@ int __cdecl core_succubus_cpp_CSuccubus_renderOpaque_FUN_00541640(CSuccubus *thi
   CMorph *this_ptr_00;
   int iVar1;
   CBoundingBox3D *this_ptr_01;
+  int skip_shadow_test;
   CBoundingBox3D local_24;
   int iStack_c;
   
@@ -23,9 +24,10 @@ int __cdecl core_succubus_cpp_CSuccubus_renderOpaque_FUN_00541640(CSuccubus *thi
   }
   if ((this_ptr->base).base.render_active == 0) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20((CDemonActor *)this_ptr);
+    skip_shadow_test = 0;
     this_ptr_01 = (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
                             ((CDemonActor *)this_ptr,&local_24);
-    iStack_c = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01);
+    iStack_c = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01,skip_shadow_test);
     if (iStack_c != 0) {
       model_ptr = &this_ptr->hotdemon_model;
       (this_ptr->base).base.was_rendered_opaque = 1;

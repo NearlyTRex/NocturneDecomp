@@ -113,10 +113,10 @@ void __cdecl core_fire_cpp_CBulletHole_render_FUN_004ac770(CBulletHole *this_ptr
   engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_00483050
             (g_CDemonRenderer_PTR_00612560,&g_BillboardPrimitive.base);
   if (this_ptr->actor_ptr == (CDemonActor *)0x0) {
-    engine_drender_cpp_pop_FUN_004839a0();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
     return;
   }
   core_actor_cpp_CDemonActor_restoreRenderState_FUN_004087f0(this_ptr->actor_ptr);
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   return;
 }

@@ -57,7 +57,7 @@
     },
     {
       "addr": "005a3230",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fscanf_FUN_005a3230"
     },
     {
@@ -288,6 +288,49 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 3,
+    "call_sites": [
+      {
+        "call_addr": "004bd45e",
+        "call_type": "direct",
+        "caller": "core_game.cpp_CGame_loadAssets_FUN_004bd430",
+        "estimated_params": 0,
+        "instructions_analyzed": 2,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "004ddae7",
+        "call_type": "direct",
+        "caller": "core_inv.cpp_CInventory_renderAllItems_FUN_004dda90",
+        "estimated_params": 0,
+        "instructions_analyzed": 15,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "004dd9f1",
+        "call_type": "direct",
+        "caller": "core_inv.cpp_CInventory_renderSelectedItems_FUN_004dd770",
+        "estimated_params": 0,
+        "instructions_analyzed": 1,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.077319587628866,
     "instruction_count": 194,

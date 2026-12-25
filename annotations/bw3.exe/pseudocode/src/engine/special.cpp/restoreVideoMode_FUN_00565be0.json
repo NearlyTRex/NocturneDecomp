@@ -55,6 +55,38 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 2,
+    "call_sites": [
+      {
+        "call_addr": "0057a308",
+        "call_type": "direct",
+        "caller": "wincore_wddvmem.cpp_reinitializeGraphicsSystem_FUN_0057a2f0",
+        "estimated_params": 0,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0057ab49",
+        "call_type": "direct",
+        "caller": "wincore_wddvmem.cpp_restoreVideoAndMinimizeWindow_FUN_0057ab20",
+        "estimated_params": 0,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.5,
     "instruction_count": 14,

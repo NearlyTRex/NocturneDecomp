@@ -63,7 +63,7 @@ LAB_00410269:
               (g_CDemonRenderer_PTR_00612560,&CStack_2c,(CVector3f *)0x0);
     core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_004688a0
               (&g_CKeyFramedModelInstanceInstance,0.0,0x23);
-    engine_drender_cpp_pop_FUN_004839a0();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004087b0((CDemonActor *)this_ptr);
   skip_shadow_test = 0;

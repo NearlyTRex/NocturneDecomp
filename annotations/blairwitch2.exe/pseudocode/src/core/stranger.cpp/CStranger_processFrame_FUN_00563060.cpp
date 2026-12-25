@@ -260,14 +260,15 @@ void __cdecl core_stranger_cpp_CStranger_processFrame_FUN_00563060(CStranger *th
   uStack_3c = 1;
   iStack_28 = 1;
   iStack_24 = 1;
-  if ((this_ptr->base).base.grabbed_by != (CDemonActor *)0x0) {
+  pCVar9 = (this_ptr->base).base.grabbed_by;
+  if (pCVar9 != (CDemonActor *)0x0) {
     iStack_34 = 0;
     uStack_3c = 0;
     iStack_28 = 0;
     iStack_24 = 0;
     fStack_40 = 0.0;
     if (local_2c != 0) {
-      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"grabbedBy=%s\n");
+      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"grabbedBy=%s\n",pCVar9);
     }
   }
   if ((this_ptr->base).pushed_object != (CBoxActor *)0x0) {
@@ -276,7 +277,8 @@ void __cdecl core_stranger_cpp_CStranger_processFrame_FUN_00563060(CStranger *th
     iStack_34 = 0;
     uStack_3c = 0;
     if (local_2c != 0) {
-      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"pushedObject=%s\n");
+      engine_console_cpp_CConsole_printf_FUN_00436710
+                (g_CConsolePtr,"pushedObject=%s\n",(this_ptr->base).pushed_object);
     }
   }
   if (((this_ptr->base).ladder_to_climb != (CLadder *)0x0) ||
@@ -569,7 +571,7 @@ LAB_00564b9f:
                 }
                 core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar2->base,0,1);
                 engine_console_cpp_CConsole_printf_FUN_00436710
-                          (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                          (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
               }
               (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;
               (this_ptr->base).base.model.accumulated_root_motion.y =
@@ -1142,7 +1144,9 @@ LAB_00564f8a:
     }
     if (((iStack_28 == 0xf) || (iStack_28 == 9)) || (iStack_28 == 0xd)) {
       if ((this_ptr->base).base.is_on_ground != 0) {
-        engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"Splat at %3.2f fps\n");
+        engine_console_cpp_CConsole_printf_FUN_00436710
+                  (g_CConsolePtr,"Splat at %3.2f fps\n",
+                   (double)(this_ptr->base).base.velocity.y);
         fVar20 = -this_ptr->fall_velocity_snapshot;
         dVar30 = (double)fVar20;
         if (fVar20 < (float)20) {

@@ -39,7 +39,7 @@ void __cdecl _mtterm(void);
 
 // Original: crt_thread.c__initptd_FUN_10007790
 // Address: 10007790
-void __cdecl _initptd(_ptiddata ptd,pthreadlocinfo locale);
+void __cdecl _initptd(_ptiddata ptd);
 
 // Original: crt_thread.c__getptd_FUN_100077b0
 // Address: 100077b0

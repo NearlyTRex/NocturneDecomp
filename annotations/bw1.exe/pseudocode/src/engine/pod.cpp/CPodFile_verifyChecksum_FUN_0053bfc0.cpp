@@ -76,11 +76,12 @@ int __cdecl engine_pod_cpp_CPodFile_verifyChecksum_FUN_0053bfc0(CPodFile *this_p
     }
     g_CurrentFilename = "..\\engine\\pod.cpp";
     g_CurrentLineNumber = 904;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("Invalid pod version for %s: %d");
+    core_main_c_displayErrorAndQuit_FUN_005030e0
+              ("Invalid pod version for %s: %d",this_ptr->filename,iVar6);
   }
   filename = this_ptr->filename;
   shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_00494400
-            (g_CEditorToolsPtr,"Verifying CRC for %s...");
+            (g_CEditorToolsPtr,"Verifying CRC for %s...",filename);
   p_Var2 = _fopen(filename,"rb");
   if (p_Var2 == (_FILE *)0x0) {
     return 0;

@@ -81,7 +81,8 @@ void __cdecl core_dcamera_cpp_CDemonCamera_precomputeLight_FUN_0044aa20(CDemonCa
      (light_source->corona_lightmap_indices == (int *)0x0)) {
     g_CurrentFilename = "..\\core\\dcamera.cpp";
     g_CurrentLineNumber = 1738;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("CDemonCamera::precomputeLight - Too many lights visible from camera %s");
+    core_main_c_displayErrorAndQuit_FUN_004e4330
+              ("CDemonCamera::precomputeLight - Too many lights visible from camera %s",this_ptr->camera_name);
   }
   core_dlight_cpp_CDemonLight_initializeVisibilityBuffer_FUN_0045f490(light_source);
   if ((rect == (CRect *)0x0) || (this_ptr->framebuffer_height != 0x1e0)) {

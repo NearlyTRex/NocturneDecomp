@@ -13,7 +13,7 @@ int __cdecl engine_ini_cpp_getProfileInteger_FUN_004f4a30(char *section,char *ke
   char acStack_20c [256];
   char acStack_10c [256];
   
-  _sprintf(acStack_10c,"%d");
+  _sprintf(acStack_10c,"%d",default_value);
   iVar1 = engine_ini_cpp_CIni_getProfileString_FUN_004f4370
                     (&g_CIniInstance,section,key,acStack_10c,acStack_20c,0xff,filename);
   if (iVar1 == 0) {

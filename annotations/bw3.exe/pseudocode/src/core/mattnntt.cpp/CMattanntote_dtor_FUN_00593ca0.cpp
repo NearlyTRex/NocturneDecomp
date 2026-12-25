@@ -9,7 +9,6 @@
 CMattanntote * __cdecl core_mattnntt_cpp_CMattanntote_dtor_FUN_00593ca0(CMattanntote *this_ptr,uint flags)
 
 {
-  int extraout_EAX;
   CFlame *pCVar1;
   CClothList *pCVar2;
   CDeformableModelInstance *pCVar3;
@@ -21,8 +20,9 @@ CMattanntote * __cdecl core_mattnntt_cpp_CMattanntote_dtor_FUN_00593ca0(CMattann
     free(ptr_00);
     return this_ptr;
   }
-  core_firestff_cpp_CFlame_arrdtor12_FUN_004a5930(this_ptr->flames);
-  pCVar1 = core_armour_cpp_CFlame_arrdtor50_FUN_00410370((CFlame *)(extraout_EAX + -0x985c),0);
+  pCVar1 = core_firestff_cpp_CFlame_arrdtor12_FUN_004a5930(this_ptr->flames,0);
+  pCVar1 = core_armour_cpp_CFlame_arrdtor50_FUN_00410370
+                     ((CFlame *)(pCVar1[-0x3a].base.create_event + 0x54),0);
   pCVar2 = core_cloth_cpp_CClothList_dtor_FUN_0043f900
                      ((CClothList *)((int)&pCVar1[-4].base.previous_transform_state.orientation + 4)
                       ,0);

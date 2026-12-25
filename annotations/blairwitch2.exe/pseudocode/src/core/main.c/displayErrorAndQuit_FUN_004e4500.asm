@@ -1,7 +1,7 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; void __cdecl core_main_c_displayErrorAndQuit_FUN_004e4500(char *format)
+; void __cdecl core_main_c_displayErrorAndQuit_FUN_004e4500(char *format,...)
 ;
 ; Parameters:
 ; char *           Stack[0x4]:4   format
@@ -27,7 +27,7 @@
 ;   int g_INT_01d046a8
 ;
 ; Called Functions:
-;   core_sound.cpp_shutdownSoundSystem_FUN_0055a160
+;   core_sound.cpp_CSound_dtor_FUN_0055a160
 ;   crt_stdio.c_vsprintf_FUN_005b7768
 ;   crt_watcom.c_notifyAbnormalTermination_FUN_005bad80
 ;   engine_2d.c_cleanupGraphicsSystem_FUN_00401120
@@ -91,8 +91,8 @@ section .text
         ;   XREF to: 004e45a0 (CONDITIONAL_JUMP)  ; LAB_004e45a0
     MOV EDI,dword ptr [0x0061c068]      ; 004e456a | g_CSound_PTR_0061c068
     PUSH EDI                            ; 004e4570
-    CALL core_sound.cpp_shutdownSoundSystem_FUN_0055a160 ; 004e4571
-        ;   XREF to: 0055a160 (UNCONDITIONAL_CALL)  ; void core_sound.cpp_shutdownSoundSystem_FUN_0055a160()
+    CALL core_sound.cpp_CSound_dtor_FUN_0055a160 ; 004e4571
+        ;   XREF to: 0055a160 (UNCONDITIONAL_CALL)  ; void core_sound.cpp_CSound_dtor_FUN_0055a160(CSound * this_ptr)
     ADD ESP,0x4                         ; 004e4576
     CALL engine_2d.c_cleanupGraphicsSystem_FUN_00401120 ; 004e4579
         ;   XREF to: 00401120 (UNCONDITIONAL_CALL)  ; void engine_2d.c_cleanupGraphicsSystem_FUN_00401120()

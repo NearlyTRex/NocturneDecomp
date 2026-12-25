@@ -53,7 +53,7 @@ section .text
         ;   Label: LAB_004bbfaf
     PUSH EAX                            ; 004bbfb1
     CALL core_fldnotes.cpp_SNotesEntry_dtor_FUN_004bbcf0 ; 004bbfb2
-        ;   XREF to: 004bbcf0 (UNCONDITIONAL_CALL)  ; char * * * core_fldnotes.cpp_SNotesEntry_dtor_FUN_004bbcf0(SNotesEntry * this_ptr)
+        ;   XREF to: 004bbcf0 (UNCONDITIONAL_CALL)  ; SNotesEntry * core_fldnotes.cpp_SNotesEntry_dtor_FUN_004bbcf0(SNotesEntry * this_ptr, uint flags)
     ADD ESP,0x8                         ; 004bbfb7
     PUSH EAX                            ; 004bbfba
     CALL crt_unknown.c_debugFreeChecked_FUN_005c0344 ; 004bbfbb

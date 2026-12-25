@@ -2,13 +2,13 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 475,
-    "complexity_score": 646,
+    "complexity_score": 623,
     "cross_reference_count": 0,
     "function_call_count": 9,
     "global_count": 10,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 221,
-    "suspect_count": 40,
+    "pseudocode_lines": 218,
+    "suspect_count": 38,
     "suspect_types": [
       "raw_address_constant",
       "stack_alignment_array",
@@ -16,7 +16,7 @@
       "unknown_field",
       "unknown_type"
     ],
-    "total_lines": 696
+    "total_lines": 693
   },
   "cross_references": [],
   "function": {
@@ -54,6 +54,11 @@
       "name": "engine_drender.cpp_CDemonRenderer_captureTexture_FUN_0046e5e0"
     },
     {
+      "addr": "0046d080",
+      "is_variadic": false,
+      "name": "engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080"
+    },
+    {
       "addr": "0046ce90",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046ce90"
@@ -67,11 +72,6 @@
       "addr": "0046d4b0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_setBlendMode_FUN_0046d4b0"
-    },
-    {
-      "addr": "0046d080",
-      "is_variadic": false,
-      "name": "engine_drender.cpp_pop_FUN_0046d080"
     },
     {
       "addr": "005632a3",
@@ -275,7 +275,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 66,
+      "line": 65,
       "match": "._0_4_",
       "severity": "mild",
       "text": "auStack_a8._0_4_ = CStack_b4.x;",
@@ -283,10 +283,34 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 131,
+      "line": 128,
       "match": "._4_4_",
       "severity": "mild",
       "text": "auStack_a8._4_4_ = fStack_38;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 130,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_a8._4_4_ = fStack_30;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 132,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "CStack_b4.z = (float)auStack_a8._4_4_ * fStack_4c;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 133,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_a8._0_4_ = (float)auStack_a8._4_4_ * fStack_48;",
       "type": "unknown_field"
     },
     {
@@ -294,36 +318,12 @@
       "line": 133,
       "match": "._4_4_",
       "severity": "mild",
-      "text": "auStack_a8._4_4_ = fStack_30;",
+      "text": "auStack_a8._0_4_ = (float)auStack_a8._4_4_ * fStack_48;",
       "type": "unknown_field"
     },
     {
       "description": "Unknown/mangled field access",
       "line": 135,
-      "match": "._4_4_",
-      "severity": "mild",
-      "text": "CStack_b4.z = (float)auStack_a8._4_4_ * fStack_4c;",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 136,
-      "match": "._0_4_",
-      "severity": "mild",
-      "text": "auStack_a8._0_4_ = (float)auStack_a8._4_4_ * fStack_48;",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 136,
-      "match": "._4_4_",
-      "severity": "mild",
-      "text": "auStack_a8._0_4_ = (float)auStack_a8._4_4_ * fStack_48;",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 138,
       "match": "._0_4_",
       "severity": "mild",
       "text": "aCStack_d0[0].y = (int)ROUND((float)auStack_a8._0_4_ * 256.0f);",
@@ -331,7 +331,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 139,
+      "line": 136,
       "match": "._4_4_",
       "severity": "mild",
       "text": "aCStack_d0[0].z = (int)ROUND((float)auStack_a8._4_4_ * 256.0f);",
@@ -339,7 +339,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 143,
+      "line": 140,
       "match": "._4_4_",
       "severity": "mild",
       "text": "auStack_a8._4_4_ = fStack_3c;",
@@ -347,7 +347,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 145,
+      "line": 142,
       "match": "._4_4_",
       "severity": "mild",
       "text": "auStack_a8._4_4_ = fStack_30;",
@@ -355,7 +355,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 147,
+      "line": 144,
       "match": "._4_4_",
       "severity": "mild",
       "text": "CStack_b4.z = (float)auStack_a8._4_4_ * fStack_54;",
@@ -363,7 +363,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 148,
+      "line": 145,
       "match": "._0_4_",
       "severity": "mild",
       "text": "auStack_a8._0_4_ = (float)auStack_a8._4_4_ * fStack_50;",
@@ -371,7 +371,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 148,
+      "line": 145,
       "match": "._4_4_",
       "severity": "mild",
       "text": "auStack_a8._0_4_ = (float)auStack_a8._4_4_ * fStack_50;",
@@ -379,7 +379,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 149,
+      "line": 146,
       "match": "._8_4_",
       "severity": "mild",
       "text": "auStack_a8._8_4_ = (uint)ROUND(CStack_b4.z * 256.0f);",
@@ -387,7 +387,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 150,
+      "line": 147,
       "match": "._0_4_",
       "severity": "mild",
       "text": "iStack_9c = (int)ROUND((float)auStack_a8._0_4_ * 256.0f);",
@@ -395,7 +395,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 151,
+      "line": 148,
       "match": "._4_4_",
       "severity": "mild",
       "text": "iStack_98 = (int)ROUND((float)auStack_a8._4_4_ * 256.0f);",
@@ -403,7 +403,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 155,
+      "line": 152,
       "match": "._4_4_",
       "severity": "mild",
       "text": "auStack_a8._4_4_ = fStack_3c;",
@@ -411,7 +411,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 157,
+      "line": 154,
       "match": "._4_4_",
       "severity": "mild",
       "text": "auStack_a8._4_4_ = fStack_34;",
@@ -419,7 +419,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 159,
+      "line": 156,
       "match": "._4_4_",
       "severity": "mild",
       "text": "CStack_b4.z = (float)auStack_a8._4_4_ * fStack_54;",
@@ -427,7 +427,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 160,
+      "line": 157,
       "match": "._0_4_",
       "severity": "mild",
       "text": "auStack_a8._0_4_ = (float)auStack_a8._4_4_ * fStack_50;",
@@ -435,7 +435,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 160,
+      "line": 157,
       "match": "._4_4_",
       "severity": "mild",
       "text": "auStack_a8._0_4_ = (float)auStack_a8._4_4_ * fStack_50;",
@@ -443,7 +443,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 162,
+      "line": 159,
       "match": "._0_4_",
       "severity": "mild",
       "text": "CStack_94.y = (int)ROUND((float)auStack_a8._0_4_ * 256.0f);",
@@ -451,7 +451,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 163,
+      "line": 160,
       "match": "._4_4_",
       "severity": "mild",
       "text": "CStack_94.z = (int)ROUND((float)auStack_a8._4_4_ * 256.0f);",
@@ -459,7 +459,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 167,
+      "line": 164,
       "match": "._4_4_",
       "severity": "mild",
       "text": "auStack_a8._4_4_ = fStack_38;",
@@ -467,7 +467,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 169,
+      "line": 166,
       "match": "._4_4_",
       "severity": "mild",
       "text": "auStack_a8._4_4_ = fStack_34;",
@@ -475,7 +475,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 171,
+      "line": 168,
       "match": "._4_4_",
       "severity": "mild",
       "text": "CStack_b4.z = (float)auStack_a8._4_4_ * fStack_4c;",
@@ -483,7 +483,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 172,
+      "line": 169,
       "match": "._0_4_",
       "severity": "mild",
       "text": "auStack_a8._0_4_ = (float)auStack_a8._4_4_ * fStack_48;",
@@ -491,7 +491,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 172,
+      "line": 169,
       "match": "._4_4_",
       "severity": "mild",
       "text": "auStack_a8._0_4_ = (float)auStack_a8._4_4_ * fStack_48;",
@@ -499,7 +499,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 174,
+      "line": 171,
       "match": "._0_4_",
       "severity": "mild",
       "text": "aCStack_88[0].y = (int)ROUND((float)auStack_a8._0_4_ * 256.0f);",
@@ -507,7 +507,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 175,
+      "line": 172,
       "match": "._4_4_",
       "severity": "mild",
       "text": "aCStack_88[0].z = (int)ROUND((float)auStack_a8._4_4_ * 256.0f);",
@@ -515,7 +515,7 @@
     },
     {
       "description": "Direct stack address reference",
-      "line": 214,
+      "line": 211,
       "match": "&stack0xffffff08",
       "severity": "moderate",
       "text": "(pCVar16,(SMRGLHeaderPrimitive *)&stack0xffffff08);",
@@ -523,7 +523,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4070056 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 184,
+      "line": 181,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "pCVar16->vertex_buffer_ptr->u = 0xf80000;",
@@ -531,7 +531,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4070056 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 185,
+      "line": 182,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "pCVar16->vertex_buffer_ptr->v = 0xf80000;",
@@ -539,7 +539,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4070056 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 191,
+      "line": 188,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "pCVar16->vertex_buffer_ptr[1].v = 0xf80000;",
@@ -547,34 +547,18 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4070056 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 202,
+      "line": 199,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "pCVar16->vertex_buffer_ptr[3].u = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
-      "description": "Raw hex address 0x45e706 assigned to bare local `uStack_100`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack_100` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 72,
-      "match": "0x45e706",
-      "severity": "moderate",
-      "text": "uStack_100 = 0x45e706;",
-      "type": "raw_address_constant"
-    },
-    {
       "description": "Raw hex address 0x45e975 assigned to bare local `iVar17`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `iVar17` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 124,
+      "line": 122,
       "match": "0x45e975",
       "severity": "moderate",
       "text": "iVar17 = 0x45e975;",
-      "type": "raw_address_constant"
-    },
-    {
-      "description": "Raw hex address 0x45e97c assigned to bare local `uStack_100`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack_100` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 127,
-      "match": "0x45e97c",
-      "severity": "moderate",
-      "text": "uStack_100 = 0x45e97c;",
       "type": "raw_address_constant"
     }
   ]

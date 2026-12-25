@@ -26,8 +26,8 @@
 ;   core_fldnotes.cpp_SPageResourceText_draw_FUN_004a8570 at 004a85e3
 ;   core_fldnotes.cpp_SPageResourceTwanaEntry_draw_FUN_004a8a00 at 004a8a25
 ;   core_game.cpp_CGame_displayActStats_FUN_004bfb50 at 004bfb9f
+;   core_game.cpp_CGame_drawCursor_FUN_004c4a10 at 004c4a4c
 ;   core_game.cpp_CGame_finishAct_FUN_004bfee0 at 004bff69
-;   core_game.cpp_CGame_setScreenResolutionAndDisplayFangs_FUN_004b7ee0 at 004b7f5b
 ;   ... and 8 more
 ;
 ; Referenced Globals:

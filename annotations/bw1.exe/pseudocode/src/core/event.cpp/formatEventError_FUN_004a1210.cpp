@@ -2,11 +2,11 @@
 // Address: 004a1210
 // Address Range: [[004a1210, 004a1239]]
 // Convention: __cdecl
-// Signature: int __cdecl core_event_cpp_formatEventError_FUN_004a1210(char *format)
+// Signature: int __cdecl core_event_cpp_formatEventError_FUN_004a1210(char *format,...)
 
 #include "nocturne.h"
 
-int __cdecl core_event_cpp_formatEventError_FUN_004a1210(char *format)
+int __cdecl core_event_cpp_formatEventError_FUN_004a1210(char *format,...)
 
 {
   byte *local_4;

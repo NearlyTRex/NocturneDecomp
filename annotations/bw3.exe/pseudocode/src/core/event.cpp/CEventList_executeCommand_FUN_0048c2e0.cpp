@@ -116,8 +116,7 @@ int __cdecl core_event_cpp_CEventList_executeCommand_FUN_0048c2e0(CEventList *th
   CVector3f local_194;
   float local_188;
   float local_184;
-  float local_180;
-  uint local_17c;
+  float local_180 [2];
   uint uStack_178;
   char *local_174;
   uint local_170;
@@ -187,7 +186,7 @@ int __cdecl core_event_cpp_CEventList_executeCommand_FUN_0048c2e0(CEventList *th
   float local_70;
   int local_6c;
   float local_68;
-  int local_64;
+  int local_64 [2];
   float local_5c;
   int local_58;
   float local_54;
@@ -317,7 +316,7 @@ LAB_0048c367:
         local_16c = local_16c + 1;
       }
       local_164 = -1;
-      sscanf((char *)local_16c,"(%[^,], %[^,], %n");
+      sscanf((char *)local_16c,"(%[^,], %[^,], %n",local_26fd + 1,local_28fd + 1);
       if (local_164 < 3) {
         iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0("Error parsing activateGadget command");
         return iVar4;
@@ -436,7 +435,7 @@ LAB_0048c367:
           local_16c = local_16c + 1;
         }
         local_160 = -1;
-        sscanf((char *)local_16c,"(%[^)])%n");
+        sscanf((char *)local_16c,"(%[^)])%n",local_25fd + 1);
         if (local_160 < 3) {
           iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0("Error parsing activatePuzzle command");
           return iVar4;
@@ -500,7 +499,7 @@ LAB_0048c367:
             local_16c = local_16c + 1;
           }
           local_15c = -1;
-          sscanf((char *)local_16c,"(%[^)])%n");
+          sscanf((char *)local_16c,"(%[^)])%n",local_2bfd + 1);
           if (local_15c < 3) {
             iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                               ("Error parsing addFieldNotesTask command");
@@ -587,7 +586,10 @@ LAB_0048c367:
                 local_16c = local_16c + 1;
               }
               local_150 = -1;
-              sscanf((char *)local_16c,"( %[^,], %[^,], %d, %f , %f , %f , %f , %f , %f )%n");
+              sscanf
+                        ((char *)local_16c,"( %[^,], %[^,], %d, %f , %f , %f , %f , %f , %f )%n",local_5dd + 1,local_13ed + 1,
+                         local_64,&local_1ac,&local_1ac.y,&local_1ac.z,&local_1b8,&local_1b8.z,
+                         &local_1b8.y);
               if (local_150 < 0) {
                 iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                   ("Error parsing beginCarryItem() parms");
@@ -638,7 +640,7 @@ LAB_0048c367:
                 memmove(local_5dd + 1,local_5dd + 2,SVar18);
                 SVar18 = SVar18 - 1;
               }
-              if ((local_64 < 0) || (1 < local_64)) {
+              if ((local_64[0] < 0) || (1 < local_64[0])) {
                 iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                   ("Invalid hand index: %d");
                 return iVar4;
@@ -653,9 +655,9 @@ LAB_0048c367:
               if (pCVar9 == (CCharacter *)g_ActorNameSentinel) {
                 local_170 = 0;
               }
-              else if (pCVar9->carry_hands[local_64].bone_index < 0) {
+              else if (pCVar9->carry_hands[local_64[0]].bone_index < 0) {
                 iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
-                                  ("%s doesn't have hand %d");
+                                  ("%s doesn't have hand %d",pCVar9,local_64[0]);
                 return iVar4;
               }
               pCVar6 = core_event_cpp_resolveActorByName_FUN_0048b950
@@ -668,7 +670,7 @@ LAB_0048c367:
                 core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00583940
                           (&local_2bc,&local_1ac,&local_1b8);
                 core_charactr_cpp_CCharacter_pickupObjectNow_FUN_004319d0
-                          (pCVar9,local_64,pCVar6,0.0,&local_2bc);
+                          (pCVar9,local_64[0],pCVar6,0.0,&local_2bc);
               }
             }
             else {
@@ -681,7 +683,7 @@ LAB_0048c367:
                   local_16c = local_16c + 1;
                 }
                 local_14c = -1;
-                sscanf((char *)local_16c,"(%[^)])%n");
+                sscanf((char *)local_16c,"(%[^)])%n",local_2cfd + 1);
                 if (local_14c < 3) {
                   iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                     ("Error parsing completeFieldNotesTask command");
@@ -745,7 +747,7 @@ LAB_0048c367:
                     local_16c = local_16c + 1;
                   }
                   local_148 = -1;
-                  sscanf((char *)local_16c,"( %f , %n");
+                  sscanf((char *)local_16c,"( %f , %n",&local_144);
                   if (local_148 < 0) {
                     iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                       ("Error parsing createExplosion() parms");
@@ -753,10 +755,12 @@ LAB_0048c367:
                   }
                   local_16c = local_16c + local_148;
                   local_148 = -1;
-                  sscanf((char *)local_16c,"%f , %f , %f %n");
+                  sscanf
+                            ((char *)local_16c,"%f , %f , %f %n",&local_1d0,&local_1d0.y,
+                             &local_1d0.z);
                   if ((local_148 < 0) &&
-                     (sscanf((char *)local_16c," %[^,)] %n"),
-                     -1 < local_148)) {
+                     (sscanf((char *)local_16c," %[^,)] %n",local_125d + 1)
+                     , -1 < local_148)) {
                     uVar17 = 0xffffffff;
                     pcVar22 = local_125d + 1;
                     do {
@@ -807,7 +811,7 @@ LAB_0048c367:
                   local_140 = 4.0;
                   if (*local_16c == 0x2c) {
                     local_148 = -1;
-                    sscanf((char *)local_16c,", %f %n");
+                    sscanf((char *)local_16c,", %f %n",&local_140);
                     if (local_148 < 0) {
                       iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                         ("Error parsing createExplosion() parms");
@@ -881,7 +885,9 @@ LAB_0048c367:
                         local_16c = local_16c + 1;
                       }
                       local_134 = -1;
-                      sscanf((char *)local_16c,"( %[^ ,] , %d , %d%n");
+                      sscanf
+                                ((char *)local_16c,"( %[^ ,] , %d , %d%n",local_22fc,&local_13c,&local_138
+                                );
                       if (local_134 < 0) {
                         iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                           ("Error parsing displayBitmap() parms");
@@ -895,7 +901,8 @@ LAB_0048c367:
                       pbVar11 = local_16c;
                       if (*local_16c == 0x2c) {
                         local_134 = -1;
-                        sscanf((char *)local_16c,", %f %n");
+                        sscanf((char *)local_16c,", %f %n",&local_130)
+                        ;
                         if (local_134 < 1) {
                           _sprintf(g_EventErrorMessageBuffer,"Error parsing displayBitmap time argument");
                           return 0;
@@ -941,7 +948,8 @@ LAB_0048c367:
                           local_16c = local_16c + 1;
                         }
                         local_12c = -1;
-                        sscanf((char *)local_16c,"(%[^)])%n");
+                        sscanf
+                                  ((char *)local_16c,"(%[^)])%n",local_14b5 + 1);
                         if (local_12c < 5) {
                           _sprintf(g_EventErrorMessageBuffer,"Error parsing displayFieldNotes command parms");
                           return 0;
@@ -996,7 +1004,8 @@ LAB_0048c367:
                             local_16c = local_16c + 1;
                           }
                           local_128 = -1;
-                          sscanf((char *)local_16c,"( %[^,],%n");
+                          sscanf
+                                    ((char *)local_16c,"( %[^,],%n",local_f3d + 1);
                           if (local_128 < 0) {
                             iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                               ("Error parsing dropItem() parms");
@@ -1039,9 +1048,11 @@ LAB_0048c367:
                           }
                           local_128 = -1;
                           local_18 = -1;
-                          sscanf((char *)local_16c,"%d )%n");
+                          sscanf
+                                    ((char *)local_16c,"%d )%n",&local_18);
                           if (local_128 < 1) {
-                            sscanf((char *)local_16c,"%[^)])%n");
+                            sscanf
+                                      ((char *)local_16c,"%[^)])%n",local_1005 + 1);
                             if (local_128 < 0) {
                               iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                                 ("Error parsing dropItem() parms");
@@ -1099,7 +1110,7 @@ LAB_0048c367:
                           if ((local_124 != (CCharacter *)g_ActorNameSentinel) &&
                              (local_124->carry_hands[local_18].bone_index < 0)) {
                             iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
-                                              ("%s doesn't have hand %d");
+                                              ("%s doesn't have hand %d",local_124,local_18);
                             return iVar4;
                           }
                           if ((local_170 != 0) && (-1 < local_18)) {
@@ -1119,7 +1130,8 @@ LAB_0048c367:
                               local_16c = local_16c + 1;
                             }
                             local_120 = -1;
-                            sscanf((char *)local_16c,"(%[^)])%n");
+                            sscanf
+                                      ((char *)local_16c,"(%[^)])%n",local_27fd + 1);
                             if (local_120 < 3) {
                               iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                                 ("Error parsing enableFieldNotesEntry command");
@@ -1188,7 +1200,9 @@ LAB_0048c367:
                                 local_16c = local_16c + 1;
                               }
                               local_11c = -1;
-                              sscanf((char *)local_16c,"(%[^,], %[^)])%n");
+                              sscanf
+                                        ((char *)local_16c,"(%[^,], %[^)])%n",local_29fd + 1,
+                                         local_2afd + 1);
                               if (local_11c < 4) {
                                 iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                                   ("Error parsing enableFieldNotesAnnotation command");
@@ -1286,7 +1300,9 @@ LAB_0048c367:
                                   local_16c = local_16c + 1;
                                 }
                                 local_110 = -1;
-                                sscanf((char *)local_16c,"(%f, %f )%n");
+                                sscanf
+                                          ((char *)local_16c,"(%f, %f )%n",&local_118,&local_114)
+                                ;
                                 if (local_110 < 0) {
                                   _sprintf(g_EventErrorMessageBuffer,
                                              "Error parsing fadeAmbientSound parms");
@@ -1311,7 +1327,8 @@ LAB_0048c367:
                                   }
                                   local_104 = -1;
                                   sscanf
-                                            ((char *)local_16c,"(%[^,], %f, %f )%n");
+                                            ((char *)local_16c,"(%[^,], %f, %f )%n",local_1a2d + 1,
+                                             &local_10c,&local_108);
                                   if (local_104 < 0) {
                                     _sprintf(g_EventErrorMessageBuffer,
                                                "Error parsing fadeSfx parms");
@@ -1462,7 +1479,8 @@ LAB_0048c717:
                                             }
                                             local_100 = -1;
                                             sscanf
-                                                      ((char *)local_16c," ( %[^,], %[^,],%f)%n");
+                                                      ((char *)local_16c," ( %[^,], %[^,],%f)%n",
+                                                       local_dad + 1,local_3e9 + 1,&local_fc);
                                             if (local_100 < 2) {
                                               iVar4 = core_event_cpp_formatEventError_FUN_0048b7f0
                                                                 ("Syntax error in killHero() parms"
@@ -1562,7 +1580,8 @@ LAB_0048c717:
                                               }
                                               local_f4 = -1;
                                               sscanf
-                                                        ((char *)local_16c,"( %[^ )] )%n");
+                                                        ((char *)local_16c,"( %[^ )] )%n",
+                                                         local_a8d + 1);
                                               if (local_f4 < 5) {
                                                 _sprintf(g_EventErrorMessageBuffer,
                                                            "Error parsing incCounter arguments");
@@ -1616,7 +1635,8 @@ LAB_0048c717:
                                                 }
                                                 local_f0 = -1;
                                                 sscanf
-                                                          ((char *)local_16c,"( %[^ )] )%n");
+                                                          ((char *)local_16c,"( %[^ )] )%n",
+                                                           local_6a5 + 1);
                                                 if (local_f0 < 5) {
                                                   _sprintf(g_EventErrorMessageBuffer,
                                                              "Error parsing decCounter arguments");
@@ -1673,19 +1693,23 @@ LAB_0048c717:
                                                   local_e4 = 0.0;
                                                   local_ec = -1;
                                                   sscanf
-                                                            ((char *)local_16c," ( %[^,], %[^,], %f , %f , %f , %f)%n")
-                                                  ;
+                                                            ((char *)local_16c," ( %[^,], %[^,], %f , %f , %f , %f)%n",
+                                                             local_189d + 1,local_385 + 1,&local_194
+                                                             ,&local_194.y,&local_194.z,&local_e4);
                                                   local_e4 = local_e4 * 0.01745329f;
                                                   if (local_ec < 0) {
                                                     local_e4 = -1.0;
                                                     sscanf
-                                                              ((char *)local_16c," ( %[^,], %[^,], %f , %f , %f )%n")
+                                                              ((char *)local_16c," ( %[^,], %[^,], %f , %f , %f )%n",
+                                                               local_189d + 1,local_385 + 1,
+                                                               &local_194,&local_194.y,&local_194.z)
                                                     ;
                                                   }
                                                   if (local_ec < 0) {
                                                     local_e8 = (CVector3f *)0x0;
                                                     sscanf
-                                                              ((char *)local_16c," ( %[^,], %[^)])%n");
+                                                              ((char *)local_16c," ( %[^,], %[^)])%n",
+                                                               local_189d + 1,local_385 + 1);
                                                   }
                                                   if (local_ec < 0) {
                                                     iVar4 = 
@@ -1878,7 +1902,8 @@ LAB_0048c717:
                                                   }
                                                   local_d4 = -1;
                                                   sscanf
-                                                            ((char *)local_16c," ( %[^)])%n");
+                                                            ((char *)local_16c," ( %[^)])%n",
+                                                             local_44c);
                                                   if (local_d4 < 2) {
                                                     iVar4 = 
                                                   core_event_cpp_formatEventError_FUN_0048b7f0
@@ -1922,7 +1947,8 @@ LAB_0048c717:
                                                       }
                                                       local_cc = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^,)]%n");
+                                                                ((char *)local_16c,"(%[^,)]%n",
+                                                                 local_1195 + 1);
                                                       if (local_cc < 3) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -1962,7 +1988,8 @@ LAB_0048c717:
                                                   if (*local_16c == 0x2c) {
                                                     local_cc = -1;
                                                     sscanf
-                                                              ((char *)local_16c,",%f%n");
+                                                              ((char *)local_16c,",%f%n",
+                                                               &local_c8);
                                                     if (local_cc < 3) {
                                                       _sprintf(g_EventErrorMessageBuffer,
                                                                  "Error parsing killSfx parms"
@@ -2045,7 +2072,8 @@ LAB_0048c717:
                                                       }
                                                       local_c0 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^,)]%n");
+                                                                ((char *)local_16c,"(%[^,)]%n",
+                                                                 local_1fa5 + 1);
                                                       if (local_c0 < 3) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -2094,7 +2122,8 @@ LAB_0048c717:
                                                   if (*pbVar11 == 0x2c) {
                                                     local_c0 = -1;
                                                     sscanf
-                                                              ((char *)local_16c,",%[^)]%n");
+                                                              ((char *)local_16c,",%[^)]%n",
+                                                               local_ce5 + 1);
                                                     if (local_c0 < 3) {
                                                       _sprintf(g_EventErrorMessageBuffer,
                                                                  "Error parsing playSfx parms"
@@ -2141,7 +2170,7 @@ LAB_0048c717:
                                                     if (0x13 < ~uVar17 - 1) {
                                                       _sprintf(g_EventErrorMessageBuffer,
                                                                  "handle name %s is too long, max %d chars"
-                                                                );
+                                                                 ,local_ce5 + 1,0x13);
                                                       return 0;
                                                     }
                                                   }
@@ -2208,7 +2237,8 @@ LAB_0048c717:
                                                       }
                                                       local_bc = -1;
                                                       sscanf
-                                                                ((char *)local_16c," ( %[^)])%n");
+                                                                ((char *)local_16c," ( %[^)])%n",
+                                                                 local_b55 + 1);
                                                       if (local_bc < 2) {
                                                         iVar4 = 
                                                   core_event_cpp_formatEventError_FUN_0048b7f0
@@ -2325,7 +2355,9 @@ LAB_0048c717:
                                                       }
                                                       local_b0 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^,], %[^,], %[^)])%n");
+                                                                ((char *)local_16c,"(%[^,], %[^,], %[^)])%n",
+                                                                 local_9c5 + 1,local_2135 + 1,
+                                                                 local_835 + 1);
                                                       if (local_b0 < 3) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -2478,7 +2510,8 @@ LAB_0048c717:
                                                       }
                                                       local_a4 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^,], %f)%n");
+                                                                ((char *)local_16c,"(%[^,], %f)%n",
+                                                                 local_1af5 + 1,&local_a8);
                                                       if (local_a4 < 3) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -2524,7 +2557,8 @@ LAB_0048c717:
                                                   if ((local_a8 < 0.0) ||
                                                      (0x42c80000 < (int)local_a8)) {
                                                     _sprintf(g_EventErrorMessageBuffer,
-                                                               "Ambient value %g is out of range (1..100)");
+                                                               "Ambient value %g is out of range (1..100)",
+                                                               (double)local_a8);
                                                     return 0;
                                                   }
                                                   if (local_170 != 0) {
@@ -2549,7 +2583,8 @@ LAB_0048c717:
                                                       }
                                                       local_a0 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"( %[^,)]%n");
+                                                                ((char *)local_16c,"( %[^,)]%n",
+                                                                 local_e75 + 1);
                                                       if (local_a0 < 5) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -2587,7 +2622,8 @@ LAB_0048c717:
                                                   if (*local_16c == 0x2c) {
                                                     local_a0 = -1;
                                                     sscanf
-                                                              ((char *)local_16c,",%d%n");
+                                                              ((char *)local_16c,",%d%n",
+                                                               &local_9c);
                                                     if (local_a0 < 1) {
                                                       _sprintf(g_EventErrorMessageBuffer,
                                                                  "Error parsing setCounter value argument"
@@ -2627,7 +2663,8 @@ LAB_0048c717:
                                                       }
                                                       local_98 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^,], %[^)])%n");
+                                                                ((char *)local_16c,"(%[^,], %[^)])%n",
+                                                                 local_10cd + 1,local_1edd + 1);
                                                       if (local_98 < 5) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -2753,8 +2790,8 @@ LAB_0048c717:
                                                       }
                                                       local_8c = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%d, %f)%n")
-                                                      ;
+                                                                ((char *)local_16c,"(%d, %f)%n",
+                                                                 &local_94,&local_90);
                                                       if (local_8c < 3) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -2765,7 +2802,8 @@ LAB_0048c717:
                                                   if ((local_90 < 0.0) ||
                                                      (0x42c80000 < (int)local_90)) {
                                                     _sprintf(g_EventErrorMessageBuffer,
-                                                               "Ambient value %g is out of range (1..100)");
+                                                               "Ambient value %g is out of range (1..100)",
+                                                               (double)local_90);
                                                     return 0;
                                                   }
                                                   if (local_170 != 0) {
@@ -2791,7 +2829,8 @@ LAB_0048c717:
                                                     }
                                                     local_88 = -1;
                                                     sscanf
-                                                              ((char *)local_16c,"( %[^ ,] , %d )%n");
+                                                              ((char *)local_16c,"( %[^ ,] , %d )%n",
+                                                               local_514,&local_84);
                                                     if (local_88 < 0) {
                                                       iVar4 = 
                                                   core_event_cpp_formatEventError_FUN_0048b7f0
@@ -2812,7 +2851,8 @@ LAB_0048c717:
                                                      (local_80->filter_count <= local_84)) {
                                                     iVar4 = 
                                                   core_event_cpp_formatEventError_FUN_0048b7f0
-                                                            ("Invalid filter frame, %s has %d filters");
+                                                            ("Invalid filter frame, %s has %d filters",
+                                                             local_514,local_80->filter_count);
                                                   return iVar4;
                                                   }
                                                   if (local_170 != 0) {
@@ -2844,7 +2884,8 @@ LAB_0048c717:
                                                       }
                                                       local_78 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^,], %[^)])%n");
+                                                                ((char *)local_16c,"(%[^,], %[^)])%n",
+                                                                 local_170d + 1,local_1e15 + 1);
                                                       if (local_78 < 5) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -2935,7 +2976,7 @@ LAB_0048c717:
                                                   else {
                                                     uStack_178 = 0x3ff00000;
                                                   }
-                                                  local_17c = 0;
+                                                  local_180[1] = 0.0;
                                                   core_lever_cpp_CLever_setState_FUN_004e04b0
                                                             (this_ptr_02,
                                                              (float)(double)((ulonglong)uStack_178
@@ -2958,7 +2999,8 @@ LAB_0048c717:
                                                       }
                                                       local_74 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^,], %[^)])%n");
+                                                                ((char *)local_16c,"(%[^,], %[^)])%n",
+                                                                 local_1325 + 1,local_c1d + 1);
                                                       if (local_74 < 5) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -3038,7 +3080,9 @@ LAB_0048c717:
                                                             (pCVar14,pcVar22,iVar4);
                                                   if (iVar4 < 0) {
                                                     _sprintf(g_EventErrorMessageBuffer,
-                                                               "Model %s does not have state %s");
+                                                               "Model %s does not have state %s",
+                                                               &pCVar6[0x1b].runtime_state,
+                                                               local_c1d + 1);
                                                     return 0;
                                                   }
                                                   if (local_170 != 0) {
@@ -3065,32 +3109,33 @@ LAB_0048c717:
                                                       local_6c = -1;
                                                       sscanf
                                                                 ((char *)local_16c,
-                                                                 "(%f , %f , %f , %f )%n");
+                                                                 "(%f , %f , %f , %f )%n",&local_188,
+                                                                 &local_184,local_180,&local_70);
                                                       if (local_6c < 5) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
                                                   "Error parsing setSunlight command parms");
                                                   return 0;
                                                   }
-                                                  local_68 = SQRT(local_180 * local_180 +
+                                                  local_68 = SQRT(local_180[0] * local_180[0] +
                                                                   local_188 * local_188 +
                                                                   local_184 * local_184);
                                                   local_16c = local_16c + local_6c;
                                                   if (local_68 <= 0.0) {
                                                     local_184 = 0.0;
                                                     local_188 = 0.0;
-                                                    local_180 = 0.0;
+                                                    local_180[0] = 0.0;
                                                   }
                                                   else {
                                                     fVar7 = 1.0 / local_68;
                                                     local_188 = local_188 * fVar7;
                                                     local_184 = local_184 * fVar7;
-                                                    local_180 = local_180 * fVar7;
+                                                    local_180[0] = local_180[0] * fVar7;
                                                   }
                                                   if (local_170 != 0) {
                                                     core_set_cpp_CDemonSet_setSunlight_FUN_0053b2c0
                                                               (g_CDemonSetPtr,local_188,local_184,
-                                                               local_180,local_70);
+                                                               local_180[0],local_70);
                                                   }
                                                   }
                                                   else {
@@ -3108,7 +3153,8 @@ LAB_0048c717:
                                                       }
                                                       local_58 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^,], %f)%n");
+                                                                ((char *)local_16c,"(%[^,], %f)%n",
+                                                                 local_76d + 1,&local_5c);
                                                       if (local_58 < 3) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -3152,7 +3198,8 @@ LAB_0048c717:
                                                   } while (cVar3 != '\0');
                                                   if (0x1f < ~uVar17 - 1) {
                                                     _sprintf(g_EventErrorMessageBuffer,
-                                                               "Timer name \"%s\" is too long, (max %d chars)");
+                                                               "Timer name \"%s\" is too long, (max %d chars)",
+                                                               local_76d + 1,0x1f);
                                                     return 0;
                                                   }
                                                   if (local_5c < 0.0) {
@@ -3181,7 +3228,8 @@ LAB_0048c717:
                                                       }
                                                       local_50 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%f)%n");
+                                                                ((char *)local_16c,"(%f)%n",
+                                                                 &local_54);
                                                       if (local_50 < 2) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -3206,7 +3254,8 @@ LAB_0048c717:
                                                       }
                                                       local_4c = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^)])%n");
+                                                                ((char *)local_16c,"(%[^)])%n",
+                                                                 local_1bbd + 1);
                                                       if (local_4c < 3) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -3287,7 +3336,8 @@ LAB_0048c717:
                                                       local_38 = -1;
                                                       sscanf
                                                                 ((char *)local_16c,
-                                                                 "( %f, %f, %f, %f )%n");
+                                                                 "( %f, %f, %f, %f )%n",&local_48,
+                                                                 &local_44,&local_40,&local_3c);
                                                       if (local_38 < 5) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -3318,7 +3368,8 @@ LAB_0048c717:
                                                       }
                                                       local_34 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^,], %[^)])%n");
+                                                                ((char *)local_16c,"(%[^,], %[^)])%n",
+                                                                 local_1d4d + 1,local_206d + 1);
                                                       if (local_34 < 5) {
                                                         _sprintf(g_EventErrorMessageBuffer,
                                                                                                                                       
@@ -3391,28 +3442,31 @@ LAB_0048c717:
                                                   if (pCVar6 != g_ActorNameSentinel) {
                                                     pcVar22 = local_206d + 1;
                                                     iVar4 = 0;
-                                                    pCVar6 = pCVar6 + 1;
+                                                    pCVar10 = pCVar6 + 1;
                                                     pCVar14 = 
                                                   core_motion_cpp_CMotionController_getMotionList_FUN_004fc310
-                                                            ((CMotionController *)pCVar6);
+                                                            ((CMotionController *)pCVar10);
                                                   iVar4 = 
                                                   core_motion_cpp_CMotionList_findMotionIndex_FUN_004fb9c0
                                                             (pCVar14,pcVar22,iVar4);
                                                   if (iVar4 < 0) {
                                                     _sprintf(g_EventErrorMessageBuffer,
-                                                               "Model %s does not have motion %s");
+                                                               "Model %s does not have motion %s",
+                                                               &pCVar6[0x1b].runtime_state,
+                                                               local_206d + 1);
                                                     return 0;
                                                   }
                                                   if (local_170 != 0) {
                                                                                                         
                                                   core_motion_cpp_CMotionController_jumpToMotion_FUN_004fc420
-                                                            ((CMotionController *)pCVar6,iVar4,0.0);
+                                                            ((CMotionController *)pCVar10,iVar4,0.0)
+                                                  ;
                                                   iVar4 = 1;
                                                   pSVar15 = 
                                                   core_motion_cpp_CMotionController_getCurrentMotion_FUN_004fc070
-                                                            ((CMotionController *)pCVar6);
+                                                            ((CMotionController *)pCVar10);
                                                   core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0
-                                                            ((CMotionController *)pCVar6,
+                                                            ((CMotionController *)pCVar10,
                                                              pSVar15->state_index,iVar4);
                                                   }
                                                   }
@@ -3442,7 +3496,8 @@ LAB_0048c717:
                                                       local_30 = -1;
                                                       local_16c = pbVar11;
                                                       sscanf
-                                                                ((char *)pbVar11," ( %[^ ,)]%n");
+                                                                ((char *)pbVar11," ( %[^ ,)]%n",
+                                                                 local_320);
                                                       if (local_30 < 2) {
                                                         iVar4 = 
                                                   core_event_cpp_formatEventError_FUN_0048b7f0
@@ -3467,7 +3522,8 @@ LAB_0048c717:
                                                   if (*local_16c == 0x2c) {
                                                     local_30 = -1;
                                                     sscanf
-                                                              ((char *)local_16c,",%f%n");
+                                                              ((char *)local_16c,",%f%n",
+                                                               &local_2c);
                                                     if (local_30 < 2) {
                                                       iVar4 = 
                                                   core_event_cpp_formatEventError_FUN_0048b7f0
@@ -3509,7 +3565,8 @@ LAB_0048c717:
                                                     }
                                                     local_28 = -1;
                                                     sscanf
-                                                              ((char *)local_16c,"(%[^)])%n");
+                                                              ((char *)local_16c,"(%[^)])%n",
+                                                               &stack0xffffd204);
                                                     if (local_28 < 3) {
                                                       iVar4 = 
                                                   core_event_cpp_formatEventError_FUN_0048b7f0
@@ -3583,7 +3640,9 @@ LAB_0048c717:
                                                       }
                                                       local_20 = -1;
                                                       sscanf
-                                                                ((char *)local_16c,"(%[^,], %[^,], %[^)])%n");
+                                                                ((char *)local_16c,"(%[^,], %[^,], %[^)])%n",
+                                                                 local_1645 + 1,local_157d + 1,
+                                                                 local_8fd + 1);
                                                       if (local_20 < 5) {
                                                         iVar4 = 
                                                   core_event_cpp_formatEventError_FUN_0048b7f0
@@ -3812,7 +3871,8 @@ LAB_0048c717:
                                                   }
                                                   local_14 = -1;
                                                   sscanf
-                                                            ((char *)local_16c,"(%[^,], %[^)])%n");
+                                                            ((char *)local_16c,"(%[^,], %[^)])%n",
+                                                             local_21fd + 1,local_17d5 + 1);
                                                   if (local_14 < 5) {
                                                     iVar4 = 
                                                   core_event_cpp_formatEventError_FUN_0048b7f0
@@ -3897,7 +3957,9 @@ LAB_0048c717:
                                                   local_14 = -1;
                                                   sscanf
                                                             (local_17d5 + 1,"%f,%f,%f,%f,%f,%f%n"
-                                                            );
+                                                             ,&local_1ec,&local_1ec.position.y,
+                                                             &local_1ec.position.z,&local_1c4,
+                                                             &local_1c4.z,&local_1c4.y);
                                                   if (local_14 < 0) {
                                                     if ((local_170 != 0) &&
                                                        (pUVar2 = &(pCVar16->base).base.orient,
@@ -3909,7 +3971,9 @@ LAB_0048c717:
                                                                     z;
                                                     }
                                                     sscanf
-                                                              (local_17d5 + 1,"%f,%f,%f,%f%n");
+                                                              (local_17d5 + 1,"%f,%f,%f,%f%n",
+                                                               &local_1ec,&local_1ec.position.y,
+                                                               &local_1ec.position.z,&local_1c4.y);
                                                   }
                                                   if (local_14 < 0) {
                                                     if ((local_170 != 0) &&
@@ -3922,7 +3986,9 @@ LAB_0048c717:
                                                                     z;
                                                     }
                                                     sscanf
-                                                              (local_17d5 + 1,"%f,%f,%f%n");
+                                                              (local_17d5 + 1,"%f,%f,%f%n",
+                                                               &local_1ec,&local_1ec.position.y,
+                                                               &local_1ec.position.z);
                                                   }
                                                   if (local_14 < 0) {
                                                     pCVar6 = 

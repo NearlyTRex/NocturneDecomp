@@ -30,7 +30,8 @@ void __cdecl sound_mp3_cpp_CFileBitStream_init_FUN_004fd3c0(CFileBitStream *this
   if (pcVar2 == (char *)0x0) {
     g_CurrentFilename = "..\\sound\\mp3.cpp";
     g_CurrentLineNumber = 573;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("Out of memory.  File: %s");
+    core_main_c_displayErrorAndQuit_FUN_004e4330
+              ("Out of memory.  File: %s",g_CurrentMp3Filename);
   }
   _fseek(this_ptr->file_handle,this_ptr->stream_start_position,0);
   this_ptr->current_byte_index = 0;

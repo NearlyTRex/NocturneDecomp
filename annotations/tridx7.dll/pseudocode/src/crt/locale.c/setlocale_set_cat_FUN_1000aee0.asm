@@ -56,7 +56,7 @@ section .text
     PUSH EDX                            ; 1000af07
     PUSH EAX                            ; 1000af08
     CALL crt_locale.c__expandlocale_FUN_1000b150 ; 1000af09
-        ;   XREF to: 1000b150 (UNCONDITIONAL_CALL)  ; int crt_locale.c__expandlocale_FUN_1000b150(char * locale, char * cat, LC_ID * lc_id, UINT * code_page)
+        ;   XREF to: 1000b150 (UNCONDITIONAL_CALL)  ; int crt_locale.c__expandlocale_FUN_1000b150(char * locale, char * cat, LC_ID * lc_id, UINT * code_page, ...)
     ADD ESP,0x14                        ; 1000af0e
     TEST EAX,EAX                        ; 1000af11
     JNZ 0x1000af22                      ; 1000af13

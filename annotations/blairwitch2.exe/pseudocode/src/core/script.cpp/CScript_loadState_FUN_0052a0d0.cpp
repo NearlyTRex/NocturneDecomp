@@ -10,40 +10,41 @@ void __cdecl core_script_cpp_CScript_loadState_FUN_0052a0d0(CScript *this_ptr,_F
 
 {
   uint uVar1;
-  int iVar2;
+  int *piVar2;
+  int iVar3;
   char local_118 [256];
   int local_18;
   uint local_14;
   
   _fgets(local_118,0xff,file_handle);
-  _fscanf(file_handle,"%d\n");
+  _fscanf(file_handle,"%d\n",&local_18);
   if (6 < local_18) {
     g_CurrentFilename = "..\\core\\script.cpp";
     g_CurrentLineNumber = 4686;
     core_main_c_displayErrorAndQuit_FUN_004e4500("CScript::loadState - file version is newer than .EXE");
   }
   _fgets(local_118,0xff,file_handle);
-  _fscanf(file_handle,"%d\n");
+  _fscanf(file_handle,"%d\n",&g_CGamePtr->letterbox_mode);
   if (1 < local_18) {
     _fgets(local_118,0xff,file_handle);
-    _fscanf(file_handle,"%d\n");
+    _fscanf(file_handle,"%d\n",&g_CGamePtr->allow_damage_flag);
   }
   if (2 < local_18) {
     _fgets(local_118,0xff,file_handle);
-    _fscanf(file_handle,"%d\n");
+    _fscanf(file_handle,"%d\n",&g_CGamePtr->allow_enemy_attack_flag);
   }
   _fgets(local_118,0xff,file_handle);
-  _fscanf(file_handle,"%g\n");
+  _fscanf(file_handle,"%g\n",&g_ScriptTimeScale);
   _fgets(local_118,0xff,file_handle);
-  _fscanf(file_handle,"%d\n");
+  _fscanf(file_handle,"%d\n",&this_ptr->next_cmd);
   _fgets(local_118,0xff,file_handle);
   this_ptr->current_message[0] = '\0';
-  _fscanf(file_handle,"\"%[^\"]");
-  _fscanf(file_handle,"\"\n");
+  _fscanf(file_handle,"\"%[^\"]",this_ptr->current_message);
+  _fscanf(file_handle,"\"\n",this_ptr->current_message);
   _fgets(local_118,0xff,file_handle);
-  _fscanf(file_handle,"%g\n");
+  _fscanf(file_handle,"%g\n",&this_ptr->cmd_timer);
   _fgets(local_118,0xff,file_handle);
-  _fscanf(file_handle,"%g\n");
+  _fscanf(file_handle,"%g\n",&this_ptr->dialog_wav_time);
   _fgets(local_118,0xff,file_handle);
   core_script_cpp_readActorReference_FUN_0052a010
             (file_handle,(CDemonActor *)&this_ptr->who_is_speaking);
@@ -52,22 +53,24 @@ void __cdecl core_script_cpp_CScript_loadState_FUN_0052a0d0(CScript *this_ptr,_F
   ;
   if (4 < local_18) {
     _fgets(local_118,0xff,file_handle);
-    _fscanf(file_handle,"%d\n");
+    _fscanf(file_handle,"%d\n",&this_ptr->focus_actor_locked);
   }
   if (3 < local_18) {
     _fgets(local_118,0xff,file_handle);
-    iVar2 = 0;
-    _fscanf(file_handle,"%d\n");
+    iVar3 = 0;
+    _fscanf(file_handle,"%d\n",&this_ptr->call_stack_count);
     if (0 < this_ptr->call_stack_count) {
+      piVar2 = this_ptr->call_stack;
       do {
-        iVar2 = iVar2 + 1;
-        _fscanf(file_handle,"%d\n");
-      } while (iVar2 < this_ptr->call_stack_count);
+        iVar3 = iVar3 + 1;
+        _fscanf(file_handle,"%d\n",piVar2);
+        piVar2 = piVar2 + 1;
+      } while (iVar3 < this_ptr->call_stack_count);
     }
   }
   if (5 < local_18) {
     _fgets(local_118,0xff,file_handle);
-    _fscanf(file_handle,"%u\n");
+    _fscanf(file_handle,"%u\n",&local_14);
     uVar1 = core_script_cpp_CScript_computeChecksum_FUN_0052a630(this_ptr);
     if (uVar1 != local_14) {
       shape_edittool_cpp_CEditorTools_showWarning_FUN_0047bdf0

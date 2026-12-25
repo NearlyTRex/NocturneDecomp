@@ -47,7 +47,8 @@ int __cdecl core_charactr_cpp_CCharacter_processWalking_FUN_004287f0(CCharacter 
            (actor_ptr = core_charactr_cpp_CCharacter_findNearestReachableWaypoint_FUN_0042b420
                                   (this_ptr,target_waypoint), actor_ptr == (CWayPoint *)0x0)) {
           engine_console_cpp_CConsole_printf_FUN_00436710
-                    (g_CConsolePtr,"%s can't figure out next waypoint trying to reach %s\n");
+                    (g_CConsolePtr,"%s can't figure out next waypoint trying to reach %s\n",this_ptr,
+                     this_ptr->walk_to_target);
           return 1;
         }
         core_charactr_cpp_CCharacter_followActor_FUN_00428260

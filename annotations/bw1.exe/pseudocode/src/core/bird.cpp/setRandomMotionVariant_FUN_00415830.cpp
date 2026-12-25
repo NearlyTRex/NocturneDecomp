@@ -20,7 +20,7 @@ int __cdecl core_bird_cpp_setRandomMotionVariant_FUN_00415830(CMotionController 
   this_ptr = core_motion_cpp_CMotionController_getMotionList_FUN_00524a00(motion_controller);
   pcVar4 = local_d8;
   while( true ) {
-    _sprintf(local_d8,"%s_%d");
+    _sprintf(local_d8,"%s_%d",motion_name,iVar3 + 1);
     iVar2 = core_motion_cpp_CMotionList_findStateIndex_FUN_00524150(this_ptr,local_d8,0);
     if (iVar2 < 0) break;
     iVar3 = iVar3 + 1;
@@ -37,8 +37,8 @@ int __cdecl core_bird_cpp_setRandomMotionVariant_FUN_00415830(CMotionController 
     } while (cVar1 != '\0');
   }
   else {
-    core_actor_cpp_getRandomInt_FUN_0040cc60(1,iVar3);
-    _sprintf(local_d8,"%s_%d");
+    iVar3 = core_actor_cpp_getRandomInt_FUN_0040cc60(1,iVar3);
+    _sprintf(local_d8,"%s_%d",motion_name,iVar3);
   }
   iVar3 = core_motion_cpp_CMotionList_findStateIndex_FUN_00524150(this_ptr,local_d8,0);
   if (-1 < iVar3) {

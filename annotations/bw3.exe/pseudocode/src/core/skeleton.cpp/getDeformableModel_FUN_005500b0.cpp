@@ -54,6 +54,7 @@ CDeformableModel * __cdecl core_skeleton_cpp_getDeformableModel_FUN_005500b0(cha
   }
   g_CurrentFilename = "..\\core\\skeleton.cpp";
   g_CurrentLineNumber = 4221;
-  core_main_c_displayErrorAndQuit_FUN_004e4330("Can't load %s because deformable model manager is full.  (Size is %d)");
+  core_main_c_displayErrorAndQuit_FUN_004e4330
+            ("Can't load %s because deformable model manager is full.  (Size is %d)",model_filename,0x40);
   return (CDeformableModel *)0x0;
 }

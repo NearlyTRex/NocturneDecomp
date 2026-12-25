@@ -247,14 +247,15 @@ void __cdecl core_prye_cpp_CPrye_processFrame_FUN_00518cd0(CPrye *this_ptr,float
   fStack_40 = 1.4013e-45;
   iStack_2c = 1;
   iStack_30 = 1;
-  if ((this_ptr->base).base.grabbed_by != (CDemonActor *)0x0) {
+  pCVar13 = (this_ptr->base).base.grabbed_by;
+  if (pCVar13 != (CDemonActor *)0x0) {
     iStack_3c = 0;
     fStack_40 = 0.0;
     iStack_2c = 0;
     iStack_30 = 0;
     fStack_44 = 0.0;
     if (local_34 != 0) {
-      engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"grabbedBy=%s\n");
+      engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"grabbedBy=%s\n",pCVar13);
     }
   }
   if ((this_ptr->base).pushed_object != (CBoxActor *)0x0) {
@@ -263,7 +264,8 @@ void __cdecl core_prye_cpp_CPrye_processFrame_FUN_00518cd0(CPrye *this_ptr,float
     iStack_3c = 0;
     fStack_40 = 0.0;
     if (local_34 != 0) {
-      engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"pushedObject=%s\n");
+      engine_console_cpp_CConsole_printf_FUN_00441ff0
+                (g_CConsolePtr,"pushedObject=%s\n",(this_ptr->base).pushed_object);
     }
   }
   if (((this_ptr->base).ladder_to_climb != (CLadder *)0x0) ||
@@ -447,7 +449,8 @@ void __cdecl core_prye_cpp_CPrye_processFrame_FUN_00518cd0(CPrye *this_ptr,float
     iStack_3c = 0;
     fStack_40 = 0.0;
     if (local_34 != 0) {
-      engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"leverToPull=%s\n");
+      engine_console_cpp_CConsole_printf_FUN_00441ff0
+                (g_CConsolePtr,"leverToPull=%s\n",(this_ptr->base).lever_to_pull);
     }
   }
   if ((this_ptr->base).base.grabbed_by == (CDemonActor *)0x0) {
@@ -631,7 +634,7 @@ LAB_0051ac8d:
                 }
                 core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0(&pCVar2->base,0,1);
                 engine_console_cpp_CConsole_printf_FUN_00441ff0
-                          (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                          (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
               }
               (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;
               (this_ptr->base).base.model.accumulated_root_motion.y =
@@ -1163,7 +1166,9 @@ LAB_0051976f:
       (this_ptr->base).base.is_on_ground = 1;
     }
     if ((fStack_40 == 3.64338e-44) && ((this_ptr->base).base.is_on_ground != 0)) {
-      engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"Splat at %3.2f fps\n");
+      engine_console_cpp_CConsole_printf_FUN_00441ff0
+                (g_CConsolePtr,"Splat at %3.2f fps\n",(double)(this_ptr->base).base.velocity.y
+                );
       fVar12 = -this_ptr->fall_velocity_snapshot;
       if (fVar12 < (float)20) {
         if (fStack_40 == 3.64338e-44) goto LAB_0051b278;

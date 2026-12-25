@@ -9001,7 +9001,7 @@
       "ptr":0
     },
     "tu":"cockpit/drawsurf.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"004820f0",
@@ -12749,11 +12749,21 @@
     "instructions":8,
     "method":"dtor",
     "name":"core_fldnotes.cpp_SNotesEntry_dtor_FUN_004bbcf0",
+    "params":[
+      {
+        "name":"flags",
+        "type":{
+          "kind":"builtin",
+          "name":"uint",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":true,
     "ret":{
-      "kind":"builtin",
-      "name":"char",
-      "ptr":3
+      "kind":"struct",
+      "name":"SNotesEntry",
+      "ptr":1
     },
     "tu":"core/fldnotes.cpp",
     "variadic":false
@@ -17898,6 +17908,16 @@
     "instructions":8,
     "method":"dtor",
     "name":"core_morph.cpp_CMotionList_dtor_FUN_005238f0",
+    "params":[
+      {
+        "name":"flags",
+        "type":{
+          "kind":"builtin",
+          "name":"uint",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":true,
     "ret":{
       "kind":"class",

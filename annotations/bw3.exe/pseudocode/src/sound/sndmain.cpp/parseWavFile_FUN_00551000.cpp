@@ -20,7 +20,7 @@ int __cdecl sound_sndmain_cpp_parseWavFile_FUN_00551000(CInStream *stream,int *f
   short sStack_24;
   ushort uStack_22;
   ushort uStack_20;
-  short sStack_1c;
+  uint uStack_1c;
   char cStack_18;
   char cStack_17;
   char cStack_16;
@@ -70,8 +70,7 @@ int __cdecl sound_sndmain_cpp_parseWavFile_FUN_00551000(CInStream *stream,int *f
               }
               else {
                 if (sStack_24 != 0x20) {
-                  _sprintf(&cStack_88,"Invalid \"fmt\" chunk tag: %04X")
-                  ;
+                  _sprintf(&cStack_88,"Invalid \"fmt\" chunk tag: %04X",sStack_24);
                   pcVar2 = &cStack_88;
                   goto LAB_00551052;
                 }
@@ -79,7 +78,7 @@ int __cdecl sound_sndmain_cpp_parseWavFile_FUN_00551000(CInStream *stream,int *f
               }
               (sfx_sample->sample_info).bit_depth = 0;
               if ((uStack_22 == 0) || (2 < uStack_22)) {
-                _sprintf(&cStack_88,"Invalid number of channels: %u  (must be 1 or 2)");
+                _sprintf(&cStack_88,"Invalid number of channels: %u  (must be 1 or 2)",(uint)uStack_22);
                 pcVar2 = &cStack_88;
                 goto LAB_00551052;
               }
@@ -95,11 +94,11 @@ int __cdecl sound_sndmain_cpp_parseWavFile_FUN_00551000(CInStream *stream,int *f
                 }
                 goto LAB_005511ed;
               }
-              if ((ushort)(uStack_22 * uStack_20) == sStack_1c) {
+              if ((ushort)(uStack_22 * uStack_20) == (short)uStack_1c) {
                 (sfx_sample->sample_info).bit_depth = 8;
                 goto LAB_005511ed;
               }
-              if ((ushort)(uStack_22 * uStack_20 * 2) == sStack_1c) {
+              if ((ushort)(uStack_22 * uStack_20 * 2) == (short)uStack_1c) {
                 (sfx_sample->sample_info).bit_depth = 0x10;
 LAB_005511ed:
                 do {
@@ -134,7 +133,8 @@ LAB_005511ed:
                 pcVar2 = "No \"data\" chunk found";
               }
               else {
-                _sprintf(&cStack_88,"Invalid bytes/sec value: %u (%04Xh)");
+                _sprintf(&cStack_88,"Invalid bytes/sec value: %u (%04Xh)",uStack_1c & 0xffff,
+                           uStack_1c & 0xffff);
                 pcVar2 = &cStack_88;
               }
               goto LAB_00551052;

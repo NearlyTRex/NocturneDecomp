@@ -29,8 +29,9 @@ void __cdecl core_flame_cpp_CFlame_renderBackground_FUN_0048df20(CFlame *this_pt
   iVar4 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00461090(this_ptr_00);
   if ((iVar4 == 0) && (layer_flag != 0)) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20(&this_ptr->base);
+    iVar4 = 0;
     this_ptr_01 = (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&local_38);
-    iVar4 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01);
+    iVar4 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01,iVar4);
     this_ptr->is_visible = iVar4;
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00409f60(&this_ptr->base);
     if ((this_ptr->is_visible != 0) &&

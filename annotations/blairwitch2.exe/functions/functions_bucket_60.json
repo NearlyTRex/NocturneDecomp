@@ -78,6 +78,7 @@
     "importable":true,
     "name":"engine_2d.c_drawTextFormatted_FUN_00402160",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -26835,6 +26836,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_004685e0",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -30649,6 +30651,7 @@
     "importable":true,
     "name":"shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_0047c760",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -39248,6 +39251,7 @@
     "importable":true,
     "name":"engine_font.cpp_CBitFont_printF_FUN_004a91e0",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -61625,8 +61629,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_sound.cpp_shutdownSoundSystem_FUN_0055a160",
-    "ret":"void"
+    "name":"core_sound.cpp_CSound_dtor_FUN_0055a160",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CSound*"
+        }
+      ]
+    }
   },
   {
     "addr":"0055a360",
@@ -68118,7 +68142,7 @@
         "start":"00591de0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_xform.cpp_matrixToEulerAngles_FUN_00591de0",
     "ret":"CVector3f*",
@@ -68529,13 +68553,12 @@
         {
           "name":"euler_out",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -71819,6 +71842,22 @@
             ]
           },
           "type":"CUnion*"
+        },
+        {
+          "name":"delta_time",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"float"
         }
       ]
     }

@@ -78,7 +78,7 @@ int __cdecl sound_sndmain_cpp_getSampleInfo_FUN_005519e0(CSfxSample *out_sample)
     else {
       g_CurrentFilename = "..\\sound\\sndmain.cpp";
       g_CurrentLineNumber = 4809;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("Unknown sample file format extension: %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("Unknown sample file format extension: %s",out_sample);
     }
 LAB_00551b36:
     sound_sndmain_cpp_CSfxSample_parseConfigFile_FUN_0054bac0(out_sample);
@@ -87,7 +87,7 @@ LAB_00551b36:
     }
     g_CurrentFilename = "..\\sound\\sndmain.cpp";
     g_CurrentLineNumber = 4820;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("getSampleInfo - can't determine length for %s");
+    core_main_c_displayErrorAndQuit_FUN_004e4500("getSampleInfo - can't determine length for %s",out_sample);
     return 1;
   }
   support_trstream_cpp_CInStreamFile_ctor_FUN_0057cd50(&local_3c);

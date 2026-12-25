@@ -2,13 +2,15 @@
 // Address: 004a5930
 // Address Range: [[004a5930, 004a5944]]
 // Convention: __cdecl
-// Signature: void __cdecl core_firestff_cpp_CFlame_arrdtor12_FUN_004a5930(CFlame *this_ptr)
+// Signature: CFlame * __cdecl core_firestff_cpp_CFlame_arrdtor12_FUN_004a5930(CFlame *this_ptr,uint flags)
 
 #include "nocturne.h"
 
-void __cdecl core_firestff_cpp_CFlame_arrdtor12_FUN_004a5930(CFlame *this_ptr)
+CFlame * __cdecl core_firestff_cpp_CFlame_arrdtor12_FUN_004a5930(CFlame *this_ptr,uint flags)
 
 {
-  __arrfini(this_ptr,0xc,&g_CFlameTypeInfo);
-  return;
+  CFlame *pCVar1;
+  
+  pCVar1 = (CFlame *)__arrfini(this_ptr,0xc,&g_CFlameTypeInfo);
+  return pCVar1;
 }

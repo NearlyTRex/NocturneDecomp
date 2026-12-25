@@ -1,13 +1,14 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; int __cdecl crt_locale_c__expandlocale_FUN_1000b150(char *locale,char *cat,LC_ID *lc_id,UINT *code_page)
+; int __cdecl crt_locale_c__expandlocale_FUN_1000b150(char *locale,char *cat,LC_ID *lc_id,UINT *code_page,int category)
 ;
 ; Parameters:
 ; char *           Stack[0x4]:4   locale
 ; char *           Stack[0x8]:4   cat
 ; LC_ID *          Stack[0xc]:4   lc_id
 ; UINT *           Stack[0x10]:4   code_page
+; int              Stack[0x14]:4   category
 ; Local Variables:
 ; undefined        Stack[-0x88]:1  local_88
 ;

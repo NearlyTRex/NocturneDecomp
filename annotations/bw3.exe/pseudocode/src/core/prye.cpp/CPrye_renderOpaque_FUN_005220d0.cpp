@@ -24,7 +24,6 @@ int __cdecl core_prye_cpp_CPrye_renderOpaque_FUN_005220d0(CPrye *this_ptr)
   CVector3f *pCVar9;
   CVector3f *pCVar10;
   uint uVar11;
-  CVector3f *in_stack_fffffcd4;
   CMatrix3x4f CStack_2fc;
   CMatrix3x4f CStack_2cc;
   CMatrix3x4f CStack_29c;
@@ -35,8 +34,7 @@ int __cdecl core_prye_cpp_CPrye_renderOpaque_FUN_005220d0(CPrye *this_ptr)
   CMatrix3x4f CStack_1ac;
   CMatrix3x4f CStack_17c;
   CVector3f CStack_14c;
-  float fStack_140;
-  float afStack_13c [2];
+  CVector3f CStack_140;
   CVector3f CStack_134;
   CVector3f CStack_128;
   CVector3f CStack_11c;
@@ -52,7 +50,8 @@ int __cdecl core_prye_cpp_CPrye_renderOpaque_FUN_005220d0(CPrye *this_ptr)
   CVector3f CStack_b0;
   CVector3f CStack_a4;
   uint uStack_98;
-  float afStack_94 [5];
+  float afStack_94 [2];
+  CVector3f CStack_8c;
   CVector3f CStack_80;
   CVector3f CStack_74;
   CVector3f CStack_68;
@@ -238,11 +237,12 @@ LAB_00522382:
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar7 * -2 + 1) * 4);
         pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar7 * -2 + 1) * 4);
       }
-      core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_20c,in_stack_fffffcd4);
-      CStack_128.x = afStack_94[2];
-      *(float *)((int)&CStack_128 + (uint)bVar7 * -8 + 4) = afStack_94[(uint)bVar7 * -2 + 3];
-      *(float *)((int)&CStack_128 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
-           afStack_94[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 4];
+      core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_20c,&CStack_8c);
+      CStack_128.x = CStack_8c.x;
+      *(uint *)((int)&CStack_128 + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_8c + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)&CStack_128 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_8c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
       core_xform_cpp_getTranslation_FUN_00584450(&CStack_20c,&CStack_134);
       pCVar10 = &CStack_f8;
       pCVar9 = &CStack_128;
@@ -255,7 +255,7 @@ LAB_00522382:
       engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30(pCVar8,pCVar9,pCVar10);
       core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00462540
                 ((CKeyFramedModelInstance *)(apCStack_34[2] + 1),0.0,-1);
-      engine_drender_cpp_pop_FUN_0046d080();
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
       core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408830((CDemonActor *)this_ptr);
     }
   }
@@ -310,11 +310,12 @@ LAB_00522382:
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar7 * -2 + 1) * 4);
         pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar7 * -2 + 1) * 4);
       }
-      core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_17c,in_stack_fffffcd4);
-      CStack_ec.x = fStack_140;
-      *(float *)((int)&CStack_ec + (uint)bVar7 * -8 + 4) = afStack_13c[(uint)bVar7 * -2];
-      *(float *)((int)&CStack_ec + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
-           afStack_13c[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
+      core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_17c,&CStack_140);
+      CStack_ec.x = CStack_140.x;
+      *(uint *)((int)&CStack_ec + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_140 + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)&CStack_ec + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_140 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
       core_xform_cpp_getTranslation_FUN_00584450(&CStack_17c,&CStack_bc);
       pCVar10 = &CStack_b0;
       pCVar9 = &CStack_ec;
@@ -327,7 +328,7 @@ LAB_00522382:
       engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30(pCVar8,pCVar9,pCVar10);
       core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00462540
                 ((CKeyFramedModelInstance *)(apCStack_34[3] + 1),0.0,-1);
-      engine_drender_cpp_pop_FUN_0046d080();
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
       core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408830((CDemonActor *)this_ptr);
     }
   }

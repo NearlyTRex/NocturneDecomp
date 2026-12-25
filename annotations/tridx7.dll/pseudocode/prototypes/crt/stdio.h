@@ -27,7 +27,7 @@ _FILE * __cdecl fopen(char *filename,char *mode);
 
 // Original: crt_stdio.c__sprintf_FUN_10005630
 // Address: 10005630
-int __cdecl _sprintf(char *dest,char *format);
+int __cdecl _sprintf(char *dest,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: crt_stdio.c__lock_file2_FUN_10005a70
 // Address: 10005a70
@@ -119,7 +119,7 @@ void __cdecl _fassign(int flag,void *value,char *str);
 
 // Original: crt_stdio.c__cftoe_FUN_10007030
 // Address: 10007030
-errno_t __cdecl _cftoe(double *value,char *buf,size_t size_in_bytes,int dec,int caps);
+char * __cdecl _cftoe(double *value,char *buf,int dec,int caps);
 
 // Original: crt_stdio.c__cftoe2_FUN_100070b0
 // Address: 100070b0
@@ -127,7 +127,7 @@ char * __cdecl _cftoe2(char *buf,int dec,int caps,int *pflt,char is_g);
 
 // Original: crt_stdio.c__cftof_FUN_100071a0
 // Address: 100071a0
-errno_t __cdecl _cftof(double *value,char *buf,size_t size_in_bytes,int dec);
+char * __cdecl _cftof(double *value,char *buf,int dec);
 
 // Original: crt_stdio.c__cftof2_FUN_10007210
 // Address: 10007210
@@ -151,7 +151,7 @@ int __cdecl _flsbuf(int ch,_FILE *str);
 
 // Original: crt_stdio.c__fptostr_FUN_1000a2c0
 // Address: 1000a2c0
-errno_t __cdecl _fptostr(char *buf,size_t size_in_bytes,int digits,STRFLT pt_flt);
+void __cdecl _fptostr(char *buf,int digits,STRFLT pt_flt);
 
 // Original: crt_stdio.c__fltout2_FUN_1000a350
 // Address: 1000a350

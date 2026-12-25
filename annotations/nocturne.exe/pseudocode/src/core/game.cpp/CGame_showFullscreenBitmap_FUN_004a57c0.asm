@@ -205,7 +205,7 @@ section .text
     CALL engine_special.cpp_clearScreen_FUN_0052ee70 ; 004a5989
         ;   XREF to: 0052ee70 (UNCONDITIONAL_CALL)  ; void engine_special.cpp_clearScreen_FUN_0052ee70()
     CALL engine_special.cpp_unlockFrame_FUN_00532320 ; 004a598e
-        ;   XREF to: 00532320 (UNCONDITIONAL_CALL)  ; int engine_special.cpp_unlockFrame_FUN_00532320(int clear_lock_flag)
+        ;   XREF to: 00532320 (UNCONDITIONAL_CALL)  ; int engine_special.cpp_unlockFrame_FUN_00532320()
     CALL wincore_wddvmem.cpp_closeScreenDevice_FUN_00553520 ; 004a5993
         ;   XREF to: 00553520 (UNCONDITIONAL_CALL)  ; void wincore_wddvmem.cpp_closeScreenDevice_FUN_00553520()
     CALL wincore_wddvmem.cpp_swapBuffers_FUN_00553910 ; 004a5998

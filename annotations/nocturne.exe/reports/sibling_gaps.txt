@@ -310,11 +310,11 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
 ==============================================================================
   pairs compared        : 5280
   never transferred     : 7   (nocturne.exe side has no signature at all -- transfer work, not drift)
-  genuine divergence    : 58   (both sides typed, and they disagree -- investigate)
+  genuine divergence    : 65   (both sides typed, and they disagree -- investigate)
   name core differs     : 37   (mapped as the same function under two different names)
 
   -- genuine divergence, highest confidence first --
-  by kind: {'ret': 29, 'param': 19, 'param0': 7, 'param2': 6, 'param3': 5, 'param1': 3, 'param5': 2, 'param6': 1, 'param4': 1, 'conv': 1}
+  by kind: {'ret': 29, 'param': 26, 'param0': 7, 'param2': 6, 'param3': 5, 'param1': 3, 'param5': 2, 'param6': 1, 'param4': 1, 'conv': 1}
 
     00403740 -> 00404430  conf 1.00  shape same_mnemonics
       engine_3d.c_abortOldFuncNoOpcode
@@ -466,6 +466,15 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
     005af320 -> 0052ae90  conf 0.97  shape similar_size
       sound_snddx.cpp_CDirectSoundDevice_unlockSample
         param count 4 -> 2
+    004204f0 -> 0041ceb0  conf 0.96  shape similar_size
+      core_box.cpp_CBoundingBox3D_isVisible
+        param count 1 -> 2
+    004c74a0 -> 0048a970  conf 0.96  shape similar_size
+      core_fire.cpp_CFireEffect_renderDecals
+        param count 3 -> 2
+    004ed830 -> 004afe80  conf 0.96  shape similar_size
+      core_gore.cpp_CGore_renderDecals
+        param count 3 -> 2
     004edb40 -> 004b0190  conf 0.96  shape identical
       core_gore.cpp_CGore_createGroundBloodSplat
         param2 EBloodType -> int
@@ -478,6 +487,15 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
     004a3e20 -> 00474d70  conf 0.85  shape similar_size
       shape_edittool.cpp_CPickList_displayChoicesAndWaitForInput
         param count 4 -> 3
+    004ec500 -> 004aeb70  conf 0.85  shape similar_size
+      core_gore.cpp_CBloodSplat_render
+        param count 2 -> 1
+    004ecce0 -> 004af340  conf 0.85  shape similar_size
+      core_gore.cpp_CBloodPool_render
+        param count 2 -> 1
+    004ed3c0 -> 004afa20  conf 0.85  shape similar_size
+      core_gore.cpp_CFootstep_render
+        param count 2 -> 1
     0050f1b0 -> 0056497c  conf 0.85  shape size_mismatch
       shape_memdbg.cpp_debugAllocTracked1
         param count 3 -> 1
@@ -487,6 +505,9 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
     00571320 -> 0050aba0  conf 0.85  shape size_mismatch
       core_set.cpp_CDemonSet_isCameraPanning
         ret int -> void
+    005b7250 -> 00532320  conf 0.85  shape size_mismatch
+      engine_special.cpp_unlockFrame
+        param count 1 -> 0
     005e1ee0 -> 005492a0  conf 0.85  shape unshaped
       support_trisock.cpp_cleanupWinsock
         conv __cdecl -> __stdcall

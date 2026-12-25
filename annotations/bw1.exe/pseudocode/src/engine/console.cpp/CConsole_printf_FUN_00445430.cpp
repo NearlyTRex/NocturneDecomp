@@ -2,11 +2,11 @@
 // Address: 00445430
 // Address Range: [[00445430, 004454f9]]
 // Convention: __cdecl
-// Signature: void __cdecl engine_console_cpp_CConsole_printf_FUN_00445430(CConsole *this_ptr,char *format)
+// Signature: void __cdecl engine_console_cpp_CConsole_printf_FUN_00445430(CConsole *this_ptr,char *format,...)
 
 #include "nocturne.h"
 
-void __cdecl engine_console_cpp_CConsole_printf_FUN_00445430(CConsole *this_ptr,char *format)
+void __cdecl engine_console_cpp_CConsole_printf_FUN_00445430(CConsole *this_ptr,char *format,...)
 
 {
   char cVar1;
@@ -42,7 +42,7 @@ void __cdecl engine_console_cpp_CConsole_printf_FUN_00445430(CConsole *this_ptr,
   if (this_ptr->file_logging_enabled != 0) {
     file = _fopen("console.txt","at");
     if (file != (_FILE *)0x0) {
-      _fprintf(file,"%s");
+      _fprintf(file,"%s",local_1014);
       _fclose(file);
       return;
     }

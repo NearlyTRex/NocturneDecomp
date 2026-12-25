@@ -2,11 +2,11 @@
 // Address: 005c03c0
 // Address Range: [[005c03c0, 005c03e4]]
 // Convention: __cdecl
-// Signature: int __cdecl crt_stdio_c_fprintf_FUN_005c03c0(_FILE *file,char *format)
+// Signature: int __cdecl crt_stdio_c_fprintf_FUN_005c03c0(_FILE *file,char *format,...)
 
 #include "nocturne.h"
 
-int __cdecl _fprintf(_FILE *file,char *format)
+int __cdecl _fprintf(_FILE *file,char *format,...)
 
 {
   int iVar1;

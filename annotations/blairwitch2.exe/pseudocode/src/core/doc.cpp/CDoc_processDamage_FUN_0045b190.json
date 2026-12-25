@@ -2,17 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 322,
-    "complexity_score": 148,
+    "complexity_score": 149,
     "cross_reference_count": 0,
     "function_call_count": 14,
     "global_count": 16,
     "max_suspect_severity": "mild",
-    "pseudocode_lines": 123,
+    "pseudocode_lines": 124,
     "suspect_count": 2,
     "suspect_types": [
       "suspect_float"
     ],
-    "total_lines": 445
+    "total_lines": 446
   },
   "cross_references": [],
   "function": {
@@ -86,7 +86,7 @@
     },
     {
       "addr": "00436710",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00436710"
     },
     {
@@ -279,7 +279,7 @@
   "suspects": [
     {
       "description": "Likely misinterpreted integer as float",
-      "line": 84,
+      "line": 85,
       "match": "1.4013e-45",
       "severity": "mild",
       "text": "fVar7 = 1.4013e-45;",
@@ -287,7 +287,7 @@
     },
     {
       "description": "Likely misinterpreted integer as float",
-      "line": 92,
+      "line": 93,
       "match": "1.4013e-45",
       "severity": "mild",
       "text": "fVar7 = 1.4013e-45;",

@@ -12,18 +12,17 @@ int __cdecl _mtinit(void)
   _ptiddata ptd;
   BOOL BVar1;
   DWORD DVar2;
-  pthreadlocinfo unaff_ESI;
   
   _mtinitlocks();
-  DAT_10016da4 = (pthreadlocinfo)TlsAlloc();
-  if (DAT_10016da4 == (pthreadlocinfo)0xffffffff) {
+  DAT_10016da4 = TlsAlloc();
+  if (DAT_10016da4 == 0xffffffff) {
     return 0;
   }
   ptd = calloc(1,0x74);
   if (ptd != (_ptiddata)0x0) {
-    BVar1 = TlsSetValue((DWORD)DAT_10016da4,ptd);
+    BVar1 = TlsSetValue(DAT_10016da4,ptd);
     if (BVar1 != 0) {
-      _initptd(ptd,unaff_ESI);
+      _initptd(ptd);
       DVar2 = GetCurrentThreadId();
       ptd->_tid = DVar2;
       ptd->_thandle = 0xffffffff;

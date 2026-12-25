@@ -209,7 +209,9 @@ int __cdecl dll_dx7_cpp_APIDLLsetVideoMode_FUN_10002500(void **scanline_ptrs)
                  &DStack_164);
       iVar3 = dll_dx7_cpp_initD3DDevice_FUN_10003100();
       if (iVar3 == 0) {
-        _sprintf(acStack_100,"Unable to initialize Direct3D in %dx%dx%dbpp.   Your video card doesn't support this mode.");
+        _sprintf
+                  (acStack_100,"Unable to initialize Direct3D in %dx%dx%dbpp.   Your video card doesn't support this mode.",g_ScreenWidth,g_ScreenHeight,
+                   g_ScreenBitDepth);
                     /* WARNING: Subroutine does not return */
         dll_dx7_cpp_fatalError_FUN_10002340(acStack_100);
       }

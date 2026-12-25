@@ -171,7 +171,7 @@ void __cdecl SNotesEntry::ctor(SNotesEntry *this_ptr);
 
 // Original: core_fldnotes.cpp_SNotesEntry_dtor_FUN_004bbcf0
 // Address: 004bbcf0
-char *** __cdecl SNotesEntry::dtor(SNotesEntry *this_ptr);
+SNotesEntry * __cdecl SNotesEntry::dtor(SNotesEntry *this_ptr,uint flags);
 
 // Original: core_fldnotes.cpp_SNotesEntry_layout_FUN_004bbd10
 // Address: 004bbd10

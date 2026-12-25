@@ -24,7 +24,7 @@ void __cdecl core_crate_cpp_CCrate_explode_FUN_0043a350(CCrate *this_ptr)
   if ((this_ptr->base).lifecycle_state != ACTOR_CREATED) {
     return;
   }
-  engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s exploding!\n");
+  engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s exploding!\n",this_ptr);
   (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&local_40);
   pCVar1 = &(this_ptr->base).location;
   pCVar3 = &local_40;

@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 2335,
-    "complexity_score": 1557,
+    "complexity_score": 1560,
     "cross_reference_count": 2,
     "function_call_count": 21,
     "global_count": 234,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 1022,
+    "pseudocode_lines": 1025,
     "suspect_count": 51,
     "suspect_types": [
       "pointer_cast",
@@ -16,7 +16,7 @@
       "unrolled_strcpy",
       "unrolled_strlen"
     ],
-    "total_lines": 3357
+    "total_lines": 3360
   },
   "cross_references": [
     {
@@ -57,7 +57,7 @@
     },
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -77,7 +77,7 @@
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -97,12 +97,12 @@
     },
     {
       "addr": "00494400",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_displayCenteredStatusMessage_FUN_00494400"
     },
     {
       "addr": "004943a0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showError_FUN_004943a0"
     },
     {
@@ -1557,6 +1557,38 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 2,
+    "call_sites": [
+      {
+        "call_addr": "0050cc1f",
+        "call_type": "direct",
+        "caller": "core_menu.cpp_showOptionsScreen_FUN_0050c990",
+        "estimated_params": 0,
+        "instructions_analyzed": 5,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0050b8ff",
+        "call_type": "direct",
+        "caller": "core_menu.cpp_configureCustomKeys_FUN_0050b470",
+        "estimated_params": 0,
+        "instructions_analyzed": 1,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.443544030253917,
     "instruction_count": 1851,
@@ -1679,55 +1711,55 @@
   "suspects": [
     {
       "description": "Complex pointer cast",
-      "line": 646,
+      "line": 648,
       "match": "(EInputCodeType **)((int)g_CustomKeyPointers",
       "severity": "moderate",
-      "text": "(**(EInputCodeType **)((int)g_CustomKeyPointers + iVar35));",
+      "text": "(**(EInputCodeType **)((int)g_CustomKeyPointers + iVar36));",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 1014,
+      "line": 1017,
       "match": "(int **)((int)g_CustomKeyPointers",
       "severity": "moderate",
-      "text": "(**(int **)((int)g_CustomKeyPointers + iVar31) == *g_CustomKeyPointers[iVar35])) {",
+      "text": "(**(int **)((int)g_CustomKeyPointers + iVar32) == *g_CustomKeyPointers[iVar36])) {",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 1015,
+      "line": 1018,
       "match": "(int **)((int)g_CustomKeyPointers",
       "severity": "moderate",
-      "text": "**(int **)((int)g_CustomKeyPointers + iVar31) = 599;",
+      "text": "**(int **)((int)g_CustomKeyPointers + iVar32) = 599;",
       "type": "pointer_cast"
     },
     {
       "description": "Pointer value `g_CustomKeyPointers` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 646,
+      "line": 648,
       "match": "(int)g_CustomKeyPointers",
       "severity": "moderate",
-      "text": "(**(EInputCodeType **)((int)g_CustomKeyPointers + iVar35));",
+      "text": "(**(EInputCodeType **)((int)g_CustomKeyPointers + iVar36));",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CustomKeyPointers` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1014,
+      "line": 1017,
       "match": "(int)g_CustomKeyPointers",
       "severity": "moderate",
-      "text": "(**(int **)((int)g_CustomKeyPointers + iVar31) == *g_CustomKeyPointers[iVar35])) {",
+      "text": "(**(int **)((int)g_CustomKeyPointers + iVar32) == *g_CustomKeyPointers[iVar36])) {",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `g_CustomKeyPointers` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1015,
+      "line": 1018,
       "match": "(int)g_CustomKeyPointers",
       "severity": "moderate",
-      "text": "**(int **)((int)g_CustomKeyPointers + iVar31) = 599;",
+      "text": "**(int **)((int)g_CustomKeyPointers + iVar32) = 599;",
       "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 68,
+      "line": 69,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1735,7 +1767,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 87,
+      "line": 88,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1743,7 +1775,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 106,
+      "line": 107,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1751,7 +1783,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 125,
+      "line": 126,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1759,7 +1791,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 144,
+      "line": 145,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1767,7 +1799,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 163,
+      "line": 164,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1775,7 +1807,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 182,
+      "line": 183,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1783,7 +1815,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 201,
+      "line": 202,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1791,7 +1823,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 220,
+      "line": 221,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1799,7 +1831,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 239,
+      "line": 240,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1807,7 +1839,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 258,
+      "line": 259,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1815,7 +1847,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 284,
+      "line": 285,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1823,7 +1855,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 303,
+      "line": 304,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1831,7 +1863,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 322,
+      "line": 323,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1839,7 +1871,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 341,
+      "line": 342,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1847,7 +1879,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 360,
+      "line": 361,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1855,7 +1887,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 379,
+      "line": 380,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1863,7 +1895,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 398,
+      "line": 399,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1871,7 +1903,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 417,
+      "line": 418,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1879,7 +1911,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 436,
+      "line": 437,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1887,7 +1919,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 455,
+      "line": 456,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1895,7 +1927,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 474,
+      "line": 475,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1903,7 +1935,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 493,
+      "line": 494,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1911,7 +1943,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 512,
+      "line": 513,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1919,7 +1951,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 531,
+      "line": 532,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1927,7 +1959,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 550,
+      "line": 551,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1935,7 +1967,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 569,
+      "line": 570,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1943,7 +1975,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 588,
+      "line": 589,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1951,7 +1983,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 607,
+      "line": 608,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1959,7 +1991,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 626,
+      "line": 627,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1967,7 +1999,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 672,
+      "line": 675,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1975,7 +2007,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 694,
+      "line": 697,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1983,7 +2015,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 710,
+      "line": 713,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1991,7 +2023,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 732,
+      "line": 735,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1999,7 +2031,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 773,
+      "line": 776,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -2007,7 +2039,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 794,
+      "line": 797,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -2015,7 +2047,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 978,
+      "line": 981,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -2023,7 +2055,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 685,
+      "line": 688,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2031,7 +2063,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 723,
+      "line": 726,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2039,7 +2071,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 785,
+      "line": 788,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2047,7 +2079,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 969,
+      "line": 972,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -2055,7 +2087,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 685,
+      "line": 688,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -2063,7 +2095,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 723,
+      "line": 726,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -2071,7 +2103,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 785,
+      "line": 788,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -2079,7 +2111,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 969,
+      "line": 972,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",

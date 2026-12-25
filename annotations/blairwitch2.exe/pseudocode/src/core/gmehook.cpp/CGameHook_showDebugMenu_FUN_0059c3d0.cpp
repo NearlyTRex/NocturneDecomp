@@ -2,11 +2,11 @@
 // Address: 0059c3d0
 // Address Range: [[0059c3d0, 0059c573]]
 // Convention: __cdecl
-// Signature: void __cdecl core_gmehook_cpp_CGameHook_showDebugMenu_FUN_0059c3d0(CGameHook *this_ptr)
+// Signature: void __cdecl core_gmehook_cpp_CGameHook_showDebugMenu_FUN_0059c3d0(CGameHook *this_ptr,int developer_mode_enabled)
 
 #include "nocturne.h"
 
-void __cdecl core_gmehook_cpp_CGameHook_showDebugMenu_FUN_0059c3d0(CGameHook *this_ptr)
+void __cdecl core_gmehook_cpp_CGameHook_showDebugMenu_FUN_0059c3d0(CGameHook *this_ptr,int developer_mode_enabled)
 
 {
   int iVar1;

@@ -191,7 +191,7 @@ LAB_0059356b:
           core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0
                     (&(this_ptr->base).base.model.base,0,1);
           engine_console_cpp_CConsole_printf_FUN_00445430
-                    (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                    (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
           goto switchD_005935af_caseD_4;
         }
         goto LAB_0059356b;

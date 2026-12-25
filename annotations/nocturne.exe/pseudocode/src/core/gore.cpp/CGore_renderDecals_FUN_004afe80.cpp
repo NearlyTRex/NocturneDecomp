@@ -2,17 +2,16 @@
 // Address: 004afe80
 // Address Range: [[004afe80, 004b002a]]
 // Convention: __cdecl
-// Signature: void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int render_all,int expire_flag)
+// Signature: void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int render_all)
 
 #include "nocturne.h"
 
-void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int render_all,int expire_flag)
+void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int render_all)
 
 {
   CBloodSplat *this_ptr_00;
   CBloodPool *this_ptr_01;
   int iVar1;
-  int unaff_EBP;
   int iVar2;
   CFootstep *this_ptr_02;
   
@@ -25,7 +24,7 @@ void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int r
         do {
           if (*(int *)((int)&g_BloodSplats[0].expired + iVar1) == 0) {
             core_gore_cpp_CBloodSplat_render_FUN_004aeb70
-                      ((CBloodSplat *)((int)&g_BloodSplats[0].expired + iVar1),unaff_EBP);
+                      ((CBloodSplat *)((int)&g_BloodSplats[0].expired + iVar1));
           }
           iVar2 = iVar2 + 1;
           iVar1 = iVar1 + 0x44;
@@ -37,7 +36,7 @@ void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int r
       if (0 < g_BloodSplatCount) {
         this_ptr_00 = g_BloodSplats;
         do {
-          core_gore_cpp_CBloodSplat_render_FUN_004aeb70(this_ptr_00,unaff_EBP);
+          core_gore_cpp_CBloodSplat_render_FUN_004aeb70(this_ptr_00);
           iVar2 = iVar2 + 1;
           this_ptr_00 = this_ptr_00 + 1;
         } while (iVar2 < g_BloodSplatCount);
@@ -51,7 +50,7 @@ void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int r
         do {
           if (*(int *)((int)&g_BloodPools[0].expired + iVar1) == 0) {
             core_gore_cpp_CBloodPool_render_FUN_004af340
-                      ((CBloodPool *)((int)&g_BloodPools[0].expired + iVar1),unaff_EBP);
+                      ((CBloodPool *)((int)&g_BloodPools[0].expired + iVar1));
           }
           iVar2 = iVar2 + 1;
           iVar1 = iVar1 + 0x28;
@@ -63,7 +62,7 @@ void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int r
       if (0 < g_BloodPoolCount) {
         this_ptr_01 = g_BloodPools;
         do {
-          core_gore_cpp_CBloodPool_render_FUN_004af340(this_ptr_01,unaff_EBP);
+          core_gore_cpp_CBloodPool_render_FUN_004af340(this_ptr_01);
           iVar2 = iVar2 + 1;
           this_ptr_01 = this_ptr_01 + 1;
         } while (iVar2 < g_BloodPoolCount);
@@ -76,7 +75,7 @@ void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int r
         do {
           if (*(int *)((int)g_Footsteps[0].corners + iVar1 + -8) == 0) {
             core_gore_cpp_CFootstep_render_FUN_004afa20
-                      ((CFootstep *)((int)g_Footsteps[0].corners + iVar1 + -8),unaff_EBP);
+                      ((CFootstep *)((int)g_Footsteps[0].corners + iVar1 + -8));
           }
           iVar2 = iVar2 + 1;
           iVar1 = iVar1 + 0x40;
@@ -88,7 +87,7 @@ void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int r
       if (0 < g_FootstepCount) {
         this_ptr_02 = g_Footsteps;
         do {
-          core_gore_cpp_CFootstep_render_FUN_004afa20(this_ptr_02,unaff_EBP);
+          core_gore_cpp_CFootstep_render_FUN_004afa20(this_ptr_02);
           iVar2 = iVar2 + 1;
           this_ptr_02 = this_ptr_02 + 1;
         } while (iVar2 < g_FootstepCount);

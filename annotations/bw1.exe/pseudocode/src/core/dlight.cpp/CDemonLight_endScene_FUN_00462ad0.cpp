@@ -34,7 +34,7 @@ void __cdecl core_dlight_cpp_CDemonLight_endScene_FUN_00462ad0(CDemonLight *this
     (this_ptr->base).max_distance = (float)uVar5 * (float)0.00390625;
   }
   engine_drender_cpp_CDemonRenderer_setShadowPass_FUN_00483e40(g_CDemonRenderer_PTR_00612560,0);
-  engine_drender_cpp_popViewport_FUN_00483c40();
+  engine_drender_cpp_CDemonRenderer_popViewport_FUN_00483c40(g_CDemonRenderer_PTR_00612560);
   iVar3 = 0;
   pCVar4 = this_ptr;
   if (0 < this_ptr->shadow_map_height) {

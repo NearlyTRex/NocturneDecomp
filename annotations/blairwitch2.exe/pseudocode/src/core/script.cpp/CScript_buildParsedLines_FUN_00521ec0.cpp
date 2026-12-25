@@ -36,7 +36,7 @@ void __cdecl core_script_cpp_CScript_buildParsedLines_FUN_00521ec0(CScript *this
       if (pSVar4 == (SScriptLine *)0x0) {
         g_CurrentFilename = "..\\core\\script.cpp";
         g_CurrentLineNumber = 934;
-        core_main_c_displayErrorAndQuit_FUN_004e4500("Out of memory loading script at line %d");
+        core_main_c_displayErrorAndQuit_FUN_004e4500("Out of memory loading script at line %d",index + 1);
       }
       this_ptr->parsed_lines[this_ptr->parsed_line_count].line_number = index + 1;
       uVar5 = 0xffffffff;
@@ -52,7 +52,7 @@ void __cdecl core_script_cpp_CScript_buildParsedLines_FUN_00521ec0(CScript *this
       if (this_ptr->parsed_lines == (SScriptLine *)0x0) {
         g_CurrentFilename = "..\\core\\script.cpp";
         g_CurrentLineNumber = 937;
-        core_main_c_displayErrorAndQuit_FUN_004e4500("Out of memory loading script at line %d");
+        core_main_c_displayErrorAndQuit_FUN_004e4500("Out of memory loading script at line %d",index + 1);
       }
       pcVar7 = g_ScriptLineBuffer;
       pcVar3 = this_ptr->parsed_lines[this_ptr->parsed_line_count].text;

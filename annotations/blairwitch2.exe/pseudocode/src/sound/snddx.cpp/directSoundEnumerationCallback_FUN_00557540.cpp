@@ -11,13 +11,14 @@ int __cdecl sound_snddx_cpp_directSoundEnumerationCallback_FUN_00557540(LPGUID d
 {
   int iVar1;
   uint uVar2;
-  int iVar3;
+  char *pcVar3;
+  int iVar4;
   SDirectSoundDeviceInfo *dest;
-  uint *puVar4;
   uint *puVar5;
   uint *puVar6;
   uint *puVar7;
-  byte bVar8;
+  uint *puVar8;
+  byte bVar9;
   char *unaff_retaddr;
   char acStack_394 [392];
   char acStack_20c [404];
@@ -25,15 +26,16 @@ int __cdecl sound_snddx_cpp_directSoundEnumerationCallback_FUN_00557540(LPGUID d
   DSCAPS DStack_74;
   LPDIRECTSOUND pIStack_14;
   
-  bVar8 = 0;
+  bVar9 = 0;
   if (0xb < g_DirectSoundDeviceCount) {
     return 0;
   }
   pIStack_14 = (LPDIRECTSOUND)0x0;
   uVar2 = DirectSoundCreate(device_guid,&pIStack_14,(LPUNKNOWN)0x0);
   if (uVar2 != 0) {
-    sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
-    _sprintf(acStack_394,"DirectSux: Unable to %s.  (%s)");
+    pcVar3 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
+    _sprintf(acStack_394,"DirectSux: Unable to %s.  (%s)","create DirectSound object",
+               pcVar3);
     sound_sndmain_cpp_logSoundError_FUN_005549c0(acStack_394);
     return 1;
   }
@@ -44,8 +46,9 @@ int __cdecl sound_snddx_cpp_directSoundEnumerationCallback_FUN_00557540(LPGUID d
   DStack_74.dwSize = 0x60;
   uVar2 = (*pIStack_14->vtable->GetCaps)(pIStack_14,&DStack_74);
   if (uVar2 != 0) {
-    sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
-    _sprintf(acStack_20c,"DirectSux: Unable to %s.  (%s)");
+    pcVar3 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
+    _sprintf(acStack_20c,"DirectSux: Unable to %s.  (%s)","Querry DirectSound capabilities",
+               pcVar3);
     sound_sndmain_cpp_logSoundError_FUN_005549c0(acStack_20c);
   }
   if ((int *)DStack_74.dwReserved1 != (int *)0x0) {
@@ -54,7 +57,7 @@ int __cdecl sound_snddx_cpp_directSoundEnumerationCallback_FUN_00557540(LPGUID d
   }
   iVar1 = g_DirectSoundDeviceCount;
   if (uVar2 == 0) {
-    iVar3 = g_DirectSoundDeviceCount * 0x11c;
+    iVar4 = g_DirectSoundDeviceCount * 0x11c;
     dest = g_DirectSoundDevices + g_DirectSoundDeviceCount;
     memset(dest,0,0x11c);
     if (device_guid == (LPGUID)0x0) {
@@ -62,14 +65,14 @@ int __cdecl sound_snddx_cpp_directSoundEnumerationCallback_FUN_00557540(LPGUID d
     }
     else {
       dest->is_primary_device = 0;
-      puVar6 = (uint *)(iVar3 + 0x264987c + (uint)bVar8 * -8);
-      puVar4 = (uint *)((int)device_guid + (uint)bVar8 * -8 + 4);
+      puVar7 = (uint *)(iVar4 + 0x264987c + (uint)bVar9 * -8);
+      puVar5 = (uint *)((int)device_guid + (uint)bVar9 * -8 + 4);
       g_DirectSoundDevices[iVar1].device_guid.Data1 = device_guid->Data1;
-      puVar7 = puVar6 + (uint)bVar8 * -2 + 1;
-      puVar5 = puVar4 + (uint)bVar8 * -2 + 1;
-      *puVar6 = *puVar4;
+      puVar8 = puVar7 + (uint)bVar9 * -2 + 1;
+      puVar6 = puVar5 + (uint)bVar9 * -2 + 1;
       *puVar7 = *puVar5;
-      puVar7[(uint)bVar8 * -2 + 1] = puVar5[(uint)bVar8 * -2 + 1];
+      *puVar8 = *puVar6;
+      puVar8[(uint)bVar9 * -2 + 1] = puVar6[(uint)bVar9 * -2 + 1];
     }
     g_DirectSoundDevices[iVar1].has_hardware_mixing = 0;
     if ((bStack_78 & 0x20) == 0) {

@@ -50,12 +50,12 @@
   "function_calls": [
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -398,7 +398,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 99,
+      "line": 98,
       "match": "(code **)((int)stream",
       "severity": "moderate",
       "text": "iVar3 = (**(code **)((int)stream->vtable + 0x14))",
@@ -406,7 +406,7 @@
     },
     {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 99,
+      "line": 98,
       "match": "code *",
       "severity": "moderate",
       "text": "iVar3 = (**(code **)((int)stream->vtable + 0x14))",
@@ -414,7 +414,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 104,
+      "line": 103,
       "match": "(code **)((int)stream",
       "severity": "moderate",
       "text": "iVar3 = (**(code **)((int)stream->vtable + 0x10))(stream,&cStack_18,8);",
@@ -422,7 +422,7 @@
     },
     {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 104,
+      "line": 103,
       "match": "code *",
       "severity": "moderate",
       "text": "iVar3 = (**(code **)((int)stream->vtable + 0x10))(stream,&cStack_18,8);",

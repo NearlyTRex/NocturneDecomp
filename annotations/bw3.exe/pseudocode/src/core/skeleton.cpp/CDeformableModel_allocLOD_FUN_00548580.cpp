@@ -19,7 +19,7 @@ void __cdecl core_skeleton_cpp_CDeformableModel_allocLOD_FUN_00548580(CDeformabl
   if ((lod_index < 0) || (this_ptr->num_lods <= lod_index)) {
     g_CurrentFilename = "..\\core\\skeleton.cpp";
     g_CurrentLineNumber = 666;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("CDeformableModel::allocLOD - invalid lod number %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("CDeformableModel::allocLOD - invalid lod number %d",lod_index);
   }
   free(this_ptr->vertex_data_ptr[lod_index]);
   free(this_ptr->tri_data_ptr[lod_index]);
@@ -56,6 +56,8 @@ void __cdecl core_skeleton_cpp_CDeformableModel_allocLOD_FUN_00548580(CDeformabl
   core_skeleton_cpp_CDeformableModel_free_FUN_00548370(this_ptr);
   g_CurrentFilename = "..\\core\\skeleton.cpp";
   g_CurrentLineNumber = 702;
-  core_main_c_displayErrorAndQuit_FUN_004e4330("Out of hunk in CDeformableModel::allocMemory.  vertexCount=%d, triCount=%d, capTriCount=%d");
+  core_main_c_displayErrorAndQuit_FUN_004e4330
+            ("Out of hunk in CDeformableModel::allocMemory.  vertexCount=%d, triCount=%d, capTriCount=%d",this_ptr->vertex_count,this_ptr->tri_count,
+             this_ptr->cap_tri_count);
   return;
 }

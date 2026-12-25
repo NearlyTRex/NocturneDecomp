@@ -251,7 +251,7 @@ void __cdecl core_prye_cpp_CPrye_doHeroAction_FUN_00525a20(CPrye *this_ptr)
       core_hero_cpp_CHero_clearHeroAction_FUN_004d3210(&this_ptr->base);
       return;
     }
-    engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"  lever = %s\n");
+    engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"  lever = %s\n",pCVar5);
     iVar6 = core_event_cpp_CRuleList_evaluateAndRun_FUN_00495db0(&pCVar5->rule);
     if (iVar6 == 0) {
       (this_ptr->base).lever_to_pull = pCVar5;

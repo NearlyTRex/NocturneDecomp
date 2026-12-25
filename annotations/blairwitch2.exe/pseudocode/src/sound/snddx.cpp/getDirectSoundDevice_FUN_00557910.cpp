@@ -11,7 +11,7 @@ CDirectSoundDevice * __cdecl sound_snddx_cpp_getDirectSoundDevice_FUN_00557910(U
 {
   int iVar1;
   uint uVar2;
-  char *format;
+  char *pcVar3;
   LPGUID lp_guid;
   char acStack_778 [400];
   char acStack_5e8 [400];
@@ -38,16 +38,18 @@ CDirectSoundDevice * __cdecl sound_snddx_cpp_getDirectSoundDevice_FUN_00557910(U
           uVar2 = (*g_DirectSound->vtable->CreateSoundBuffer)
                             (g_DirectSound,&DStack_20,&g_DirectSoundPrimaryBuffer,(LPUNKNOWN)0x0);
           if (uVar2 != 0) {
-            sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
-            _sprintf(acStack_778,"DirectSux: Unable to %s.  (%s)");
+            pcVar3 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
+            _sprintf(acStack_778,"DirectSux: Unable to %s.  (%s)",
+                       "Create the primary buffer",pcVar3);
             sound_sndmain_cpp_logSoundError_FUN_005549c0(acStack_778);
             DStack_20.dwFlags = DStack_20.dwFlags & 0xffffffef;
             uVar2 = (*g_DirectSound->vtable->CreateSoundBuffer)
                               (g_DirectSound,&DStack_20,&g_DirectSoundPrimaryBuffer,(LPUNKNOWN)0x0);
             if (uVar2 != 0) {
-              sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
-              _sprintf(acStack_458,"DirectSux: Unable to %s.  (%s)");
-              format = acStack_458;
+              pcVar3 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
+              _sprintf(acStack_458,"DirectSux: Unable to %s.  (%s)",
+                         "Create the primary buffer",pcVar3);
+              pcVar3 = acStack_458;
               goto LAB_005579b1;
             }
           }
@@ -59,17 +61,19 @@ CDirectSoundDevice * __cdecl sound_snddx_cpp_getDirectSoundDevice_FUN_00557910(U
           }
           return &g_CDirectSoundDeviceInstance;
         }
-        sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
-        _sprintf(acStack_2c8,"DirectSux: Unable to %s.  (%s)");
-        format = acStack_2c8;
+        pcVar3 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
+        _sprintf(acStack_2c8,"DirectSux: Unable to %s.  (%s)","Set cooperative level",
+                   pcVar3);
+        pcVar3 = acStack_2c8;
       }
       else {
-        sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
-        _sprintf(acStack_5e8,"DirectSux: Unable to %s.  (%s)");
-        format = acStack_5e8;
+        pcVar3 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar2);
+        _sprintf(acStack_5e8,"DirectSux: Unable to %s.  (%s)",
+                   "create DirectSound object",pcVar3);
+        pcVar3 = acStack_5e8;
       }
 LAB_005579b1:
-      sound_sndmain_cpp_logSoundError_FUN_005549c0(format);
+      sound_sndmain_cpp_logSoundError_FUN_005549c0(pcVar3);
       sound_snddx_cpp_CDirectSoundDevice_close_FUN_00555060(&g_CDirectSoundDeviceInstance);
       return (CDirectSoundDevice *)0x0;
     }

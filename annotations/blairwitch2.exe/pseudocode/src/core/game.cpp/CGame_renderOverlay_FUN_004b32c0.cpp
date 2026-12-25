@@ -94,7 +94,7 @@ void __cdecl core_game_cpp_CGame_renderOverlay_FUN_004b32c0(CGame *this_ptr)
     iVar5 = core_script_cpp_CScript_getLetterboxHeight_FUN_00521840(g_CScriptPtr);
     iVar5 = g_INT_006141bc - iVar5;
     engine_3d_c_setRenderAlpha_FUN_00406da0(0xffff);
-    _sprintf(local_164,"%d - %s");
+    _sprintf(local_164,"%d - %s",g_ChapterDisplayYear,g_ChapterDisplayName);
     engine_font_cpp_CBitFont_drawText_FUN_004a8df0
               (this_ptr_00,local_164,iVar4 * 2,(iVar5 - iVar3) - iVar4,0xf8,0);
   }

@@ -225,7 +225,7 @@ LAB_00560d8f:
       pCVar1 = &(this_ptr->base).base.model;
       if (iVar5 < 0) {
         engine_console_cpp_CConsole_printf_FUN_00445430
-                  (g_CConsolePtr,"%s gave up chase - I'm confused\n");
+                  (g_CConsolePtr,"%s gave up chase - I'm confused\n",this_ptr);
         core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0(&pCVar1->base,1,1);
       }
       else if ((0 < iVar5) && ((this_ptr->base).attack_cooldown <= 0.0)) {
@@ -327,7 +327,7 @@ LAB_005609e5:
     core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0
               (&(this_ptr->base).base.model.base,1,1);
     engine_console_cpp_CConsole_printf_FUN_00445430
-              (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+              (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
   }
 LAB_005607a9:
   (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;

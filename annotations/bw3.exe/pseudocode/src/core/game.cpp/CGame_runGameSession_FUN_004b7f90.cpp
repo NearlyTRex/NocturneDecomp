@@ -21,6 +21,7 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004b7f90(CGame *this_ptr)
   char *pcVar8;
   double dVar9;
   uint uVar10;
+  uint uVar11;
   CPickList local_8a4;
   CPickList local_4e4;
   char local_124 [256];
@@ -34,15 +35,19 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004b7f90(CGame *this_ptr)
   local_1c = 0;
   engine_console_cpp_CConsole_reset_FUN_00442190(g_CConsolePtr);
   engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"Blair Witch 3 started\n");
-  engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"game.cpp built on %s %s\n\n");
-  engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"System RAM: %d\n");
+  engine_console_cpp_CConsole_printf_FUN_00441ff0
+            (g_CConsolePtr,"game.cpp built on %s %s\n\n","Oct 30 2000",
+             "16:06:32");
+  engine_console_cpp_CConsole_printf_FUN_00441ff0
+            (g_CConsolePtr,"System RAM: %d\n",g_TotalPhysicalMemory);
   local_18 = 1;
-  engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"Swap file: %d\n");
+  engine_console_cpp_CConsole_printf_FUN_00441ff0
+            (g_CConsolePtr,"Swap file: %d\n",g_AvailableSwapSpace);
   shape_edittool_cpp_CEditorTools_displayMemoryDiagnostics_FUN_004819e0(g_CEditorToolsPtr,local_124)
   ;
-  engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"%s\n");
+  engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"%s\n",local_124);
   local_24 = (byte *)&local_8a4;
-  engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"ESP: %08X\n");
+  engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"ESP: %08X\n",&local_8a4);
   this_ptr->camera_view_index = 0;
   this_ptr->is_paused = 0;
   this_ptr->is_game_active = 1;
@@ -87,7 +92,7 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004b7f90(CGame *this_ptr)
   }
   core_dlight_cpp_CDemonLight_init_FUN_0045c2a0(&g_CDemonLightInstance);
   pcVar4 = "Flashlight";
-  core_game_cpp_loadCursorBitmaps_FUN_004c48b0();
+  core_game_cpp_CGame_loadCursorBitmaps_FUN_004c48b0(this_ptr);
   pcVar8 = g_CDemonLightInstance.base.camera_name;
   do {
     cVar1 = *pcVar4;
@@ -214,12 +219,12 @@ LAB_004b84e1:
             shape_edittool_cpp_CStrList_add_FUN_00482070(&g_CPickList.base,pcVar4);
             pcVar4 = support_newmsg_cpp_getLocalizedString_FUN_00508960("Return to game");
             shape_edittool_cpp_CStrList_add_FUN_00482070(&g_CPickList.base,pcVar4);
-            uVar10 = 1;
+            uVar11 = 1;
             iVar5 = 0;
             pcVar4 = support_newmsg_cpp_getLocalizedString_FUN_00508960
                                ("You are connect to a network game.\nDo you want to leave the game?");
             shape_edittool_cpp_CPickList_initializeDialog_FUN_00483520
-                      (&g_CPickList,pcVar4,iVar5,uVar10);
+                      (&g_CPickList,pcVar4,iVar5,uVar11);
             g_INT_01d22200 = 1;
           }
           else if (g_CNetGamePtr->connection_type == CONNECTION_HOST) {
@@ -228,12 +233,12 @@ LAB_004b84e1:
             shape_edittool_cpp_CStrList_add_FUN_00482070(&g_CPickList.base,pcVar4);
             pcVar4 = support_newmsg_cpp_getLocalizedString_FUN_00508960("Return to game");
             shape_edittool_cpp_CStrList_add_FUN_00482070(&g_CPickList.base,pcVar4);
-            uVar10 = 1;
+            uVar11 = 1;
             iVar5 = 0;
             pcVar4 = support_newmsg_cpp_getLocalizedString_FUN_00508960
                                ("You are hosting a network game.\nDo you want to abort the game?");
             shape_edittool_cpp_CPickList_initializeDialog_FUN_00483520
-                      (&g_CPickList,pcVar4,iVar5,uVar10);
+                      (&g_CPickList,pcVar4,iVar5,uVar11);
             g_INT_01d22200 = 1;
           }
           else {
@@ -258,11 +263,11 @@ LAB_004b84e1:
             if (this_ptr->letterbox_mode != 0) {
               shape_edittool_cpp_CPickList_enableItem_FUN_00484bd0(&local_8a4,3,0);
             }
-            uVar10 = 0;
+            uVar11 = 0;
             iVar5 = -1;
             pcVar4 = support_newmsg_cpp_getLocalizedString_FUN_00508960("Game paused");
             iVar5 = shape_edittool_cpp_CPickList_displayChoicesAndWaitForInput_FUN_00483450
-                              (&local_8a4,pcVar4,iVar5,uVar10);
+                              (&local_8a4,pcVar4,iVar5,uVar11);
             if (iVar5 == 1) {
               engine_keys_cpp_CKeys_toggleInputMask_FUN_004df5d0(g_CKeysPtr,0);
               core_game_cpp_CGame_setScreenResolutionAndDisplayFangs_FUN_004b7ee0(this_ptr);
@@ -359,9 +364,10 @@ LAB_004b8719:
     }
     else {
       this_ptr->end_timer = this_ptr->end_timer - this_ptr->delta_time_float;
+      uVar10 = 0x4b878c;
       dVar9 = round((double)(this_ptr->end_timer + 1.0));
       local_20 = (int)ROUND(dVar9);
-      _sprintf(this_ptr->end_timer_text,"%d");
+      _sprintf(this_ptr->end_timer_text,"%d",local_20,uVar10);
       if (this_ptr->end_timer <= 0.0) {
         this_ptr->end_timer = 0.0;
         core_game_cpp_CGame_beginFadeOut_FUN_004bd660(this_ptr);
@@ -374,8 +380,8 @@ LAB_004b8719:
       iVar5 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_RETURN);
       if (iVar5 != 0) goto LAB_004b8594;
       if (local_14 < 0.0) {
-        uVar10 = core_game_cpp_CGame_fadeIn_FUN_004bd8d0(this_ptr);
-        if (uVar10 != 0) goto LAB_004b8594;
+        uVar11 = core_game_cpp_CGame_fadeIn_FUN_004bd8d0(this_ptr);
+        if (uVar11 != 0) goto LAB_004b8594;
       }
       else {
         local_14 = local_14 + this_ptr->delta_time_float;
@@ -418,11 +424,11 @@ LAB_004b8594:
     pcVar4 = support_newmsg_cpp_getLocalizedString_FUN_00508960("Quit");
     shape_edittool_cpp_CStrList_add_FUN_00482070(&local_4e4.base,pcVar4);
     do {
-      uVar10 = 0;
+      uVar11 = 0;
       iVar5 = -1;
       pcVar4 = support_newmsg_cpp_getLocalizedString_FUN_00508960("Game Over");
       iVar5 = shape_edittool_cpp_CPickList_displayChoicesAndWaitForInput_FUN_00483450
-                        (&local_4e4,pcVar4,iVar5,uVar10);
+                        (&local_4e4,pcVar4,iVar5,uVar11);
       if (iVar5 == 0) {
         core_game_cpp_CGame_promptLoadGame_FUN_004bfa40(this_ptr);
         break;
@@ -437,7 +443,7 @@ LAB_004b8594:
   engine_keys_cpp_CKeys_toggleInputMask_FUN_004df5d0(this_ptr_01,0);
   core_sound_cpp_CSound_shutdown_FUN_0055fee0(g_CSound_PTR_006045f8);
   core_bmppuzzl_cpp_releasePuzzleGraphics_FUN_00411a40();
-  core_game_cpp_freeCursorBitmaps_FUN_004c49f0();
+  core_game_cpp_CGame_freeCursorBitmaps_FUN_004c49f0(this_ptr);
   core_game_cpp_CGame_setScreenResolutionAndDisplayFangs_FUN_004b7ee0(this_ptr);
   (*g_CKeysPtr->vtable->clearKeypresses)(g_CKeysPtr);
   core_set_cpp_CDemonSet_clearLights_FUN_00537520(g_CDemonSetPtr);

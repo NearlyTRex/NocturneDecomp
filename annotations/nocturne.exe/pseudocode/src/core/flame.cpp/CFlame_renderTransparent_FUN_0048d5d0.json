@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 651,
-    "complexity_score": 647,
+    "complexity_score": 648,
     "cross_reference_count": 4,
     "function_call_count": 19,
     "global_count": 38,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 277,
+    "pseudocode_lines": 278,
     "suspect_count": 33,
     "suspect_types": [
       "pointer_cast",
@@ -19,7 +19,7 @@
       "undefined_data",
       "unknown_field"
     ],
-    "total_lines": 928
+    "total_lines": 929
   },
   "cross_references": [
     {
@@ -405,8 +405,8 @@
         "call_type": "direct",
         "caller": "core_crossbow.cpp_CCrossbow_renderTransparent_FUN_0043d120",
         "estimated_params": 1,
-        "instructions_analyzed": 3,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
         "stack_bytes": 4,
         "stack_params": 1
@@ -549,7 +549,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 95,
+      "line": 96,
       "match": "._0_4_",
       "severity": "mild",
       "text": "fStack_3c = (this_ptr->flame_size).x * 5.2220990168285998e-315._0_4_;",
@@ -557,7 +557,7 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 177,
+      "line": 178,
       "match": "DAT_005b8e00",
       "severity": "mild",
       "text": "(&DAT_005b8e00 + (iStack_10 % 8) * 0x18 + this_ptr->which_flame * 0xc0));",
@@ -565,7 +565,7 @@
     },
     {
       "description": "Direct stack address reference",
-      "line": 182,
+      "line": 183,
       "match": "&stack0xfffffebc",
       "severity": "moderate",
       "text": "(g_CDemonRenderer_PTR_005ae704,(SMRGLHeaderPrimitive *)&stack0xfffffebc);",
@@ -573,7 +573,7 @@
     },
     {
       "description": "Pointer value `&CStack_a8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 68,
+      "line": 69,
       "match": "(int)&CStack_a8",
       "severity": "moderate",
       "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =",
@@ -581,7 +581,7 @@
     },
     {
       "description": "Pointer value `&CStack_30` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 69,
+      "line": 70,
       "match": "(int)&CStack_30",
       "severity": "moderate",
       "text": "*(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + 4);",
@@ -589,7 +589,7 @@
     },
     {
       "description": "Pointer value `&CStack_a8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 70,
+      "line": 71,
       "match": "(int)&CStack_a8",
       "severity": "moderate",
       "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =",
@@ -597,7 +597,7 @@
     },
     {
       "description": "Pointer value `&CStack_30` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 71,
+      "line": 72,
       "match": "(int)&CStack_30",
       "severity": "moderate",
       "text": "*(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);",
@@ -605,7 +605,7 @@
     },
     {
       "description": "Pointer value `&CStack_a8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 83,
+      "line": 84,
       "match": "(int)&CStack_a8",
       "severity": "moderate",
       "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =",
@@ -613,7 +613,7 @@
     },
     {
       "description": "Pointer value `&CStack_24` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 84,
+      "line": 85,
       "match": "(int)&CStack_24",
       "severity": "moderate",
       "text": "*(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + 4);",
@@ -621,7 +621,7 @@
     },
     {
       "description": "Pointer value `&CStack_a8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 85,
+      "line": 86,
       "match": "(int)&CStack_a8",
       "severity": "moderate",
       "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =",
@@ -629,7 +629,7 @@
     },
     {
       "description": "Pointer value `&CStack_24` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 86,
+      "line": 87,
       "match": "(int)&CStack_24",
       "severity": "moderate",
       "text": "*(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);",
@@ -637,7 +637,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 156,
+      "line": 157,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "g_SRenderVertex_ARRAY_005c5014[2].u = 0xf80000;",
@@ -645,7 +645,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 157,
+      "line": 158,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "g_SRenderVertex_ARRAY_005c5014[3].u = 0xf80000;",
@@ -653,7 +653,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 160,
+      "line": 161,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "g_SRenderVertex_ARRAY_005c5014[0].u = 0xf80000;",
@@ -661,7 +661,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 161,
+      "line": 162,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "g_SRenderVertex_ARRAY_005c5014[1].u = 0xf80000;",
@@ -669,7 +669,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 165,
+      "line": 166,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "g_SRenderVertex_ARRAY_005c5014[3].v = 0xf80000;",
@@ -677,7 +677,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 168,
+      "line": 169,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "g_SRenderVertex_ARRAY_005c5014[0].v = 0xf80000;",
@@ -685,7 +685,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 253,
+      "line": 254,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "this_ptr_00->vertex_buffer_ptr->v = 0xf80000;",
@@ -693,7 +693,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 254,
+      "line": 255,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "this_ptr_00->vertex_buffer_ptr[1].u = 0xf80000;",
@@ -701,7 +701,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 255,
+      "line": 256,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "this_ptr_00->vertex_buffer_ptr[1].v = 0xf80000;",
@@ -709,7 +709,7 @@
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 256,
+      "line": 257,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "this_ptr_00->vertex_buffer_ptr[2].u = 0xf80000;",
@@ -717,7 +717,7 @@
     },
     {
       "description": "Signed `>> 0x1f` sign-mask on a global operand \u2014 the Watcom signed-divide-by-power-of-2 / branchless-abs idiom that cppcheck misses on globals (unresolved type without -I). Rewrite to `x / N` or `ABS(x)` in a .keep (bit-exact incl INT_MIN); see the static_shift_too_many_bits notes in docs/decompiler-artifacts.md.",
-      "line": 135,
+      "line": 136,
       "match": "g_Global >> 0x1f",
       "severity": "moderate",
       "text": "(g_SRenderVertex_ARRAY_005c5014[0].a >> 0x1f) * -4) -",
@@ -725,7 +725,7 @@
     },
     {
       "description": "Signed `>> 0x1f` sign-mask on a global operand \u2014 the Watcom signed-divide-by-power-of-2 / branchless-abs idiom that cppcheck misses on globals (unresolved type without -I). Rewrite to `x / N` or `ABS(x)` in a .keep (bit-exact incl INT_MIN); see the static_shift_too_many_bits notes in docs/decompiler-artifacts.md.",
-      "line": 136,
+      "line": 137,
       "match": "g_Global >> 0x1f",
       "severity": "moderate",
       "text": "(uint)((g_SRenderVertex_ARRAY_005c5014[0].a >> 0x1f) << 1 < 0)) >> 2;",
@@ -733,18 +733,10 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 68,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
       "line": 69,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + 4);",
+      "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -752,7 +744,7 @@
       "line": 70,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =",
+      "text": "*(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -760,15 +752,15 @@
       "line": 71,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);",
+      "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 83,
+      "line": 72,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =",
+      "text": "*(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -776,7 +768,7 @@
       "line": 84,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + 4);",
+      "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -784,7 +776,7 @@
       "line": 85,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =",
+      "text": "*(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -792,12 +784,20 @@
       "line": 86,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
+      "text": "*(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 87,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
       "text": "*(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic, wrapped across lines \u2014 same Watcom byte-offset trampolining as single-line pointer_cast, just split by Ghidra. Replace with struct field or array index access in a .keep.",
-      "line": 233,
+      "line": 234,
       "match": "(int)&NAME byte-offset arithmetic split across lines",
       "severity": "moderate",
       "text": "((int)&(g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr->projected_vertex).",

@@ -12,26 +12,27 @@ void __cdecl core_fldnotes_cpp_CFieldNotes_saveState_FUN_004a6470(CFieldNotes *t
   int iVar1;
   int iVar2;
   int iVar3;
+  int iVar4;
   int local_1c;
   int local_18;
   int local_14;
   
   _fprintf(file,"//-- BEGIN FIELD NOTES ------------------------------\n");
   _fprintf(file,"// field notes file version\n");
-  _fprintf(file,"%d\n");
+  _fprintf(file,"%d\n",1);
   _fprintf(file,"// filename\n");
-  iVar2 = 0;
-  _fprintf(file,"\"%s\"\n");
+  iVar3 = 0;
+  _fprintf(file,"\"%s\"\n",this_ptr);
   local_1c = 0;
   if (0 < g_INT_01cab9f0) {
     local_14 = 0;
     do {
-      iVar1 = 0;
-      iVar3 = local_14;
+      iVar2 = 0;
+      iVar4 = local_14;
       if (0 < *(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + local_14 + -4)) {
         do {
           switch(*(uint *)
-                  (*(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + iVar3) + 0x140)) {
+                  (*(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + iVar4) + 0x140)) {
           case 0:
           case 2:
           case 5:
@@ -40,32 +41,32 @@ void __cdecl core_fldnotes_cpp_CFieldNotes_saveState_FUN_004a6470(CFieldNotes *t
           case 3:
           case 4:
           case 6:
-            iVar2 = iVar2 + 1;
+            iVar3 = iVar3 + 1;
             break;
           default:
             g_CurrentFilename = "..\\core\\fldnotes.cpp";
             g_CurrentLineNumber = 2947;
             core_main_c_displayErrorAndQuit_FUN_004e4500("Invalid entry item type");
           }
-          iVar1 = iVar1 + 1;
-          iVar3 = iVar3 + 4;
-        } while (iVar1 < *(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + local_14 + -4));
+          iVar2 = iVar2 + 1;
+          iVar4 = iVar4 + 4;
+        } while (iVar2 < *(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + local_14 + -4));
       }
       local_14 = local_14 + 0x2e4;
       local_1c = local_1c + 1;
     } while (local_1c < g_INT_01cab9f0);
   }
   _fprintf(file,"// entry count, list(\"name\", type)\n");
-  _fprintf(file,"%d\n");
+  _fprintf(file,"%d\n",iVar3);
   local_18 = 0;
   if (0 < g_INT_01cab9f0) {
     do {
-      iVar3 = local_18 * 0x2e4;
-      iVar1 = 0;
+      iVar4 = local_18 * 0x2e4;
+      iVar2 = 0;
       if (0 < SNotesSection_ARRAY_01cab9f4[local_18].entry_count) {
         do {
           switch(*(uint *)
-                  (*(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + iVar3) + 0x140)) {
+                  (*(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + iVar4) + 0x140)) {
           case 0:
           case 2:
           case 5:
@@ -74,22 +75,23 @@ void __cdecl core_fldnotes_cpp_CFieldNotes_saveState_FUN_004a6470(CFieldNotes *t
           case 3:
           case 4:
           case 6:
-            iVar2 = iVar2 + -1;
-            _fprintf(file,"\"%s\", %d\n");
+            iVar1 = *(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + iVar4);
+            iVar3 = iVar3 + -1;
+            _fprintf(file,"\"%s\", %d\n",iVar1,*(uint *)(iVar1 + 0x140));
             break;
           default:
             g_CurrentFilename = "..\\core\\fldnotes.cpp";
             g_CurrentLineNumber = 2971;
             core_main_c_displayErrorAndQuit_FUN_004e4500("Invalid entry item type");
           }
-          iVar1 = iVar1 + 1;
-          iVar3 = iVar3 + 4;
-        } while (iVar1 < SNotesSection_ARRAY_01cab9f4[local_18].entry_count);
+          iVar2 = iVar2 + 1;
+          iVar4 = iVar4 + 4;
+        } while (iVar2 < SNotesSection_ARRAY_01cab9f4[local_18].entry_count);
       }
       local_18 = local_18 + 1;
     } while (local_18 < g_INT_01cab9f0);
   }
-  if (iVar2 != 0) {
+  if (iVar3 != 0) {
     g_CurrentFilename = "..\\core\\fldnotes.cpp";
     g_CurrentLineNumber = 2975;
     core_main_c_displayErrorAndQuit_FUN_004e4500("Hell froze");

@@ -2,14 +2,15 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 1974,
-    "complexity_score": 3161,
+    "complexity_score": 3176,
     "cross_reference_count": 0,
     "function_call_count": 37,
     "global_count": 33,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 941,
-    "suspect_count": 217,
+    "suspect_count": 218,
     "suspect_types": [
+      "format_string_mismatch",
       "pointer_cast",
       "pointer_truncation",
       "raw_address_constant",
@@ -145,7 +146,7 @@
     },
     {
       "addr": "004e4500",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4500"
     },
     {
@@ -210,7 +211,7 @@
     },
     {
       "addr": "00436710",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00436710"
     },
     {
@@ -1423,6 +1424,17 @@
       "severity": "moderate",
       "text": "EVar16 = 0x58ba9c;",
       "type": "raw_address_constant"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"Phase: %d, Timer: %f\\n\" has 2 specifiers but 0 arguments after it",
+      "expected_args": 2,
+      "format_string": "Phase: %d, Timer: %f\\n",
+      "function_name": "engine_console_cpp_CConsole_printf_FUN_00436710",
+      "line_number": 370,
+      "match": "engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,\"Phase: %d, Timer: %f\\n\");",
+      "text": "Format string expects 2 args but got 0",
+      "type": "format_string_mismatch"
     },
     {
       "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",

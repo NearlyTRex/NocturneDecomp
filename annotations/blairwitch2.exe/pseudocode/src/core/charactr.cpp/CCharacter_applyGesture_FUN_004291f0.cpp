@@ -22,7 +22,7 @@ void __cdecl core_charactr_cpp_CCharacter_applyGesture_FUN_004291f0(CCharacter *
     if (this_ptr->gesture_branch_root < -1) {
       g_CurrentFilename = "..\\core\\charactr.cpp";
       g_CurrentLineNumber = 3848;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("CCharacter::applyGesture - never set gestureBranchRoot for actor %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("CCharacter::applyGesture - never set gestureBranchRoot for actor %s",this_ptr);
     }
     iVar5 = 0;
     bone_name = "Bip01 spine1";

@@ -49,6 +49,7 @@ void __cdecl core_mimic_cpp_CMimic_setupCloth_FUN_00510530(CMimic *this_ptr)
   core_motion_cpp_CMotionController_jumpToMotionByName_FUN_00524ae0
             (&this_ptr_00->base,motion_name->motion_name,frame_number);
   core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0(&this_ptr_00->base,1,1);
-  engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s attacking hero\n");
+  engine_console_cpp_CConsole_printf_FUN_00445430
+            (g_CConsolePtr,"%s attacking hero\n",this_ptr);
   return;
 }

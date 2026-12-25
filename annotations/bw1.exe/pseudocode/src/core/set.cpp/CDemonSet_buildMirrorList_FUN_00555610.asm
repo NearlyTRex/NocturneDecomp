@@ -28,7 +28,7 @@
 ;   core_actor.cpp_CDemonActor_setupRenderState_FUN_004087b0
 ;   core_box.cpp_CBoundingBox3D_isVisible_FUN_004207b0
 ;   core_main.c_displayErrorAndQuit_FUN_005030e0
-;   engine_drender.cpp_pop_FUN_004839a0
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0
 ;
 ; *****************************************************************************
 
@@ -106,8 +106,8 @@ section .text
     MOV EDX,dword ptr [0x00612560]      ; 005556eb | g_CDemonRenderer_PTR_00612560
         ;   Label: LAB_005556eb
     PUSH EDX                            ; 005556f1 | g_CDemonRenderer_01bc120c
-    CALL engine_drender.cpp_pop_FUN_004839a0 ; 005556f2
-        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_004839a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0 ; 005556f2
+        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 005556f7
     MOV EBX,dword ptr [ESP + 0x30]      ; 005556fa
         ;   Label: LAB_005556fa

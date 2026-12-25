@@ -41,7 +41,7 @@ section .text
     PUSH ECX                            ; 100073a0
     PUSH EDX                            ; 100073a1
     CALL crt_stdio.c__cftof_FUN_100071a0 ; 100073a2
-        ;   XREF to: 100071a0 (UNCONDITIONAL_CALL)  ; errno_t crt_stdio.c__cftof_FUN_100071a0(double * value, char * buf, size_t size_in_bytes, int dec)
+        ;   XREF to: 100071a0 (UNCONDITIONAL_CALL)  ; char * crt_stdio.c__cftof_FUN_100071a0(double * value, char * buf, int dec)
     ADD ESP,0xc                         ; 100073a7
     RET                                 ; 100073aa
     MOV EAX,dword ptr [ESP + 0x14]      ; 100073ab
@@ -67,7 +67,7 @@ section .text
     PUSH EDX                            ; 100073da
     PUSH EAX                            ; 100073db
     CALL crt_stdio.c__cftoe_FUN_10007030 ; 100073dc
-        ;   XREF to: 10007030 (UNCONDITIONAL_CALL)  ; errno_t crt_stdio.c__cftoe_FUN_10007030(double * value, char * buf, size_t size_in_bytes, int dec, ...)
+        ;   XREF to: 10007030 (UNCONDITIONAL_CALL)  ; char * crt_stdio.c__cftoe_FUN_10007030(double * value, char * buf, int dec, int caps)
     ADD ESP,0x10                        ; 100073e1
     RET                                 ; 100073e4
 

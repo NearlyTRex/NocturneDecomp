@@ -2,21 +2,22 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 604,
-    "complexity_score": 457,
+    "complexity_score": 544,
     "cross_reference_count": 0,
     "function_call_count": 12,
     "global_count": 37,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 272,
-    "suspect_count": 16,
+    "pseudocode_lines": 274,
+    "suspect_count": 24,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
       "raw_address_constant",
       "stack_alignment_array",
+      "unknown_field",
       "unrolled_memcpy"
     ],
-    "total_lines": 876
+    "total_lines": 878
   },
   "cross_references": [],
   "function": {
@@ -69,6 +70,11 @@
       "name": "engine_drender.cpp_CDemonRenderer_isShadowPass_FUN_00483e60"
     },
     {
+      "addr": "004839a0",
+      "is_variadic": false,
+      "name": "engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0"
+    },
+    {
       "addr": "004837b0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_004837b0"
@@ -82,11 +88,6 @@
       "addr": "00483dd0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_setBlendMode_FUN_00483dd0"
-    },
-    {
-      "addr": "004839a0",
-      "is_variadic": false,
-      "name": "engine_drender.cpp_pop_FUN_004839a0"
     },
     {
       "addr": "00580173",
@@ -431,9 +432,9 @@
     {
       "description": "StackY array variable (stack alignment artifact)",
       "line": 14,
-      "match": "afStackY_10d0",
+      "match": "afStackY_10c8",
       "severity": "moderate",
-      "text": "float afStackY_10d0 [1004];",
+      "text": "float afStackY_10c8 [1002];",
       "type": "stack_alignment_array"
     },
     {
@@ -453,20 +454,116 @@
       "type": "pointer_cast"
     },
     {
+      "description": "Unknown/mangled field access",
+      "line": 99,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_c8._8_4_ = (uint)ROUND(afStack_ac[1] * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 126,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_8c._8_4_ = (uint)ROUND(fStack_28 * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
       "description": "Complex pointer cast",
-      "line": 165,
+      "line": 167,
       "match": "(uint *)((int)this_ptr",
       "severity": "moderate",
       "text": "puVar5 = (uint *)((int)this_ptr + (uint)bVar8 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
+      "description": "Unknown/mangled field access",
+      "line": 168,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_c8._0_4_ = (this_ptr->base).position.x;",
+      "type": "unknown_field"
+    },
+    {
       "description": "Complex pointer cast",
-      "line": 170,
+      "line": 172,
       "match": "(float *)((int)this_ptr",
       "severity": "moderate",
       "text": "pfVar6 = (float *)((int)this_ptr + (uint)bVar8 * -8 + 0x10);",
       "type": "pointer_cast"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 201,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_c8._0_4_ = (float)auStack_c8._0_4_ - fStack_b0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 201,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_c8._0_4_ = (float)auStack_c8._0_4_ - fStack_b0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 202,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_c8._4_4_ = (float)auStack_c8._4_4_ - afStack_ac[0];",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 202,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_c8._4_4_ = (float)auStack_c8._4_4_ - afStack_ac[0];",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 203,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_c8._8_4_ = (float)auStack_c8._8_4_ - afStack_ac[1];",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 203,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_c8._8_4_ = (float)auStack_c8._8_4_ - afStack_ac[1];",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 230,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_8c._0_4_ = (uint)ROUND(fStack_24 * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 231,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_8c._4_4_ = (uint)ROUND(fStack_24 * 256.0f);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 232,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_8c._8_4_ = (uint)ROUND(256.0f * 0.0);",
+      "type": "unknown_field"
     },
     {
       "description": "Pointer value `pCVar4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
@@ -482,22 +579,6 @@
       "match": "(int)pCVar7",
       "severity": "moderate",
       "text": "pCVar7 = (CBoundingBox3D *)((int)pCVar7 + ((uint)bVar8 * -2 + 1) * 4);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_d0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 167,
-      "match": "(int)&CStack_d0",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_d0 + (uint)bVar8 * -8 + 4) = *puVar5;",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_d0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 168,
-      "match": "(int)&CStack_d0",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_d0 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =",
       "type": "pointer_truncation"
     },
     {
@@ -539,22 +620,6 @@
       "severity": "moderate",
       "text": "for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {",
       "type": "unrolled_memcpy"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 167,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_d0 + (uint)bVar8 * -8 + 4) = *puVar5;",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 168,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_d0 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =",
-      "type": "pointer_cast"
     }
   ],
   "vtable_info": {

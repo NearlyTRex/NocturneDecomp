@@ -28,11 +28,11 @@ int __cdecl core_fldnotes_cpp_CFieldNotes_showMapAnnotation_FUN_004ab8f0(CFieldN
   pSVar1 = (SNotesEntry *)0x0;
 LAB_004ab928:
   if (pSVar1 == (SNotesEntry *)0x0) {
-    _sprintf(error_text,"No such entry '%s'");
+    _sprintf(error_text,"No such entry '%s'",entry_name);
     return 0;
   }
   if ((pSVar1->kind != 5) && (pSVar1->kind != 6)) {
-    _sprintf(error_text,"'%s' is not a map");
+    _sprintf(error_text,"'%s' is not a map",entry_name);
     return 0;
   }
   iVar2 = core_fldnotes_cpp_SNotesMap_showAnnotation_FUN_004aa1a0
@@ -40,6 +40,6 @@ LAB_004ab928:
   if (iVar2 != 0) {
     return 1;
   }
-  _sprintf(error_text,"No such annotion '%s' found on map '%s'");
+  _sprintf(error_text,"No such annotion '%s' found on map '%s'",annotation_name,entry_name);
   return 0;
 }

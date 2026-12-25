@@ -14,6 +14,6 @@ float __cdecl sound_sndmain_cpp_getSfxChannelVol_FUN_00573bc0(int channel_index)
   }
   g_CurrentFilename = "..\\sound\\sndmain.cpp";
   g_CurrentLineNumber = 4378;
-  core_main_c_displayErrorAndQuit_FUN_005030e0("getSfxChannelVol - invalid channel index: %d");
+  core_main_c_displayErrorAndQuit_FUN_005030e0("getSfxChannelVol - invalid channel index: %d",channel_index);
   return g_SfxChannelVolumes[channel_index];
 }

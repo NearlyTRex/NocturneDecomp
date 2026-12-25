@@ -29,8 +29,6 @@ CMatrix3x4f * __stack3_esi core_doc_cpp_CDoc_computeWeaponAttachXForm_FUN_0046f7
   CDemonActor *apCStackY_1028 [102];
   CVector3f *pCVar12;
   CQuaternion4f *pCVar13;
-  CVector3f *in_stack_fffff180;
-  CVector3f *in_stack_fffff184;
   CMatrix3x4f local_e50;
   CMatrix3x4f local_e20;
   CMatrix3x4f local_df0;
@@ -121,8 +119,7 @@ CMatrix3x4f * __stack3_esi core_doc_cpp_CDoc_computeWeaponAttachXForm_FUN_0046f7
   CVector3f local_220;
   CVector3f local_214;
   CVector3f local_208;
-  CDemonActor *local_1fc;
-  float afStack_1f8 [2];
+  CVector3f local_1fc;
   CVector3f local_1f0;
   CVector3f local_1e4;
   CVector3f local_1d8;
@@ -165,7 +162,8 @@ CMatrix3x4f * __stack3_esi core_doc_cpp_CDoc_computeWeaponAttachXForm_FUN_0046f7
   int local_54 [2];
   CVector3f local_4c;
   uint local_40;
-  CDemonActor *local_3c [8];
+  CDemonActor *local_3c [5];
+  CVector3f local_28;
   CMatrix3x4f *local_1c;
   CDemonActor *local_18;
   int local_14;
@@ -564,11 +562,12 @@ LAB_004705bf:
           pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar11 * -2 + 1) * 4);
           pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
         }
-        core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&local_700,in_stack_fffff180);
-        local_274.x = (float)local_1fc;
-        *(float *)((int)&local_274 + (uint)bVar11 * -8 + 4) = afStack_1f8[(uint)bVar11 * -2];
-        *(float *)((int)&local_274 + ((uint)bVar11 * -2 + (uint)bVar11 * -2 + 1) * 4 + 4) =
-             afStack_1f8[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1];
+        core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&local_700,&local_1fc);
+        local_274.x = local_1fc.x;
+        *(uint *)((int)&local_274 + (uint)bVar11 * -8 + 4) =
+             *(uint *)((int)&local_1fc + (uint)bVar11 * -8 + 4);
+        *(uint *)((int)&local_274 + ((uint)bVar11 * -2 + (uint)bVar11 * -2 + 1) * 4 + 4) =
+             *(uint *)((int)&local_1fc + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
         if (&local_22c != &local_274) {
           local_22c.x = local_274.x;
           local_22c.y = local_274.y;
@@ -580,7 +579,7 @@ LAB_004705bf:
       if (uVar1 != 3) {
         g_CurrentFilename = "..\\core\\doc.cpp";
         g_CurrentLineNumber = 3645;
-        core_main_c_displayErrorAndQuit_FUN_005030e0("Don't know how to carry light %s");
+        core_main_c_displayErrorAndQuit_FUN_005030e0("Don't know how to carry light %s",local_18);
         goto LAB_00470270;
       }
     }
@@ -633,11 +632,11 @@ LAB_00470270:
       pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar11 * -2 + 1) * 4);
       pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
     }
-    core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&local_c70,in_stack_fffff184);
-    local_100.x = (float)local_3c[5];
-    local_108[(uint)bVar11 * -2 + 3] = local_3c[(uint)bVar11 * -2 + 6];
+    core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&local_c70,&local_28);
+    local_100.x = local_28.x;
+    local_108[(uint)bVar11 * -2 + 3] = *(CDemonActor **)((int)&local_28 + (uint)bVar11 * -8 + 4);
     local_108[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4] =
-         local_3c[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 7];
+         *(CDemonActor **)((int)&local_28 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
     if (&local_22c != (CVector3f *)(local_108 + 2)) {
       local_22c.x = local_100.x;
       local_22c.y = local_100.y;

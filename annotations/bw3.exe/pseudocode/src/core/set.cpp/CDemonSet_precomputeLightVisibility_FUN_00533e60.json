@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 401,
-    "complexity_score": 490,
+    "complexity_score": 494,
     "cross_reference_count": 0,
     "function_call_count": 17,
     "global_count": 7,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 205,
+    "pseudocode_lines": 209,
     "suspect_count": 25,
     "suspect_types": [
       "pointer_cast",
@@ -18,7 +18,7 @@
       "unaffected_reg",
       "unrolled_memcpy"
     ],
-    "total_lines": 606
+    "total_lines": 610
   },
   "cross_references": [],
   "function": {
@@ -71,7 +71,7 @@
     },
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -106,7 +106,7 @@
     },
     {
       "addr": "005a28c0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005a28c0"
     },
     {
@@ -285,12 +285,12 @@
       "line": 92,
       "match": "&stack0xfffffe74",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xfffffe74,\"Camera box (%7.2f, %7.2f, %7.2f) - (%7.2f, %7.2f, %7.2f)\");",
+      "text": "_sprintf(&stack0xfffffe74,\"Camera box (%7.2f, %7.2f, %7.2f) - (%7.2f, %7.2f, %7.2f)\",",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
-      "line": 93,
+      "line": 97,
       "match": "&stack0xfffffe74",
       "severity": "moderate",
       "text": "engine_2d_c_drawText_FUN_00401fe0(&stack0xfffffe74,0,0x16);",
@@ -298,7 +298,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 118,
+      "line": 122,
       "match": "(int *)((int)g_CDemonLight_PTR_ARRAY_0203a418",
       "severity": "moderate",
       "text": "((char *)(*(int *)((int)g_CDemonLight_PTR_ARRAY_0203a418 + iVar6)",
@@ -306,7 +306,7 @@
     },
     {
       "description": "Unaffected register variable",
-      "line": 136,
+      "line": 140,
       "match": "unaff_EBP",
       "severity": "moderate",
       "text": "*(char *)(unaff_EBP + 0x19b58) = (char)iVar4;",
@@ -314,7 +314,7 @@
     },
     {
       "description": "Unaffected register variable",
-      "line": 146,
+      "line": 150,
       "match": "unaff_EBP",
       "severity": "moderate",
       "text": "if (*(char *)(unaff_EBP + 0x19b58) != '\\0') {",
@@ -322,7 +322,7 @@
     },
     {
       "description": "Direct stack address reference",
-      "line": 192,
+      "line": 196,
       "match": "&stack0xfffffe74",
       "severity": "moderate",
       "text": "_sprintf(&stack0xfffffe74,\"Precomputing lights from camera : %d\");",
@@ -330,7 +330,7 @@
     },
     {
       "description": "Direct stack address reference",
-      "line": 193,
+      "line": 197,
       "match": "&stack0xfffffe74",
       "severity": "moderate",
       "text": "engine_2d_c_drawText_FUN_00401fe0(&stack0xfffffe74,0,0);",
@@ -346,7 +346,7 @@
     },
     {
       "description": "Pointer value `g_CDemonLight_PTR_ARRAY_0203a418` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 118,
+      "line": 122,
       "match": "(int)g_CDemonLight_PTR_ARRAY_0203a418",
       "severity": "moderate",
       "text": "((char *)(*(int *)((int)g_CDemonLight_PTR_ARRAY_0203a418 + iVar6)",
@@ -354,7 +354,7 @@
     },
     {
       "description": "Pointer value `&CStack_54` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 142,
+      "line": 146,
       "match": "(int)&CStack_54",
       "severity": "moderate",
       "text": "puVar8 = (uint *)((int)&CStack_54 + (uint)bVar13 * -8 + (uint)bVar13 * -8 + 8);",
@@ -362,7 +362,7 @@
     },
     {
       "description": "Pointer value `&CStack_54` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 143,
+      "line": 147,
       "match": "(int)&CStack_54",
       "severity": "moderate",
       "text": "*puVar10 = *(uint *)((int)&CStack_54 + (uint)bVar13 * -8 + 4);",
@@ -370,7 +370,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->lights[iVar6].camera_light_bounds[0].x_max` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 171,
+      "line": 175,
       "match": "(int)&this_ptr->lights[iVar6].camera_light_bounds[0].x_max",
       "severity": "moderate",
       "text": "(int)&this_ptr->lights[iVar6].camera_light_bounds[0].x_max;",
@@ -378,7 +378,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->lights[iVar6].camera_light_bounds[0].y_min` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 177,
+      "line": 181,
       "match": "(int)&this_ptr->lights[iVar6].camera_light_bounds[0].y_min",
       "severity": "moderate",
       "text": "(int)&this_ptr->lights[iVar6].camera_light_bounds[0].y_min;",
@@ -394,7 +394,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 142,
+      "line": 146,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "puVar8 = (uint *)((int)&CStack_54 + (uint)bVar13 * -8 + (uint)bVar13 * -8 + 8);",
@@ -402,7 +402,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 143,
+      "line": 147,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*puVar10 = *(uint *)((int)&CStack_54 + (uint)bVar13 * -8 + 4);",
@@ -410,7 +410,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 171,
+      "line": 175,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "(int)&this_ptr->lights[iVar6].camera_light_bounds[0].x_max;",
@@ -418,7 +418,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 177,
+      "line": 181,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "(int)&this_ptr->lights[iVar6].camera_light_bounds[0].y_min;",
@@ -426,7 +426,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic, wrapped across lines \u2014 same Watcom byte-offset trampolining as single-line pointer_cast, just split by Ghidra. Replace with struct field or array index access in a .keep.",
-      "line": 170,
+      "line": 174,
       "match": "(int)&NAME byte-offset arithmetic split across lines",
       "severity": "moderate",
       "text": "pcVar1 = pCStack_28->cameras[0].name +",
@@ -434,7 +434,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic, wrapped across lines \u2014 same Watcom byte-offset trampolining as single-line pointer_cast, just split by Ghidra. Replace with struct field or array index access in a .keep.",
-      "line": 176,
+      "line": 180,
       "match": "(int)&NAME byte-offset arithmetic split across lines",
       "severity": "moderate",
       "text": "pcVar1 = pCStack_28->cameras[0].name +",
@@ -442,7 +442,7 @@
     },
     {
       "description": "Byte-offset struct access via a pointer cast to int (`(int)ptr + 0xNNN`) \u2014 Ghidra lost the struct type for the pointer. Replace with the named struct field / array index in a .keep (search the struct for the member at that offset first).",
-      "line": 140,
+      "line": 144,
       "match": "(int *)(iVar5 + 0x19c54)",
       "severity": "moderate",
       "text": "*(int *)(iVar5 + 0x19c54) = CStack_54.x_min;",
@@ -450,7 +450,7 @@
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `pCStack_3c` self-updates via the address of an array-indexed sibling field whose byte offset equals the per-iteration stride (e.g. `&pCStack_3c->vertices[0].a`). Replace `pCStack_3c->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 196,
+      "line": 200,
       "match": "pCStack_3c = (T *)&pCStack_3c->FIELD[N].SUBFIELD",
       "severity": "moderate",
       "text": "pCStack_3c = (CDemonSet *)&pCStack_3c->cameras[0].enabled;",

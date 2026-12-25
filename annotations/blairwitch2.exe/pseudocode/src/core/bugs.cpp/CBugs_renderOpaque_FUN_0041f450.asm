@@ -20,8 +20,8 @@
 ;   core_set.cpp_CDemonSet_cacheMirrorLighting_FUN_005344f0
 ;   engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_0046b350
 ;   engine_drender.cpp_CDemonRenderer_isShadowPass_FUN_0046b960
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0
 ;   engine_drender.cpp_CDemonRenderer_setRenderAlpha_FUN_0046b8e0
-;   engine_drender.cpp_pop_FUN_0046b4a0
 ;
 ; *****************************************************************************
 
@@ -158,8 +158,8 @@ section .text
     ADD ESP,0xc                         ; 0041f5c2
     MOV EDI,dword ptr [0x0060b280]      ; 0041f5c5 | g_CDemonRenderer_PTR_0060b280
     PUSH EDI                            ; 0041f5cb | g_CDemonRenderer_01ba5c50
-    CALL engine_drender.cpp_pop_FUN_0046b4a0 ; 0041f5cc
-        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046b4a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0 ; 0041f5cc
+        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 0041f5d1
     ADD dword ptr [ESP + 0x70],0x40     ; 0041f5d4
     MOV EAX,dword ptr [ESP + 0x80]      ; 0041f5d9

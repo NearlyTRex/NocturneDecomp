@@ -21,7 +21,7 @@ void __cdecl wincore_winvideo_cpp_openMovie_FUN_00590e90(HWND parent_window,char
   if (g_MoviePlaying != 0) {
     wincore_winvideo_cpp_closeMovie_FUN_00590e40(parent_window);
   }
-  _sprintf(acStack_1b4,"open \"%s\" alias mov style child parent %d");
+  _sprintf(acStack_1b4,"open \"%s\" alias mov style child parent %d",movie_filename,parent_window);
   MVar2 = mciSendStringA(acStack_1b4,(LPSTR)0x0,0,(HWND)0x0);
   if (MVar2 != 0) {
     MessageBoxA(parent_window,"Unable to open .AVI!",(LPCSTR)0x0,0x30);

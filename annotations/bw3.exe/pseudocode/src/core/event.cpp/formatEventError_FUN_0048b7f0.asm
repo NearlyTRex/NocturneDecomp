@@ -1,7 +1,7 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; int __cdecl core_event_cpp_formatEventError_FUN_0048b7f0(char *format)
+; int __cdecl core_event_cpp_formatEventError_FUN_0048b7f0(char *format,...)
 ;
 ; Parameters:
 ; char *           Stack[0x4]:4   format

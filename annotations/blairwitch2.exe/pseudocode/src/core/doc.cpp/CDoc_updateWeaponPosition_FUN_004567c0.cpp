@@ -12,11 +12,10 @@ void __cdecl core_doc_cpp_CDoc_updateWeaponPosition_FUN_004567c0(CDoc *this_ptr,
   CWeapon *carried_actor;
   CDemonActor_vtable *pCVar1;
   int iVar2;
-  CVector3f *unaff_ESI;
   CMatrix3x4f *pCVar3;
   CMatrix3x4f *pCVar4;
   byte bVar5;
-  float afStackY_1020 [953];
+  uint auStackY_1020 [953];
   CVector3f *new_orientation;
   CMatrix3x4f local_128;
   CMatrix3x4f local_f8;
@@ -25,8 +24,7 @@ void __cdecl core_doc_cpp_CDoc_updateWeaponPosition_FUN_004567c0(CDoc *this_ptr,
   CMatrix3x4f local_68;
   CVector3f local_38;
   CVector3f local_2c;
-  uint local_20;
-  float afStack_1c [2];
+  CVector3f local_20;
   CVector3f local_14;
   
   bVar5 = 0;
@@ -55,12 +53,13 @@ void __cdecl core_doc_cpp_CDoc_updateWeaponPosition_FUN_004567c0(CDoc *this_ptr,
       pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar5 * -2 + 1) * 4);
     }
     pCVar1 = (carried_actor->base).vtable._ub;
-    core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_128,unaff_ESI);
-    local_14.x = (float)local_20;
-    afStack_1c[(uint)bVar5 * -2 + 3] = afStack_1c[(uint)bVar5 * -2];
-    afStack_1c[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 4] =
-         afStack_1c[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1];
-    new_orientation = (CVector3f *)(afStack_1c + 2);
+    core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_128,&local_20);
+    local_14.x = local_20.x;
+    *(uint *)((int)&local_14 + (uint)bVar5 * -8 + 4) =
+         *(uint *)((int)&local_20 + (uint)bVar5 * -8 + 4);
+    *(uint *)((int)&local_14 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8) =
+         *(uint *)((int)&local_20 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
+    new_orientation = &local_14;
     core_xform_cpp_getTranslation_FUN_00592720(&local_128,&local_2c);
     local_38.x = local_2c.x;
     *(uint *)((int)&local_38 + (uint)bVar5 * -8 + 4) =

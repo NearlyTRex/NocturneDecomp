@@ -54,11 +54,11 @@ int __cdecl core_bodypart_cpp_CBodyPart_renderOpaque_FUN_00414bd0(CBodyPart *thi
           iVar2 = iVar2 + 1;
           euler_angles = (CVector3f *)&euler_angles[0x21].z;
           pSVar1 = (SBodyPartModel *)(&pSVar1->model + 1);
-          engine_drender_cpp_pop_FUN_0046d080();
+          engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
         } while (iVar2 < this_ptr->attached_model_count);
       }
     }
-    engine_drender_cpp_pop_FUN_0046d080();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
     g_CDemonSetPtr->disable_directional_lighting = 0;
     return this_ptr->is_visible;
   }

@@ -31,7 +31,7 @@
   "function_calls": [
     {
       "addr": "005a28c0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005a28c0"
     },
     {
@@ -127,7 +127,7 @@
       "line": 17,
       "match": "&stack0xfffffedc",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xfffffedc,\"Controller_%d_type\");",
+      "text": "_sprintf(&stack0xfffffedc,\"Controller_%d_type\",controller_index);",
       "type": "stack_ref"
     },
     {
@@ -143,7 +143,7 @@
       "line": 20,
       "match": "&stack0xfffffedc",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xfffffedc,\"Controller_%d_pc_port\");",
+      "text": "_sprintf(&stack0xfffffedc,\"Controller_%d_pc_port\",controller_index);",
       "type": "stack_ref"
     },
     {

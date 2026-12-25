@@ -2,20 +2,21 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 419,
-    "complexity_score": 225,
+    "complexity_score": 241,
     "cross_reference_count": 4,
     "function_call_count": 14,
     "global_count": 13,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 165,
-    "suspect_count": 4,
+    "pseudocode_lines": 166,
+    "suspect_count": 5,
     "suspect_types": [
       "bit_int_float_compare",
       "raw_address_constant",
       "stack_alignment_array",
+      "sub84_truncation",
       "warning_type_propagation"
     ],
-    "total_lines": 584
+    "total_lines": 585
   },
   "cross_references": [
     {
@@ -109,7 +110,7 @@
     },
     {
       "addr": "005b7790",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005b7790"
     },
     {
@@ -419,8 +420,16 @@
       "type": "stack_alignment_array"
     },
     {
+      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
+      "line": 79,
+      "match": "SUB84(",
+      "severity": "moderate",
+      "text": "_sprintf(local_110,\"torch.wav * %f\",SUB84(__BITCAST_UINT64((double)local_14),0),",
+      "type": "sub84_truncation"
+    },
+    {
       "description": "Raw hex address 0x49f56e assigned to bare local `uStack_120`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack_120` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 108,
+      "line": 109,
       "match": "0x49f56e",
       "severity": "moderate",
       "text": "uStack_120 = 0x49f56e;",

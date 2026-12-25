@@ -168,13 +168,13 @@ int __cdecl core_demnfolk_cpp_CDemnfolk_processPickup_FUN_00457740(CDemnfolk *th
     this_ptr->object_shape_class = iVar6;
     this_ptr->pickup_seed = this_ptr->pickup_seed + 1;
     engine_console_cpp_CConsole_printf_FUN_00441ff0
-              (g_CConsolePtr,"%s is going to try to pick up %s\n");
+              (g_CConsolePtr,"%s is going to try to pick up %s\n",this_ptr,this_ptr->pickup_target);
     return 1;
   }
   pCVar4 = (*((pCVar4->vtable)._ub)->getCarrier)(pCVar4);
   if (pCVar4 != (CDemonActor *)0x0) {
     engine_console_cpp_CConsole_printf_FUN_00441ff0
-              (g_CConsolePtr,"%s can't pick up %s, sombody else beat me to it!\n");
+              (g_CConsolePtr,"%s can't pick up %s, sombody else beat me to it!\n",this_ptr,this_ptr->pickup_target);
     this_ptr->pickup_target = (CDemonActor *)0x0;
     this_ptr->pickup_approach_progress = 0.0;
     core_demnfolk_cpp_CDemnfolk_resetChaseState_FUN_00458fb0(this_ptr);
@@ -326,7 +326,7 @@ LAB_00457d36:
   }
   if (iVar6 < 0) {
     engine_console_cpp_CConsole_printf_FUN_00441ff0
-              (g_CConsolePtr,"%s can't pick up %s, giving up\n");
+              (g_CConsolePtr,"%s can't pick up %s, giving up\n",this_ptr);
     this_ptr->pickup_target = (CDemonActor *)0x0;
     this_ptr->pickup_approach_progress = 20.0;
     core_demnfolk_cpp_CDemnfolk_resetChaseState_FUN_00458fb0(this_ptr);
@@ -335,7 +335,8 @@ LAB_00457d36:
   if (iVar6 < 1) {
     return 1;
   }
-  engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"%s beginning to pickup %s\n");
+  engine_console_cpp_CConsole_printf_FUN_00441ff0
+            (g_CConsolePtr,"%s beginning to pickup %s\n",this_ptr);
   uVar1 = this_ptr->object_shape_class;
   if (uVar1 < 2) {
     if (uVar1 != 1) {

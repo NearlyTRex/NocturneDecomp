@@ -17,7 +17,7 @@ void __cdecl core_fire_cpp_loadLeafAssets_FUN_004af120(void)
   iVar1 = 0;
   do {
     iVar1 = iVar1 + 1;
-    _sprintf(local_6c,"leaf%d.kfm");
+    _sprintf(local_6c,"leaf%d.kfm",iVar1);
     core_dmodel_cpp_CKeyFramedModelInstance_setModelName_FUN_00468950(this_ptr,local_6c);
     core_dmodel_cpp_CKeyFramedModelInstance_preCache_FUN_004688e0(this_ptr);
     this_ptr = this_ptr + 1;

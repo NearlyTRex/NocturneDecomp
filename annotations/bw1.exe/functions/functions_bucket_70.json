@@ -17227,6 +17227,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_00480af0",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -27508,7 +27509,7 @@
     "conv":"__cdecl",
     "importable":true,
     "name":"core_fldnotes.cpp_SNotesEntry_dtor_FUN_004bbcf0",
-    "ret":"char***",
+    "ret":"SNotesEntry*",
     "vars":{
       "params":[
         {
@@ -27526,6 +27527,22 @@
             ]
           },
           "type":"SNotesEntry*"
+        },
+        {
+          "name":"flags",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"uint"
         }
       ],
       "ret_storage":{
@@ -38684,6 +38701,22 @@
             ]
           },
           "type":"CMotionList*"
+        },
+        {
+          "name":"flags",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"uint"
         }
       ],
       "ret_storage":{

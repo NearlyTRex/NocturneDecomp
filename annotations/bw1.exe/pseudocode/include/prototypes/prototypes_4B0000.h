@@ -309,7 +309,7 @@ void __cdecl core_fldnotes_cpp_STextView_appendWord_FUN_004bbb90(STextView *this
 void __cdecl core_fldnotes_cpp_STextView_ensurePage_FUN_004bbbf0(STextView *this_ptr);
 void __cdecl core_fldnotes_cpp_STextView_drawPage_FUN_004bbc70(STextView *this_ptr,int page);
 void __cdecl core_fldnotes_cpp_SNotesEntry_ctor_FUN_004bbcb0(SNotesEntry *this_ptr);
-char *** __cdecl core_fldnotes_cpp_SNotesEntry_dtor_FUN_004bbcf0(SNotesEntry *this_ptr);
+SNotesEntry * __cdecl core_fldnotes_cpp_SNotesEntry_dtor_FUN_004bbcf0(SNotesEntry *this_ptr,uint flags);
 int __cdecl core_fldnotes_cpp_SNotesEntry_layout_FUN_004bbd10(SNotesEntry *this_ptr,STextView *view);
 SNotesSection * __cdecl core_fldnotes_cpp_SNotesSection_ctor_FUN_004bbf10(SNotesSection *this_ptr);
 SNotesSection * __cdecl core_fldnotes_cpp_SNotesSection_dtor_FUN_004bbf40(SNotesSection *this_ptr,uint flags);

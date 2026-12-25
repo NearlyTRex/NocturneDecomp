@@ -110,7 +110,7 @@
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -120,7 +120,7 @@
     },
     {
       "addr": "00494d20",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_00494d20"
     },
     {
@@ -526,7 +526,7 @@
       "line": 266,
       "match": "&stack0xfffffe84",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xfffffe84,\"Gamma : %f\");",
+      "text": "_sprintf(&stack0xfffffe84,\"Gamma : %f\",(double)this_ptr->gamma * 1.52587890625e-05);",
       "type": "stack_ref"
     },
     {

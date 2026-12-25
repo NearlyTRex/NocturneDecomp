@@ -196,7 +196,7 @@ void __cdecl core_bwspart_cpp_renderSimpleParticle_FUN_005a86a0(void *particle)
       engine_drender_cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046a930
                 (g_CDemonRenderer_PTR_0060b280,&SStack_d4);
       engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046b8d0(g_CDemonRenderer_PTR_0060b280,0);
-      engine_drender_cpp_pop_FUN_0046b4a0();
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
       return;
     }
   }

@@ -2,17 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 1071,
-    "complexity_score": 395,
+    "complexity_score": 399,
     "cross_reference_count": 1,
     "function_call_count": 57,
     "global_count": 74,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 380,
+    "pseudocode_lines": 384,
     "suspect_count": 1,
     "suspect_types": [
       "unrolled_strcpy"
     ],
-    "total_lines": 1451
+    "total_lines": 1455
   },
   "cross_references": [
     {
@@ -228,7 +228,7 @@
     },
     {
       "addr": "00436710",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00436710"
     },
     {
@@ -258,7 +258,7 @@
     },
     {
       "addr": "0047c760",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_0047c760"
     },
     {
@@ -909,7 +909,7 @@
   "suspects": [
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 83,
+      "line": 87,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",

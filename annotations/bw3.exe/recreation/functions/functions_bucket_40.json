@@ -6848,7 +6848,7 @@
       "ptr":0
     },
     "tu":"cockpit/drawsurf.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"0046a640",
@@ -8155,7 +8155,7 @@
       "ptr":0
     },
     "tu":"shape/edittool.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"0047d8c0",
@@ -8192,7 +8192,7 @@
       "ptr":0
     },
     "tu":"shape/edittool.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"0047da40",
@@ -19044,11 +19044,12 @@
     "calls":[
       "00558010"
     ],
+    "cls":"CSound",
     "conv":"__cdecl",
     "instructions":2,
-    "method":"shutdownSoundSystem",
-    "name":"core_sound.cpp_shutdownSoundSystem_FUN_0055fcc0",
-    "receiver":false,
+    "method":"dtor",
+    "name":"core_sound.cpp_CSound_dtor_FUN_0055fcc0",
+    "receiver":true,
     "ret":{
       "kind":"builtin",
       "name":"void",
@@ -22926,7 +22927,7 @@
       "ptr":0
     },
     "tu":"crt/unknown.c",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"005a29c0",
@@ -23028,7 +23029,7 @@
       "ptr":0
     },
     "tu":"crt/stdio.c",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"005a35c0",
@@ -23073,10 +23074,29 @@
     "instructions":80,
     "method":"fclose",
     "name":"crt_stdio.c_fclose_FUN_005a3bc0",
+    "params":[
+      {
+        "name":"file_handle",
+        "type":{
+          "header":"stdio",
+          "kind":"system",
+          "name":"_FILE",
+          "ptr":1
+        }
+      },
+      {
+        "name":"force_close_flag",
+        "type":{
+          "kind":"builtin",
+          "name":"int",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":false,
     "ret":{
       "kind":"builtin",
-      "name":"undefined",
+      "name":"int",
       "ptr":0
     },
     "tu":"crt/stdio.c",

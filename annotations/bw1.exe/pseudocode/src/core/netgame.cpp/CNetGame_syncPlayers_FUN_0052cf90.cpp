@@ -50,7 +50,7 @@ int __cdecl core_netgame_cpp_CNetGame_syncPlayers_FUN_0052cf90(CNetGame *this_pt
     local_20 = this_ptr->players;
     while( true ) {
       engine_special_cpp_clearScreen_FUN_0057dc40();
-      _sprintf(local_194,"Syncing stage %d.");
+      _sprintf(local_194,"Syncing stage %d.",sync_stage);
       engine_2d_c_drawText_FUN_00401fe0(local_194,0,0xb);
       engine_2d_c_drawText_FUN_00401fe0("Waiting on:",0,0x16);
       local_1c = 1.4013e-45;
@@ -62,7 +62,7 @@ int __cdecl core_netgame_cpp_CNetGame_syncPlayers_FUN_0052cf90(CNetGame *this_pt
           if (pCVar4->players[0].local_sync_stage < sync_stage) {
             local_1c = 0.0;
             engine_2d_c_drawText_FUN_00401fe0(local_20[iVar2].name,0,local_18);
-            _sprintf(local_194,"%d");
+            _sprintf(local_194,"%d",pCVar4->players[0].local_sync_stage);
             engine_2d_c_drawText_FUN_00401fe0(local_194,200,local_18);
             local_18 = local_18 + 0xb;
           }
@@ -115,7 +115,7 @@ int __cdecl core_netgame_cpp_CNetGame_syncPlayers_FUN_0052cf90(CNetGame *this_pt
     }
     while (g_RemoteSyncStage < sync_stage) {
       engine_special_cpp_clearScreen_FUN_0057dc40();
-      _sprintf(local_94,"Waiting on sync code %d from server...");
+      _sprintf(local_94,"Waiting on sync code %d from server...",sync_stage);
       engine_2d_c_drawText_FUN_00401fe0(local_94,0,0xb);
       wincore_wddvmem_cpp_swapBuffers_FUN_005acff0();
       core_netgame_cpp_CNetGame_receivePackets_FUN_0052d360(this_ptr);

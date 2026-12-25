@@ -29,9 +29,10 @@ int __cdecl core_bugs_cpp_CBugs_renderOpaque_FUN_00421540(CBugs *this_ptr)
                       (g_CDemonRenderer_PTR_005ae704);
     if (iVar1 == 0) {
       core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20((CDemonActor *)this_ptr);
+      iVar1 = 0;
       this_ptr_00 = (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
                               ((CDemonActor *)this_ptr,&local_44);
-      iStack_14 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00);
+      iStack_14 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00,iVar1);
       if (iStack_14 != 0) {
         iVar1 = 0;
         if (0 < this_ptr->count) {

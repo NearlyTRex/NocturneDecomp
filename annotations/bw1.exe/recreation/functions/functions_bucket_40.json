@@ -8456,7 +8456,7 @@
       "ptr":0
     },
     "tu":"cockpit/drawsurf.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"00480c40",
@@ -8682,11 +8682,12 @@
     "calls":[
       "00509210"
     ],
+    "cls":"CDemonRenderer",
     "conv":"__cdecl",
     "instructions":2,
     "method":"popViewport",
-    "name":"engine_drender.cpp_popViewport_FUN_00483c40",
-    "receiver":false,
+    "name":"engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40",
+    "receiver":true,
     "ret":{
       "kind":"builtin",
       "name":"void",
@@ -12695,11 +12696,12 @@
       "0040d1c0",
       "0040d220"
     ],
+    "cls":"CGame",
     "conv":"__cdecl",
     "instructions":82,
     "method":"loadCursorBitmaps",
-    "name":"core_game.cpp_loadCursorBitmaps_FUN_004dc040",
-    "receiver":false,
+    "name":"core_game.cpp_CGame_loadCursorBitmaps_FUN_004dc040",
+    "receiver":true,
     "ret":{
       "kind":"builtin",
       "name":"void",
@@ -23993,6 +23995,14 @@
           "name":"void",
           "ptr":1
         }
+      },
+      {
+        "name":"unused_flag",
+        "type":{
+          "kind":"builtin",
+          "name":"int",
+          "ptr":0
+        }
       }
     ],
     "receiver":false,
@@ -26233,7 +26243,7 @@
       "ptr":0
     },
     "tu":"crt/unknown.c",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"005bfc40",
@@ -26335,7 +26345,7 @@
       "ptr":0
     },
     "tu":"crt/stdio.c",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"005c0840",
@@ -26380,10 +26390,29 @@
     "instructions":80,
     "method":"fclose",
     "name":"crt_stdio.c_fclose_FUN_005c0e40",
+    "params":[
+      {
+        "name":"file_handle",
+        "type":{
+          "header":"stdio",
+          "kind":"system",
+          "name":"_FILE",
+          "ptr":1
+        }
+      },
+      {
+        "name":"force_close_flag",
+        "type":{
+          "kind":"builtin",
+          "name":"int",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":false,
     "ret":{
       "kind":"builtin",
-      "name":"undefined",
+      "name":"int",
       "ptr":0
     },
     "tu":"crt/stdio.c",

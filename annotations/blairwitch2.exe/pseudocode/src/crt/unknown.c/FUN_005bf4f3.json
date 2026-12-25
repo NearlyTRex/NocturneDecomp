@@ -2,14 +2,15 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 3,
-    "complexity_score": 93,
+    "complexity_score": 108,
     "cross_reference_count": 2,
     "function_call_count": 0,
     "global_count": 1,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 8,
-    "suspect_count": 6,
+    "suspect_count": 7,
     "suspect_types": [
+      "param_count_too_few",
       "register_param",
       "unresolved_funcptr",
       "warning_indirect_jump",
@@ -53,6 +54,57 @@
       "value": "005bf4fd"
     }
   ],
+  "param_estimates": {
+    "call_site_count": 3,
+    "call_sites": [
+      {
+        "call_addr": "005b9567",
+        "call_type": "direct",
+        "caller": "crt_math.c_pow_FUN_005b9484",
+        "estimated_params": 1,
+        "instructions_analyzed": 2,
+        "method": "push_count",
+        "reg_params": [
+          "EAX"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "005c3d06",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_FUN_005c3c70",
+        "estimated_params": 3,
+        "instructions_analyzed": 30,
+        "method": "push_count",
+        "reg_params": [
+          "EAX",
+          "EDX"
+        ],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "005c3d3f",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_FUN_005c3c70",
+        "estimated_params": 3,
+        "instructions_analyzed": 17,
+        "method": "push_count",
+        "reg_params": [
+          "EAX",
+          "ECX"
+        ],
+        "stack_bytes": 4,
+        "stack_params": 1
+      }
+    ],
+    "confidence": "low",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 3,
+    "matches_declared": false
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 6.5,
     "instruction_count": 2,
@@ -129,6 +181,17 @@
       "severity": "moderate",
       "text": "(*(code *)(&g_PTR_006216dc)[in_EAX])();",
       "type": "wrong_global"
+    },
+    {
+      "call_site_count": 3,
+      "declared_params": 0,
+      "description": "Signature has too few params - likely missing this ptr or other params",
+      "estimated_params": 3,
+      "fix_type": "add_params",
+      "match": "declared:0 vs estimated:3",
+      "param_delta": 3,
+      "text": "Function declares 0 params but call sites push 3 (3 missing)",
+      "type": "param_count_too_few"
     }
   ]
 }

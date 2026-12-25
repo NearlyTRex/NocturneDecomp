@@ -809,7 +809,7 @@
   "function_calls": [
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -849,6 +849,126 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 50,
+    "call_sites": [
+      {
+        "call_addr": "004a5b70",
+        "call_type": "direct",
+        "caller": "core_event.cpp_CEventList_executeCommand_FUN_004a1d00",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "004a6351",
+        "call_type": "direct",
+        "caller": "core_event.cpp_CEventList_executeCommand_FUN_004a1d00",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "0040f63a",
+        "call_type": "direct",
+        "caller": "core_baron.cpp_CBaron_process_FUN_0040f4d0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "00411cbc",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_process_FUN_004115b0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "00411bed",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_process_FUN_004115b0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "00411d6c",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_process_FUN_004115b0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "00411db4",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_process_FUN_004115b0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "00411dc8",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_process_FUN_004115b0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "00411f6c",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_process_FUN_004115b0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "00412039",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_process_FUN_004115b0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 3,
+    "declared_stack_bytes": 12,
+    "estimated_params": 3,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.127659574468085,
     "instruction_count": 47,

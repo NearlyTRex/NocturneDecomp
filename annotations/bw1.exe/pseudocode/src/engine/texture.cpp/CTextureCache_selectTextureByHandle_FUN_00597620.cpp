@@ -15,7 +15,8 @@ void __cdecl engine_texture_cpp_CTextureCache_selectTextureByHandle_FUN_00597620
   if ((iVar1 < 0) || (this_ptr->current_texture_count <= iVar1)) {
     g_CurrentFilename = "..\\engine\\texture.cpp";
     g_CurrentLineNumber = 745;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CTextureCache::selectTextureByHandle - Out of range : %d,%s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0
+              ("CTextureCache::selectTextureByHandle - Out of range : %d,%s",(texture->base).count,texture->texture_name);
   }
   (*(code *)g_PTR_02c83488)(this_ptr->entries[(texture->base).count].hw_texture_handle,0);
   return;

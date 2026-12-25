@@ -7,63 +7,63 @@ NOCTURNE DECOMPILATION ANALYSIS REPORT
 SUMMARY
 ----------------------------------------
 Total functions: 5712
-Clean functions: 3339 (58.5%)
-Functions with suspects: 2373 (41.5%)
+Clean functions: 3325 (58.2%)
+Functions with suspects: 2387 (41.8%)
 
-Total suspect patterns: 32396
-Average suspects per function: 5.67
+Total suspect patterns: 32701
+Average suspects per function: 5.72
 
-Virtual files: 236 total, 10 at 100%, 13 at 90%+
+Virtual files: 236 total, 11 at 100%, 14 at 90%+
 
 Pseudocode lines:
-  Min: 4, Max: 4349, Average: 48.3
+  Min: 4, Max: 4455, Average: 48.6
 
-Average complexity score: 111.0
+Average complexity score: 111.8
 
 SUSPECT PATTERN BREAKDOWN
 ----------------------------------------
-  pointer_cast              10701
-  pointer_truncation        9026
-  unrolled_memcpy           1812
-  stack_ref                 1308
-  unknown_field             1219
-  stack_param               1058
-  concat_reconstruction     826
-  stack_alignment_array     669
-  shadow_pointer_walk       622
+  pointer_cast              10829
+  pointer_truncation        9136
+  unrolled_memcpy           1810
+  unknown_field             1319
+  stack_ref                 1291
+  stack_param               1028
+  concat_reconstruction     836
+  stack_alignment_array     664
+  shadow_pointer_walk       637
   negative_offset           581
   unrolled_strcpy           555
-  unaffected_reg            511
+  unaffected_reg            487
+  raw_address_constant      343
   unresolved_funcptr        328
-  raw_address_constant      324
   nonstandard_int           313
   unrolled_memset           255
-  suspect_float             249
+  suspect_float             253
   unrolled_strlen           242
-  warning_type_propagation  220
-  undefined_data            139
+  warning_type_propagation  219
+  undefined_data            144
   extra_output              123
-  warning_unreachable       121
   wrong_global              104
+  sub84_truncation          91
   carry_arith_idiom         77
   unnamed_field             76
   bit_int_float_compare     74
+  warning_unreachable       72
   unrolled_strcat           70
   register_param            70
+  bitcast_double_pair       69
   signed_shift_global_idiom 66
-  bitcast_double_pair       64
-  sub84_truncation          59
   pointer_stride_bytecount  44
-  derived_field_index_pun   42
   self_copy_guard           41
+  derived_field_index_pun   41
   displaced_global_access   35
   warning_overlapping_globals 32
   unrolled_strchr           28
-  alloc_magic_size          27
+  alloc_magic_size          26
   eflags_input              26
+  format_string_mismatch    25
   sign_compare_idiom        23
-  phantom_float_to_int      20
-  param_count_too_few       16
+  phantom_float_to_int      19
   undefined_type            15
   fast_sqrt_inline          14
   raw_address_pointer_store 14
@@ -78,14 +78,13 @@ SUSPECT PATTERN BREAKDOWN
   struct_field_overrun      8
   subfield_vector_pun       7
   tautological_addr_guard   7
+  flattened_array_index     5
   unknown_type              5
-  flattened_array_index     4
   dropped_self_copy         4
   warning_noreturn          4
   warning_deadcode_restart  3
   dropped_fyl2x             3
   nan_function_artifact     3
-  param_count_too_many      3
   builtin_function          2
   warning_jumptable         2
   warning_indirect_jump     2
@@ -97,6 +96,7 @@ SUSPECT PATTERN BREAKDOWN
   undefined_ram             1
   unresolved_register       1
   loop_clobbered_constant   1
+  partial_struct_copy       1
   bitcast_double            1
   warning_max_restarts      1
 
@@ -152,45 +152,45 @@ EASIEST FUNCTIONS (Clean, Sorted by Size)
   00414900: core_battery.cpp_CBattery_getCollisionType_FUN_00414900 (4 lines)
   004149f0: core_beast.cpp_CBeast_getActorType_FUN_004149f0 (4 lines)
   00414b80: core_beast.cpp_CBeast_getDeathState_FUN_00414b80 (4 lines)
-  ... and 3289 more
+  ... and 3275 more
 
 MOST COMPLEX FUNCTIONS (Highest Complexity Score)
 ----------------------------------------
-  00522350: core_script.cpp_CScript_step_FUN_00522350 (score: 5124, suspects: 72, lines: 4349)
-  00489670: core_event.cpp_CEventList_executeCommand_FUN_00489670 (score: 4341, suspects: 78, lines: 3496)
-  004568e0: core_doc.cpp_CDoc_computeWeaponAttachXForm_FUN_004568e0 (score: 4045, suspects: 291, lines: 1095)
-  00595f30: core_zombie.cpp_CZombie_process_FUN_00595f30 (score: 3957, suspects: 249, lines: 1392)
-  00450c60: core_doc.cpp_CDoc_processFrame_FUN_00450c60 (score: 3824, suspects: 222, lines: 1559)
+  00522350: core_script.cpp_CScript_step_FUN_00522350 (score: 5255, suspects: 74, lines: 4455)
+  00489670: core_event.cpp_CEventList_executeCommand_FUN_00489670 (score: 4469, suspects: 84, lines: 3559)
+  004568e0: core_doc.cpp_CDoc_computeWeaponAttachXForm_FUN_004568e0 (score: 4169, suspects: 304, lines: 1094)
+  00595f30: core_zombie.cpp_CZombie_process_FUN_00595f30 (score: 3976, suspects: 250, lines: 1396)
+  00450c60: core_doc.cpp_CDoc_processFrame_FUN_00450c60 (score: 3842, suspects: 223, lines: 1562)
   004c1bb0: core_ghoul.cpp_CGhoul_process_FUN_004c1bb0 (score: 3582, suspects: 226, lines: 1267)
   005b22f0: core_box.cpp_CBox_processPhysics_FUN_005b22f0 (score: 3497, suspects: 241, lines: 1042)
-  0058b950: core_werewolf.cpp_CWerewolf_process_FUN_0058b950 (score: 3161, suspects: 217, lines: 941)
+  0058b950: core_werewolf.cpp_CWerewolf_process_FUN_0058b950 (score: 3176, suspects: 218, lines: 941)
   00422340: core_charactr.cpp_CCharacter_ctor_FUN_00422340 (score: 3028, suspects: 278, lines: 228)
+  00568500: core_stranger.cpp_CStranger_computeWeaponAttachXForm_FUN_00568500 (score: 2950, suspects: 217, lines: 745)
   00565ff0: core_stranger.cpp_CStranger_updateProceduralAnimation_FUN_00565ff0 (score: 2942, suspects: 210, lines: 807)
-  00568500: core_stranger.cpp_CStranger_computeWeaponAttachXForm_FUN_00568500 (score: 2915, suspects: 213, lines: 745)
   00462ff0: core_dracbrid.cpp_CDraculaBride_process_FUN_00462ff0 (score: 2899, suspects: 191, lines: 954)
-  0048e7e0: core_event.cpp_CEventList_evaluateAtom_FUN_0048e7e0 (score: 2720, suspects: 85, lines: 1825)
-  00563060: core_stranger.cpp_CStranger_processFrame_FUN_00563060 (score: 2669, suspects: 124, lines: 1379)
-  004b90d0: core_game.cpp_CGame_processCheatCodes_FUN_004b90d0 (score: 2652, suspects: 116, lines: 1437)
+  0048e7e0: core_event.cpp_CEventList_evaluateAtom_FUN_0048e7e0 (score: 2766, suspects: 86, lines: 1856)
+  004b90d0: core_game.cpp_CGame_processCheatCodes_FUN_004b90d0 (score: 2709, suspects: 120, lines: 1444)
+  00563060: core_stranger.cpp_CStranger_processFrame_FUN_00563060 (score: 2673, suspects: 124, lines: 1383)
   00453d80: core_doc.cpp_CDoc_updateProceduralAnimation_FUN_00453d80 (score: 2634, suspects: 179, lines: 809)
   00544f80: core_skeleton.cpp_CDeformableModelInstance_updateMotion_FUN_00544f80 (score: 2319, suspects: 181, lines: 484)
   00480150: shape_edittool.cpp_CEditorTools_draw3DWireframeCube_FUN_00480150 (score: 2272, suspects: 188, lines: 342)
   004ad640: core_gabriela.cpp_CGabriella_process_FUN_004ad640 (score: 2177, suspects: 125, lines: 887)
   0055bb93: engine_special.cpp_renderMMXPerspectiveScanline16_FUN_0055bb93 (score: 2155, suspects: 152, lines: 595)
   0055b3b1: engine_special.cpp_renderMMXPerspectiveScanline32_FUN_0055b3b1 (score: 2056, suspects: 146, lines: 556)
-  00532190: core_set.cpp_CDemonSet_lightVerticies_FUN_00532190 (score: 2044, suspects: 141, lines: 604)
+  00532190: core_set.cpp_CDemonSet_lightVerticies_FUN_00532190 (score: 2045, suspects: 141, lines: 605)
   004be8a0: core_game.cpp_CGame_processPointAndClickControls_FUN_004be8a0 (score: 2009, suspects: 140, lines: 564)
-  0053c500: core_shadow.cpp_CShadow_process_FUN_0053c500 (score: 1988, suspects: 100, lines: 938)
+  0053c500: core_shadow.cpp_CShadow_process_FUN_0053c500 (score: 1989, suspects: 100, lines: 939)
   00534ea0: core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_00534ea0 (score: 1842, suspects: 133, lines: 462)
   004fde80: core_mobster.cpp_CMobster_process_FUN_004fde80 (score: 1826, suspects: 108, lines: 711)
   004562a0: core_doc.cpp_CDoc_applyArmAimRotation_FUN_004562a0 (score: 1815, suspects: 152, lines: 275)
   004f9990: core_mirror.cpp_CMirrorReflection_setupMirrorReflection_FUN_004f9990 (score: 1813, suspects: 129, lines: 493)
   00412f40: core_batman.cpp_CBatman_process_FUN_00412f40 (score: 1657, suspects: 103, lines: 597)
-  004d1660: core_hostage.cpp_CHostage_process_FUN_004d1660 (score: 1638, suspects: 79, lines: 803)
+  004d1660: core_hostage.cpp_CHostage_process_FUN_004d1660 (score: 1641, suspects: 79, lines: 806)
 
 FUNCTIONS BY SUSPECT TYPE
 ----------------------------------------
 
-  pointer_cast (1341 functions):
+  pointer_cast (1347 functions):
     00401010: engine_2d.c_initGraphicsSystem_FUN_00401010
     00401450: engine_2d.c_findBestPaletteMatch_FUN_00401450
     00401620: engine_2d.c_drawCharacter_FUN_00401620
@@ -201,9 +201,9 @@ FUNCTIONS BY SUSPECT TYPE
     00403040: engine_2d.c_drawVLine_FUN_00403040
     00403480: engine_2d.c_mapFrameBuffer_FUN_00403480
     004036c0: engine_2d.c_unmapFrameBuffer_FUN_004036c0
-    ... and 1331 more
+    ... and 1337 more
 
-  pointer_truncation (1128 functions):
+  pointer_truncation (1131 functions):
     00401450: engine_2d.c_findBestPaletteMatch_FUN_00401450
     00401620: engine_2d.c_drawCharacter_FUN_00401620
     00401910: engine_2d.c_drawCharacterMasked_FUN_00401910
@@ -214,7 +214,7 @@ FUNCTIONS BY SUSPECT TYPE
     00403040: engine_2d.c_drawVLine_FUN_00403040
     00403480: engine_2d.c_mapFrameBuffer_FUN_00403480
     004036c0: engine_2d.c_unmapFrameBuffer_FUN_004036c0
-    ... and 1118 more
+    ... and 1121 more
 
   unrolled_memcpy (692 functions):
     00401d90: engine_2d.c_wrapTextToWidth_FUN_00401d90
@@ -229,20 +229,7 @@ FUNCTIONS BY SUSPECT TYPE
     00407fc0: engine_3d.c_clipAndDrawLine3D_FUN_00407fc0
     ... and 682 more
 
-  stack_ref (351 functions):
-    00402160: engine_2d.c_drawTextFormatted_FUN_00402160
-    00404590: engine_3d.c_drawLineStrip2D_FUN_00404590
-    00404620: engine_3d.c_drawLineStrip3D_FUN_00404620
-    004079f0: engine_3d.c_dispatchMRGLToRenderer_FUN_004079f0
-    00407c40: engine_3d.c_drawLine2DFromIndices_FUN_00407c40
-    00407f40: engine_3d.c_drawLine3DFromIndices_FUN_00407f40
-    00408d70: core_actor.cpp_CDemonActor_localToWorldPoint_FUN_00408d70
-    004093a0: core_actor.cpp_CDemonActor_rayIntersect_FUN_004093a0
-    00409f20: core_actor.cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409f20
-    0040a050: core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050
-    ... and 341 more
-
-  unknown_field (125 functions):
+  unknown_field (136 functions):
     00403310: engine_2d.c_getInputWithPrompt_FUN_00403310
     00404590: engine_3d.c_drawLineStrip2D_FUN_00404590
     00404620: engine_3d.c_drawLineStrip3D_FUN_00404620
@@ -253,9 +240,22 @@ FUNCTIONS BY SUSPECT TYPE
     004186c0: core_boneguy.cpp_CBoneGuy_process_FUN_004186c0
     0041c090: core_boxactor.cpp_CBoxActor_process_FUN_0041c090
     00427ac0: core_charactr.cpp_CCharacter_attractActorToward_FUN_00427ac0
-    ... and 115 more
+    ... and 126 more
 
-  stack_param (133 functions):
+  stack_ref (347 functions):
+    00402160: engine_2d.c_drawTextFormatted_FUN_00402160
+    00404590: engine_3d.c_drawLineStrip2D_FUN_00404590
+    00404620: engine_3d.c_drawLineStrip3D_FUN_00404620
+    004079f0: engine_3d.c_dispatchMRGLToRenderer_FUN_004079f0
+    00407c40: engine_3d.c_drawLine2DFromIndices_FUN_00407c40
+    00407f40: engine_3d.c_drawLine3DFromIndices_FUN_00407f40
+    00408d70: core_actor.cpp_CDemonActor_localToWorldPoint_FUN_00408d70
+    004093a0: core_actor.cpp_CDemonActor_rayIntersect_FUN_004093a0
+    00409f20: core_actor.cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409f20
+    0040a050: core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050
+    ... and 337 more
+
+  stack_param (126 functions):
     00402cf0: engine_2d.c_clipAndDrawLine_FUN_00402cf0
     00404590: engine_3d.c_drawLineStrip2D_FUN_00404590
     00404620: engine_3d.c_drawLineStrip3D_FUN_00404620
@@ -264,11 +264,11 @@ FUNCTIONS BY SUSPECT TYPE
     00410080: core_baron.cpp_CBaron_updateMountedPosition_FUN_00410080
     004186c0: core_boneguy.cpp_CBoneGuy_process_FUN_004186c0
     0041d020: core_boxactor.cpp_CLightActor_process_FUN_0041d020
-    00425aa0: core_charactr.cpp_CCharacter_renderAttachedModels_FUN_00425aa0
-    004277e0: core_charactr.cpp_CCharacter_dismemberPartInternal_FUN_004277e0
-    ... and 123 more
+    0041f450: core_bugs.cpp_CBugs_renderOpaque_FUN_0041f450
+    0042c6f0: cockpit_ckptutil.c_loadACTToIndexedPalette_FUN_0042c6f0
+    ... and 116 more
 
-  concat_reconstruction (57 functions):
+  concat_reconstruction (59 functions):
     00421b10: core_bugs.cpp_CBugs_setSwarmTarget_FUN_00421b10
     0042c0c0: core_charactr.cpp_expandIndexedTo16Bit_FUN_0042c0c0
     00430650: engine_clipper.c_interpolateVertexRightClip_FUN_00430650
@@ -279,7 +279,7 @@ FUNCTIONS BY SUSPECT TYPE
     00431e10: engine_clipper.c_interpolateVertexRightClipAdvanced_FUN_00431e10
     00431f40: engine_clipper.c_interpolateVertexLeftClipAdvanced_FUN_00431f40
     00432070: engine_clipper.c_interpolateVertexTopClipAdvanced_FUN_00432070
-    ... and 47 more
+    ... and 49 more
 
   stack_alignment_array (606 functions):
     00405370: engine_3d.c_renderPolygonTexturedUVLit_FUN_00405370
@@ -294,7 +294,7 @@ FUNCTIONS BY SUSPECT TYPE
     004093a0: core_actor.cpp_CDemonActor_rayIntersect_FUN_004093a0
     ... and 596 more
 
-  shadow_pointer_walk (328 functions):
+  shadow_pointer_walk (337 functions):
     00403f40: engine_3d.c_renderPolygonTexturedNormalizedUVLitOp14_FUN_00403f40
     00404040: engine_3d.c_renderPolygonTexturedUVLitPlaneMasked_FUN_00404040
     00404240: engine_3d.c_renderPolygonSolidLitClampedOp17_FUN_00404240
@@ -305,7 +305,7 @@ FUNCTIONS BY SUSPECT TYPE
     00405190: engine_3d.c_renderPolygonTexturedUVLitOp30_FUN_00405190
     00405290: engine_3d.c_setVertexTextureU_FUN_00405290
     00405b70: engine_3d.c_renderPolygonFogTexturedPlaneMaskedOp41_FUN_00405b70
-    ... and 318 more
+    ... and 327 more
 
   negative_offset (161 functions):
     0040ddb0: core_ammo.cpp_CAmmo_ctor_FUN_0040ddb0
@@ -333,7 +333,7 @@ FUNCTIONS BY SUSPECT TYPE
     0040e240: core_ammo.cpp_CAmmo_setWeaponClass_FUN_0040e240
     ... and 250 more
 
-  unaffected_reg (87 functions):
+  unaffected_reg (79 functions):
     00401310: engine_2d.c_drawLine3D_FUN_00401310
     00401450: engine_2d.c_findBestPaletteMatch_FUN_00401450
     00402cf0: engine_2d.c_clipAndDrawLine_FUN_00402cf0
@@ -342,9 +342,22 @@ FUNCTIONS BY SUSPECT TYPE
     00416d70: core_bodypart.cpp_CBodyPart_applyRotation_FUN_00416d70
     00417270: core_bodypart.cpp_CBodyPart_optimizeBoundingBoxRotation_FUN_00417270
     00419520: core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00419520
-    0041d020: core_boxactor.cpp_CLightActor_process_FUN_0041d020
     0041f620: core_bugs.cpp_CBugs_renderGroundHeightGrid_FUN_0041f620
-    ... and 77 more
+    0041fad0: core_bugs.cpp_CBugs_updateGroundHeightGrid_FUN_0041fad0
+    ... and 69 more
+
+  raw_address_constant (126 functions):
+    00404240: engine_3d.c_renderPolygonSolidLitClampedOp17_FUN_00404240
+    00404590: engine_3d.c_drawLineStrip2D_FUN_00404590
+    00404620: engine_3d.c_drawLineStrip3D_FUN_00404620
+    004062b0: engine_3d.c_renderPolygonSolidTexturedClampedOp51_FUN_004062b0
+    00406880: engine_3d.c_renderPolygonLitAlphaPlaneMaskedUVOp56_FUN_00406880
+    0040a050: core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050
+    00417270: core_bodypart.cpp_CBodyPart_optimizeBoundingBoxRotation_FUN_00417270
+    0042b760: core_charactr.cpp_CCharacter_renderEyeGlow_FUN_0042b760
+    00431070: engine_clipper.c_clipPolygonFarPlane_FUN_00431070
+    00431330: engine_clipper.c_clipPolygonToViewFrustum_FUN_00431330
+    ... and 116 more
 
   unresolved_funcptr (191 functions):
     00404b00: engine_3d.c_renderPolygonAdaptiveDepthOp25_FUN_00404b00
@@ -358,19 +371,6 @@ FUNCTIONS BY SUSPECT TYPE
     00433ee0: support_codec.cpp_CCodec_process_FUN_00433ee0
     00433f60: support_codec.cpp_CCodec_processToBuffer_FUN_00433f60
     ... and 181 more
-
-  raw_address_constant (115 functions):
-    00404240: engine_3d.c_renderPolygonSolidLitClampedOp17_FUN_00404240
-    00404590: engine_3d.c_drawLineStrip2D_FUN_00404590
-    00404620: engine_3d.c_drawLineStrip3D_FUN_00404620
-    004062b0: engine_3d.c_renderPolygonSolidTexturedClampedOp51_FUN_004062b0
-    00406880: engine_3d.c_renderPolygonLitAlphaPlaneMaskedUVOp56_FUN_00406880
-    0040a050: core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050
-    00417270: core_bodypart.cpp_CBodyPart_optimizeBoundingBoxRotation_FUN_00417270
-    0042b760: core_charactr.cpp_CCharacter_renderEyeGlow_FUN_0042b760
-    00431070: engine_clipper.c_clipPolygonFarPlane_FUN_00431070
-    00431330: engine_clipper.c_clipPolygonToViewFrustum_FUN_00431330
-    ... and 105 more
 
   nonstandard_int (26 functions):
     00440d90: core_dcamera.cpp_blendCoronaTextureSpan_FUN_00440d90
@@ -424,7 +424,7 @@ FUNCTIONS BY SUSPECT TYPE
     004610d0: engine_dosio.cpp_ensureTrailingSlash_FUN_004610d0
     ... and 73 more
 
-  warning_type_propagation (220 functions):
+  warning_type_propagation (219 functions):
     0040eae0: core_anvil.cpp_CAnvil_process_FUN_0040eae0
     0040f950: core_baron.cpp_CBaron_process_FUN_0040f950
     0040fef0: core_baron.cpp_CBaron_attachToOwner_FUN_0040fef0
@@ -435,9 +435,9 @@ FUNCTIONS BY SUSPECT TYPE
     004144c0: core_batman.cpp_CBatman_getTargetPoints_FUN_004144c0
     0041a0c0: core_boneguy.cpp_CBoneGuy_explode_FUN_0041a0c0
     0041a2e0: core_boneguy.cpp_CBoneGuy_beginRecombine_FUN_0041a2e0
-    ... and 210 more
+    ... and 209 more
 
-  undefined_data (66 functions):
+  undefined_data (69 functions):
     00401450: engine_2d.c_findBestPaletteMatch_FUN_00401450
     00402880: engine_2d.c_buildColorLookupTable_FUN_00402880
     00408790: core_actor.cpp_CDemonActor_ctor_FUN_00408790
@@ -448,7 +448,7 @@ FUNCTIONS BY SUSPECT TYPE
     0043d220: core_dcamera.cpp_CDemonCamera_precomputeLight_FUN_0043d220
     0043d870: core_dcamera.cpp_CDemonCamera_precomputeNormals_FUN_0043d870
     00440a50: core_dcamera.cpp_processCoronaScanline_FUN_00440a50
-    ... and 56 more
+    ... and 59 more
 
   extra_output (25 functions):
     004340f0: support_codec.cpp_CCodec_processFiles_FUN_004340f0
@@ -463,19 +463,6 @@ FUNCTIONS BY SUSPECT TYPE
     004a3630: core_fldnotes.cpp_SNotesSection_addEntry_FUN_004a3630
     ... and 15 more
 
-  warning_unreachable (40 functions):
-    00402cf0: engine_2d.c_clipAndDrawLine_FUN_00402cf0
-    0041af70: core_box.cpp_CBoundingBox3D_doesRayIntersect_FUN_0041af70
-    004268b0: core_charactr.cpp_CCharacter_renderTransparent_FUN_004268b0
-    0042c8f0: cockpit_ckptutil.c_buildHardwarePalettes_FUN_0042c8f0
-    00431070: engine_clipper.c_clipPolygonFarPlane_FUN_00431070
-    00431330: engine_clipper.c_clipPolygonToViewFrustum_FUN_00431330
-    0044e010: core_dmodel.cpp_CKeyFramedModel_readTextModel_FUN_0044e010
-    00465ea0: cockpit_drawsurf.cpp_setColor_FUN_00465ea0
-    004660b0: cockpit_drawsurf.cpp_setColorRGB_FUN_004660b0
-    00473e10: core_dtrace.cpp_CDemonRaytrace_testCylinderCollision_FUN_00473e10
-    ... and 30 more
-
   wrong_global (27 functions):
     00440e90: core_dcamera.cpp_CDemonCamera_renderGlobeCoronas_FUN_00440e90
     00444650: core_dcube.cpp_clipPolygonAgainstMaxZ_FUN_00444650
@@ -488,6 +475,19 @@ FUNCTIONS BY SUSPECT TYPE
     004b90d0: core_game.cpp_CGame_processCheatCodes_FUN_004b90d0
     004ebf10: core_menu.cpp_configureGraphicsOptions_FUN_004ebf10
     ... and 17 more
+
+  sub84_truncation (43 functions):
+    0040a050: core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050
+    004186c0: core_boneguy.cpp_CBoneGuy_process_FUN_004186c0
+    0041fad0: core_bugs.cpp_CBugs_updateGroundHeightGrid_FUN_0041fad0
+    0042b760: core_charactr.cpp_CCharacter_renderEyeGlow_FUN_0042b760
+    0043a7a0: core_crossbow.cpp_CCrossbow_fire_FUN_0043a7a0
+    00443db0: core_dcube.cpp_clipEdgeToPlane_FUN_00443db0
+    004496e0: core_dirmat.cpp_CMatrix3x3f_getEulerAngles_FUN_004496e0
+    00458930: core_doc.cpp_CDoc_tryDescendLadder_FUN_00458930
+    00458e80: core_doc.cpp_CDoc_tryPlaceObject_FUN_00458e80
+    0046d870: core_drone.cpp_CDrone_process_FUN_0046d870
+    ... and 33 more
 
   carry_arith_idiom (15 functions):
     00430650: engine_clipper.c_interpolateVertexRightClip_FUN_00430650
@@ -528,6 +528,19 @@ FUNCTIONS BY SUSPECT TYPE
     004935b0: core_fire.cpp_CSmokeParticle_process_FUN_004935b0
     ... and 32 more
 
+  warning_unreachable (35 functions):
+    00402cf0: engine_2d.c_clipAndDrawLine_FUN_00402cf0
+    0041af70: core_box.cpp_CBoundingBox3D_doesRayIntersect_FUN_0041af70
+    004268b0: core_charactr.cpp_CCharacter_renderTransparent_FUN_004268b0
+    0042c8f0: cockpit_ckptutil.c_buildHardwarePalettes_FUN_0042c8f0
+    00431070: engine_clipper.c_clipPolygonFarPlane_FUN_00431070
+    00431330: engine_clipper.c_clipPolygonToViewFrustum_FUN_00431330
+    00465ea0: cockpit_drawsurf.cpp_setColor_FUN_00465ea0
+    004660b0: cockpit_drawsurf.cpp_setColorRGB_FUN_004660b0
+    00473e10: core_dtrace.cpp_CDemonRaytrace_testCylinderCollision_FUN_00473e10
+    004764c0: core_dtrace.cpp_CDemonRaytrace_voxelRaycast3D_FUN_004764c0
+    ... and 25 more
+
   unrolled_strcat (19 functions):
     00461260: engine_dosio.cpp_resolveRelativePath_FUN_00461260
     0047d270: shape_edittool.cpp_CEditorTools_showFilenameInputDialog_FUN_0047d270
@@ -547,6 +560,19 @@ FUNCTIONS BY SUSPECT TYPE
     004fd4cc: core_mmx.c_detectIntelProcessor_FUN_004fd4cc
     0055d6dd: engine_special.cpp_renderScanlineSwapped_FUN_0055d6dd
 
+  bitcast_double_pair (24 functions):
+    0040a050: core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050
+    0041c090: core_boxactor.cpp_CBoxActor_process_FUN_0041c090
+    0042b760: core_charactr.cpp_CCharacter_renderEyeGlow_FUN_0042b760
+    00438cf0: core_course.cpp_CCourse_interpolate_FUN_00438cf0
+    004496e0: core_dirmat.cpp_CMatrix3x3f_getEulerAngles_FUN_004496e0
+    00475000: core_dtrace.cpp_CDemonRaytrace_renderFrustumCubes_FUN_00475000
+    0047d900: shape_edittool.cpp_CEditorTools_promptForValidDouble_FUN_0047d900
+    0047dc40: shape_edittool.cpp_CEditorTools_updatePercentage_FUN_0047dc40
+    004967d0: core_fire.cpp_CLeaf_process_FUN_004967d0
+    004e2e70: core_lightgun.cpp_CLightGun_fire_FUN_004e2e70
+    ... and 14 more
+
   signed_shift_global_idiom (36 functions):
     0043fb20: core_dcamera.cpp_renderFlatColorScanline_FUN_0043fb20
     0044d600: core_dlight.cpp_CDemonLight_drawShadowDepthBuffer_FUN_0044d600
@@ -559,32 +585,6 @@ FUNCTIONS BY SUSPECT TYPE
     00482a00: shape_edittool.cpp_CPickList_calculateLayoutAndCreateComponents_FUN_00482a00
     00495960: core_fire.cpp_CFireball_process_FUN_00495960
     ... and 26 more
-
-  bitcast_double_pair (23 functions):
-    0040a050: core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050
-    0041c090: core_boxactor.cpp_CBoxActor_process_FUN_0041c090
-    0042b760: core_charactr.cpp_CCharacter_renderEyeGlow_FUN_0042b760
-    00438cf0: core_course.cpp_CCourse_interpolate_FUN_00438cf0
-    004496e0: core_dirmat.cpp_CMatrix3x3f_getEulerAngles_FUN_004496e0
-    00475000: core_dtrace.cpp_CDemonRaytrace_renderFrustumCubes_FUN_00475000
-    0047d900: shape_edittool.cpp_CEditorTools_promptForValidDouble_FUN_0047d900
-    0047dc40: shape_edittool.cpp_CEditorTools_updatePercentage_FUN_0047dc40
-    004967d0: core_fire.cpp_CLeaf_process_FUN_004967d0
-    004e2e70: core_lightgun.cpp_CLightGun_fire_FUN_004e2e70
-    ... and 13 more
-
-  sub84_truncation (31 functions):
-    004186c0: core_boneguy.cpp_CBoneGuy_process_FUN_004186c0
-    0041fad0: core_bugs.cpp_CBugs_updateGroundHeightGrid_FUN_0041fad0
-    0042b760: core_charactr.cpp_CCharacter_renderEyeGlow_FUN_0042b760
-    0043a7a0: core_crossbow.cpp_CCrossbow_fire_FUN_0043a7a0
-    00443db0: core_dcube.cpp_clipEdgeToPlane_FUN_00443db0
-    004496e0: core_dirmat.cpp_CMatrix3x3f_getEulerAngles_FUN_004496e0
-    0046d870: core_drone.cpp_CDrone_process_FUN_0046d870
-    00472c60: core_dtrace.cpp_CDemonRaytrace_rayVoxelIntersection_FUN_00472c60
-    00473390: core_dtrace.cpp_CDemonRaytrace_rayVoxelGridTest_FUN_00473390
-    004769a0: core_dtrace.cpp_CDemonRaytrace_worldPositionToGridCoords_FUN_004769a0
-    ... and 21 more
 
   pointer_stride_bytecount (34 functions):
     004070e0: engine_3d.c_flushPremiumRenderBuffer_FUN_004070e0
@@ -599,19 +599,6 @@ FUNCTIONS BY SUSPECT TYPE
     00491280: core_event.cpp_CEventList_setTimerEvent_FUN_00491280
     ... and 24 more
 
-  derived_field_index_pun (33 functions):
-    0040bc50: core_actor.cpp_archivePartStatus_FUN_0040bc50
-    0040f330: core_backgnd.cpp_CBackgroundActor_ctor_FUN_0040f330
-    00410fd0: core_bat.cpp_CBat_ctor_FUN_00410fd0
-    00416d70: core_bodypart.cpp_CBodyPart_applyRotation_FUN_00416d70
-    004182d0: core_boneguy.cpp_CBoneGuy_ctor_FUN_004182d0
-    0041cf60: core_boxactor.cpp_CLightActor_ctor_FUN_0041cf60
-    0041ef50: core_bugs.cpp_CBugs_ctor_FUN_0041ef50
-    0043a4c0: core_crossbow.cpp_CCrossbow_ctor_FUN_0043a4c0
-    004500d0: core_doc.cpp_CDoc_ctor_FUN_004500d0
-    0046c580: engine_drender.cpp_CDemonRenderer_processVisiblePrimitive_FUN_0046c580
-    ... and 23 more
-
   self_copy_guard (29 functions):
     0040a050: core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050
     00410170: core_baron.cpp_CBaron_performLightningAttack_FUN_00410170
@@ -624,6 +611,19 @@ FUNCTIONS BY SUSPECT TYPE
     00459ff0: core_doc.cpp_CDoc_autoAimAtThreat_FUN_00459ff0
     0045b510: core_doc.cpp_CDoc_updateArmRecoilBlend_FUN_0045b510
     ... and 19 more
+
+  derived_field_index_pun (32 functions):
+    0040f330: core_backgnd.cpp_CBackgroundActor_ctor_FUN_0040f330
+    00410fd0: core_bat.cpp_CBat_ctor_FUN_00410fd0
+    00416d70: core_bodypart.cpp_CBodyPart_applyRotation_FUN_00416d70
+    004182d0: core_boneguy.cpp_CBoneGuy_ctor_FUN_004182d0
+    0041cf60: core_boxactor.cpp_CLightActor_ctor_FUN_0041cf60
+    0041ef50: core_bugs.cpp_CBugs_ctor_FUN_0041ef50
+    0043a4c0: core_crossbow.cpp_CCrossbow_ctor_FUN_0043a4c0
+    004500d0: core_doc.cpp_CDoc_ctor_FUN_004500d0
+    0046c580: engine_drender.cpp_CDemonRenderer_processVisiblePrimitive_FUN_0046c580
+    0046c620: engine_drender.cpp_CDemonRenderer_processQuadPrimitive_FUN_0046c620
+    ... and 22 more
 
   displaced_global_access (14 functions):
     00431330: engine_clipper.c_clipPolygonToViewFrustum_FUN_00431330
@@ -664,9 +664,8 @@ FUNCTIONS BY SUSPECT TYPE
     004caac0: core_ground.cpp_CGround_load_FUN_004caac0
     ... and 13 more
 
-  alloc_magic_size (16 functions):
+  alloc_magic_size (15 functions):
     00415890: core_bodypart.cpp_CBodyPart_setCounts_FUN_00415890
-    0042f750: cockpit_ckptutil.c_traceConnectedEdges_FUN_0042f750
     004342d0: support_codec.cpp_CLZWDictionary_init_FUN_004342d0
     00446510: core_dcube.cpp_CDemonCube_allocVoxelMemory_FUN_00446510
     00446590: core_dcube.cpp_CDemonCube_allocGeometryMemory_FUN_00446590
@@ -675,10 +674,24 @@ FUNCTIONS BY SUSPECT TYPE
     00480fa0: shape_edittool.cpp_CStrList_allocate_FUN_00480fa0
     004a31c0: core_fldnotes.cpp_STextView_ensurePage_FUN_004a31c0
     004ca9c0: core_ground.cpp_CGround_init_FUN_004ca9c0
-    ... and 6 more
+    00502820: core_motion.cpp_CMotionList_load_FUN_00502820
+    ... and 5 more
 
   eflags_input (1 functions):
     004fd4cc: core_mmx.c_detectIntelProcessor_FUN_004fd4cc
+
+  format_string_mismatch (12 functions):
+    0040adf0: core_actor.cpp_CDemonActor_doCheckForInvalidPointers_FUN_0040adf0
+    00450c60: core_doc.cpp_CDoc_processFrame_FUN_00450c60
+    00489670: core_event.cpp_CEventList_executeCommand_FUN_00489670
+    004c49e0: core_glass.cpp_CGlass_setup_FUN_004c49e0
+    0050a280: sound_mp3.cpp_CMP3Decoder_decodeFrame_FUN_0050a280
+    00537030: core_setcolid.cpp_CDemonSet_testCylinderCollision_FUN_00537030
+    0054bac0: sound_sndmain.cpp_CSfxSample_parseConfigFile_FUN_0054bac0
+    0054dc50: sound_sndmain.cpp_CSfxSample_seek_FUN_0054dc50
+    0054e8c0: sound_sndmain.cpp_CSfxSlot_compute_FUN_0054e8c0
+    005594c0: core_sound.cpp_playSfxInternal_FUN_005594c0
+    ... and 2 more
 
   sign_compare_idiom (12 functions):
     00403970: engine_3d.c_isVisiblePlane_FUN_00403970
@@ -693,26 +706,12 @@ FUNCTIONS BY SUSPECT TYPE
     0051cb20: engine_prim.c_renderPolygonSoftware_FUN_0051cb20
     ... and 2 more
 
-  phantom_float_to_int (6 functions):
+  phantom_float_to_int (5 functions):
     0044ee60: core_dmodel.cpp_CKeyFramedModel_calculateFrameBounds_FUN_0044ee60
     004568e0: core_doc.cpp_CDoc_computeWeaponAttachXForm_FUN_004568e0
-    00493a40: core_fire.cpp_CBulletHole_init_FUN_00493a40
     004e2e70: core_lightgun.cpp_CLightGun_fire_FUN_004e2e70
     00568500: core_stranger.cpp_CStranger_computeWeaponAttachXForm_FUN_00568500
     005af530: core_cloth.cpp_CCloth_applyConstraints_FUN_005af530
-
-  param_count_too_few (16 functions):
-    004682a0: cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_004682a0
-    00468370: cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00468370
-    00468440: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredPrintf_FUN_00468440
-    00468510: cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_00468510
-    004685e0: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_004685e0
-    004686b0: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInBoundsPrintf_FUN_004686b0
-    00468790: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_00468790
-    00468880: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaWithWidthPrintf_FUN_00468880
-    00468a90: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_00468a90
-    0046b4a0: engine_drender.cpp_pop_FUN_0046b4a0
-    ... and 6 more
 
   undefined_type (11 functions):
     004340f0: support_codec.cpp_CCodec_processFiles_FUN_004340f0
@@ -840,18 +839,19 @@ FUNCTIONS BY SUSPECT TYPE
     005656f0: core_stranger.cpp_CStranger_processMotionEvents_FUN_005656f0
     005b5ca0: core_chain.cpp_CChain_getBoundingBox_FUN_005b5ca0
 
+  flattened_array_index (5 functions):
+    0043fef0: core_dcamera.cpp_CDemonCamera_blurCoronaBufferAndClearEdges_FUN_0043fef0
+    00441f50: core_dcamera.cpp_CDemonCamera_saveBackdrop_FUN_00441f50
+    004425d0: core_dcamera.cpp_CDemonCamera_copyFogPlaneToBuffer_FUN_004425d0
+    00443240: core_dcamera.cpp_CDemonCamera_clearFramebufferAndWorkBuffers_FUN_00443240
+    00513550: core_path.cpp_CPathMap_previewPathfinding_FUN_00513550
+
   unknown_type (5 functions):
     0044c160: core_dlight.cpp_CDemonLight_renderRadialVolumetricScattering_FUN_0044c160
     0044c830: core_dlight.cpp_CDemonLight_renderExternalVolumetricShafts_FUN_0044c830
     0044d060: core_dlight.cpp_renderConeLightGeometry_FUN_0044d060
     00486a80: core_emitter.cpp_CEmitter_launchFireballAtHero_FUN_00486a80
     004e0670: core_larva.cpp_CLarva_process_FUN_004e0670
-
-  flattened_array_index (4 functions):
-    0043fef0: core_dcamera.cpp_CDemonCamera_blurCoronaBufferAndClearEdges_FUN_0043fef0
-    00441f50: core_dcamera.cpp_CDemonCamera_saveBackdrop_FUN_00441f50
-    004425d0: core_dcamera.cpp_CDemonCamera_copyFogPlaneToBuffer_FUN_004425d0
-    00443240: core_dcamera.cpp_CDemonCamera_clearFramebufferAndWorkBuffers_FUN_00443240
 
   dropped_self_copy (2 functions):
     004d7850: core_imp.cpp_CImp_getCarryObjToBodyXForm_FUN_004d7850
@@ -874,11 +874,6 @@ FUNCTIONS BY SUSPECT TYPE
   nan_function_artifact (2 functions):
     004f48b0: engine_mini3d.cpp_getClipFlags_FUN_004f48b0
     004f4990: engine_mini3d.cpp_getBehindClipFlag_FUN_004f4990
-
-  param_count_too_many (3 functions):
-    00546650: core_skeleton.cpp_CDeformableModelInstance_copyBoneRotations_FUN_00546650
-    00591de0: core_xform.cpp_matrixToEulerAngles_FUN_00591de0
-    00592280: core_xform.cpp_matrixToEulerAnglesZYX_FUN_00592280
 
   builtin_function (2 functions):
     0041ef50: core_bugs.cpp_CBugs_ctor_FUN_0041ef50
@@ -916,6 +911,9 @@ FUNCTIONS BY SUSPECT TYPE
 
   loop_clobbered_constant (1 functions):
     00507910: sound_mp3.cpp_requantizeLayer3Samples_FUN_00507910
+
+  partial_struct_copy (1 functions):
+    00519ba0: core_platfrm.cpp_CPlatform_updateAttachedActors_FUN_00519ba0
 
   bitcast_double (1 functions):
     00554780: sound_sndmain.cpp_playCdTrack_FUN_00554780

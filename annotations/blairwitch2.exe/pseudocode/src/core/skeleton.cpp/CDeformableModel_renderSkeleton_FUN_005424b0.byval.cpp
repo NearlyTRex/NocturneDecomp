@@ -149,7 +149,7 @@ __asm {
         add ESP,0xc
         mov EDI,dword ptr [g_CDemonRenderer_PTR_0060b280]
         push EDI
-        call engine_drender_cpp_pop_FUN_0046b4a0
+        call engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0
         add ESP,0x4
         mov EAX,dword ptr [ESP + 0x60]
         inc EBX

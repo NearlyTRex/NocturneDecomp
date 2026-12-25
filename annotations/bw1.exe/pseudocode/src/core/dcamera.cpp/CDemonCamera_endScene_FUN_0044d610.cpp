@@ -42,7 +42,7 @@ void __cdecl core_dcamera_cpp_CDemonCamera_endScene_FUN_0044d610(CDemonCamera *t
       } while (iVar2 < this_ptr->framebuffer_height);
     }
   }
-  engine_drender_cpp_popViewport_FUN_00483c40();
+  engine_drender_cpp_CDemonRenderer_popViewport_FUN_00483c40(g_CDemonRenderer_PTR_00612560);
   core_dcamera_cpp_CDemonCamera_resetSceneCamera_FUN_0044ce90(this_ptr);
   return;
 }

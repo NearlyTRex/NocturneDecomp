@@ -13433,6 +13433,7 @@
     "importable":true,
     "name":"engine_console.cpp_CConsole_printf_FUN_00445430",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -20637,6 +20638,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_004807b0",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -61657,7 +61659,7 @@
         "start":"005b5930"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_xform.cpp_matrixToEulerAngles_FUN_005b5930",
     "ret":"CVector3f*",
@@ -62068,13 +62070,12 @@
         {
           "name":"euler_out",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -63345,6 +63346,7 @@
     "importable":true,
     "name":"crt_stdio.c_fscanf_FUN_005c04b0",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {

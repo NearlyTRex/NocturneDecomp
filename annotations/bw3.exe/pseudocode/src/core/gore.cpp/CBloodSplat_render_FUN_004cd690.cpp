@@ -146,7 +146,7 @@ void __cdecl core_gore_cpp_CBloodSplat_render_FUN_004cd690(CBloodSplat *this_ptr
     engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_0046c730
               (g_CDemonRenderer_PTR_005f2afc,&g_SMRGLPrimitiveQuadIndex_01d22e48.base);
     if (this_ptr->is_wall_splat == 1) {
-      engine_drender_cpp_pop_FUN_0046d080();
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
       return;
     }
   }

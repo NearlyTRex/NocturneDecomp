@@ -274,6 +274,139 @@
   },
   "function_calls": [],
   "globals": [],
+  "param_estimates": {
+    "call_site_count": 50,
+    "call_sites": [
+      {
+        "call_addr": "00565840",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fseek_FUN_0056582c",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [
+          "EBX",
+          "EDX"
+        ],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0056587e",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fseek_FUN_0056582c",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "005658cc",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fseek_FUN_0056582c",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [
+          "ECX"
+        ],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "00565a03",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fseek_FUN_0056582c",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [
+          "EDX"
+        ],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "005659ec",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fseek_FUN_0056582c",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [
+          "EAX"
+        ],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "005659cb",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fseek_FUN_0056582c",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0056592b",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fseek_FUN_0056582c",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0056598a",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fseek_FUN_0056582c",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "005638ef",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_ValidateHeapIntegrity_FUN_005638e0",
+        "estimated_params": 0,
+        "instructions_analyzed": 6,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "005639dc",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_ValidateHeapIntegrity_FUN_005638e0",
+        "estimated_params": 3,
+        "instructions_analyzed": 12,
+        "method": "push_count",
+        "reg_params": [
+          "EAX",
+          "EBX",
+          "EDX"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "low",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 1,
+    "matches_declared": false
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 3.0,
     "instruction_count": 1,
@@ -292,5 +425,36 @@
     "return_addr_offset": 0,
     "variables": []
   },
-  "suspects": []
+  "suspects": [],
+  "vtable_info": {
+    "entries": [
+      {
+        "class_name": "Unknown",
+        "offset": 4,
+        "vtable_addr": "005c1abc"
+      },
+      {
+        "class_name": "Unknown",
+        "offset": 8,
+        "vtable_addr": "005c1abc"
+      },
+      {
+        "class_name": "Unknown",
+        "offset": 20,
+        "vtable_addr": "005c1abc"
+      },
+      {
+        "class_name": "Unknown",
+        "offset": 24,
+        "vtable_addr": "005c1abc"
+      },
+      {
+        "class_name": "Unknown",
+        "offset": 28,
+        "vtable_addr": "005c1abc"
+      }
+    ],
+    "in_vtable": true,
+    "vtable_count": 13
+  }
 }

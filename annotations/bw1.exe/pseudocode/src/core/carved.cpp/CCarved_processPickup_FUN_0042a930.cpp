@@ -170,13 +170,13 @@ int __cdecl core_carved_cpp_CCarved_processPickup_FUN_0042a930(CCarved *this_ptr
     this_ptr->object_shape_class = iVar6;
     this_ptr->pickup_seed = this_ptr->pickup_seed + 1;
     engine_console_cpp_CConsole_printf_FUN_00445430
-              (g_CConsolePtr,"%s is going to try to pick up %s\n");
+              (g_CConsolePtr,"%s is going to try to pick up %s\n",this_ptr,this_ptr->pickup_target);
     return 1;
   }
   pCVar4 = (*((pCVar4->vtable)._ub)->getCarrier)(pCVar4);
   if (pCVar4 != (CDemonActor *)0x0) {
     engine_console_cpp_CConsole_printf_FUN_00445430
-              (g_CConsolePtr,"%s can't pick up %s, sombody else beat me to it!\n");
+              (g_CConsolePtr,"%s can't pick up %s, sombody else beat me to it!\n",this_ptr,this_ptr->pickup_target);
     this_ptr->pickup_target = (CDemonActor *)0x0;
     this_ptr->pickup_approach_progress = 0.0;
     core_carved_cpp_CCarved_resetChaseState_FUN_0042be20(this_ptr);
@@ -329,7 +329,7 @@ LAB_0042af2f:
   }
   if (iVar6 < 0) {
     engine_console_cpp_CConsole_printf_FUN_00445430
-              (g_CConsolePtr,"%s can't pick up %s, giving up\n");
+              (g_CConsolePtr,"%s can't pick up %s, giving up\n",this_ptr);
     this_ptr->pickup_target = (CDemonActor *)0x0;
     this_ptr->pickup_approach_progress = 20.0;
     core_carved_cpp_CCarved_resetChaseState_FUN_0042be20(this_ptr);
@@ -338,7 +338,8 @@ LAB_0042af2f:
   if (iVar6 < 1) {
     return 1;
   }
-  engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s beginning to pickup %s\n");
+  engine_console_cpp_CConsole_printf_FUN_00445430
+            (g_CConsolePtr,"%s beginning to pickup %s\n",this_ptr);
   uVar1 = this_ptr->object_shape_class;
   if (uVar1 < 2) {
     if (uVar1 != 1) {

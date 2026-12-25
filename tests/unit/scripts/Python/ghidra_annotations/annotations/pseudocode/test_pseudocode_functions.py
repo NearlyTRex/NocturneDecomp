@@ -354,8 +354,14 @@ def caller(prog, *lines, start = 0x100, conv = "__cdecl"):
     (["PUSH 1", "PUSH 2", "CALL 0x500", "ADD ESP,0x8", "MOV EAX,1"], 8),
     (["PUSH 1", "CALL 0x500", "MOV EBX,EAX", "ADD ESP,4", "NOP"], 4),
     (["PUSH 1", "CALL 0x500", "ADD ESP,0x8"], 8),                 # nothing after it
-    (["PUSH 1", "CALL 0x500", "ADD ESP,0x8", "RET"], None),        # the caller's own frame
-    (["PUSH 1", "CALL 0x500", "ADD ESP,0x8", "POP EBX"], None),
+    # before a RET or POP it may undo the caller's own frame, when that is no larger
+    (["SUB ESP,0x8", "CALL 0x500", "ADD ESP,0x8", "RET"], None),
+    (["SUB ESP,0x8", "PUSH 1", "CALL 0x500", "ADD ESP,0xc", "POP EBX"], None),
+    (["SUB ESP,EAX", "PUSH 1", "CALL 0x500", "ADD ESP,4", "RET"], None),
+    (["SUB ESP,0x14", "PUSH 1", "CALL 0x500", "ADD ESP,4", "POP EBX"], 4),
+    (["SUB ESP,0x14", "SUB ESP,0x8", "PUSH 1", "CALL 0x500", "ADD ESP,0xc", "POP EBX"], 12),
+    (["SUB EAX,4", "PUSH 1", "CALL 0x500", "ADD ESP,4", "POP EBX"], 4),
+    (["PUSH 1", "CALL 0x500", "ADD ESP,4", "RET"], 4),
     (["PUSH 1", "CALL 0x500", "ADD ESP,0x200", "NOP"], None),      # past any argument list
     (["PUSH 1", "CALL 0x500", "ADD ESP,EAX", "NOP"], None),
     (["PUSH 1", "CALL 0x500", "ADD EAX,8", "ADD ESP,8", "NOP"], 8),
@@ -421,15 +427,18 @@ def test_a_cdecl_call_counts_its_cleanup_and_its_register_loads(prog):
     (["CALL 0x400", "PUSH 1", "CALL 0x500"], "__stdcall", [], 1),
     (["PUSH 9"] + ["NOP"] * 30 + ["PUSH 1", "CALL 0x500"], "__stdcall", [], 1),   # 30 back at most
     (["NOP", "PUSH 2", "JZ 0x900", "PUSH 1", "CALL 0x500"], "__stdcall", [], 2),
+    # a PUSH whose POP comes before the CALL saved a register; the one around it is an argument
+    (["NOP", "PUSH 2", "PUSH EBX", "XOR EBX,EBX", "POP EBX", "PUSH 1", "CALL 0x500"], "__stdcall", [], 2),
+    (["NOP", "PUSH EDI", "PUSH ESI", "POP ESI", "POP EDI", "CALL 0x500"], "__cdecl", [], 0),
     # Watcom: the registers loaded before the CALL, exactly (EBP is not EBX, ESP not ESI)
     (["MOV EBP,1", "MOV EBX,2", "XOR EAX,EAX", "MOVZX EDX,AL", "MOV ECX,[EAX]", "CALL 0x500"],
      "__watcallRegister", ["EAX", "EBX", "ECX", "EDX"], 0),
-    (["MOV ESP,EBP", "MOV EDX,1", "MOV ESI,2", "PUSH 3", "CALL 0x500", "ADD ESP,4", "RET"],
+    (["SUB ESP,4", "MOV ESP,EBP", "MOV EDX,1", "MOV ESI,2", "PUSH 3", "CALL 0x500", "ADD ESP,4", "RET"],
      "__esi", ["ESI"], 1),
 ])
 def test_without_a_cleanup_the_pushes_before_the_call_are_counted(prog, lines, conv, regs, stack):
     f, call = caller(prog, *lines, conv = conv)
-    uses_regs = conv not in ("__stdcall",)
+    uses_regs = conv not in ("__stdcall", "__cdecl")
     result = fn.analyze_call_site(prog, call, f, uses_regs, conv)
     assert (result["method"], result["reg_params"], result["stack_params"]) == ("push_count", regs, stack)
     assert result["estimated_params"] == len(regs) + stack and result["stack_bytes"] == stack * 4

@@ -2,21 +2,22 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 543,
-    "complexity_score": 312,
+    "complexity_score": 371,
     "cross_reference_count": 5,
     "function_call_count": 16,
     "global_count": 28,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 227,
-    "suspect_count": 6,
+    "pseudocode_lines": 231,
+    "suspect_count": 11,
     "suspect_types": [
+      "format_string_mismatch",
       "unrolled_memcpy",
       "unrolled_strcat",
       "unrolled_strchr",
       "unrolled_strcpy",
       "unrolled_strlen"
     ],
-    "total_lines": 770
+    "total_lines": 774
   },
   "cross_references": [
     {
@@ -66,7 +67,7 @@
   "function_calls": [
     {
       "addr": "004e4500",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4500"
     },
     {
@@ -81,17 +82,17 @@
     },
     {
       "addr": "005ba8cc",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_sscanf_FUN_005ba8cc"
     },
     {
       "addr": "005b7790",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005b7790"
     },
     {
       "addr": "00436710",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00436710"
     },
     {
@@ -322,20 +323,20 @@
         "call_addr": "0055ae44",
         "call_type": "direct",
         "caller": "core_sound.cpp_CSound_playSound_FUN_0055ae30",
-        "estimated_params": 6,
-        "instructions_analyzed": 9,
-        "method": "push_count",
+        "estimated_params": 7,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
-        "stack_bytes": 24,
-        "stack_params": 6
+        "stack_bytes": 28,
+        "stack_params": 7
       },
       {
         "call_addr": "0055ae6a",
         "call_type": "direct",
         "caller": "core_sound.cpp_CSound_playActorSound_FUN_0055ae50",
         "estimated_params": 7,
-        "instructions_analyzed": 10,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
         "stack_bytes": 28,
         "stack_params": 7
@@ -345,8 +346,8 @@
         "call_type": "direct",
         "caller": "core_sound.cpp_CSound_playTrackedActorSound_FUN_0055ae80",
         "estimated_params": 7,
-        "instructions_analyzed": 11,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
         "stack_bytes": 28,
         "stack_params": 7
@@ -683,8 +684,63 @@
   },
   "suspects": [
     {
+      "actual_args": 0,
+      "description": "Format \"Invalid sfx string: %s\" has 1 specifiers but 0 arguments after it",
+      "expected_args": 1,
+      "format_string": "Invalid sfx string: %s",
+      "function_name": "core_main_c_displayErrorAndQuit_FUN_004e4500",
+      "line_number": 49,
+      "match": "core_main_c_displayErrorAndQuit_FUN_004e4500(\"Invalid sfx string: %s\");",
+      "text": "Format string expects 1 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"Can't find wav: %s\\n\" has 1 specifiers but 0 arguments after it",
+      "expected_args": 1,
+      "format_string": "Can't find wav: %s\\n",
+      "function_name": "engine_console_cpp_CConsole_printf_FUN_00436710",
+      "line_number": 174,
+      "match": "engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,\"Can't find wav: %s\\n\");",
+      "text": "Format string expects 1 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"Invalid sfx string: %s\" has 1 specifiers but 0 arguments after it",
+      "expected_args": 1,
+      "format_string": "Invalid sfx string: %s",
+      "function_name": "core_main_c_displayErrorAndQuit_FUN_004e4500",
+      "line_number": 188,
+      "match": "core_main_c_displayErrorAndQuit_FUN_004e4500(\"Invalid sfx string: %s\");",
+      "text": "Format string expects 1 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"Invalid sfx string: %s\" has 1 specifiers but 0 arguments after it",
+      "expected_args": 1,
+      "format_string": "Invalid sfx string: %s",
+      "function_name": "core_main_c_displayErrorAndQuit_FUN_004e4500",
+      "line_number": 201,
+      "match": "core_main_c_displayErrorAndQuit_FUN_004e4500(\"Invalid sfx string: %s\");",
+      "text": "Format string expects 1 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"Invalid sfx string: %s\" has 1 specifiers but 0 arguments after it",
+      "expected_args": 1,
+      "format_string": "Invalid sfx string: %s",
+      "function_name": "core_main_c_displayErrorAndQuit_FUN_004e4500",
+      "line_number": 211,
+      "match": "core_main_c_displayErrorAndQuit_FUN_004e4500(\"Invalid sfx string: %s\");",
+      "text": "Format string expects 1 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 90,
+      "line": 92,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -692,7 +748,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 102,
+      "line": 104,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar1 = 0x19; iVar1 != 0; iVar1 = iVar1 + -1) {",
@@ -700,7 +756,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 81,
+      "line": 83,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -708,7 +764,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 81,
+      "line": 83,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -716,7 +772,7 @@
     },
     {
       "description": "Watcom loop-unrolled strchr (2-byte-at-a-time scan for literal '.' with null-terminator break). Replace the whole loop + fallback `= NULL` with strchr(ptr, '.') in a .keep.",
-      "line": 67,
+      "line": 69,
       "match": "do { snap; if (*p=='X') goto; if (*p=='\\0') break; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -724,7 +780,7 @@
     },
     {
       "description": "Watcom loop-unrolled strchr (2-byte-at-a-time scan for literal '!' with null-terminator break). Replace the whole loop + fallback `= NULL` with strchr(ptr, '!') in a .keep.",
-      "line": 108,
+      "line": 110,
       "match": "do { snap; if (*p=='X') goto; if (*p=='\\0') break; ... }",
       "severity": "moderate",
       "text": "do {",

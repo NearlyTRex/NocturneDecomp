@@ -27,7 +27,7 @@ void __cdecl core_bodypart_cpp_CBodyPart_renderBackground_FUN_00414d40(CBodyPart
          this_ptr_00 = g_CConsolePtr, iVar1 == 0)) {
         this_ptr->render_in_background = 1;
         engine_console_cpp_CConsole_printf_FUN_00441ff0
-                  (this_ptr_00,"%s going into background\n");
+                  (this_ptr_00,"%s going into background\n",this_ptr);
       }
       if (this_ptr->render_in_background == 0) {
         return;
@@ -54,7 +54,7 @@ void __cdecl core_bodypart_cpp_CBodyPart_renderBackground_FUN_00414d40(CBodyPart
                              (g_CDemonRenderer_PTR_005f2afc), iVar5 != 0)))) {
         core_bodypart_cpp_CBodyPart_renderGeometry_FUN_00414a60(this_ptr,-1);
       }
-      engine_drender_cpp_pop_FUN_0046d080();
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
       g_CDemonSetPtr->disable_directional_lighting = 0;
       this_ptr->is_visible = iVar1;
     }

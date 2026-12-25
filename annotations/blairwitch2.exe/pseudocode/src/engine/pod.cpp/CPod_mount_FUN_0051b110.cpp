@@ -37,7 +37,7 @@ void __cdecl engine_pod_cpp_CPod_mount_FUN_0051b110(CPod *this_ptr,char *pod_fil
   }
   g_CurrentFilename = "..\\engine\\pod.cpp";
   g_CurrentLineNumber = 1010;
-  core_main_c_displayErrorAndQuit_FUN_004e4500("Can't mount %s");
+  core_main_c_displayErrorAndQuit_FUN_004e4500("Can't mount %s",pod_filename);
   this_ptr->pod_file_count = this_ptr->pod_file_count + 1;
   return;
 }

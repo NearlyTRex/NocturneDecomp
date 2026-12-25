@@ -392,8 +392,8 @@ section .text
     ADD ESP,0xc                         ; 0058e79b
     MOV EAX,[0x00612560]                ; 0058e79e | g_CDemonRenderer_PTR_00612560
     PUSH EAX                            ; 0058e7a3 | g_CDemonRenderer_01bc120c
-    CALL engine_drender.cpp_pop_FUN_004839a0 ; 0058e7a4
-        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_004839a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0 ; 0058e7a4
+        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 0058e7a9
     PUSH EBX                            ; 0058e7ac
     CALL core_actor.cpp_CDemonActor_restoreRenderState_FUN_004087f0 ; 0058e7ad

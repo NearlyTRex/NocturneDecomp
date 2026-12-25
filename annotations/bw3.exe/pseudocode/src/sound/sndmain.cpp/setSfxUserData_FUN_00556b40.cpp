@@ -14,7 +14,7 @@ int __cdecl sound_sndmain_cpp_setSfxUserData_FUN_00556b40(uint sfx_handle,int in
   if ((index < 0) || (1 < index)) {
     g_CurrentFilename = "..\\sound\\sndmain.cpp";
     g_CurrentLineNumber = 4309;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("setSfxUserData - invalid user data index: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("setSfxUserData - invalid user data index: %d",index);
   }
   pCVar1 = sound_sndmain_cpp_getSfxSlotFromHandle_FUN_00552f10(sfx_handle,1);
   if (pCVar1 == (CSfxSlot *)0x0) {

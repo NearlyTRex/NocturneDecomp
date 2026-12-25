@@ -1,8 +1,11 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; uint __cdecl crt_stdio_c_fclose_FUN_005a3bc0(_FILE *param_1,int param_2)
+; int __cdecl crt_stdio_c_fclose_FUN_005a3bc0(_FILE *file_handle,int force_close_flag)
 ;
+; Parameters:
+; _FILE *          Stack[0x4]:4   file_handle
+; int              Stack[0x8]:4   force_close_flag
 ;
 ; XREF[2]:
 ;   crt_unknown.c_FUN_005a3ad4 at 005a3adf

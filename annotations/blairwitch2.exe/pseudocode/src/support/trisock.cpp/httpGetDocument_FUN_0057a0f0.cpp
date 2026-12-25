@@ -36,7 +36,7 @@ int __cdecl support_trisock_cpp_httpGetDocument_FUN_0057a0f0(CSocket *socket,cha
   if (iVar2 == 0) {
     return 0;
   }
-  _sprintf(acStack_810,"GET %s HTTP/1.0\r\nHost: %s:%d\r\nConnection: close\r\n\r\n");
+  _sprintf(acStack_810,"GET %s HTTP/1.0\r\nHost: %s:%d\r\nConnection: close\r\n\r\n",port,path,(uint)host & 0xffff);
   uVar3 = 0xffffffff;
   pcVar5 = acStack_810;
   do {

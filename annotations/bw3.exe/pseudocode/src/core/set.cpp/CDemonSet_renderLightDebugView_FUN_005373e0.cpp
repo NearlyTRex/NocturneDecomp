@@ -46,10 +46,10 @@ void __cdecl core_set_cpp_CDemonSet_renderLightDebugView_FUN_005373e0(CDemonSet 
     } while (iVar4 < g_INT_0203ad1c);
   }
   iVar5 = g_SpotLightCount + g_INT_0203ad1c;
-  _sprintf(local_110,"%d omni lights");
+  _sprintf(local_110,"%d omni lights",g_INT_0203b3e8);
   engine_2d_c_drawText_FUN_00401fe0(local_110,g_LightDebugScreenX[iVar5],g_LightDebugScreenY[iVar5])
   ;
-  _sprintf(local_110,"%d spot lights");
+  _sprintf(local_110,"%d spot lights",g_SpotLightCount);
   engine_2d_c_drawText_FUN_00401fe0
             (local_110,g_LightDebugScreenX[iVar5],g_LightDebugScreenY[iVar5] + 0xb);
   return;

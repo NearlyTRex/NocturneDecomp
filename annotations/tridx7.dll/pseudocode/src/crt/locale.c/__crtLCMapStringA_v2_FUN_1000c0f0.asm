@@ -1,7 +1,7 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; int __cdecl crt_locale_c___crtLCMapStringA_v2_FUN_1000c0f0(LCID lcid,DWORD map_flags,LPCSTR src,int cch_src,LPSTR dest,int cch_dest,UINT code_page,BOOL error)
+; int __cdecl crt_locale_c___crtLCMapStringA_v2_FUN_1000c0f0(LCID lcid,DWORD map_flags,LPCSTR src,int cch_src,LPSTR dest,int cch_dest,UINT code_page)
 ;
 ; Parameters:
 ; LCID             Stack[0x4]:4   lcid
@@ -11,7 +11,6 @@
 ; LPSTR            Stack[0x14]:4   dest
 ; int              Stack[0x18]:4   cch_dest
 ; UINT             Stack[0x1c]:4   code_page
-; BOOL             Stack[0x20]:4   error
 ;
 ; XREF[1]:
 ;   crt_ctype.c__towupper_FUN_100107d0 at 1001084e

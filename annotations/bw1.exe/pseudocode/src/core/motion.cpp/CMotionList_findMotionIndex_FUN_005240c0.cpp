@@ -30,6 +30,6 @@ int __cdecl core_motion_cpp_CMotionList_findMotionIndex_FUN_005240c0(CMotionList
   }
   g_CurrentFilename = "..\\core\\motion.cpp";
   g_CurrentLineNumber = 319;
-  core_main_c_displayErrorAndQuit_FUN_005030e0("Can't find motion \"%s\" in motion list");
+  core_main_c_displayErrorAndQuit_FUN_005030e0("Can't find motion \"%s\" in motion list",motion_name);
   return -1;
 }

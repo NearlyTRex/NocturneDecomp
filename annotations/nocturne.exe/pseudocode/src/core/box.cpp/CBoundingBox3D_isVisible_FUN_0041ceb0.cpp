@@ -2,15 +2,14 @@
 // Address: 0041ceb0
 // Address Range: [[0041ceb0, 0041d049]]
 // Convention: __cdecl
-// Signature: int __cdecl core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D *this_ptr)
+// Signature: int __cdecl core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D *this_ptr,int skip_shadow_test)
 
 #include "nocturne.h"
 
-int __cdecl core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D *this_ptr)
+int __cdecl core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D *this_ptr,int skip_shadow_test)
 
 {
   int iVar1;
-  int in_stack_00000008;
   SProjectedVertex local_74 [2];
   float local_44;
   float local_40;
@@ -63,7 +62,7 @@ int __cdecl core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D *t
       }
     }
   }
-  else if ((in_stack_00000008 == 0) &&
+  else if ((skip_shadow_test == 0) &&
           (iVar1 = core_box_cpp_CBoundingBox3D_isVisibleWithShadow_FUN_0041cce0(this_ptr),
           iVar1 == 0)) {
     return 0;

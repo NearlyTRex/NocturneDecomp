@@ -34,7 +34,7 @@ void __cdecl core_fldnotes_cpp_SPageResourceTwanaEntry_draw_FUN_004badc0(SPageRe
       str1 = pcStack_20 + iVar3 * 0x20;
       iVar2 = _stricmp(str1,str2);
       if (iVar2 != 0) {
-        _sprintf(acStack_124,"sm_%s");
+        _sprintf(acStack_124,"sm_%s",str1);
         engine_alphabit_cpp_CAlphaBitmap_load_FUN_0040d220(pCStack_14,acStack_124,0x23,0x2f);
         do {
           cVar1 = *str1;

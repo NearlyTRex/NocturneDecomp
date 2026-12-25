@@ -9,7 +9,7 @@
 void __cdecl core_fldnotes_cpp_SNotesSection_clear_FUN_004a9bc0(SNotesSection *this_ptr)
 
 {
-  char ***ptr;
+  SNotesEntry *ptr;
   int iVar1;
   SNotesSection *pSVar2;
   
@@ -18,7 +18,7 @@ void __cdecl core_fldnotes_cpp_SNotesSection_clear_FUN_004a9bc0(SNotesSection *t
   if (0 < this_ptr->entry_count) {
     do {
       if (pSVar2->entries[0] != (SNotesEntry *)0x0) {
-        ptr = core_fldnotes_cpp_SNotesEntry_dtor_FUN_004a9930(pSVar2->entries[0]);
+        ptr = core_fldnotes_cpp_SNotesEntry_dtor_FUN_004a9930(pSVar2->entries[0],0);
         debugFreeChecked(ptr);
       }
       iVar1 = iVar1 + 1;

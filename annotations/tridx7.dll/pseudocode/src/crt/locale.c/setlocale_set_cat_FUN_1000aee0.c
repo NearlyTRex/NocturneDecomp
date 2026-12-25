@@ -27,7 +27,7 @@ char * __cdecl setlocale_set_cat(int category,char *locale)
   char local_84 [132];
   
   bVar8 = 0;
-  iVar2 = _expandlocale(locale,local_84,&local_a0,&local_98);
+  iVar2 = _expandlocale(locale,local_84,&local_a0,&local_98,category);
   if (iVar2 == 0) {
     return (char *)0x0;
   }

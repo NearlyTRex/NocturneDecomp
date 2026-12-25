@@ -13,6 +13,7 @@ void __cdecl core_path_cpp_CPathMap_previewPathfinding_FUN_005348a0(CPathMap *th
   int iVar1;
   int iVar2;
   int iVar3;
+  int iVar4;
   char acStack_11c [256];
   int iStack_1c;
   int iStack_18;
@@ -25,8 +26,10 @@ void __cdecl core_path_cpp_CPathMap_previewPathfinding_FUN_005348a0(CPathMap *th
     iVar3 = 0;
     iVar1 = 0;
     iStack_1c = iStack_14;
+    iVar4 = iStack_18;
     do {
-      _sprintf(acStack_11c,"%s");
+      _sprintf(acStack_11c,"%s",
+                 g_CHAR_PTR_ARRAY_006227d0[(byte)g_PathfindingVisited[0][iVar4]]);
       if ((iVar1 == g_PathfindingCurrentX) && (iVar2 == g_PathfindingCurrentZ)) {
         acStack_11c[0] = 's';
       }
@@ -34,6 +37,7 @@ void __cdecl core_path_cpp_CPathMap_previewPathfinding_FUN_005348a0(CPathMap *th
         acStack_11c[0] = 'd';
       }
       x = g_INT_0061b498 / 2 + iVar3;
+      iVar4 = iVar4 + 1;
       iVar1 = iVar1 + 1;
       iVar3 = iVar3 + 0xe;
       engine_2d_c_drawText_FUN_00401fe0(acStack_11c,x,iStack_1c);

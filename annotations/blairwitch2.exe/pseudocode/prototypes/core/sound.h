@@ -41,9 +41,9 @@ CSound * __cdecl CSound::ctor(CSound *this_ptr);
 // Address: 0055a100
 void __cdecl CSound::findAllSoundFiles(CSound *this_ptr);
 
-// Original: core_sound.cpp_shutdownSoundSystem_FUN_0055a160
+// Original: core_sound.cpp_CSound_dtor_FUN_0055a160
 // Address: 0055a160
-void __cdecl shutdownSoundSystem(void);
+void __cdecl CSound::dtor(CSound *this_ptr);
 
 // Original: core_sound.cpp_syncChannel3WithChannel0_FUN_0055a170
 // Address: 0055a170

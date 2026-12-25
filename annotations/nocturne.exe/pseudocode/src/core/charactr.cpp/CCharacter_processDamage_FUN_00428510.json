@@ -169,6 +169,126 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 21,
+    "call_sites": [
+      {
+        "call_addr": "00479f8d",
+        "call_type": "direct",
+        "caller": "core_enemy.cpp_CEnemy_processDamage_FUN_00479f70",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00411301",
+        "call_type": "direct",
+        "caller": "core_baron.cpp_CBaron_processDamage_FUN_004112f0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0043aa77",
+        "call_type": "direct",
+        "caller": "core_colonel.cpp_CColonel_processDamage_FUN_0043aa00",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0043aaf0",
+        "call_type": "direct",
+        "caller": "core_colonel.cpp_CColonel_processDamage_FUN_0043aa00",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0043ab0c",
+        "call_type": "direct",
+        "caller": "core_colonel.cpp_CColonel_processDamage_FUN_0043aa00",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00499808",
+        "call_type": "direct",
+        "caller": "core_gabriela.cpp_CGabriella_processDamage_FUN_004996b0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004998a2",
+        "call_type": "direct",
+        "caller": "core_gabriela.cpp_CGabriella_processDamage_FUN_004996b0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004b4090",
+        "call_type": "direct",
+        "caller": "core_haystack.cpp_CHaystack_processDamage_FUN_004b4000",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004b410a",
+        "call_type": "direct",
+        "caller": "core_haystack.cpp_CHaystack_processDamage_FUN_004b4000",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004eef1b",
+        "call_type": "direct",
+        "caller": "core_npc.cpp_CNPC_processDamage_FUN_004eeea0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 2,
+    "declared_stack_bytes": 8,
+    "estimated_params": 2,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 5.651898734177215,
     "instruction_count": 158,
@@ -289,5 +409,26 @@
       }
     ]
   },
-  "suspects": []
+  "suspects": [],
+  "vtable_info": {
+    "entries": [
+      {
+        "class_name": "CHero",
+        "offset": 256,
+        "vtable_addr": "0059eb34"
+      },
+      {
+        "class_name": "CCharacter",
+        "offset": 256,
+        "vtable_addr": "0059b0a4"
+      },
+      {
+        "class_name": "CMoloch",
+        "offset": 256,
+        "vtable_addr": "005a0ac4"
+      }
+    ],
+    "in_vtable": true,
+    "vtable_count": 3
+  }
 }

@@ -1,7 +1,7 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; int __cdecl crt_stdio_c__sprintf_FUN_10005630(char *dest,char *format)
+; int __cdecl crt_stdio_c__sprintf_FUN_10005630(char *dest,char *format,...)
 ;
 ; Parameters:
 ; char *           Stack[0x4]:4   dest

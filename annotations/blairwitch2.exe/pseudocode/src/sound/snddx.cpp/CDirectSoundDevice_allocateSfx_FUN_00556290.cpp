@@ -12,8 +12,9 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_allocateSfx_FUN_00556290(CDirectS
   IDirectSoundBuffer *pIVar1;
   int iVar2;
   uint uVar3;
+  char *pcVar4;
   IDirectSoundBuffer *sfx_handle;
-  IDirectSoundBuffer **ppIVar4;
+  IDirectSoundBuffer **ppIVar5;
   LPLPDIRECTSOUNDBUFFER ppDSBufferDuplicate;
   char acStack_330 [400];
   char acStack_1a0 [400];
@@ -23,7 +24,8 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_allocateSfx_FUN_00556290(CDirectS
      || ((int)g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4[sample_buffer_id * 6 + 2] < 1)) {
     g_CurrentFilename = "..\\sound\\snddx.cpp";
     g_CurrentLineNumber = 1147;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("DirectSoundDevice::allocateSfx - Invalid sample handle: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4500
+              ("DirectSoundDevice::allocateSfx - Invalid sample handle: %d",sample_buffer_id);
   }
   if (g_DirectSound == (IDirectSound *)0x0) {
     g_CurrentFilename = "..\\sound\\snddx.cpp";
@@ -44,15 +46,15 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_allocateSfx_FUN_00556290(CDirectS
               (g_CConsolePtr,"DirectSoundDevice::allocateSfx - no free buffers\n");
     return 0;
   }
-  ppIVar4 = g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4 + sample_buffer_id * 6;
+  ppIVar5 = g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4 + sample_buffer_id * 6;
   ppDSBufferDuplicate = g_IDirectSoundBuffer_PTR_ARRAY_0264ac10 + (int)sfx_handle * 9;
   for (pIVar1 = g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4[sample_buffer_id * 6 + 1];
       (pIVar1 != (IDirectSoundBuffer *)0x0 &&
-      (g_IDirectSoundBuffer_PTR_ARRAY_0264ac10[(int)pIVar1 * 9] != *ppIVar4));
+      (g_IDirectSoundBuffer_PTR_ARRAY_0264ac10[(int)pIVar1 * 9] != *ppIVar5));
       pIVar1 = g_IDirectSoundBuffer_PTR_ARRAY_0264ac10[(int)pIVar1 * 9 + 4]) {
   }
   if (pIVar1 == (IDirectSoundBuffer *)0x0) {
-    *ppDSBufferDuplicate = *ppIVar4;
+    *ppDSBufferDuplicate = *ppIVar5;
     g_IDirectSoundBuffer_PTR_ARRAY_0264ac10[(int)sfx_handle * 9 + 2] =
          (IDirectSoundBuffer *)sample_buffer_id;
     if (g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4[sample_buffer_id * 6 + 1] !=
@@ -63,10 +65,11 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_allocateSfx_FUN_00556290(CDirectS
   }
   else {
     uVar3 = (*g_DirectSound->vtable->DuplicateSoundBuffer)
-                      (g_DirectSound,*ppIVar4,ppDSBufferDuplicate);
+                      (g_DirectSound,*ppIVar5,ppDSBufferDuplicate);
     if (uVar3 != 0) {
-      sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar3);
-      _sprintf(acStack_1a0,"DirectSux: Unable to %s.  (%s)");
+      pcVar4 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar3);
+      _sprintf(acStack_1a0,"DirectSux: Unable to %s.  (%s)","Duplicate sound buffer",
+                 pcVar4);
       sound_sndmain_cpp_logSoundError_FUN_005549c0(acStack_1a0);
       return 0;
     }
@@ -87,8 +90,9 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_allocateSfx_FUN_00556290(CDirectS
                       ((IUnknown *)*ppDSBufferDuplicate,&g_IID_IDirectSound3DBuffer,
                        g_IDirectSoundBuffer_PTR_ARRAY_0264ac10 + (int)sfx_handle * 9 + 1);
     if (uVar3 != 0) {
-      sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar3);
-      _sprintf(acStack_330,"DirectSux: Unable to %s.  (%s)");
+      pcVar4 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(uVar3);
+      _sprintf(acStack_330,"DirectSux: Unable to %s.  (%s)","get DirectSound3DBuffer interface from sfx secondary buffer",
+                 pcVar4);
       sound_sndmain_cpp_logSoundError_FUN_005549c0(acStack_330);
     }
     if (g_IDirectSoundBuffer_PTR_ARRAY_0264ac10[(int)sfx_handle * 9 + 1] ==

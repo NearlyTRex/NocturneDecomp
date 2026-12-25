@@ -36,6 +36,7 @@
 ;   core_event.cpp_CEventList_executeCommands_FUN_0048c150
 ;   core_event.cpp_CEventList_render_FUN_00491bf0
 ;   core_fldnotes.cpp_CFieldNotes_draw_FUN_004abe00
+;   core_game.cpp_CGame_drawCursor_FUN_004c4a10
 ;   core_game.cpp_CGame_drawScreenBorder_FUN_004b45e0
 ;   core_game.cpp_CGame_process_FUN_004bf4b0
 ;   core_game.cpp_CGame_renderIrisFade_FUN_004bd7d0
@@ -43,7 +44,6 @@
 ;   core_game.cpp_CGame_showCustomizableKeys_FUN_004b51e0
 ;   core_game.cpp_CGame_slamDT_FUN_004bf3a0
 ;   core_game.cpp_CGame_updateDT_FUN_004b4440
-;   core_game.cpp_drawCursor_FUN_004c4a10
 ;   core_inv.cpp_CInventory_renderAllItems_FUN_004dda90
 ;   core_netgame.cpp_CNetGame_processClientFrame_FUN_00507c00
 ;   ... and 42 more
@@ -936,8 +936,8 @@ section .text
         ;   XREF to: 004b79aa (CONDITIONAL_JUMP)  ; LAB_004b79aa
     MOV EAX,dword ptr [EBP + 0x14]      ; 004b799e
     PUSH EAX                            ; 004b79a1
-    CALL core_game.cpp_drawCursor_FUN_004c4a10 ; 004b79a2
-        ;   XREF to: 004c4a10 (UNCONDITIONAL_CALL)  ; void core_game.cpp_drawCursor_FUN_004c4a10()
+    CALL core_game.cpp_CGame_drawCursor_FUN_004c4a10 ; 004b79a2
+        ;   XREF to: 004c4a10 (UNCONDITIONAL_CALL)  ; void core_game.cpp_CGame_drawCursor_FUN_004c4a10(CGame * this_ptr)
     ADD ESP,0x4                         ; 004b79a7
     MOV EDX,dword ptr [EBP + 0x14]      ; 004b79aa
         ;   Label: LAB_004b79aa

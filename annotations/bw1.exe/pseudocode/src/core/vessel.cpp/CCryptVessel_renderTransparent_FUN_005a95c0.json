@@ -2,17 +2,18 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 172,
-    "complexity_score": 82,
+    "complexity_score": 98,
     "cross_reference_count": 0,
     "function_call_count": 10,
     "global_count": 7,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 67,
-    "suspect_count": 1,
+    "pseudocode_lines": 68,
+    "suspect_count": 2,
     "suspect_types": [
+      "raw_address_constant",
       "unrolled_strcpy"
     ],
-    "total_lines": 239
+    "total_lines": 240
   },
   "cross_references": [],
   "function": {
@@ -55,13 +56,18 @@
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
       "addr": "00483850",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_00483850"
+    },
+    {
+      "addr": "004839a0",
+      "is_variadic": false,
+      "name": "engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0"
     },
     {
       "addr": "004837b0",
@@ -77,11 +83,6 @@
       "addr": "00483de0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_setRenderAlpha_FUN_00483de0"
-    },
-    {
-      "addr": "004839a0",
-      "is_variadic": false,
-      "name": "engine_drender.cpp_pop_FUN_004839a0"
     }
   ],
   "globals": [
@@ -210,8 +211,16 @@
   },
   "suspects": [
     {
+      "description": "Raw hex address 0x5a974e assigned to bare local `uVar6`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uVar6` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 36,
+      "match": "0x5a974e",
+      "severity": "moderate",
+      "text": "uVar6 = 0x5a974e;",
+      "type": "raw_address_constant"
+    },
+    {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 47,
+      "line": 48,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",

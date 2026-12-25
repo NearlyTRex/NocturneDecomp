@@ -2,18 +2,17 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 46,
-    "complexity_score": 61,
+    "complexity_score": 35,
     "cross_reference_count": 1,
     "function_call_count": 3,
     "global_count": 0,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 11,
-    "suspect_count": 4,
+    "pseudocode_lines": 10,
+    "suspect_count": 2,
     "suspect_types": [
-      "pointer_truncation",
       "unaffected_reg"
     ],
-    "total_lines": 57
+    "total_lines": 56
   },
   "cross_references": [
     {
@@ -33,7 +32,7 @@
     ],
     "convention": "__cdecl",
     "name": "crt_stdio.c__cftof_FUN_100071a0",
-    "signature": "errno_t __cdecl crt_stdio_c__cftof_FUN_100071a0(double *value,char *buf,size_t size_in_bytes,int dec)"
+    "signature": "char * __cdecl crt_stdio_c__cftof_FUN_100071a0(double *value,char *buf,int dec)"
   },
   "function_calls": [
     {
@@ -53,6 +52,27 @@
     }
   ],
   "globals": [],
+  "param_estimates": {
+    "call_site_count": 1,
+    "call_sites": [
+      {
+        "call_addr": "100073a2",
+        "call_type": "direct",
+        "caller": "crt_stdio.c__cfltcvt_FUN_10007380",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      }
+    ],
+    "confidence": "medium",
+    "declared_params": 3,
+    "declared_stack_bytes": 12,
+    "estimated_params": 3,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.619047619047619,
     "instruction_count": 42,
@@ -81,10 +101,10 @@
     "pcode_op_count": 194
   },
   "stack_frame": {
-    "frame_size": 60,
+    "frame_size": 56,
     "local_size": 44,
     "param_offset": 4,
-    "param_size": 16,
+    "param_size": 12,
     "return_addr_offset": 0,
     "variables": [
       {
@@ -124,15 +144,8 @@
       },
       {
         "is_param": true,
-        "name": "size_in_bytes",
-        "offset": 12,
-        "size": 4,
-        "type": "size_t"
-      },
-      {
-        "is_param": true,
         "name": "dec",
-        "offset": 16,
+        "offset": 12,
         "size": 4,
         "type": "int"
       }
@@ -144,7 +157,7 @@
       "line": 5,
       "match": "unaff_EDI",
       "severity": "moderate",
-      "text": "STRFLT unaff_EDI;",
+      "text": "size_t unaff_EDI;",
       "type": "unaffected_reg"
     },
     {
@@ -152,24 +165,8 @@
       "line": 9,
       "match": "unaff_EDI",
       "severity": "moderate",
-      "text": "_fltout2((_CRT_DOUBLE)*value,&local_28,local_18,(size_t)unaff_EDI);",
+      "text": "_fltout2((_CRT_DOUBLE)*value,&local_28,local_18,unaff_EDI);",
       "type": "unaffected_reg"
-    },
-    {
-      "description": "Unaffected register variable",
-      "line": 11,
-      "match": "unaff_EDI",
-      "severity": "moderate",
-      "text": "(buf + (local_28.sign == 0x2d),local_28.decpt + size_in_bytes,(int)&local_28,unaff_EDI);",
-      "type": "unaffected_reg"
-    },
-    {
-      "description": "Pointer value `&local_28` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 11,
-      "match": "(int)&local_28",
-      "severity": "moderate",
-      "text": "(buf + (local_28.sign == 0x2d),local_28.decpt + size_in_bytes,(int)&local_28,unaff_EDI);",
-      "type": "pointer_truncation"
     }
   ]
 }

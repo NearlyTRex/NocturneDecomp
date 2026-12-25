@@ -12,7 +12,8 @@ int __cdecl sound_snddx_cpp_fillStreamBuffer_FUN_0055a820(void)
   uint uVar1;
   int iVar2;
   int iVar3;
-  LPVOID pvVar4;
+  char *pcVar4;
+  LPVOID pvVar5;
   char acStack_360 [400];
   char acStack_1d0 [400];
   LPVOID apvStack_40 [8];
@@ -26,8 +27,9 @@ int __cdecl sound_snddx_cpp_fillStreamBuffer_FUN_0055a820(void)
                       (g_DirectSoundSecondaryBuffer,g_StreamCurrentBlock * g_StreamBlockSizeBytes,
                        g_StreamBlockSizeBytes,&local_1c,&local_18,&local_20,&local_14,0);
     if (uVar1 != 0) {
-      sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar1);
-      _sprintf(acStack_360,"DirectSux: Unable to %s.  (%s)");
+      pcVar4 = sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar1);
+      _sprintf(acStack_360,"DirectSux: Unable to %s.  (%s)","Lock secondary buffer",
+                 pcVar4);
       sound_sndmain_cpp_logSoundError_FUN_0055a560(acStack_360);
       return 0;
     }
@@ -35,12 +37,12 @@ int __cdecl sound_snddx_cpp_fillStreamBuffer_FUN_0055a820(void)
       iVar2 = (int)((g_StreamBitsPerSample + (g_StreamBitsPerSample >> 0x1f) * -8) -
                    (uint)((g_StreamBitsPerSample >> 0x1f) << 2 < 0)) >> 3;
       iVar3 = 0;
-      pvVar4 = local_1c;
+      pvVar5 = local_1c;
       if (0 < g_StreamChannelCount * 4) {
         do {
-          *(LPVOID *)((int)apvStack_40 + iVar3) = pvVar4;
+          *(LPVOID *)((int)apvStack_40 + iVar3) = pvVar5;
           iVar3 = iVar3 + 4;
-          pvVar4 = (LPVOID)((int)pvVar4 + iVar2);
+          pvVar5 = (LPVOID)((int)pvVar5 + iVar2);
         } while (iVar3 < g_StreamChannelCount * 4);
       }
       sound_sndmain_cpp_pollAndMixSfx_FUN_00559d90
@@ -53,8 +55,9 @@ int __cdecl sound_snddx_cpp_fillStreamBuffer_FUN_0055a820(void)
       uVar1 = (*g_DirectSoundSecondaryBuffer->vtable->Unlock)
                         (g_DirectSoundSecondaryBuffer,local_1c,local_18,local_20,local_14);
       if (uVar1 != 0) {
-        sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar1);
-        _sprintf(acStack_1d0,"DirectSux: Unable to %s.  (%s)");
+        pcVar4 = sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(uVar1);
+        _sprintf(acStack_1d0,"DirectSux: Unable to %s.  (%s)","Unlock secondary buffer"
+                   ,pcVar4);
         sound_sndmain_cpp_logSoundError_FUN_0055a560(acStack_1d0);
         return 0;
       }

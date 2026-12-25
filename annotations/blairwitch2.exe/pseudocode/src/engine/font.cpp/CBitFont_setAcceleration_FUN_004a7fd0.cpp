@@ -73,7 +73,8 @@ void __cdecl engine_font_cpp_CBitFont_setAcceleration_FUN_004a7fd0(CBitFont *thi
       if (iVar5 == 0) {
         g_CurrentLineNumber = 414;
         g_CurrentFilename = "..\\engine\\font.cpp";
-        core_main_c_displayErrorAndQuit_FUN_004e4500("CBitFont::setAcceleration - No opacity file found: %s");
+        core_main_c_displayErrorAndQuit_FUN_004e4500
+                  ("CBitFont::setAcceleration - No opacity file found: %s",acStack_254);
       }
       else {
         if (g_INT_0264bbac == 0) {

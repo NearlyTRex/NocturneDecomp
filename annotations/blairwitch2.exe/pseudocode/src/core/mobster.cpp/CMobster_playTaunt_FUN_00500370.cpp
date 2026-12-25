@@ -28,7 +28,9 @@ void __cdecl core_mobster_cpp_CMobster_playTaunt_FUN_00500370(CMobster *this_ptr
       iVar6 = g_MobsterTauntCounters[taunt_category];
       g_MobsterTauntCounters[taunt_category] = iVar6 + 1;
       if (((pCVar1->foul_language_flag != 0) || (taunt_category != 1)) || (iVar6 + 1 != 6)) {
-        _sprintf(local_80,"mobster-cheese-%c-%c-%d.wav");
+        _sprintf(local_80,"mobster-cheese-%c-%c-%d.wav",
+                   (uint)(this_ptr->sound_variant).bytes[0],local_1c,
+                   g_MobsterTauntCounters[taunt_category]);
         local_14 = core_sound_cpp_CSound_getSoundDuration_FUN_0055af90
                              (g_CSound_PTR_0061c068,local_80);
         this_ptr->taunt_timer = local_14;

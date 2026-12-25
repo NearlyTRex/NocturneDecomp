@@ -18,7 +18,7 @@ void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_00509a80(CDemonSet *this_ptr
   CDemonSet *pCVar6;
   int iVar7;
   int iVar8;
-  float in_stack_ffffff9c;
+  CVector3f local_64;
   CVector3f local_58;
   int local_44;
   int local_40;
@@ -206,8 +206,8 @@ void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_00509a80(CDemonSet *this_ptr
     } while (local_2c < g_INT_01fba2d8);
   }
   core_dcamera_cpp_CDemonCamera_beginBackgroundScene_FUN_00440b20(&g_CDemonCameraInstance);
-  core_gore_cpp_CGore_renderDecals_FUN_004afe80(g_CGorePtr,0,(int)in_stack_ffffff9c);
-  core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(g_CFireEffectPtr,0,(int)in_stack_ffffff9c);
+  core_gore_cpp_CGore_renderDecals_FUN_004afe80(g_CGorePtr,0);
+  core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(g_CFireEffectPtr,0);
   if (g_CWaterPtr->wave_animation_enabled == 0) {
     core_water_cpp_CWater_render_FUN_00550cb0(g_CWaterPtr,0);
   }
@@ -231,8 +231,11 @@ void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_00509a80(CDemonSet *this_ptr
     do {
       pCVar3 = *(CDemonLight **)((int)g_DynamicLights + local_38);
       if (pCVar3->light_enabled_flag != 0) {
+        local_64.x = (pCVar3->base).position.x;
+        local_64.y = (pCVar3->base).position.y;
+        local_64.z = (pCVar3->base).position.z;
         core_dcamera_cpp_CDemonCamera_setupPerspectiveAndFog_FUN_00447670
-                  (&g_CDemonCameraInstance,(CVector3f *)&stack0xffffff9c,(SProjectedVertex *)0x0);
+                  (&g_CDemonCameraInstance,&local_64,(SProjectedVertex *)0x0);
         iVar7 = 0;
         core_dlight_cpp_CDemonLight_renderLightGlowSprites_FUN_0044f9b0(pCVar3);
         if (0 < this_ptr->mirror_glass_actor_count) {

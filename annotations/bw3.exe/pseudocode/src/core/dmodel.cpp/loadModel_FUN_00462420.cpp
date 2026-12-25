@@ -28,7 +28,8 @@ CKeyFramedModel * __cdecl core_dmodel_cpp_loadModel_FUN_00462420(char *filename)
   if (0xff < g_KeyframeModelCount) {
     g_CurrentFilename = "..\\core\\dmodel.cpp";
     g_CurrentLineNumber = 1229;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("Can't load %s because keyFrame model manager is full.  (Size is %d)");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("Can't load %s because keyFrame model manager is full.  (Size is %d)",filename,0x100)
+    ;
   }
   pCVar2 = g_CKeyFramedModelPool + g_KeyframeModelCount;
   g_KeyframeModelCount = g_KeyframeModelCount + 1;

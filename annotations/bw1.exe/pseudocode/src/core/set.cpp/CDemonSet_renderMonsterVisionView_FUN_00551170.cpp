@@ -18,19 +18,18 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_00551170(CDemonS
   byte bVar5;
   float afStackY_1070 [1012];
   CVector3f *input_local_point;
-  CVector3f *in_stack_ffffff78;
+  CVector3f local_88;
   CVector3f local_7c;
   CVector3f local_70;
   float local_64;
   float local_60 [2];
   CVector3f local_58;
-  CVector3f *local_4c;
+  float local_4c;
   float local_48 [2];
   int local_40;
   int local_3c;
   int local_38;
-  float local_34;
-  float afStack_30 [2];
+  CVector3f local_34;
   CVector3f local_28;
   CMatrix3x4f *local_1c;
   int local_18;
@@ -60,23 +59,23 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_00551170(CDemonS
     *(uint *)((int)&local_7c + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8) =
          *(uint *)((int)&local_58 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
     core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40
-              (&actor_ptr->base,input_local_point,(CVector3f *)&stack0xffffff78);
-    local_4c = in_stack_ffffff78;
-    local_48[(uint)bVar5 * -2] = *(float *)(&stack0xffffff7c + (uint)bVar5 * -8);
+              (&actor_ptr->base,input_local_point,&local_88);
+    local_4c = local_88.x;
+    local_48[(uint)bVar5 * -2] = *(float *)((int)&local_88 + (uint)bVar5 * -8 + 4);
     local_48[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1] =
-         *(float *)(&stack0xffffff80 + (uint)bVar5 * -8 + (uint)bVar5 * -8);
-    core_xform_cpp_matrixToEulerAngles_FUN_005b5930(local_1c,in_stack_ffffff78);
-    local_64 = local_34;
-    local_60[(uint)bVar5 * -2] = afStack_30[(uint)bVar5 * -2];
+         *(float *)((int)&local_88 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
+    core_xform_cpp_matrixToEulerAngles_FUN_005b5930(local_1c,&local_34);
+    local_64 = local_34.x;
+    local_60[(uint)bVar5 * -2] = *(float *)((int)&local_34 + (uint)bVar5 * -8 + 4);
     local_60[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1] =
-         afStack_30[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1];
+         *(float *)((int)&local_34 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
     local_28.x = local_64 + (float)0.261799387791667;
     local_28.z = 0.0;
     local_28.y = local_60[0] + (actor_ptr->base).orient.vec.y;
     pUVar1 = &(local_14->base).base.position;
     local_14->volumetric_enabled = 0;
     if (pUVar1 != (UVector3 *)&local_4c) {
-      (pUVar1->f).x = (float)local_4c;
+      (pUVar1->f).x = local_4c;
       (local_14->base).base.position.f.y = local_48[0];
       (local_14->base).base.position.f.z = local_48[1];
     }
@@ -86,7 +85,7 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_00551170(CDemonS
     (local_14->base).base.focal_length = 26.0;
     core_dlight_cpp_CDemonLight_setVolumetricIntensity_FUN_00465da0(local_14,1.0);
     if (&stack0x00000000 != g_CDemonCameraInstance.camera_name + 0x10) {
-      g_CDemonCameraInstance.base.position.f.x = (float)local_4c;
+      g_CDemonCameraInstance.base.position.f.x = local_4c;
       g_CDemonCameraInstance.base.position.f.y = local_48[0];
       g_CDemonCameraInstance.base.position.f.z = local_48[1];
     }
@@ -113,7 +112,7 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_00551170(CDemonS
     core_gore_cpp_CGore_renderParticles_FUN_004e5c50(g_CGorePtr);
     core_fire_cpp_CFireEffect_render_FUN_004b5100(g_CFireEffectPtr);
     core_dlight_cpp_CDemonLight_endScene_FUN_00462ad0(local_14,1);
-    local_40 = (int)ROUND((float)local_4c * 256.0f);
+    local_40 = (int)ROUND(local_4c * 256.0f);
     local_3c = (int)ROUND(local_48[0] * 256.0f);
     local_38 = (int)ROUND(local_48[1] * 256.0f);
     core_set_cpp_CDemonSet_setLightingParameters_FUN_00551c30

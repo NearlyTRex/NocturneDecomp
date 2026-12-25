@@ -13,10 +13,10 @@ int __cdecl core_mimic_cpp_CMimic_renderMirrored_FUN_004d5860(CMimic *this_ptr)
 {
   CDeformableModelInstance *this_ptr_00;
   CBoundingBox3D *this_ptr_01;
-  int iVar1;
-  float *pfVar2;
-  CMatrix3x4f *pCVar3;
-  byte bVar4;
+  float *pfVar1;
+  CMatrix3x4f *pCVar2;
+  byte bVar3;
+  int iVar4;
   CMatrix3x4f local_c4;
   CMatrix3x4f local_94;
   CBoundingBox3D local_64;
@@ -28,12 +28,13 @@ int __cdecl core_mimic_cpp_CMimic_renderMirrored_FUN_004d5860(CMimic *this_ptr)
   int local_18;
   CDemonActor *local_14;
   
-  bVar4 = 0;
+  bVar3 = 0;
   if ((this_ptr->base).base.render_active == 0) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20((CDemonActor *)this_ptr);
+    iVar4 = 0;
     this_ptr_01 = (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
                             ((CDemonActor *)this_ptr,&local_64);
-    local_1c = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01);
+    local_1c = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01,iVar4);
     if (local_1c != 0) {
       if (this_ptr->morph_blend < 0.0) {
         local_18 = g_CDemonRenderer_PTR_005ae704->advanced_culling_enabled;
@@ -64,12 +65,12 @@ int __cdecl core_mimic_cpp_CMimic_renderMirrored_FUN_004d5860(CMimic *this_ptr)
                     (&local_c4,
                      (this_ptr->base).base.model.bone_transform.bone_model_matrices +
                      g_MimicIndices[0],(CMatrix3x4f *)&stack0xffffff0c);
-          pfVar2 = (float *)&stack0xffffff0c;
-          pCVar3 = &local_94;
-          for (iVar1 = 0xc; iVar1 != 0; iVar1 = iVar1 + -1) {
-            pCVar3->m[0].w = *pfVar2;
-            pfVar2 = pfVar2 + (uint)bVar4 * -2 + 1;
-            pCVar3 = (CMatrix3x4f *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
+          pfVar1 = (float *)&stack0xffffff0c;
+          pCVar2 = &local_94;
+          for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
+            pCVar2->m[0].w = *pfVar1;
+            pfVar1 = pfVar1 + (uint)bVar3 * -2 + 1;
+            pCVar2 = (CMatrix3x4f *)((int)pCVar2 + ((uint)bVar3 * -2 + 1) * 4);
           }
           core_xform_cpp_getTranslation_FUN_0055bc00(&local_94,&local_4c);
           core_xform_cpp_matrixToEulerAngles_FUN_0055b180(&local_94,&local_34);
@@ -81,8 +82,8 @@ int __cdecl core_mimic_cpp_CMimic_renderMirrored_FUN_004d5860(CMimic *this_ptr)
         }
         core_charactr_cpp_CCharacter_renderAttachedModels_FUN_004265a0((CCharacter *)this_ptr);
         if ((g_RenderMotionDebug != 0) &&
-           (iVar1 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00461090
-                              (g_CDemonRenderer_PTR_005ae704), iVar1 == 0)) {
+           (iVar4 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00461090
+                              (g_CDemonRenderer_PTR_005ae704), iVar4 == 0)) {
           this_ptr_00 = &(this_ptr->base).base.model;
           core_motion_cpp_CMotionController_render_FUN_004e22b0
                     (&this_ptr_00->base,(CDemonActor *)this_ptr);

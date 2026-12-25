@@ -10,6 +10,7 @@ void __cdecl sound_snddx_cpp_CDirectSoundDevice_unlockSample_FUN_0055bd50(CDirec
 
 {
   uint error_code;
+  char *pcVar1;
   char acStack_198 [400];
   
   if ((((buffer_id < 1) || (0x40 < buffer_id)) ||
@@ -17,7 +18,7 @@ void __cdecl sound_snddx_cpp_CDirectSoundDevice_unlockSample_FUN_0055bd50(CDirec
      ((int)g_IDirectSoundBuffer_PTR_ARRAY_02cf49f4[buffer_id * 6 + 2] < 1)) {
     g_CurrentFilename = "..\\sound\\snddx.cpp";
     g_CurrentLineNumber = 1116;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("DirectSoundDevice::unlockSample - Can't unlock invalid handle: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("DirectSoundDevice::unlockSample - Can't unlock invalid handle: %d",buffer_id);
   }
   if (g_IDirectSoundBuffer_PTR_ARRAY_02cf49f4[buffer_id * 6 + 4] != (IDirectSoundBuffer *)0x0) {
     error_code = (*g_IDirectSoundBuffer_PTR_ARRAY_02cf49f4[buffer_id * 6]->vtable->Unlock)
@@ -26,8 +27,9 @@ void __cdecl sound_snddx_cpp_CDirectSoundDevice_unlockSample_FUN_0055bd50(CDirec
                             (DWORD)g_IDirectSoundBuffer_PTR_ARRAY_02cf49f4[buffer_id * 6 + 5],
                             (LPVOID)0x0,0);
     if (error_code != 0) {
-      sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(error_code);
-      _sprintf(acStack_198,"DirectSux: Unable to %s.  (%s)");
+      pcVar1 = sound_snddx_cpp_getDirectSoundErrorString_FUN_0055a670(error_code);
+      _sprintf(acStack_198,"DirectSux: Unable to %s.  (%s)","Unlock hw sample buffer",
+                 pcVar1);
       sound_sndmain_cpp_logSoundError_FUN_0055a560(acStack_198);
     }
     g_IDirectSoundBuffer_PTR_ARRAY_02cf49f4[buffer_id * 6 + 4] = (IDirectSoundBuffer *)0x0;

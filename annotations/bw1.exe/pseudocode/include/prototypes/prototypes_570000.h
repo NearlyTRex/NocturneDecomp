@@ -260,7 +260,7 @@ void __cdecl core_sound_cpp_resetTrainSounds_FUN_0057c4e0(void);
 void __cdecl core_sound_cpp_processTrainSounds_FUN_0057c580(void);
 CSound * __cdecl core_sound_cpp_CSound_ctor_FUN_0057cb10(CSound *this_ptr);
 void __cdecl core_sound_cpp_CSound_findAllSoundFiles_FUN_0057cb30(CSound *this_ptr);
-void __cdecl core_sound_cpp_shutdownSoundSystem_FUN_0057cb90(void);
+void __cdecl core_sound_cpp_CSound_dtor_FUN_0057cb90(CSound *this_ptr);
 void __cdecl core_sound_cpp_syncChannel3WithChannel0_FUN_0057cba0(void);
 void __cdecl core_sound_cpp_CSound_init_FUN_0057cc00(CSound *this_ptr);
 void __cdecl core_sound_cpp_CSound_shutdown_FUN_0057cdb0(CSound *this_ptr);

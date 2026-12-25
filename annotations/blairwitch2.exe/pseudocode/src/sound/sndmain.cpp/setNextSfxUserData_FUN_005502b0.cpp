@@ -12,7 +12,7 @@ void __cdecl sound_sndmain_cpp_setNextSfxUserData_FUN_005502b0(int index,void *u
   if ((index < 0) || (1 < index)) {
     g_CurrentFilename = "..\\sound\\sndmain.cpp";
     g_CurrentLineNumber = 3691;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("setNextSfxUserData - invalid user data index: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4500("setNextSfxUserData - invalid user data index: %d",index);
   }
   *(void **)(g_SfxLastSlot * 0x60 + 0x2641664 + index * 4) = userdata;
   return;

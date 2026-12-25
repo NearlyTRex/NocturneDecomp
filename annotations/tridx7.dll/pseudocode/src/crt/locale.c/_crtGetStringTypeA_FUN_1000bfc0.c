@@ -2,11 +2,11 @@
 // Address: 1000bfc0
 // Address Range: [[1000bfc0, 1000c0e2]]
 // Convention: __cdecl
-// Signature: BOOL __cdecl crt_locale_c__crtGetStringTypeA_FUN_1000bfc0(_locale_t plocinfo,DWORD dw_info_type,LPCSTR lp_src_str,int cch_src,LPWORD lp_char_type,int code_page,BOOL b_error)
+// Signature: BOOL __cdecl crt_locale_c__crtGetStringTypeA_FUN_1000bfc0(DWORD dw_info_type,LPCSTR lp_src_str,int cch_src,LPWORD lp_char_type,int code_page,LCID lcid)
 
 #include "nocturne.h"
 
-BOOL __cdecl _crtGetStringTypeA(_locale_t plocinfo,DWORD dw_info_type,LPCSTR lp_src_str,int cch_src,LPWORD lp_char_type,int code_page,BOOL b_error)
+BOOL __cdecl _crtGetStringTypeA(DWORD dw_info_type,LPCSTR lp_src_str,int cch_src,LPWORD lp_char_type,int code_page,LCID lcid)
 
 {
   BOOL BVar1;
@@ -35,26 +35,24 @@ BOOL __cdecl _crtGetStringTypeA(_locale_t plocinfo,DWORD dw_info_type,LPCSTR lp_
     if (iVar2 == 1) {
       BVar1 = 0;
       lpWideCharStr = (LPCWSTR)0x0;
-      if (lp_char_type == (LPWORD)0x0) {
-        lp_char_type = DAT_10017770;
+      if (code_page == 0) {
+        code_page = DAT_10017770;
       }
-      size = MultiByteToWideChar((UINT)lp_char_type,9,(LPCSTR)dw_info_type,(int)lp_src_str,
-                                 (LPWSTR)0x0,0);
+      size = MultiByteToWideChar(code_page,9,lp_src_str,cch_src,(LPWSTR)0x0,0);
       iVar2 = BVar1;
       if (((size != 0) &&
           (lpWideCharStr = calloc(2,size), lpWideCharStr != (LPCWSTR)0x0))
-         && (cchSrc = MultiByteToWideChar((UINT)lp_char_type,1,(LPCSTR)dw_info_type,(int)lp_src_str,
-                                          lpWideCharStr,size), cchSrc != 0)) {
-        iVar2 = GetStringTypeW((DWORD)plocinfo,lpWideCharStr,cchSrc,(LPWORD)cch_src);
+         && (cchSrc = MultiByteToWideChar(code_page,1,lp_src_str,cch_src,lpWideCharStr,size),
+            cchSrc != 0)) {
+        iVar2 = GetStringTypeW(dw_info_type,lpWideCharStr,cchSrc,lp_char_type);
       }
       free(lpWideCharStr);
     }
     return iVar2;
   }
-  if (code_page == 0) {
-    code_page = DAT_10017760;
+  if (lcid == 0) {
+    lcid = DAT_10017760;
   }
-  BVar1 = GetStringTypeA(code_page,(DWORD)plocinfo,(LPCSTR)dw_info_type,(int)lp_src_str,
-                         (LPWORD)cch_src);
+  BVar1 = GetStringTypeA(lcid,dw_info_type,lp_src_str,cch_src,lp_char_type);
   return BVar1;
 }

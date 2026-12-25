@@ -257,7 +257,7 @@ void __cdecl support_trisock_cpp_dnsRequestLookupAddr_FUN_0057a790(void *request
 int __cdecl support_trisock_cpp_dnsRequestGetResult_FUN_0057a7c0(void *request,void *host_info_out);
 void __cdecl support_trisock_cpp_dnsRequestCancel_FUN_0057a820(void *request);
 void __cdecl support_trisock_cpp_dnsRequestQueue_FUN_0057a840(void *request);
-void __cdecl support_trisock_cpp_dnsRequestUnlink_FUN_0057a980(void *request);
+void __cdecl support_trisock_cpp_dnsRequestUnlink_FUN_0057a980(void *request,int unused_flag);
 void * __cdecl support_trisock_cpp_initHttpRequest_FUN_0057aa00(void *request);
 void __cdecl support_trisock_cpp_httpRequestStart_FUN_0057ac30(void *request,char *url);
 int __cdecl support_trisock_cpp_httpRequestUpdate_FUN_0057ad10(void *request,char *status_text);

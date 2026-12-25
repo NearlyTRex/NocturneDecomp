@@ -43,7 +43,7 @@ CMotionList * __cdecl CMotionList::ctor(CMotionList *this_ptr);
 
 // Original: core_moon.cpp_CMotionList_dtor_FUN_00502790
 // Address: 00502790
-CMotionList * __cdecl CMotionList::dtor(CMotionList *this_ptr);
+CMotionList * __cdecl CMotionList::dtor(CMotionList *this_ptr,uint flags);
 
 // Original: core_moon.cpp_CMotionList_free_FUN_005027b0
 // Address: 005027b0

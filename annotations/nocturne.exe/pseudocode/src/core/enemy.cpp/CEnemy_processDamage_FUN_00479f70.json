@@ -190,6 +190,126 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 49,
+    "call_sites": [
+      {
+        "call_addr": "0040fbef",
+        "call_type": "direct",
+        "caller": "core_armour.cpp_CArmour_processDamage_FUN_0040fbc0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00413157",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_processDamage_FUN_00413040",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00413213",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_processDamage_FUN_00413040",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0041323d",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_processDamage_FUN_00413040",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00414a47",
+        "call_type": "direct",
+        "caller": "core_batman.cpp_CBatman_processDamage_FUN_00414930",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00414b03",
+        "call_type": "direct",
+        "caller": "core_batman.cpp_CBatman_processDamage_FUN_00414930",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00414b2d",
+        "call_type": "direct",
+        "caller": "core_batman.cpp_CBatman_processDamage_FUN_00414930",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004151c1",
+        "call_type": "direct",
+        "caller": "core_beast.cpp_CBeast_processDamage_FUN_004151b0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0041596a",
+        "call_type": "direct",
+        "caller": "core_biggs.cpp_CBiggs_processDamage_FUN_00415900",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004159a8",
+        "call_type": "direct",
+        "caller": "core_biggs.cpp_CBiggs_processDamage_FUN_00415900",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 2,
+    "declared_stack_bytes": 8,
+    "estimated_params": 2,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.72,
     "instruction_count": 50,
@@ -272,5 +392,26 @@
       }
     ]
   },
-  "suspects": []
+  "suspects": [],
+  "vtable_info": {
+    "entries": [
+      {
+        "class_name": "CTentacle",
+        "offset": 256,
+        "vtable_addr": "005a3104"
+      },
+      {
+        "class_name": "CEnemy",
+        "offset": 256,
+        "vtable_addr": "0059cdb4"
+      },
+      {
+        "class_name": "CMimic",
+        "offset": 256,
+        "vtable_addr": "005a05f4"
+      }
+    ],
+    "in_vtable": true,
+    "vtable_count": 3
+  }
 }

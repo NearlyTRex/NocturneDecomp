@@ -13,8 +13,8 @@ void __cdecl core_inv_cpp_CInventory_renderAllItems_FUN_004dd9b0(CInventory *thi
   float fVar2;
   CDemonActor *pCVar3;
   int iVar4;
-  CBitFont *pCVar5;
-  char *pcVar6;
+  char *pcVar5;
+  CBitFont *pCVar6;
   char *pcVar7;
   int iVar8;
   CAlphaBitmap *this_ptr_00;
@@ -25,8 +25,9 @@ void __cdecl core_inv_cpp_CInventory_renderAllItems_FUN_004dd9b0(CInventory *thi
   int iVar12;
   int iVar13;
   CMatrix3x3f *this_ptr_01;
-  uint uVar15;
+  uint uVar16;
   longlong lVar14;
+  ulonglong uVar15;
   CVector3f *euler_angles;
   float fStack_90c;
   float local_908;
@@ -207,27 +208,27 @@ void __cdecl core_inv_cpp_CInventory_renderAllItems_FUN_004dd9b0(CInventory *thi
       iVar12 = (g_INT_006141bc - local_60) - iVar12;
       iVar8 = (g_INT_006141b8 - local_60) - iVar8;
       pcVar7 = acStack_304;
-      pCVar5 = local_34;
+      pCVar6 = local_34;
       goto LAB_004ddb97;
     }
   }
   else {
-    uVar15 = 0x4ddb13;
+    uVar16 = 0x4ddb13;
     dVar11 = round
                        ((double)(pCVar3[2].particle_systems[0].fade_start * (float)100
                                 ));
     local_24 = (int)ROUND(dVar11);
-    _sprintf(acStack_708,"%d%%");
+    _sprintf(acStack_708,"%d%%",local_24);
     iVar8 = engine_font_cpp_CBitFont_getCharHeight_FUN_004ab560(local_38,0x58);
     iVar4 = engine_font_cpp_CBitFont_getTextWidth_FUN_004aaf00(local_38,acStack_708);
-    lVar14 = (ulonglong)uVar15 << 0x20;
+    lVar14 = (ulonglong)uVar16 << 0x20;
     iVar12 = 0xf8;
     iVar8 = (g_INT_006141bc - (int)local_64) - iVar8;
     pcVar7 = (char *)((g_INT_006141b8 - (int)local_64) - iVar4);
-    pCVar5 = (CBitFont *)acStack_708;
+    pCVar6 = (CBitFont *)acStack_708;
 LAB_004ddb97:
     engine_font_cpp_CBitFont_drawText_FUN_004a8df0
-              (pCVar5,pcVar7,iVar8,iVar12,(int)lVar14,(int)((ulonglong)lVar14 >> 0x20));
+              (pCVar6,pcVar7,iVar8,iVar12,(int)lVar14,(int)((ulonglong)lVar14 >> 0x20));
   }
   if (this_ptr->render_mode_flag == 0) goto LAB_004ddd00;
   iVar8 = core_inv_cpp_CInventory_isWeaponInCategory_FUN_004dd0a0
@@ -239,20 +240,22 @@ LAB_004ddb97:
        (iVar8 = core_inv_cpp_CInventory_isWeaponInCategory_FUN_004dd0a0
                           (this_ptr,&this_ptr->selected_weapons[this_ptr->current_group]->base,1),
        iVar8 == 0)) {
-      core_inv_cpp_getItemDescription_FUN_004d9f80
-                (&this_ptr->selected_weapons[this_ptr->current_group]->base);
-      core_inv_cpp_getItemDisplayName_FUN_004d9f10
-                (&this_ptr->selected_weapons[this_ptr->current_group]->base);
+      pcVar7 = core_inv_cpp_getItemDescription_FUN_004d9f80
+                         (&this_ptr->selected_weapons[this_ptr->current_group]->base);
+      pcVar5 = core_inv_cpp_getItemDisplayName_FUN_004d9f10
+                         (&this_ptr->selected_weapons[this_ptr->current_group]->base);
+      uVar15 = CONCAT44(pcVar7,pcVar5);
       pcVar7 = "%s\n\n%s";
       goto LAB_004ddc00;
     }
-    core_inv_cpp_getItemDisplayName_FUN_004d9f10(&this_ptr->ammo_ptr->base);
-    core_inv_cpp_getItemDescription_FUN_004d9f80
-              (&this_ptr->selected_weapons[this_ptr->current_group]->base);
-    core_inv_cpp_getItemDisplayName_FUN_004d9f10
-              (&this_ptr->selected_weapons[this_ptr->current_group]->base);
-    _sprintf(local_904,"%s\n\n%s %s");
-    pcVar6 = support_newmsg_cpp_getLocalizedString_FUN_0050fe80(" are loaded.");
+    pcVar7 = core_inv_cpp_getItemDisplayName_FUN_004d9f10(&this_ptr->ammo_ptr->base);
+    pcVar5 = core_inv_cpp_getItemDescription_FUN_004d9f80
+                       (&this_ptr->selected_weapons[this_ptr->current_group]->base);
+    uVar15 = CONCAT44(pcVar7,pcVar5);
+    pcVar7 = core_inv_cpp_getItemDisplayName_FUN_004d9f10
+                       (&this_ptr->selected_weapons[this_ptr->current_group]->base);
+    _sprintf(local_904,"%s\n\n%s %s",pcVar7,uVar15);
+    pcVar5 = support_newmsg_cpp_getLocalizedString_FUN_0050fe80(" are loaded.");
     iVar8 = -1;
     pcVar7 = local_904;
     do {
@@ -265,23 +268,24 @@ LAB_004ddb97:
     } while (cVar1 != '\0');
     pcVar9 = pcVar9 + -1;
     do {
-      cVar1 = *pcVar6;
+      cVar1 = *pcVar5;
       *pcVar9 = cVar1;
       if (cVar1 == '\0') break;
-      cVar1 = pcVar6[1];
-      pcVar6 = pcVar6 + 2;
+      cVar1 = pcVar5[1];
+      pcVar5 = pcVar5 + 2;
       pcVar9[1] = cVar1;
       pcVar9 = pcVar9 + 2;
     } while (cVar1 != '\0');
   }
   else {
-    core_inv_cpp_getItemDescription_FUN_004d9f80
-              (&this_ptr->selected_weapons[this_ptr->current_group]->base);
-    core_inv_cpp_getItemDisplayName_FUN_004d9f10
-              (&this_ptr->selected_weapons[this_ptr->current_group]->base);
+    pcVar7 = core_inv_cpp_getItemDescription_FUN_004d9f80
+                       (&this_ptr->selected_weapons[this_ptr->current_group]->base);
+    pcVar5 = core_inv_cpp_getItemDisplayName_FUN_004d9f10
+                       (&this_ptr->selected_weapons[this_ptr->current_group]->base);
+    uVar15 = CONCAT44(pcVar7,pcVar5);
     pcVar7 = "%s\n\n%s";
 LAB_004ddc00:
-    _sprintf(local_904,pcVar7);
+    _sprintf(local_904,pcVar7,uVar15);
   }
   local_44 = local_34;
   iVar8 = engine_font_cpp_CBitFont_wrapTextToLines_FUN_004ab2b0
@@ -317,7 +321,8 @@ LAB_004ddd00:
                        (this_ptr->selected_items[this_ptr->current_group],
                         g_CHealthItemClassInfo.name_hash);
     if (pCVar3 != (CDemonActor *)0x0) {
-      _sprintf(acStack_404,"%d x%3.0f%%");
+      _sprintf(acStack_404,"%d x%3.0f%%",pCVar3[1].particle_systems[0].fade_end,
+                 (double)pCVar3[1].particle_systems[0].fade_duration);
       local_20 = (float)engine_font_cpp_CBitFont_getCharHeight_FUN_004ab560(local_34,0x58);
       iVar4 = engine_font_cpp_CBitFont_getTextWidth_FUN_004aaf00(local_34,acStack_404);
       engine_font_cpp_CBitFont_drawText_FUN_004a8df0
@@ -350,9 +355,9 @@ LAB_004ddd00:
     if (this_ptr->render_mode_flag != 0) {
       core_inv_cpp_getItemDescription_FUN_004d9f80
                 (this_ptr->selected_items[this_ptr->current_group]);
-      core_inv_cpp_getItemDisplayName_FUN_004d9f10
-                (this_ptr->selected_items[this_ptr->current_group]);
-      _sprintf(acStack_804,"%s\n\n%s");
+      pcVar7 = core_inv_cpp_getItemDisplayName_FUN_004d9f10
+                         (this_ptr->selected_items[this_ptr->current_group]);
+      _sprintf(acStack_804,"%s\n\n%s",pcVar7);
       local_48 = local_34;
       local_4c = engine_font_cpp_CBitFont_wrapTextToLines_FUN_004ab2b0
                            (local_34,acStack_804,&g_CHAR_01ceedb0,10,0x100,local_68 - local_88);
@@ -436,13 +441,13 @@ LAB_004ddd00:
       iVar8 = g_InventoryHeight / 2;
       local_30 = g_MicroFont;
     }
-    pCVar5 = (CBitFont *)
+    pCVar6 = (CBitFont *)
              engine_font_cpp_CBitFont_wrapTextToLines_FUN_004ab2b0
                        (local_30,this_ptr->message_text,&g_CHAR_01cef7b0,10,0x100,
                         (g_INT_006141b8 - iVar8) + -4);
-    local_38 = pCVar5;
+    local_38 = pCVar6;
     local_40 = engine_font_cpp_CBitFont_getCharHeight_FUN_004ab560(local_30,0x58);
-    iVar8 = (g_INT_006141bc + -4) - local_40 * (int)pCVar5;
+    iVar8 = (g_INT_006141bc + -4) - local_40 * (int)pCVar6;
     if (((g_MicroFont != local_30) || (g_UseOSFonts == 0)) && (iVar12 = 0, 0 < (int)local_38)) {
       local_2c = &g_CHAR_01cef7b0;
       do {

@@ -9202,7 +9202,6 @@ Sizes are in instructions.
 | `core/shadowsc.cpp` | 17 | 17 | 1269 | 0 |
 | `core/skeleton.cpp` | 4 | 4 | 96 | 0 |
 | `core/smiley.cpp` | 1 | 1 | 10 | 0 |
-| `core/sound.cpp` | 1 | 1 | 2 | 0 |
 | `core/spawner.cpp` | 9 | 9 | 541 | 0 |
 | `core/spirbear.cpp` | 14 | 14 | 861 | 0 |
 | `core/spireagl.cpp` | 15 | 15 | 1018 | 0 |
@@ -9230,7 +9229,7 @@ Sizes are in instructions.
 | `engine/3d.c` | 1 | 1 | 2 | 0 |
 | `engine/alphabit.cpp` | 4 | 4 | 211 | 0 |
 | `engine/dosio.cpp` | 5 | 5 | 177 | 0 |
-| `engine/drender.cpp` | 3 | 3 | 6 | 0 |
+| `engine/drender.cpp` | 1 | 1 | 2 | 0 |
 | `engine/font.cpp` | 7 | 7 | 870 | 0 |
 | `engine/ini.cpp` | 3 | 3 | 89 | 0 |
 | `engine/mini3d.cpp` | 131 | 131 | 8551 | 0 |
@@ -9245,7 +9244,7 @@ Sizes are in instructions.
 | `support/trisock.cpp` | 32 | 32 | 2512 | 0 |
 | `support/trstream.cpp` | 80 | 80 | 3087 | 0 |
 | `wincore/winrun.cpp` | 16 | 16 | 874 | 0 |
-| **All** | **1858** | **1858** | **155537** | **2** |
+| **All** | **1855** | **1855** | **155531** | **2** |
 
 ### `core/actor.cpp`
 - [ ] `CDemonActor::markResourcesInUse` bw1 0x00408890, bw2 0x00408ac0, bw3 0x004088d0 (1)
@@ -10087,9 +10086,9 @@ Sizes are in instructions.
 - [ ] `CGame::resetIrisFade` bw1 0x004d5e80, bw2 0x004bb090, bw3 0x004bd470 (3)
 - [ ] `CGame::processPointAndClickControls` bw1 0x004d9260, bw2 0x004be8a0, bw3 0x004c07b0 (2763, differs)
 - [ ] `CGame::onSetLoaded` bw1 0x004dc000, bw2 0x004bfa70, bw3 0x004c4870 (17, differs)
-- [ ] `loadCursorBitmaps` bw1 0x004dc040, bw3 0x004c48b0 (82)
-- [ ] `freeCursorBitmaps` bw1 0x004dc180, bw3 0x004c49f0 (13)
-- [ ] `drawCursor` bw1 0x004dc1a0, bw3 0x004c4a10 (20)
+- [ ] `CGame::loadCursorBitmaps` bw1 0x004dc040, bw3 0x004c48b0 (82)
+- [ ] `CGame::freeCursorBitmaps` bw1 0x004dc180, bw3 0x004c49f0 (13)
+- [ ] `CGame::drawCursor` bw1 0x004dc1a0, bw3 0x004c4a10 (20)
 - [ ] `isPlayerLanternOut` bw2 0x004b2930 (19)
 - [ ] `CGame::setAlphaFade` bw2 0x004bb500 (16)
 - [ ] `CGame::startAlphaFade` bw2 0x004bb550 (7)
@@ -10680,9 +10679,6 @@ Sizes are in instructions.
 ### `core/smiley.cpp`
 - [ ] `factoryFuncSmiley` bw1 0x0056be20, bw2 0x005497a0 (10, differs, in nocturne)
 
-### `core/sound.cpp`
-- [ ] `shutdownSoundSystem` bw1 0x0057cb90, bw2 0x0055a160, bw3 0x0055fcc0 (2)
-
 ### `core/spawner.cpp`
 - [ ] `staticInit` bw3 0x00563840 (9)
 - [ ] `factoryFuncSpawner` bw3 0x00563870 (10)
@@ -10993,9 +10989,7 @@ Sizes are in instructions.
 - [ ] `deleteFile` bw1 0x00479950, bw2 0x00461440, bw3 0x00466220 (8)
 
 ### `engine/drender.cpp`
-- [ ] `matrixPush` bw1 0x00483990, bw2 0x0046b490, bw3 0x0046d070 (2)
-- [ ] `pop` bw1 0x004839a0, bw2 0x0046b4a0, bw3 0x0046d080 (2)
-- [ ] `popViewport` bw1 0x00483c40, bw2 0x0046b740, bw3 0x0046d320 (2)
+- [ ] `matrixPush` bw2 0x0046b490, bw3 0x0046d070 (2)
 
 ### `engine/font.cpp`
 - [ ] `CBitFont::setAcceleration` bw1 0x004c0fa0, bw2 0x004a7fd0, bw3 0x004afbf0 (346, differs)

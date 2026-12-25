@@ -13,17 +13,15 @@ Current type breakdown:
   undefined2                     26
   undefined1                     23
 
-DAT_ globals with type hints: 71 / 195
+DAT_ globals with type hints: 70 / 195
 
 --------------------------------------------------------------------------------
-HIGH CONFIDENCE INFERENCES (35)
+HIGH CONFIDENCE INFERENCES (34)
 --------------------------------------------------------------------------------
   DAT_10016d64                    addr=10016d64    current=undefined4      likely=char            refs=1
     nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c (void*) at offset +8
   DAT_10016d80                    addr=10016d80    current=undefined4      likely=int             refs=4
     nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c (void*) at offset +36
-  DAT_10016da4                    addr=10016da4    current=undefined4      likely=DWORD           refs=4
-    nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c (void*) at offset +72
   DAT_10016dd8                    addr=10016dd8    current=undefined4      likely=int             refs=2
     nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c (void*) at offset +124
   DAT_10017080                    addr=10017080    current=undefined4      likely=function_ptr    refs=3
@@ -143,7 +141,7 @@ LOW CONFIDENCE INFERENCES (0)
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-NO TYPE HINTS (124)
+NO TYPE HINTS (125)
 --------------------------------------------------------------------------------
   DAT_10010028                    addr=10010028    type=undefined4      refs=1
   DAT_10012754                    addr=10012754    type=undefined4      refs=2  nearby: s_C_COLLATE_10012740+1 at +19
@@ -169,6 +167,7 @@ NO TYPE HINTS (124)
   DAT_10016d90                    addr=10016d90    type=undefined4      refs=1  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +52
   DAT_10016d9c                    addr=10016d9c    type=undefined4      refs=2  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +64
   DAT_10016da0                    addr=10016da0    type=undefined4      refs=1  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +68
+  DAT_10016da4                    addr=10016da4    type=undefined4      refs=4  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +72
   DAT_10016dd8+3                  addr=10016ddb    type=undefined4      refs=1  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +127
   DAT_10016ddc                    addr=10016ddc    type=undefined1      refs=2  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +128
   DAT_10016edc                    addr=10016edc    type=undefined4      refs=4
@@ -290,7 +289,7 @@ MOST REFERENCED DAT_ GLOBALS (top 50)
   DAT_1024085c                    addr=1024085c    refs=4     type=undefined4      likely=int
   DAT_10241860                    addr=10241860    refs=4     type=undefined4      likely=int
   DAT_10016c70                    addr=10016c70    refs=4     type=undefined4      nearby: PTR_crt_startup.c__exit_crt_FUN_100075c0_10016c6c(+4)
-  DAT_10016da4                    addr=10016da4    refs=4     type=undefined4      likely=DWORD  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c(+72)
+  DAT_10016da4                    addr=10016da4    refs=4     type=undefined4      nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c(+72)
   DAT_10016d88                    addr=10016d88    refs=3     type=undefined4      nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c(+44)
   DAT_10016ee0                    addr=10016ee0    refs=3     type=undefined4    
   DAT_10017780                    addr=10017780    refs=3     type=undefined4      nearby: PTR_LAB_10017798(-24)

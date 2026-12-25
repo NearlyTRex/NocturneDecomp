@@ -12,7 +12,6 @@ void __cdecl core_charactr_cpp_CCharacter_renderPhantomEyes_FUN_0042b620(CCharac
 
 {
   int iVar1;
-  CVector3f *unaff_ESI;
   CMatrix3x4f *pCVar2;
   float *pfVar3;
   byte bVar4;
@@ -21,8 +20,7 @@ void __cdecl core_charactr_cpp_CCharacter_renderPhantomEyes_FUN_0042b620(CCharac
   CVector3f *euler_angles;
   CVector3f *translation;
   CMatrix3x4f local_68;
-  float local_38;
-  float afStack_34 [2];
+  CVector3f local_38;
   CVector3f local_2c;
   CVector3f local_20;
   CVector3f local_14;
@@ -38,11 +36,12 @@ void __cdecl core_charactr_cpp_CCharacter_renderPhantomEyes_FUN_0042b620(CCharac
     pCVar2 = (CMatrix3x4f *)&pCVar2->m[0].x;
     pfVar3 = pfVar3 + 1;
   }
-  core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_68,unaff_ESI);
-  local_2c.x = local_38;
-  *(float *)((int)&local_2c + (uint)bVar4 * -8 + 4) = afStack_34[(uint)bVar4 * -2];
-  *(float *)((int)&local_2c + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
-       afStack_34[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
+  core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_68,&local_38);
+  local_2c.x = local_38.x;
+  *(uint *)((int)&local_2c + (uint)bVar4 * -8 + 4) =
+       *(uint *)((int)&local_38 + (uint)bVar4 * -8 + 4);
+  *(uint *)((int)&local_2c + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+       *(uint *)((int)&local_38 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
   core_xform_cpp_getTranslation_FUN_00592720(&local_68,&local_14);
   translation = &local_20;
   euler_angles = &g_ZeroVector;
@@ -60,12 +59,12 @@ void __cdecl core_charactr_cpp_CCharacter_renderPhantomEyes_FUN_0042b620(CCharac
             (g_CDemonRenderer_PTR_0060b280,&this_ptr->eye_glow_left_angles,
              &this_ptr->eye_glow_left_offset);
   core_charactr_cpp_CCharacter_renderEyeGlow_FUN_0042b760(this_ptr,&g_ZeroVector);
-  engine_drender_cpp_pop_FUN_0046b4a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
   engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046b350
             (g_CDemonRenderer_PTR_0060b280,&this_ptr->eye_glow_right_angles,
              &this_ptr->eye_glow_right_offset);
   core_charactr_cpp_CCharacter_renderEyeGlow_FUN_0042b760(this_ptr,&g_ZeroVector);
-  engine_drender_cpp_pop_FUN_0046b4a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
   core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408a10(&this_ptr->base);
   core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408a10(&this_ptr->base);
   return;

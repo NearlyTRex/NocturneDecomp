@@ -8962,7 +8962,7 @@
       "ptr":0
     },
     "tu":"cockpit/drawsurf.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"0046c3b0",
@@ -11901,11 +11901,21 @@
     "instructions":7,
     "method":"arrdtor12",
     "name":"core_firestff.cpp_CFlame_arrdtor12_FUN_004a5930",
+    "params":[
+      {
+        "name":"flags",
+        "type":{
+          "kind":"builtin",
+          "name":"uint",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":true,
     "ret":{
-      "kind":"builtin",
-      "name":"void",
-      "ptr":0
+      "kind":"class",
+      "name":"CFlame",
+      "ptr":1
     },
     "tu":"core/firestff.cpp",
     "variadic":false
@@ -12360,11 +12370,21 @@
     "instructions":8,
     "method":"dtor",
     "name":"core_fldnotes.cpp_SNotesEntry_dtor_FUN_004a9930",
+    "params":[
+      {
+        "name":"flags",
+        "type":{
+          "kind":"builtin",
+          "name":"uint",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":true,
     "ret":{
-      "kind":"builtin",
-      "name":"char",
-      "ptr":3
+      "kind":"struct",
+      "name":"SNotesEntry",
+      "ptr":1
     },
     "tu":"core/fldnotes.cpp",
     "variadic":false
@@ -13803,11 +13823,12 @@
       "0040d400",
       "0040d460"
     ],
+    "cls":"CGame",
     "conv":"__cdecl",
     "instructions":82,
     "method":"loadCursorBitmaps",
-    "name":"core_game.cpp_loadCursorBitmaps_FUN_004c48b0",
-    "receiver":false,
+    "name":"core_game.cpp_CGame_loadCursorBitmaps_FUN_004c48b0",
+    "receiver":true,
     "ret":{
       "kind":"builtin",
       "name":"void",
@@ -16591,7 +16612,7 @@
       "ptr":0
     },
     "tu":"core/main.c",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"004e5630",
@@ -24282,6 +24303,14 @@
           "name":"void",
           "ptr":1
         }
+      },
+      {
+        "name":"unused_flag",
+        "type":{
+          "kind":"builtin",
+          "name":"int",
+          "ptr":0
+        }
       }
     ],
     "receiver":false,
@@ -25803,7 +25832,7 @@
       "005a4b46",
       "005a4b74"
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "instructions":365,
     "method":"matrixToEulerAnglesZYX",
     "name":"core_xform.cpp_matrixToEulerAnglesZYX_FUN_00583fb0",
@@ -27124,7 +27153,7 @@
       "ptr":0
     },
     "tu":"crt/stdio.c",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"005a32b0",

@@ -20,13 +20,13 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
   CBoundingBox3D *pCVar9;
   CMatrix3x4f *pCVar10;
   byte bVar11;
-  float afStackY_147c [108];
+  float afStackY_147c [72];
+  int aiStackY_135c [3];
+  float afStackY_1350 [33];
   CDemonActor *apCStackY_12cc [3];
   CVector3f *pCVar12;
   CVector3f *pCVar13;
   CQuaternion4f *pCVar14;
-  CVector3f *in_stack_ffffed50;
-  CVector3f *in_stack_ffffed54;
   float afStack_12a8 [10];
   CMatrix3x4f local_1280;
   CMatrix3x4f local_1250;
@@ -158,8 +158,7 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
   CVector3f local_2b4;
   CVector3f local_2a8;
   CVector3f local_29c;
-  CDemonActor *local_290;
-  float afStack_28c [2];
+  CVector3f local_290;
   CVector3f local_284;
   CVector3f local_278;
   CVector3f local_26c;
@@ -192,8 +191,9 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
   CVector3f local_14c;
   float local_140;
   float local_13c [2];
-  CDemonActor *local_134;
-  float afStack_130 [5];
+  CVector3f local_134;
+  uint local_128;
+  int local_124 [2];
   CVector3f local_11c;
   CVector3f local_110;
   float local_104;
@@ -639,13 +639,13 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
           local_398.z = 0.26139;
         }
         else {
-          afStack_130[2] = 0.479618;
-          afStack_130[4] = 1.68711;
-          afStack_130[3] = 1.6527;
+          local_128 = 0x3ef5907e;
+          local_124[1] = 0x3fd7f338;
+          local_124[0] = 0x3fd38bac;
           local_374.x = 0.479618;
-          *(float *)((int)&local_374 + (uint)bVar11 * -8 + 4) = afStack_130[(uint)bVar11 * -2 + 3];
-          *(float *)((int)&local_374 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8) =
-               afStack_130[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4];
+          *(int *)((int)&local_374 + (uint)bVar11 * -8 + 4) = local_124[(uint)bVar11 * -2];
+          *(int *)((int)&local_374 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8) =
+               local_124[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1];
           local_314.x = 0.201904;
           local_314.y = 0.00499905;
           local_314.z = -0.689518;
@@ -930,11 +930,12 @@ LAB_00520ba3:
           pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
           pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
         }
-        core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&local_d40,in_stack_ffffed50);
-        local_8c.x = (float)local_290;
-        local_94[(uint)bVar11 * -2 + 3] = (CDemonActor *)afStack_28c[(uint)bVar11 * -2];
+        core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&local_d40,&local_290);
+        local_8c.x = local_290.x;
+        local_94[(uint)bVar11 * -2 + 3] = *(CDemonActor **)((int)&local_290 + (uint)bVar11 * -8 + 4)
+        ;
         local_94[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4] =
-             (CDemonActor *)afStack_28c[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1];
+             *(CDemonActor **)((int)&local_290 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
         if (&local_2fc != (CVector3f *)(local_94 + 2)) {
           local_2fc.x = local_8c.x;
           local_2fc.y = local_8c.y;
@@ -946,7 +947,7 @@ LAB_00520ba3:
       if (fVar1 != 4.2039e-45) {
         g_CurrentFilename = "..\\core\\prye.cpp";
         g_CurrentLineNumber = 4176;
-        core_main_c_displayErrorAndQuit_FUN_004e4330("Don't know how to carry light %s");
+        core_main_c_displayErrorAndQuit_FUN_004e4330("Don't know how to carry light %s",local_1c);
         goto LAB_0052083a;
       }
     }
@@ -999,11 +1000,11 @@ LAB_0052083a:
       pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
       pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
     }
-    core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&local_5c0,in_stack_ffffed54);
-    local_2d8.x = (float)local_134;
-    local_2e0[(uint)bVar11 * -2 + 3] = (CDemonActor *)afStack_130[(uint)bVar11 * -2];
+    core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&local_5c0,&local_134);
+    local_2d8.x = local_134.x;
+    local_2e0[(uint)bVar11 * -2 + 3] = *(CDemonActor **)((int)&local_134 + (uint)bVar11 * -8 + 4);
     local_2e0[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4] =
-         (CDemonActor *)afStack_130[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1];
+         *(CDemonActor **)((int)&local_134 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
     if (&local_2fc != (CVector3f *)(local_2e0 + 2)) {
       local_2fc.x = local_2d8.x;
       local_2fc.y = local_2d8.y;
@@ -1014,7 +1015,7 @@ LAB_0052083a:
     local_11c.y = (float)hand_index;
     local_11c.x = -0.4;
     local_11c.z = (float)hand_index;
-    if (&local_29c != (CVector3f *)(afStack_130 + 5)) {
+    if (&local_29c != (CVector3f *)(local_124 + 2)) {
       local_29c.y = (float)hand_index;
       local_29c.z = (float)hand_index;
       local_29c.x = -0.4;

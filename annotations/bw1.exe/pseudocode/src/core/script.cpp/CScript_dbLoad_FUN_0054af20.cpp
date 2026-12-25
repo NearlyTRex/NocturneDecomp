@@ -34,7 +34,7 @@ void __cdecl core_script_cpp_CScript_dbLoad_FUN_0054af20(CScript *this_ptr,char 
   if (file_handle == (_FILE *)0x0) {
     g_CurrentFilename = "..\\core\\script.cpp";
     g_CurrentLineNumber = 4167;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("Can't open world\\%s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("Can't open world\\%s",filename);
   }
   lVar2 = _ftell(file_handle);
   local_c = local_c + lVar2;
@@ -45,11 +45,12 @@ void __cdecl core_script_cpp_CScript_dbLoad_FUN_0054af20(CScript *this_ptr,char 
       _fclose(file_handle);
       return;
     }
-    iVar3 = _fscanf(file_handle,"%[^,], ");
+    iVar3 = _fscanf(file_handle,"%[^,], ",local_334);
     if (iVar3 != 1) {
       g_CurrentFilename = "..\\core\\script.cpp";
       g_CurrentLineNumber = 4188;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("SCScipt::dbLoad - error parsing %s record %d");
+      core_main_c_displayErrorAndQuit_FUN_005030e0
+                ("SCScipt::dbLoad - error parsing %s record %d",filename,this_ptr->dialog_entry_count);
     }
     iVar3 = _fgetc(file_handle);
     if (iVar3 == 0x2c) {
@@ -57,18 +58,20 @@ void __cdecl core_script_cpp_CScript_dbLoad_FUN_0054af20(CScript *this_ptr,char 
     }
     else {
       _ungetc(iVar3,file_handle);
-      iVar3 = _fscanf(file_handle,"%[^,],");
+      iVar3 = _fscanf(file_handle,"%[^,],",local_2bc);
       if (iVar3 != 1) {
         g_CurrentFilename = "..\\core\\script.cpp";
         g_CurrentLineNumber = 4197;
-        core_main_c_displayErrorAndQuit_FUN_005030e0("SCScipt::dbLoad - error parsing %s record %d");
+        core_main_c_displayErrorAndQuit_FUN_005030e0
+                  ("SCScipt::dbLoad - error parsing %s record %d",filename,this_ptr->dialog_entry_count);
       }
     }
-    iVar3 = _fscanf(file_handle," %[^\n]\n");
+    iVar3 = _fscanf(file_handle," %[^\n]\n",local_29e);
     if (iVar3 != 1) {
       g_CurrentFilename = "..\\core\\script.cpp";
       g_CurrentLineNumber = 4202;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("SCScipt::dbLoad - error parsing %s record %d");
+      core_main_c_displayErrorAndQuit_FUN_005030e0
+                ("SCScipt::dbLoad - error parsing %s record %d",filename,this_ptr->dialog_entry_count);
     }
     core_script_cpp_trimString_FUN_00543240(local_334);
     core_script_cpp_trimString_FUN_00543240(local_2bc);
@@ -88,12 +91,12 @@ void __cdecl core_script_cpp_CScript_dbLoad_FUN_0054af20(CScript *this_ptr,char 
     iVar3 = core_script_cpp_CScript_findDialogEntry_FUN_0054b2a0(this_ptr,local_334);
     if (-1 < iVar3) {
       shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
-                (g_CEditorToolsPtr,"Warning! Duplicate wav string %s detected in %s");
+                (g_CEditorToolsPtr,"Warning! Duplicate wav string %s detected in %s",local_334,filename);
     }
-    _sprintf(local_2f8,"%s.wav");
+    _sprintf(local_2f8,"%s.wav",local_334);
     iVar3 = engine_dosio_cpp_getFileSize_FUN_00478fb0("sound",local_2f8);
     if (iVar3 < 1) {
-      _sprintf(local_2f8,"%s.mp3");
+      _sprintf(local_2f8,"%s.mp3",local_334);
       iVar3 = engine_dosio_cpp_getFileSize_FUN_00478fb0("sound",local_2f8);
       if (iVar3 < 1) {
         pcVar6 = local_334;

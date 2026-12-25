@@ -24,7 +24,7 @@
 ;   core_xform.cpp_matrixToEulerAngles_FUN_005b5930
 ;   engine_3d.c_clipAndDrawLine2D_FUN_00407af0
 ;   engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_00483850
-;   engine_drender.cpp_pop_FUN_004839a0
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0
 ;   engine_special.cpp_transformAndProjectPoint_FUN_00580173
 ;   shape_edittool.cpp_CEditorTools_draw3DAxisLabels_FUN_00498360
 ;
@@ -198,8 +198,8 @@ section .text
     ADD ESP,0xc                         ; 00564cfb
     MOV ECX,dword ptr [0x00612560]      ; 00564cfe | g_CDemonRenderer_PTR_00612560
     PUSH ECX                            ; 00564d04
-    CALL engine_drender.cpp_pop_FUN_004839a0 ; 00564d05
-        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_004839a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0 ; 00564d05
+        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 00564d0a
     MOV EAX,dword ptr [ESP + 0x60]      ; 00564d0d
     INC EBX                             ; 00564d11

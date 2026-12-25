@@ -13517,6 +13517,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredPrintf_FUN_0046a010",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -13599,6 +13600,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_0046a510",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -24790,8 +24792,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_game.cpp_drawCursor_FUN_004c4a10",
-    "ret":"void"
+    "name":"core_game.cpp_CGame_drawCursor_FUN_004c4a10",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CGame*"
+        }
+      ]
+    }
   },
   {
     "addr":"004c4d10",
@@ -58775,7 +58797,7 @@
         "start":"00583b10"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_xform.cpp_matrixToEulerAngles_FUN_00583b10",
     "ret":"CVector3f*",
@@ -59186,13 +59208,12 @@
         {
           "name":"euler_out",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]

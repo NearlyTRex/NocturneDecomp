@@ -2,13 +2,13 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 498,
-    "complexity_score": 277,
+    "complexity_score": 302,
     "cross_reference_count": 4,
     "function_call_count": 17,
     "global_count": 27,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 152,
-    "suspect_count": 10,
+    "pseudocode_lines": 157,
+    "suspect_count": 12,
     "suspect_types": [
       "bitcast_double_pair",
       "pointer_cast",
@@ -16,7 +16,7 @@
       "sub84_truncation",
       "warning_unreachable"
     ],
-    "total_lines": 650
+    "total_lines": 655
   },
   "cross_references": [
     {
@@ -60,7 +60,7 @@
   "function_calls": [
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -95,7 +95,7 @@
     },
     {
       "addr": "004b0ff0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_font.cpp_CBitFont_drawTextCenterInBoundsF_FUN_004b0ff0"
     },
     {
@@ -338,8 +338,8 @@
         "call_type": "direct",
         "caller": "shape_edittool.cpp_CEditorTools_showCenteredProgressDialog_FUN_0047ed50",
         "estimated_params": 3,
-        "instructions_analyzed": 15,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
         "stack_bytes": 12,
         "stack_params": 3
@@ -639,7 +639,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 45,
+      "line": 46,
       "match": "(int *)((int)g_SWindow_ARRAY_01c5b108",
       "severity": "moderate",
       "text": "if (((int)ROUND(dVar8) != *(int *)((int)g_SWindow_ARRAY_01c5b108 + iVar1 + 0x1f0)) ||",
@@ -647,7 +647,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 46,
+      "line": 47,
       "match": "(int *)((int)g_SWindow_ARRAY_01c5b108",
       "severity": "moderate",
       "text": "(0x47ffff < iVar5 - *(int *)((int)g_SWindow_ARRAY_01c5b108 + iVar1 + 500))) {",
@@ -655,7 +655,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 128,
+      "line": 129,
       "match": "(int *)((int)g_SWindow_ARRAY_01c5b108",
       "severity": "moderate",
       "text": "fVar4 = (float)(x1 - *(int *)((int)g_SWindow_ARRAY_01c5b108 +",
@@ -663,23 +663,31 @@
     },
     {
       "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
-      "line": 139,
+      "line": 143,
       "match": "__BITCAST_DOUBLE(CONCAT44(",
       "severity": "moderate",
-      "text": "round(__BITCAST_DOUBLE(CONCAT44(SUB84(__BITCAST_UINT64(dVar8),0),uVar10)) + 0.5)",
+      "text": "(__BITCAST_DOUBLE(CONCAT44(SUB84(__BITCAST_UINT64(dVar8),0),uVar11)) + 0.5);",
       "type": "bitcast_double_pair"
     },
     {
       "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
-      "line": 139,
+      "line": 143,
       "match": "SUB84(",
       "severity": "moderate",
-      "text": "round(__BITCAST_DOUBLE(CONCAT44(SUB84(__BITCAST_UINT64(dVar8),0),uVar10)) + 0.5)",
+      "text": "(__BITCAST_DOUBLE(CONCAT44(SUB84(__BITCAST_UINT64(dVar8),0),uVar11)) + 0.5);",
+      "type": "sub84_truncation"
+    },
+    {
+      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
+      "line": 150,
+      "match": "SUB84(",
+      "severity": "moderate",
+      "text": "(int)ROUND(dVar9) % 0x3c,iVar5 / 0x3c,local_30,uVar10,uVar11,SUB84(__BITCAST_UINT64(dVar8),0),",
       "type": "sub84_truncation"
     },
     {
       "description": "Complex pointer cast",
-      "line": 152,
+      "line": 157,
       "match": "(int *)((int)g_SWindow_ARRAY_01c5b108",
       "severity": "moderate",
       "text": "*(int *)((int)g_SWindow_ARRAY_01c5b108 + iVar5 + 0x1f0) = local_30;",
@@ -687,18 +695,26 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 153,
+      "line": 158,
       "match": "(int *)((int)g_SWindow_ARRAY_01c5b108",
       "severity": "moderate",
       "text": "*(int *)((int)g_SWindow_ARRAY_01c5b108 + iVar5 + 500) = iVar1;",
       "type": "pointer_cast"
     },
     {
-      "description": "Raw hex address 0x47f23c assigned to bare local `uVar10`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uVar10` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 133,
+      "description": "Raw hex address 0x47f23c assigned to bare local `uVar11`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uVar11` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 134,
       "match": "0x47f23c",
       "severity": "moderate",
-      "text": "uVar10 = 0x47f23c;",
+      "text": "uVar11 = 0x47f23c;",
+      "type": "raw_address_constant"
+    },
+    {
+      "description": "Raw hex address 0x47f275 assigned to bare local `uVar10`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uVar10` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 141,
+      "match": "0x47f275",
+      "severity": "moderate",
+      "text": "uVar10 = 0x47f275;",
       "type": "raw_address_constant"
     }
   ]

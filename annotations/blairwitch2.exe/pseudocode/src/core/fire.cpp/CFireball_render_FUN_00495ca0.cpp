@@ -18,37 +18,37 @@ void __cdecl core_fire_cpp_CFireball_render_FUN_00495ca0(CFireball *this_ptr)
   float *pfVar6;
   CBoundingBox3D *pCVar7;
   byte bVar8;
-  float afStackY_10d0 [1004];
+  float afStackY_10c8 [1002];
   SMRGLTextureBasic *texture;
   CVector3f *world_position;
-  float fStack_108;
-  float fStack_104;
   CBoundingBox3D CStack_100;
-  float fStack_e8;
-  float afStack_e4 [2];
-  CVector3i CStack_dc;
-  CVector3f CStack_d0;
-  CVector3i CStack_c4;
-  float fStack_b8;
-  float afStack_b4 [4];
-  uint uStack_a4;
-  CVector3i CStack_a0;
-  CVector3i CStack_94;
-  CVector3i CStack_88;
-  CVector3i CStack_7c;
-  CVector3i CStack_70;
-  float fStack_64;
-  float afStack_60 [4];
-  float fStack_50;
-  float fStack_4c;
+  float fStack_e0;
+  float afStack_dc [2];
+  CVector3i CStack_d4;
+  byte auStack_c8 [12];
+  int iStack_bc;
+  int iStack_b8;
+  float fStack_b0;
+  float afStack_ac [4];
+  CVector3i CStack_9c;
+  byte auStack_8c [12];
+  int iStack_80;
+  int iStack_7c;
+  CVector3i CStack_78;
+  CVector3i CStack_68;
+  float fStack_5c;
+  float afStack_58 [4];
   float fStack_48;
   float fStack_44;
-  CVector3i CStack_40;
-  float fStack_2c;
+  float fStack_40;
+  float fStack_3c;
+  CVector3i CStack_38;
+  float fStack_28;
   float fStack_24;
   float fStack_20;
-  CVector3f *pCStack_1c;
-  int iStack_18;
+  float fStack_1c;
+  float fStack_18;
+  CVector3f *pCStack_14;
   
   bVar8 = 0;
   fStack_24 = 0.5;
@@ -87,7 +87,7 @@ void __cdecl core_fire_cpp_CFireball_render_FUN_00495ca0(CFireball *this_ptr)
                &CStack_100.min,&CStack_100.max,(CMatrix3x3f *)0x0);
     core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_0044fcc0(this_ptr_00,0.0,-1);
   }
-  engine_drender_cpp_pop_FUN_0046b4a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
   if ((iVar3 != 0) &&
      (iVar3 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_0046b960
                         (g_CDemonRenderer_PTR_0060b280), iVar3 == 0)) {
@@ -101,39 +101,41 @@ void __cdecl core_fire_cpp_CFireball_render_FUN_00495ca0(CFireball *this_ptr)
     g_SRenderVertex_ARRAY_00622014[3].v = 0x80000;
     engine_drender_cpp_CDemonRenderer_applyDirectTransform_FUN_0046b300
               (g_CDemonRenderer_PTR_0060b280,&g_BillboardCameraRight,(CVector3i *)0x0);
-    afStack_b4[2] = -fStack_24;
-    uStack_a4 = 0;
-    CStack_c4.x = (int)ROUND(afStack_b4[2] * 256.0f);
-    CStack_c4.y = (int)ROUND(afStack_b4[2] * 256.0f);
-    CStack_c4.z = (int)ROUND(256.0f * 0.0);
-    afStack_b4[3] = afStack_b4[2];
-    fStack_2c = afStack_b4[2];
+    afStack_ac[1] = -fStack_20;
+    afStack_ac[3] = 0.0;
+    auStack_c8._8_4_ = (uint)ROUND(afStack_ac[1] * 256.0f);
+    iStack_bc = (int)ROUND(afStack_ac[1] * 256.0f);
+    iStack_b8 = (int)ROUND(256.0f * 0.0);
+    afStack_ac[2] = afStack_ac[1];
+    fStack_28 = afStack_ac[1];
     engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-              (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr->projected_vertex,&CStack_c4);
-    afStack_b4[2] = fStack_24;
-    uStack_a4 = 0;
-    afStack_b4[3] = fStack_2c;
-    CStack_a0.x = (int)ROUND(fStack_24 * 256.0f);
-    CStack_a0.y = (int)ROUND(fStack_2c * 256.0f);
-    CStack_a0.z = (int)ROUND(256.0f * 0.0);
+              (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr->projected_vertex,
+               (CVector3i *)(auStack_c8 + 8));
+    afStack_ac[1] = fStack_20;
+    afStack_ac[3] = 0.0;
+    afStack_ac[2] = fStack_28;
+    CStack_9c.x = (int)ROUND(fStack_20 * 256.0f);
+    CStack_9c.y = (int)ROUND(fStack_28 * 256.0f);
+    CStack_9c.z = (int)ROUND(256.0f * 0.0);
     engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-              (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[1].projected_vertex,&CStack_a0);
-    afStack_b4[2] = fStack_24;
-    afStack_b4[3] = fStack_24;
-    uStack_a4 = 0;
-    CStack_7c.x = (int)ROUND(fStack_24 * 256.0f);
-    CStack_7c.y = (int)ROUND(fStack_24 * 256.0f);
-    CStack_7c.z = (int)ROUND(256.0f * 0.0);
+              (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[1].projected_vertex,&CStack_9c);
+    afStack_ac[1] = fStack_20;
+    afStack_ac[2] = fStack_20;
+    afStack_ac[3] = 0.0;
+    CStack_78.x = (int)ROUND(fStack_20 * 256.0f);
+    CStack_78.y = (int)ROUND(fStack_20 * 256.0f);
+    CStack_78.z = (int)ROUND(256.0f * 0.0);
     engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-              (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[2].projected_vertex,&CStack_7c);
-    uStack_a4 = 0;
-    afStack_b4[2] = fStack_2c;
-    afStack_b4[3] = fStack_24;
-    CStack_88.x = (int)ROUND(fStack_2c * 256.0f);
-    CStack_88.y = (int)ROUND(fStack_24 * 256.0f);
-    CStack_88.z = (int)ROUND(256.0f * 0.0);
+              (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[2].projected_vertex,&CStack_78);
+    afStack_ac[3] = 0.0;
+    afStack_ac[1] = fStack_28;
+    afStack_ac[2] = fStack_20;
+    auStack_8c._8_4_ = (uint)ROUND(fStack_28 * 256.0f);
+    iStack_80 = (int)ROUND(fStack_20 * 256.0f);
+    iStack_7c = (int)ROUND(256.0f * 0.0);
     engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-              (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[3].projected_vertex,&CStack_88);
+              (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[3].projected_vertex,
+               (CVector3i *)(auStack_8c + 8));
     if (this_ptr->lighting_active == 1) {
       texture = &g_FireEffectRedSparkTexture;
     }
@@ -167,85 +169,85 @@ void __cdecl core_fire_cpp_CFireball_render_FUN_00495ca0(CFireball *this_ptr)
     engine_drender_cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046a930
               (g_CDemonRenderer_PTR_0060b280,&g_BillboardPrimitive.base);
     engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046b8d0(g_CDemonRenderer_PTR_0060b280,0);
-    engine_drender_cpp_pop_FUN_0046b4a0();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
     if ((this_ptr->lighting_active != 1) && (this_ptr->lighting_active != 2)) {
       puVar5 = (uint *)((int)this_ptr + (uint)bVar8 * -8 + 4);
-      CStack_d0.x = (this_ptr->base).position.x;
-      *(uint *)((int)&CStack_d0 + (uint)bVar8 * -8 + 4) = *puVar5;
-      *(uint *)((int)&CStack_d0 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =
+      auStack_c8._0_4_ = (this_ptr->base).position.x;
+      *(uint *)(auStack_c8 + (uint)bVar8 * -8 + 4) = *puVar5;
+      *(uint *)(auStack_c8 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =
            puVar5[(uint)bVar8 * -2 + 1];
       pfVar6 = (float *)((int)this_ptr + (uint)bVar8 * -8 + 0x10);
-      fStack_e8 = (this_ptr->base).velocity.x;
-      afStack_e4[(uint)bVar8 * -2] = *pfVar6;
-      afStack_e4[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 1] = pfVar6[(uint)bVar8 * -2 + 1];
-      iStack_18 = 0;
-      fStack_104 = 1.0;
-      fStack_108 = 0.1;
-      pCStack_1c = &(this_ptr->base).acceleration;
+      fStack_e0 = (this_ptr->base).velocity.x;
+      afStack_dc[(uint)bVar8 * -2] = *pfVar6;
+      afStack_dc[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 1] = pfVar6[(uint)bVar8 * -2 + 1];
+      iVar3 = 0;
+      CStack_100.min.y = 1.0;
+      CStack_100.min.x = 0.1;
+      pCStack_14 = &(this_ptr->base).acceleration;
       do {
-        fStack_108 = fStack_108 * (float)0.69999999999999996;
-        fStack_64 = pCStack_1c->x * fStack_108;
-        afStack_60[0] = pCStack_1c->y * fStack_108;
-        afStack_60[1] = pCStack_1c->z * fStack_108;
-        afStack_60[2] = fStack_64;
-        afStack_60[(uint)bVar8 * -2 + 3] = afStack_60[(uint)bVar8 * -2];
-        afStack_60[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 4] =
-             afStack_60[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 1];
-        fStack_e8 = fStack_e8 - afStack_60[2];
-        fStack_4c = fStack_e8 * fStack_108;
-        afStack_e4[0] = afStack_e4[0] - afStack_60[3];
-        afStack_e4[1] = afStack_e4[1] - fStack_50;
-        fStack_104 = fStack_104 * (float)0.69999999999999996;
-        world_position = &CStack_d0;
-        fStack_48 = afStack_e4[0] * fStack_108;
-        fStack_44 = afStack_e4[1] * fStack_108;
-        fStack_b8 = fStack_4c;
-        afStack_b4[(uint)bVar8 * -2] = afStack_60[(uint)bVar8 * -2 + 6];
-        afStack_b4[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 1] =
-             afStack_60[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 7];
-        CStack_d0.x = CStack_d0.x - fStack_b8;
-        CStack_d0.y = CStack_d0.y - afStack_b4[0];
-        CStack_d0.z = CStack_d0.z - afStack_b4[1];
+        CStack_100.min.x = CStack_100.min.x * (float)0.69999999999999996;
+        fStack_5c = pCStack_14->x * CStack_100.min.x;
+        afStack_58[0] = pCStack_14->y * CStack_100.min.x;
+        afStack_58[1] = pCStack_14->z * CStack_100.min.x;
+        afStack_58[2] = fStack_5c;
+        afStack_58[(uint)bVar8 * -2 + 3] = afStack_58[(uint)bVar8 * -2];
+        afStack_58[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 4] =
+             afStack_58[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 1];
+        fStack_e0 = fStack_e0 - afStack_58[2];
+        fStack_44 = fStack_e0 * CStack_100.min.x;
+        afStack_dc[0] = afStack_dc[0] - afStack_58[3];
+        afStack_dc[1] = afStack_dc[1] - fStack_48;
+        CStack_100.min.y = CStack_100.min.y * (float)0.69999999999999996;
+        world_position = (CVector3f *)auStack_c8;
+        fStack_40 = afStack_dc[0] * CStack_100.min.x;
+        fStack_3c = afStack_dc[1] * CStack_100.min.x;
+        fStack_b0 = fStack_44;
+        afStack_ac[(uint)bVar8 * -2] = afStack_58[(uint)bVar8 * -2 + 6];
+        afStack_ac[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 1] =
+             afStack_58[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 7];
+        auStack_c8._0_4_ = (float)auStack_c8._0_4_ - fStack_b0;
+        auStack_c8._4_4_ = (float)auStack_c8._4_4_ - afStack_ac[0];
+        auStack_c8._8_4_ = (float)auStack_c8._8_4_ - afStack_ac[1];
         engine_drender_cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0
                   (g_CDemonRenderer_PTR_0060b280,world_position);
         engine_drender_cpp_CDemonRenderer_applyDirectTransform_FUN_0046b300
                   (g_CDemonRenderer_PTR_0060b280,&g_BillboardCameraRight,(CVector3i *)0x0);
-        afStack_b4[2] = -fStack_24 * fStack_104;
-        uStack_a4 = 0;
-        CStack_dc.x = (int)ROUND(afStack_b4[2] * 256.0f);
-        CStack_dc.y = (int)ROUND(afStack_b4[2] * 256.0f);
-        CStack_dc.z = (int)ROUND(256.0f * 0.0);
-        afStack_b4[3] = afStack_b4[2];
-        fStack_20 = afStack_b4[2];
+        afStack_ac[2] = -fStack_1c * CStack_100.min.y;
+        CStack_9c.x = 0;
+        CStack_d4.x = (int)ROUND(afStack_ac[2] * 256.0f);
+        CStack_d4.y = (int)ROUND(afStack_ac[2] * 256.0f);
+        CStack_d4.z = (int)ROUND(256.0f * 0.0);
+        afStack_ac[3] = afStack_ac[2];
+        fStack_18 = afStack_ac[2];
         engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-                  (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr->projected_vertex,&CStack_dc);
-        afStack_b4[2] = fStack_24 * fStack_104;
-        afStack_b4[3] = fStack_20;
-        uStack_a4 = 0;
-        CStack_40.x = (int)ROUND(afStack_b4[2] * 256.0f);
-        CStack_40.y = (int)ROUND(fStack_20 * 256.0f);
-        CStack_40.z = (int)ROUND(256.0f * 0.0);
-        fStack_2c = afStack_b4[2];
+                  (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr->projected_vertex,&CStack_d4);
+        afStack_ac[2] = fStack_1c * CStack_100.min.y;
+        afStack_ac[3] = fStack_18;
+        CStack_9c.x = 0;
+        CStack_38.x = (int)ROUND(afStack_ac[2] * 256.0f);
+        CStack_38.y = (int)ROUND(fStack_18 * 256.0f);
+        CStack_38.z = (int)ROUND(256.0f * 0.0);
+        fStack_24 = afStack_ac[2];
         engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-                  (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[1].projected_vertex,&CStack_40)
+                  (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[1].projected_vertex,&CStack_38)
         ;
-        afStack_b4[2] = fStack_2c;
-        afStack_b4[3] = fStack_2c;
-        uStack_a4 = 0;
-        CStack_94.x = (int)ROUND(fStack_2c * 256.0f);
-        CStack_94.y = (int)ROUND(fStack_2c * 256.0f);
-        CStack_94.z = (int)ROUND(256.0f * 0.0);
+        afStack_ac[2] = fStack_24;
+        afStack_ac[3] = fStack_24;
+        CStack_9c.x = 0;
+        auStack_8c._0_4_ = (uint)ROUND(fStack_24 * 256.0f);
+        auStack_8c._4_4_ = (uint)ROUND(fStack_24 * 256.0f);
+        auStack_8c._8_4_ = (uint)ROUND(256.0f * 0.0);
         engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-                  (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[2].projected_vertex,&CStack_94)
-        ;
-        afStack_b4[2] = fStack_20;
-        uStack_a4 = 0;
-        afStack_b4[3] = fStack_2c;
-        CStack_70.x = (int)ROUND(fStack_20 * 256.0f);
-        CStack_70.y = (int)ROUND(fStack_2c * 256.0f);
-        CStack_70.z = (int)ROUND(256.0f * 0.0);
+                  (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[2].projected_vertex,
+                   (CVector3i *)auStack_8c);
+        afStack_ac[2] = fStack_18;
+        CStack_9c.x = 0;
+        afStack_ac[3] = fStack_24;
+        CStack_68.x = (int)ROUND(fStack_18 * 256.0f);
+        CStack_68.y = (int)ROUND(fStack_24 * 256.0f);
+        CStack_68.z = (int)ROUND(256.0f * 0.0);
         engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-                  (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[3].projected_vertex,&CStack_70)
+                  (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[3].projected_vertex,&CStack_68)
         ;
         (*((g_CurrentSceneCamera->base).vtable)->setupPerspectiveAndFog)
                   (g_CurrentSceneCamera,(CVector3f *)this_ptr,(SProjectedVertex *)0x0);
@@ -273,9 +275,9 @@ void __cdecl core_fire_cpp_CFireball_render_FUN_00495ca0(CFireball *this_ptr)
                   (g_CDemonRenderer_PTR_0060b280,&g_BillboardPrimitive.base);
         engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046b8d0(g_CDemonRenderer_PTR_0060b280,0)
         ;
-        engine_drender_cpp_pop_FUN_0046b4a0();
-        iStack_18 = iStack_18 + 1;
-      } while (iStack_18 < 3);
+        engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < 3);
     }
   }
   return;

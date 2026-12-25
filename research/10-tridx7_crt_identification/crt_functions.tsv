@@ -7,7 +7,7 @@ addr	conf	name	ret	conv	params	note
 10005580	H	crt_fpu.c__fpmath_FUN_10005580	void	__cdecl	int flag	FID
 100055b0	M	crt_fpu.c__install_fp_handlers_FUN_100055b0	void	__cdecl	void	installs 6 __fptrap exception vectors (10016d48..5c)
 10005600	H	crt_startup.c__chkstk_FUN_10005600	void __declspec		naked)(void	CMP 0x1000 stack-probe loop (_alloca_probe)
-10005630	H	crt_stdio.c__sprintf_FUN_10005630	int	__cdecl	char* dest, char* format	FID
+10005630	H	crt_stdio.c__sprintf_FUN_10005630	int	__cdecl	char* dest, char* format, ...	FID; hands &stack[0xc] to _output
 100056a0	H	crt_startup.c___CRTDLL_INIT_FUN_100056a0	BOOL	__cdecl	HINSTANCE hinst_dll, DWORD reason, LPVOID reserved	entry XREF; __cinit/__mtinit/__setargv/GetVersion
 100057f0	H	crt_startup.c__DllMainCRTStartup_FUN_100057f0	int	__cdecl	HINSTANCE hinst_dll, DWORD reason, LPVOID reserved	FID: PE entry point
 100058c0	H	crt_startup.c__amsg_exit_FUN_100058c0	void	__cdecl	int rterrnum	FID
@@ -45,9 +45,9 @@ addr	conf	name	ret	conv	params	note
 10006f60	H	crt_stdio.c__cropzeros_FUN_10006f60	void	__cdecl	char* buf	strips trailing zeros from a formatted float
 10006fc0	H	crt_stdio.c__positive_FUN_10006fc0	int	__cdecl	double* value	returns *value >= 0.0
 10006fe0	H	crt_stdio.c__fassign_FUN_10006fe0	void	__cdecl	int flag, void* value, char* str	atodbl/atoflt by flag into value
-10007030	H	crt_stdio.c__cftoe_FUN_10007030	errno_t	__cdecl	double* value, char* buf, size_t size_in_bytes, int dec, int caps	FID
+10007030	H	crt_stdio.c__cftoe_FUN_10007030	char *	__cdecl	double* value, char* buf, int dec, int caps	FID, in its VC6 form: no buffer size, returns buf
 100070b0	H	crt_stdio.c__cftoe2_FUN_100070b0	char *	__cdecl	char* buf, int dec, int caps, int* pflt, char is_g	FID
-100071a0	H	crt_stdio.c__cftof_FUN_100071a0	errno_t	__cdecl	double* value, char* buf, size_t size_in_bytes, int dec	FID
+100071a0	H	crt_stdio.c__cftof_FUN_100071a0	char *	__cdecl	double* value, char* buf, int dec	FID, in its VC6 form: no buffer size, returns buf
 10007210	H	crt_stdio.c__cftof2_FUN_10007210	char *	__cdecl	char* buf, uint dec, int* pflt, char is_g	FID
 100072d0	H	crt_stdio.c__cftog_FUN_100072d0	void	__cdecl	double* value, char* buf, size_t size_in_bytes, int caps	FID
 10007380	H	crt_stdio.c__cfltcvt_FUN_10007380	void	__cdecl	double* value, char* buf, int format, size_t size_in_bytes, int precision, int caps	dispatches to _cftoe/_cftof/_cftog by format char
@@ -62,7 +62,7 @@ addr	conf	name	ret	conv	params	note
 100076e0	H	crt_startup.c__initterm_FUN_100076e0	void	__cdecl	char* pfbegin, char* pfend	FID
 10007700	H	crt_thread.c__mtinit_FUN_10007700	int	__cdecl	void	FID
 10007760	H	crt_thread.c__mtterm_FUN_10007760	void	__cdecl	void	FID
-10007790	H	crt_thread.c__initptd_FUN_10007790	void	__cdecl	_ptiddata ptd, pthreadlocinfo locale	FID
+10007790	H	crt_thread.c__initptd_FUN_10007790	void	__cdecl	_ptiddata ptd	FID, in its VC6 form: no locale argument
 100077b0	H	crt_thread.c__getptd_FUN_100077b0	_ptiddata	__cdecl	void	FID
 10007820	H	crt_thread.c__freeptd_FUN_10007820	void	__cdecl	_ptiddata ptd	FID
 100078f0	H	crt_heap.c__heap_init_FUN_100078f0	int	__cdecl	int mtflag	HeapCreate -> _crtheap
@@ -73,7 +73,7 @@ addr	conf	name	ret	conv	params	note
 10007c40	H	crt_startup.c__setargv_FUN_10007c40	int	__cdecl	void	FID
 10007ce0	H	crt_stdlib.c_parse_cmdline_FUN_10007ce0	void	__cdecl	char* cmdstart, char** argv, char* args, int* pnumargs, int* pnumchars	called by __setargv
 10007eb0	H	crt_locale.c__setmbcp_FUN_10007eb0	int	__cdecl	int code_page	FID
-100080e0	H	crt_locale.c_getSystemCP_FUN_100080e0	uint	__cdecl	void	FID
+100080e0	H	crt_locale.c_getSystemCP_FUN_100080e0	uint	__cdecl	int code_page	FID; -2/-3/-4 pick OEM/ANSI/locale
 10008130	H	crt_locale.c__CPtoLCID_FUN_10008130	int	__cdecl	int codepage	FID
 10008190	H	crt_locale.c_setSBCS_FUN_10008190	void	__cdecl	void	FID: zeroes the mbc lead/trail tables (single-byte codepage)
 100081d0	H	crt_locale.c__initmbctable_FUN_100081d0	void	__cdecl	void	FID: _setmbcp(-3)
@@ -133,7 +133,7 @@ addr	conf	name	ret	conv	params	note
 1000a200	H	crt_math.c__atodbl_FUN_1000a200	int	__cdecl	_CRT_DOUBLE* result, char* str	strgtold12 -> __ld12tod = **_atodbl** (correct)
 1000a240	H	crt_math.c__atoldbl_FUN_1000a240	int	__cdecl	_LDOUBLE* result, char* str	strgtold12(flag=1) -> __ld12told; **_atoldbl**
 1000a280	H	crt_math.c__atoflt_FUN_1000a280	int	__cdecl	_CRT_FLOAT* result, char* str	was 2nd _atodbl; strgtold12 -> __ld12tof = **_atoflt** (float)
-1000a2c0	H	crt_stdio.c__fptostr_FUN_1000a2c0	errno_t	__cdecl	char* buf, size_t size_in_bytes, int digits, STRFLT pt_flt	FID
+1000a2c0	H	crt_stdio.c__fptostr_FUN_1000a2c0	void	__cdecl	char* buf, int digits, STRFLT pt_flt	FID, in its VC6 form: no buffer size
 1000a350	H	crt_stdio.c__fltout2_FUN_1000a350	STRFLT	__cdecl	_CRT_DOUBLE dbl, STRFLT flt, char* result_str, size_t size_in_bytes	FID
 1000a3e0	H	crt_math.c__dtold_FUN_1000a3e0	void	__cdecl	uint* dst, uint* src	FID
 1000a4a0	H	crt_string.c_memcpy_FUN_1000a4a0	void*	__cdecl	void* dst, const void* src, size_t size	was FID_conflict; dual fwd/bwd switch tables = **memcpy/memmove** shared body
@@ -152,7 +152,7 @@ addr	conf	name	ret	conv	params	note
 1000ac10	H	crt_locale.c_setlocale_FUN_1000ac10	char *	__cdecl	int category, char* locale	LC_* ptr table, lock+retry; TRUNCATED start (->1000ac10)
 1000aee0	M	crt_locale.c_setlocale_set_cat_FUN_1000aee0	char *	__cdecl	int category, char* locale	per-category setter, calls _expandlocale
 1000b060	M	crt_locale.c_setlocale_get_all_FUN_1000b060	char*	__cdecl	void	builds combined LC string
-1000b150	M	crt_locale.c__expandlocale_FUN_1000b150	int	__cdecl	char* locale, char* cat, LC_ID* lc_id, UINT* code_page	locale-expr parser, __crtGetLocaleInfoA
+1000b150	M	crt_locale.c__expandlocale_FUN_1000b150	int	__cdecl	char* locale, char* cat, LC_ID* lc_id, UINT* code_page, int category	locale-expr parser, __crtGetLocaleInfoA; both callers pass category, never read
 1000b330	H	crt_locale.c__lc_lctostr_FUN_1000b330	void	__cdecl	char* dst, int count, ...	appends `count` vararg strings onto dst (reads &stack[0xc]); caller passes (dst,2,sep,catstr)
 1000b380	H	crt_locale.c__lc_strtolc_FUN_1000b380	int	__cdecl	char* lc, const char* locale	zeroes 3x0x40 cat struct, strcspn-splits locale into +0/+0x40/+0x80; ret 0 / -1
 1000b480	H	crt_locale.c__setlocale_catcopy_FUN_1000b480	void	__cdecl	char* dst, const char* lc	strcpy first cat, then _lc_lctostr-appends +0x40/+0x80 cats
@@ -166,8 +166,8 @@ addr	conf	name	ret	conv	params	note
 1000bda0	H	crt_signal.c_siglookup_FUN_1000bda0	struct _XCPT_ACTION*	__cdecl	int signum, struct _XCPT_ACTION* table	12-byte-stride _XcptActTab search, key@+4; textbook **siglookup**
 1000bdf0	M	crt_thread.c___pxcptinfoptrs_FUN_1000bdf0	void**	__cdecl	void	returns &__getptd()->[0x54] (a void* slot) = MSVC __pxcptinfoptrs; NOT __fpecode (that returns int*)
 1000be00	H	crt_locale.c___crtGetStringTypeW_FUN_1000be00	BOOL	__cdecl	DWORD info_type, LPCWSTR src, int cch_src, LPWORD char_type, UINT code_page, LCID lcid	GetStringTypeW/A + WideCharToMultiByte fallback
-1000bfc0	H	crt_locale.c__crtGetStringTypeA_FUN_1000bfc0	BOOL	__cdecl	_locale_t plocinfo, DWORD dw_info_type, LPCSTR lp_src_str, int cch_src, LPWORD lp_char_type, int code_page, BOOL b_error	FID
-1000c0f0	H	crt_locale.c___crtLCMapStringA_v2_FUN_1000c0f0	int	__cdecl	LCID lcid, DWORD map_flags, LPCSTR src, int cch_src, LPSTR dest, int cch_dest, UINT code_page, BOOL error	LCMapStringA/W wrapper (2nd variant)
+1000bfc0	H	crt_locale.c__crtGetStringTypeA_FUN_1000bfc0	BOOL	__cdecl	DWORD dw_info_type, LPCSTR lp_src_str, int cch_src, LPWORD lp_char_type, int code_page, LCID lcid	FID, in its VC6 form: no locale argument
+1000c0f0	H	crt_locale.c___crtLCMapStringA_v2_FUN_1000c0f0	int	__cdecl	LCID lcid, DWORD map_flags, LPCSTR src, int cch_src, LPSTR dest, int cch_dest, UINT code_page	LCMapStringA/W wrapper (2nd variant)
 1000c300	M	crt_string.c_wcsnlen_FUN_1000c300	size_t	__cdecl	wchar_t* str, int max	count wchars to nul, (p-start)>>1
 1000c340	H	crt_locale.c___crtLCMapStringA_FUN_1000c340	int	__cdecl	LCID lcid, DWORD map_flags, LPCSTR src, int cch_src, LPWSTR dest, int cch_dest, UINT code_page	LCMapStringW/A, MB2WC
 1000c570	M	crt_string.c__strncnt_FUN_1000c570	size_t	__cdecl	char* str, size_t count	count chars to NUL/cnt; helper of __crtLCMapStringA

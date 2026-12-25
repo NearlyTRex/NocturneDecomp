@@ -9,7 +9,6 @@
 void __cdecl core_setdir_cpp_CDemonSet_saveThumbsNoFile_FUN_0055b330(CDemonSet *this_ptr)
 
 {
-  int value;
   int iVar1;
   char *pcVar2;
   int iVar3;
@@ -17,18 +16,19 @@ void __cdecl core_setdir_cpp_CDemonSet_saveThumbsNoFile_FUN_0055b330(CDemonSet *
   char *pcVar5;
   char *pcVar6;
   byte bVar7;
+  C3DSCamera *local_20;
   CVector3f *local_1c;
   char *local_18;
   CVector3f *local_14;
   
   bVar7 = 0;
-  value = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00483e60(g_CDemonRenderer_PTR_00612560)
-  ;
+  engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00483e60(g_CDemonRenderer_PTR_00612560);
   engine_drender_cpp_CDemonRenderer_setShadowPass_FUN_00483e40(g_CDemonRenderer_PTR_00612560,0);
   engine_drender_cpp_CDemonRenderer_pushViewport_FUN_00483c10
             (g_CDemonRenderer_PTR_00612560,0,0,0x40,0x30);
   iVar4 = 0;
   if (0 < this_ptr->camera_count) {
+    local_20 = this_ptr->cameras;
     local_1c = &this_ptr->cameras[0].orientation;
     local_14 = &this_ptr->cameras[0].position;
     local_18 = g_CHAR_ARRAY_020b28f4;
@@ -36,7 +36,7 @@ void __cdecl core_setdir_cpp_CDemonSet_saveThumbsNoFile_FUN_0055b330(CDemonSet *
       engine_drender_cpp_CDemonRenderer_setCameraOriginFromScaledPoint_FUN_004834b0
                 (g_CDemonRenderer_PTR_0061255c,local_14);
       engine_drender_cpp_CDemonRenderer_setProjectionScale_FUN_004839b0
-                (g_CDemonRenderer_PTR_0061255c,this_ptr->cameras[iVar4].projection_scale);
+                (g_CDemonRenderer_PTR_0061255c,local_20[iVar4].projection_scale);
       engine_drender_cpp_CDemonRenderer_setupSceneRendering_FUN_00483530
                 (g_CDemonRenderer_PTR_0061255c,local_1c);
       engine_drender_cpp_CDemonRenderer_copyAndTransform3DPoint_FUN_00483780
@@ -67,7 +67,8 @@ void __cdecl core_setdir_cpp_CDemonSet_saveThumbsNoFile_FUN_0055b330(CDemonSet *
       local_14 = local_14 + 0x23;
     } while (iVar4 < this_ptr->camera_count);
   }
-  engine_drender_cpp_popViewport_FUN_00483c40();
-  engine_drender_cpp_CDemonRenderer_setShadowPass_FUN_00483e40(g_CDemonRenderer_PTR_00612560,value);
+  engine_drender_cpp_CDemonRenderer_popViewport_FUN_00483c40(g_CDemonRenderer_PTR_00612560);
+  engine_drender_cpp_CDemonRenderer_setShadowPass_FUN_00483e40
+            (g_CDemonRenderer_PTR_00612560,(int)local_20);
   return;
 }

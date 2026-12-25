@@ -227,27 +227,27 @@ DETAILED FINDINGS
   core/event.cpp/CEventList_evaluateAtom_FUN_00491f40.cpp
 --------------------------------------------------------------------------------
 
-  Line 442: resolveActorByName()
+  Line 446: resolveActorByName()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 583: resolveActorByName()
+  Line 589: resolveActorByName()
     Expected class: CGlass               (CGlass -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 1220: resolveActorByName()
+  Line 1241: resolveActorByName()
     Expected class: CCharacter           (CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 1260: resolveActorByName()
+  Line 1282: resolveActorByName()
     Expected class: CCharacter           (CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 1318: resolveActorByName()
+  Line 1341: resolveActorByName()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CEnemy               (CEnemy -> CCharacter -> CDemonActor)
 
-  Line 1357: resolveActorByName()
+  Line 1381: resolveActorByName()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -255,27 +255,27 @@ DETAILED FINDINGS
   core/event.cpp/CEventList_executeCommand_FUN_0048c2e0.cpp
 --------------------------------------------------------------------------------
 
-  Line 863: castToClassHash()
+  Line 867: castToClassHash()
     Expected class: CChain               (CChain -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 1807: castToClassHash()
+  Line 1831: castToClassHash()
     Expected class: CEnemy               (CEnemy -> CCharacter -> CDemonActor)
     Actual cast:    CCharacter           (CCharacter -> CDemonActor)
 
-  Line 2296: castToClassHash()
+  Line 2326: castToClassHash()
     Expected class: CBodyPart            (CBodyPart -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 395: resolveActorByName()
+  Line 394: resolveActorByName()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 3023: resolveActorByName()
+  Line 3065: resolveActorByName()
     Expected class: CCharacter           (CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 3384: resolveActorByName()
+  Line 3435: resolveActorByName()
     Expected class: CCharacter           (CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -415,7 +415,7 @@ DETAILED FINDINGS
   core/game.cpp/CGame_loadGame_FUN_004bdfb0.cpp
 --------------------------------------------------------------------------------
 
-  Line 254: castToClassHash()
+  Line 255: castToClassHash()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -423,7 +423,7 @@ DETAILED FINDINGS
   core/game.cpp/CGame_processCheatCodes_FUN_004bb100.cpp
 --------------------------------------------------------------------------------
 
-  Line 624: createActorByName()
+  Line 631: createActorByName()
     Expected class: CKeyActor            (CKeyActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -651,19 +651,19 @@ DETAILED FINDINGS
   core/inv.cpp/CInventory_addItem_FUN_004da880.cpp
 --------------------------------------------------------------------------------
 
-  Line 72: castToClassHash()
+  Line 73: castToClassHash()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 126: castToClassHash()
+  Line 127: castToClassHash()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CCharacter           (CCharacter -> CDemonActor)
 
-  Line 792: castToClassHash()
+  Line 794: castToClassHash()
     Expected class: CWeapon              (CWeapon -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 818: castToClassHash()
+  Line 820: castToClassHash()
     Expected class: CAmmo                (CAmmo -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -695,11 +695,11 @@ DETAILED FINDINGS
   core/inv.cpp/CInventory_renderAllItems_FUN_004dda90.cpp
 --------------------------------------------------------------------------------
 
-  Line 92: castToClassHash()
+  Line 95: castToClassHash()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 160: castToClassHash()
+  Line 163: castToClassHash()
     Expected class: CHealthItem          (CHealthItem -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -899,11 +899,11 @@ DETAILED FINDINGS
   core/prye.cpp/CPrye_renderOpaque_FUN_005220d0.cpp
 --------------------------------------------------------------------------------
 
-  Line 132: castToClassHash()
+  Line 131: castToClassHash()
     Expected class: CDisease             (CDisease -> CWeapon -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 135: castToClassHash()
+  Line 134: castToClassHash()
     Expected class: CBindEvil            (CBindEvil -> CWeapon -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -1023,7 +1023,7 @@ DETAILED FINDINGS
   core/script.cpp/CScript_startDialogLine_FUN_00530150.cpp
 --------------------------------------------------------------------------------
 
-  Line 49: getActor()
+  Line 55: getActor()
     Expected class: CCharacter           (CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -1035,47 +1035,47 @@ DETAILED FINDINGS
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 1311: getActor()
+  Line 1328: getActor()
     Expected class: CCharacter           (CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 1566: getActor()
+  Line 1587: getActor()
     Expected class: CTrigger             (CTrigger -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 1698: getActor()
+  Line 1737: getActor()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CEnemy               (CEnemy -> CCharacter -> CDemonActor)
 
-  Line 2213: getActor()
+  Line 2260: getActor()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 2306: getActor()
+  Line 2356: getActor()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 2353: getActor()
+  Line 2405: getActor()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 2388: getActor()
+  Line 2441: getActor()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 2622: getActor()
+  Line 2679: getActor()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 2796: getActor()
+  Line 2858: getActor()
     Expected class: CCharacter           (CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 3178: getActor()
+  Line 3249: getActor()
     Expected class: CCharacter           (CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 3278: getActor()
+  Line 3366: getActor()
     Expected class: CCharacter           (CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -1095,7 +1095,7 @@ DETAILED FINDINGS
   core/set.cpp/CDemonSet_processActors_FUN_005353e0.cpp
 --------------------------------------------------------------------------------
 
-  Line 156: castToClassHash()
+  Line 162: castToClassHash()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -1103,7 +1103,7 @@ DETAILED FINDINGS
   core/set.cpp/CDemonSet_renderScene_FUN_00535da0.cpp
 --------------------------------------------------------------------------------
 
-  Line 250: castToClassHash()
+  Line 252: castToClassHash()
     Expected class: CGlass               (CGlass -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -1351,33 +1351,33 @@ Manual inspection is needed to determine the expected class.
   core/event.cpp/CEventList_evaluateAtom_FUN_00491f40.cpp
 --------------------------------------------------------------------------------
 
-  Line 1584: resolveActorByName()
-    1582:                                   }
-    1583:                                   else {
-    1584:                                     pCVar10 = core_event_cpp_resolveActorByName_FUN_0048b950
-    1585:                                                         (acStack_aed + 1,*(uint *)(local_fc + 0x44),
-    1586:                                                          (char *)(local_fc + 0x22));
-    1587:                                     if (pCVar10 != (CDemonActor *)0x0) {
+  Line 1612: resolveActorByName()
+    1610:                                   }
+    1611:                                   else {
+    1612:                                     pCVar10 = core_event_cpp_resolveActorByName_FUN_0048b950
+    1613:                                                         (acStack_aed + 1,*(uint *)(local_fc + 0x44),
+    1614:                                                          (char *)(local_fc + 0x22));
+    1615:                                     if (pCVar10 != (CDemonActor *)0x0) {
 
 --------------------------------------------------------------------------------
   core/event.cpp/CEventList_executeCommand_FUN_0048c2e0.cpp
 --------------------------------------------------------------------------------
 
-  Line 857: castToClassHash()
-    855:                     if ((pCVar6 != g_ActorNameSentinel) && (local_170 != 0)) {
-    856:                       pCVar6->lifecycle_state = ACTOR_DESTROYED;
-    857:                       pCVar10 = core_actor_cpp_castToClassHash_FUN_0040c840(pCVar6,uVar17);
-    858:                       if (pCVar10 != (CDemonActor *)0x0) {
-    859:                         fVar7 = pCVar10[2].orient_matrix.m[1].y;
-    860:                         *(byte *)&pCVar10[2].location.position.y = 0;
+  Line 861: castToClassHash()
+    859:                     if ((pCVar6 != g_ActorNameSentinel) && (local_170 != 0)) {
+    860:                       pCVar6->lifecycle_state = ACTOR_DESTROYED;
+    861:                       pCVar10 = core_actor_cpp_castToClassHash_FUN_0040c840(pCVar6,uVar17);
+    862:                       if (pCVar10 != (CDemonActor *)0x0) {
+    863:                         fVar7 = pCVar10[2].orient_matrix.m[1].y;
+    864:                         *(byte *)&pCVar10[2].location.position.y = 0;
 
-  Line 2441: resolveActorByName()
-    2439:                                                   }
-    2440:                                                   pCVar6 =
-    2441:                                                   core_event_cpp_resolveActorByName_FUN_0048b950
-    2442:                                                             (local_9c5 + 1,
-    2443:                                                              *(uint *)(local_ac + 0x44),
-    2444:                                                              (char *)(local_ac + 0x22));
+  Line 2473: resolveActorByName()
+    2471:                                                   }
+    2472:                                                   pCVar6 =
+    2473:                                                   core_event_cpp_resolveActorByName_FUN_0048b950
+    2474:                                                             (local_9c5 + 1,
+    2475:                                                              *(uint *)(local_ac + 0x44),
+    2476:                                                              (char *)(local_ac + 0x22));
 
 --------------------------------------------------------------------------------
   core/game.cpp/CGame_processPointAndClickControls_FUN_004c07b0.cpp
@@ -1419,13 +1419,13 @@ Manual inspection is needed to determine the expected class.
   core/inv.cpp/CInventory_addItem_FUN_004da880.cpp
 --------------------------------------------------------------------------------
 
-  Line 825: createActorByName()
-    823:           if (iVar8 == 0) {
-    824:             pcVar11 = core_actor_cpp_CDemonActor_getActorClassName_FUN_00408870(pCVar4);
-    825:             actor = core_actor_cpp_createActorByName_FUN_0040c4f0(pcVar11);
-    826:             core_mission_cpp_CDemonMission_generateActorName_FUN_004f7530
-    827:                       (g_CDemonMission_PTR_00600530,actor);
-    828:             (*((actor->vtable)._ub)->setup)(actor);
+  Line 827: createActorByName()
+    825:           if (iVar8 == 0) {
+    826:             pcVar11 = core_actor_cpp_CDemonActor_getActorClassName_FUN_00408870(pCVar4);
+    827:             actor = core_actor_cpp_createActorByName_FUN_0040c4f0(pcVar11);
+    828:             core_mission_cpp_CDemonMission_generateActorName_FUN_004f7530
+    829:                       (g_CDemonMission_PTR_00600530,actor);
+    830:             (*((actor->vtable)._ub)->setup)(actor);
 
 --------------------------------------------------------------------------------
   core/inv.cpp/CInventory_load_FUN_004dc750.cpp
@@ -1443,13 +1443,13 @@ Manual inspection is needed to determine the expected class.
   core/mission.cpp/CDemonMission_readMissionFile_FUN_004f5cc0.cpp
 --------------------------------------------------------------------------------
 
-  Line 145: createActorByName()
-    143:     _fscanf((_FILE *)load_flags,"%s \"%[^\"]\"\n");
-    144:     pcVar7 = acStack_f0;
-    145:     pCVar4 = core_actor_cpp_createActorByName_FUN_0040c4f0(acStack_8c);
-    146:     local_14 = pCVar4;
-    147:     pCVar6 = pCVar4;
-    148:     do {
+  Line 151: createActorByName()
+    149:     _fscanf((_FILE *)load_flags,"%s \"%[^\"]\"\n",acStack_8c,acStack_f0);
+    150:     pcVar8 = acStack_f0;
+    151:     pCVar4 = core_actor_cpp_createActorByName_FUN_0040c4f0(acStack_8c);
+    152:     local_14 = pCVar4;
+    153:     pCVar7 = pCVar4;
+    154:     do {
 
 --------------------------------------------------------------------------------
   core/prye.cpp/CPrye_computeWeaponAttachXForm_FUN_0051f490.cpp
@@ -1503,13 +1503,13 @@ Manual inspection is needed to determine the expected class.
   core/prye.cpp/CPrye_getGrabbed_FUN_00526e30.cpp
 --------------------------------------------------------------------------------
 
-  Line 32: castToClassHash()
-    30:         actor_ptr = (CWeapon *)(this_ptr->base).base.carry_hands[0].carry_actor;
-    31:         if ((actor_ptr != this_ptr->weapon) &&
-    32:            (pCVar2 = core_actor_cpp_castToClassHash_FUN_0040c840
-    33:                                ((CDemonActor *)actor_ptr,g_CDemonActorType_007e1a18.name_hash),
-    34:            pCVar2 == (CDemonActor *)0x0)) {
-    35:           (*(((this_ptr->base).base.base.vtable._uc)->_uc).dropCarriedObject)
+  Line 34: castToClassHash()
+    32:         actor_ptr = (CWeapon *)(this_ptr->base).base.carry_hands[0].carry_actor;
+    33:         if ((actor_ptr != this_ptr->weapon) &&
+    34:            (pCVar3 = core_actor_cpp_castToClassHash_FUN_0040c840
+    35:                                ((CDemonActor *)actor_ptr,g_CDemonActorType_007e1a18.name_hash),
+    36:            pCVar3 == (CDemonActor *)0x0)) {
+    37:           (*(((this_ptr->base).base.base.vtable._uc)->_uc).dropCarriedObject)
 
 --------------------------------------------------------------------------------
   core/prye.cpp/CPrye_makeDrawDecision_FUN_0051e6d0.cpp
@@ -1527,37 +1527,37 @@ Manual inspection is needed to determine the expected class.
   core/prye.cpp/CPrye_processFrame_FUN_00518cd0.cpp
 --------------------------------------------------------------------------------
 
-  Line 1266: castToClassHash()
-    1264:     }
-    1265:     if ((this_ptr->base).player_input.action_state.light != 0) {
-    1266:       pCVar13 = core_actor_cpp_castToClassHash_FUN_0040c840
-    1267:                           ((this_ptr->base).base.carry_hands[0].carry_actor,
-    1268:                            g_CDemonActorType_007e1a18.name_hash);
-    1269:       if (pCVar13 == (CDemonActor *)0x0) {
+  Line 1271: castToClassHash()
+    1269:     }
+    1270:     if ((this_ptr->base).player_input.action_state.light != 0) {
+    1271:       pCVar13 = core_actor_cpp_castToClassHash_FUN_0040c840
+    1272:                           ((this_ptr->base).base.carry_hands[0].carry_actor,
+    1273:                            g_CDemonActorType_007e1a18.name_hash);
+    1274:       if (pCVar13 == (CDemonActor *)0x0) {
 
-  Line 1281: castToClassHash()
-    1279:       }
-    1280:     }
-    1281:     pCVar13 = core_actor_cpp_castToClassHash_FUN_0040c840
-    1282:                         ((this_ptr->base).base.carry_hands[0].carry_actor,
-    1283:                          g_CDemonActorType_007e1a18.name_hash);
-    1284:     if ((pCVar13 != (CDemonActor *)0x0) && (*(int *)(pCVar13[0x1a].create_event + 0x38) != 0)) {
+  Line 1286: castToClassHash()
+    1284:       }
+    1285:     }
+    1286:     pCVar13 = core_actor_cpp_castToClassHash_FUN_0040c840
+    1287:                         ((this_ptr->base).base.carry_hands[0].carry_actor,
+    1288:                          g_CDemonActorType_007e1a18.name_hash);
+    1289:     if ((pCVar13 != (CDemonActor *)0x0) && (*(int *)(pCVar13[0x1a].create_event + 0x38) != 0)) {
 
-  Line 1336: castToClassHash()
-    1334:   }
-    1335:   core_prye_cpp_CPrye_updateProceduralAnimation_FUN_0051c1c0(this_ptr);
-    1336:   pCVar13 = core_actor_cpp_castToClassHash_FUN_0040c840
-    1337:                       ((this_ptr->base).base.carry_hands[0].carry_actor,
-    1338:                        g_CDemonActorType_007e1a18.name_hash);
-    1339:   if ((pCVar13 != (CDemonActor *)0x0) && (this_ptr->weapon != (CWeapon *)0x0)) {
+  Line 1341: castToClassHash()
+    1339:   }
+    1340:   core_prye_cpp_CPrye_updateProceduralAnimation_FUN_0051c1c0(this_ptr);
+    1341:   pCVar13 = core_actor_cpp_castToClassHash_FUN_0040c840
+    1342:                       ((this_ptr->base).base.carry_hands[0].carry_actor,
+    1343:                        g_CDemonActorType_007e1a18.name_hash);
+    1344:   if ((pCVar13 != (CDemonActor *)0x0) && (this_ptr->weapon != (CWeapon *)0x0)) {
 
-  Line 1402: castToClassHash()
-    1400:   core_inv_cpp_CInventory_updateInventory_FUN_004dcdb0(&(this_ptr->base).inventory);
-    1401:   core_prye_cpp_CPrye_processWeaponTick_FUN_00526dc0(this_ptr,delta_time);
-    1402:   pCVar13 = core_actor_cpp_castToClassHash_FUN_0040c840
-    1403:                       ((this_ptr->base).base.carry_hands[0].carry_actor,
-    1404:                        g_CDemonActorType_007e1a18.name_hash);
-    1405:   if (pCVar13 != (CDemonActor *)0x0) {
+  Line 1407: castToClassHash()
+    1405:   core_inv_cpp_CInventory_updateInventory_FUN_004dcdb0(&(this_ptr->base).inventory);
+    1406:   core_prye_cpp_CPrye_processWeaponTick_FUN_00526dc0(this_ptr,delta_time);
+    1407:   pCVar13 = core_actor_cpp_castToClassHash_FUN_0040c840
+    1408:                       ((this_ptr->base).base.carry_hands[0].carry_actor,
+    1409:                        g_CDemonActorType_007e1a18.name_hash);
+    1410:   if (pCVar13 != (CDemonActor *)0x0) {
 
 --------------------------------------------------------------------------------
   core/prye.cpp/CPrye_updateProceduralAnimation_FUN_0051c1c0.cpp

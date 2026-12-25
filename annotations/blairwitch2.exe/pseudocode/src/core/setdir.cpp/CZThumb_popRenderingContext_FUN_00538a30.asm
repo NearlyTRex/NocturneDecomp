@@ -19,7 +19,7 @@
 ;   int g_SavedWindowHeight
 ;
 ; Called Functions:
-;   engine_drender.cpp_popViewport_FUN_0046b740
+;   engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046b740
 ;
 ; *****************************************************************************
 
@@ -28,8 +28,8 @@ section .text
     MOV EDX,dword ptr [0x0060b280]      ; 00538a30 | g_CDemonRenderer_PTR_0060b280
         ;   Label: core_setdir.cpp_CZThumb_popRenderingContext_FUN_00538a30
     PUSH EDX                            ; 00538a36 | g_CDemonRenderer_01ba5c50
-    CALL engine_drender.cpp_popViewport_FUN_0046b740 ; 00538a37
-        ;   XREF to: 0046b740 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_popViewport_FUN_0046b740()
+    CALL engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046b740 ; 00538a37
+        ;   XREF to: 0046b740 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046b740(CDemonRenderer * this_ptr)
     MOV EAX,[0x020b1518]                ; 00538a3c | g_SavedWindowWidth
     MOV [0x006141b8],EAX                ; 00538a41 | g_INT_006141b8
     MOV EAX,[0x020b151c]                ; 00538a46 | g_SavedWindowHeight

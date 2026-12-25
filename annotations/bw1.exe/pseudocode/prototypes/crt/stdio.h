@@ -11,11 +11,11 @@ int __cdecl vsprintf(char *buffer,char *format,va_list_t args);
 
 // Original: crt_stdio.c_fprintf_FUN_005c03c0
 // Address: 005c03c0
-int __cdecl fprintf(_FILE *file,char *format);
+int __cdecl fprintf(_FILE *file,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: crt_stdio.c_fscanf_FUN_005c04b0
 // Address: 005c04b0
-int __cdecl fscanf(_FILE *file,char *format);
+int __cdecl fscanf(_FILE *file,char *format,...) __attribute__((format(scanf, 2, 3)));
 
 // Original: crt_stdio.c_fgetc_FUN_005c0530
 // Address: 005c0530
@@ -35,7 +35,7 @@ int __cdecl fclose(_FILE *file_handle);
 
 // Original: crt_stdio.c_fclose_FUN_005c0e40
 // Address: 005c0e40
-uint __cdecl fclose(_FILE *param_1,int param_2);
+int __cdecl fclose(_FILE *file_handle,int force_close_flag);
 
 // Original: crt_stdio.c_fgets_FUN_005c1180
 // Address: 005c1180
@@ -63,7 +63,7 @@ int __cdecl remove(char *filename);
 
 // Original: crt_stdio.c_sscanf_FUN_005c2cac
 // Address: 005c2cac
-int __cdecl sscanf(char *str,char *format);
+int __cdecl sscanf(char *str,char *format,...) __attribute__((format(scanf, 2, 3)));
 
 // Original: crt_stdio.c_ftell_FUN_005c2e90
 // Address: 005c2e90

@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 146,
-    "complexity_score": 141,
+    "complexity_score": 142,
     "cross_reference_count": 0,
     "function_call_count": 9,
     "global_count": 4,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 61,
+    "pseudocode_lines": 62,
     "suspect_count": 6,
     "suspect_types": [
       "shadow_pointer_walk",
@@ -15,7 +15,7 @@
       "unrolled_memcpy",
       "warning_type_propagation"
     ],
-    "total_lines": 207
+    "total_lines": 208
   },
   "cross_references": [],
   "function": {
@@ -215,7 +215,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 56,
+      "line": 57,
       "match": "in_stack_00000008",
       "severity": "moderate",
       "text": "} while (iVar1 < *(int *)(in_stack_00000008 + 0xbd28));",
@@ -223,7 +223,7 @@
     },
     {
       "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 43,
+      "line": 44,
       "match": "field-by-field struct copy",
       "severity": "moderate",
       "text": "CStack_2c.x = CStack_20.x;",
@@ -231,7 +231,7 @@
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `euler_angles` self-updates via the address of a constant index into itself plus a subfield path, where `N*sizeof(*euler_angles) + offsetof(subfield)` equals the real array stride. Replace `euler_angles->some_field[0]` (or the zero-index access) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 53,
+      "line": 54,
       "match": "euler_angles = (T *)&euler_angles[N].SUBFIELD",
       "severity": "moderate",
       "text": "euler_angles = (CVector3f *)&euler_angles[5].y;",
@@ -239,7 +239,7 @@
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `translation` self-updates via the address of a constant index into itself plus a subfield path, where `N*sizeof(*translation) + offsetof(subfield)` equals the real array stride. Replace `translation->some_field[0]` (or the zero-index access) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 55,
+      "line": 56,
       "match": "translation = (T *)&translation[N].SUBFIELD",
       "severity": "moderate",
       "text": "translation = (CVector3f *)&translation[5].y;",

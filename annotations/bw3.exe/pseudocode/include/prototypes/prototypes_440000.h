@@ -123,7 +123,7 @@ CLZWCompress * __cdecl support_codec_cpp_CLZWCompress_dtor_FUN_00441ed0(CLZWComp
 void __cdecl engine_console_cpp_staticInit_FUN_00441f30(void);
 CConsole * __cdecl engine_console_cpp_CConsole_ctor_FUN_00441f60(CConsole *this_ptr,int width,int height,int screen_x,int screen_y);
 CConsole * __cdecl engine_console_cpp_CConsole_dtor_FUN_00441fe0(CConsole *this_ptr,uint flags);
-void __cdecl engine_console_cpp_CConsole_printf_FUN_00441ff0(CConsole *this_ptr,char *format);
+void __cdecl engine_console_cpp_CConsole_printf_FUN_00441ff0(CConsole *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 void __cdecl engine_console_cpp_CConsole_writeChar_FUN_004420c0(CConsole *this_ptr,char character);
 void __cdecl engine_console_cpp_CConsole_reset_FUN_00442190(CConsole *this_ptr);
 void __cdecl engine_console_cpp_CConsole_scrollUp_FUN_004421d0(CConsole *this_ptr);

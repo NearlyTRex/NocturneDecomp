@@ -21,8 +21,8 @@ void __cdecl core_bmppuzzl_cpp_CAudioRecPuzzle_renderReel_FUN_0059bb60(CAudioRec
   CKeyFramedModelInstance *this_ptr_01;
   CVector3f *euler_angles;
   CVector3f *translation;
-  float fStack_70;
-  float fStack_6c;
+  float in_stack_ffffff90;
+  float in_stack_ffffff94;
   float fStack_68;
   float fStack_64;
   float fStack_60;
@@ -54,7 +54,7 @@ void __cdecl core_bmppuzzl_cpp_CAudioRecPuzzle_renderReel_FUN_0059bb60(CAudioRec
   this_ptr_01 = &this_ptr->reel_model;
   pCVar2 = core_dmodel_cpp_CKeyFramedModelInstance_getModelPtr_FUN_0044fd20(this_ptr_01);
   pCVar4 = pCVar2->frame_bounds;
-  pfVar5 = &stack0xffffff90;
+  pfVar5 = (float *)&stack0xffffff90;
   for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
     *pfVar5 = (pCVar4->min).x;
     pCVar4 = (CBoundingBox3D *)((int)pCVar4 + (uint)bVar6 * -8 + 4);
@@ -73,10 +73,10 @@ void __cdecl core_bmppuzzl_cpp_CAudioRecPuzzle_renderReel_FUN_0059bb60(CAudioRec
             (g_CDemonRenderer_PTR_0060b280,&g_ZeroVector);
   engine_drender_cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0
             (g_CDemonRenderer_PTR_0060b280,&g_ZeroVector);
-  afStack_3c[2] = fStack_70 + fStack_64;
-  afStack_3c[3] = fStack_6c + fStack_60;
+  afStack_3c[2] = in_stack_ffffff90 + fStack_64;
+  afStack_3c[3] = in_stack_ffffff94 + fStack_60;
   fStack_2c = fStack_68 + fStack_5c;
-  fStack_28 = fStack_70 + fStack_64;
+  fStack_28 = in_stack_ffffff90 + fStack_64;
   afStack_3c[(uint)bVar6 * -2 + 6] = afStack_3c[(uint)bVar6 * -2 + 3];
   afStack_3c[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 7] =
        afStack_3c[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4];
@@ -100,9 +100,9 @@ void __cdecl core_bmppuzzl_cpp_CAudioRecPuzzle_renderReel_FUN_0059bb60(CAudioRec
     this_ptr_01 = &this_ptr->reel_shadow_model;
   }
   core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_0044fcc0(this_ptr_01,0.0,-1);
-  engine_drender_cpp_pop_FUN_0046b4a0();
-  engine_drender_cpp_pop_FUN_0046b4a0();
-  engine_drender_cpp_popViewport_FUN_0046b740();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
+  engine_drender_cpp_CDemonRenderer_popViewport_FUN_0046b740(g_CDemonRenderer_PTR_0060b280);
   g_CDemonSetPtr->rendering_mode = 0;
   return;
 }

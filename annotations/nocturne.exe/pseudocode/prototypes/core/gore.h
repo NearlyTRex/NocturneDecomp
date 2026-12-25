@@ -43,7 +43,7 @@ void __cdecl CBloodSplat::setupRenderState(CBloodSplat *this_ptr);
 
 // Original: core_gore.cpp_CBloodSplat_render_FUN_004aeb70
 // Address: 004aeb70
-void __cdecl CBloodSplat::render(CBloodSplat *this_ptr,int expire_flag);
+void __cdecl CBloodSplat::render(CBloodSplat *this_ptr);
 
 // Original: core_gore.cpp_CBloodSplat_processAge_FUN_004af130
 // Address: 004af130
@@ -63,7 +63,7 @@ int __cdecl CBloodPool::setupRenderState(CBloodPool *this_ptr);
 
 // Original: core_gore.cpp_CBloodPool_render_FUN_004af340
 // Address: 004af340
-void __cdecl CBloodPool::render(CBloodPool *this_ptr,int expire_flag);
+void __cdecl CBloodPool::render(CBloodPool *this_ptr);
 
 // Original: core_gore.cpp_CBloodPool_processAge_FUN_004af700
 // Address: 004af700
@@ -87,7 +87,7 @@ void __cdecl CFootstep::init(CFootstep *this_ptr,CVector3f *position,UOrientatio
 
 // Original: core_gore.cpp_CFootstep_render_FUN_004afa20
 // Address: 004afa20
-void __cdecl CFootstep::render(CFootstep *this_ptr,int expire_flag);
+void __cdecl CFootstep::render(CFootstep *this_ptr);
 
 // Original: core_gore.cpp_CGore_ctor_FUN_004afd80
 // Address: 004afd80
@@ -107,7 +107,7 @@ void __cdecl CGore::renderParticles(CGore *this_ptr);
 
 // Original: core_gore.cpp_CGore_renderDecals_FUN_004afe80
 // Address: 004afe80
-void __cdecl CGore::renderDecals(CGore *this_ptr,int render_all,int expire_flag);
+void __cdecl CGore::renderDecals(CGore *this_ptr,int render_all);
 
 // Original: core_gore.cpp_CGore_process_FUN_004b0030
 // Address: 004b0030

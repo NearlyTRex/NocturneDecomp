@@ -24,7 +24,6 @@ void __cdecl core_gabriela_cpp_CGabriella_updateWeaponPosition_FUN_004b0210(CGab
   CVector3f *in_stack_fffffc20;
   float in_stack_fffffc24;
   CQuaternion4f *matrix_b;
-  CVector3f *in_stack_fffffc30;
   CMatrix3x4f local_3b0;
   CMatrix3x4f local_380;
   CMatrix3x4f local_350;
@@ -44,8 +43,8 @@ void __cdecl core_gabriela_cpp_CGabriella_updateWeaponPosition_FUN_004b0210(CGab
   CMatrix3x4f local_b0;
   CVector3f local_80;
   CVector3f local_74;
-  float local_68;
-  float afStack_64 [5];
+  CVector3f local_68;
+  CVector3f local_5c;
   CVector3f local_50;
   float local_44;
   float local_40 [2];
@@ -149,11 +148,12 @@ void __cdecl core_gabriela_cpp_CGabriella_updateWeaponPosition_FUN_004b0210(CGab
            *(uint *)((int)&local_74 + (uint)bVar10 * -8 + 4);
       *(uint *)((int)&local_38 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8) =
            *(uint *)((int)&local_74 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);
-      core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_320,in_stack_fffffc30);
-      local_80.x = afStack_64[2];
-      *(float *)((int)&local_80 + (uint)bVar10 * -8 + 4) = afStack_64[(uint)bVar10 * -2 + 3];
-      *(float *)((int)&local_80 + ((uint)bVar10 * -2 + (uint)bVar10 * -2) * 4 + 8) =
-           afStack_64[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 4];
+      core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_320,&local_5c);
+      local_80.x = local_5c.x;
+      *(uint *)((int)&local_80 + (uint)bVar10 * -8 + 4) =
+           *(uint *)((int)&local_5c + (uint)bVar10 * -8 + 4);
+      *(uint *)((int)&local_80 + ((uint)bVar10 * -2 + (uint)bVar10 * -2) * 4 + 8) =
+           *(uint *)((int)&local_5c + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);
       local_80.z = (1.0 - this_ptr->aim_weight) * local_80.z;
       core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00591c10
                 (&local_320,&local_38,&local_80);
@@ -178,12 +178,12 @@ void __cdecl core_gabriela_cpp_CGabriella_updateWeaponPosition_FUN_004b0210(CGab
   (pCVar2->base).location.position.y = local_28;
   (pCVar2->base).location.position.z = (float)local_24[0];
   local_24[3] = pCVar1;
-  core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_350,in_stack_fffffc30);
+  core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_350,&local_68);
   pCVar1 = local_24[3];
-  local_44 = local_68;
-  local_40[(uint)bVar10 * -2] = afStack_64[(uint)bVar10 * -2];
+  local_44 = local_68.x;
+  local_40[(uint)bVar10 * -2] = *(float *)((int)&local_68 + (uint)bVar10 * -8 + 4);
   local_40[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1] =
-       afStack_64[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1];
+       *(float *)((int)&local_68 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);
   pCVar2 = local_24[3]->selected_weapons[pCVar1->current_group];
   pUVar4 = &(pCVar2->base).orient;
   if (pUVar4 != (UOrientationVector *)&local_44) {

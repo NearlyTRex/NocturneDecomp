@@ -20,13 +20,14 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_0052fea0(CDemonS
   byte bVar6;
   float afStackY_106c [1012];
   CVector3f *input_local_point;
-  CVector3f *euler_out;
+  CVector3f local_84;
   float local_78;
-  float local_74;
+  float local_74 [2];
   CVector3f local_6c;
   CVector3f local_60;
   float local_54;
-  float local_50 [5];
+  float local_50 [2];
+  CVector3f local_48;
   CVector3i local_3c;
   CVector3f local_30;
   CVector3f local_24;
@@ -45,11 +46,11 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_0052fea0(CDemonS
     local_24.z = 0.75;
     local_24.x = 0.0;
     core_xform_cpp_transformVector3x4_FUN_00591530(&local_24,local_18,&local_6c);
-    input_local_point = (CVector3f *)&stack0xffffff7c;
-    *(uint *)(&stack0xffffff80 + (uint)bVar6 * -8) =
+    input_local_point = &local_84;
+    local_84.x = local_6c.x;
+    *(uint *)((int)&local_84 + (uint)bVar6 * -8 + 4) =
          *(uint *)((int)&local_6c + (uint)bVar6 * -8 + 4);
-    euler_out = (CVector3f *)local_6c.x;
-    *(uint *)(&stack0xffffff84 + (uint)bVar6 * -8 + (uint)bVar6 * -8) =
+    *(uint *)((int)&local_84 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
          *(uint *)((int)&local_6c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
     core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408d70
               (&this_ptr_00->base,input_local_point,&local_30);
@@ -58,16 +59,16 @@ void __cdecl core_set_cpp_CDemonSet_renderMonsterVisionView_FUN_0052fea0(CDemonS
     local_50[(uint)bVar6 * -2] = *(float *)((int)&local_30 + (uint)bVar6 * -8 + 4);
     local_50[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1] =
          *(float *)((int)&local_30 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-    core_xform_cpp_matrixToEulerAngles_FUN_00591de0(matrix_in,euler_out);
+    core_xform_cpp_matrixToEulerAngles_FUN_00591de0(matrix_in,&local_48);
     local_60.y = 0.0;
     local_60.z = 0.0;
-    local_78 = local_50[2];
-    *(float *)((int)&stack0xffffff8c + (uint)bVar6 * -8) = local_50[(uint)bVar6 * -2 + 3];
-    *(float *)(&stack0xffffff90 + (uint)bVar6 * -8 + (uint)bVar6 * -8) =
-         local_50[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4];
+    local_78 = local_48.x;
+    local_74[(uint)bVar6 * -2] = *(float *)((int)&local_48 + (uint)bVar6 * -8 + 4);
+    local_74[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1] =
+         *(float *)((int)&local_48 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
     g_CDemonLightInstance.volumetric_enabled = 0;
     local_60.x = local_78 + (float)0.261799387791667;
-    local_60.y = local_74 + (this_ptr_00->base).orient.vec.y;
+    local_60.y = local_74[0] + (this_ptr_00->base).orient.vec.y;
     if (&stack0x00000000 != g_CDemonLightInstance.base.camera_name + 0x18) {
       g_CDemonLightInstance.base.base.position.f.x = local_54;
       g_CDemonLightInstance.base.base.position.f.y = local_50[0];

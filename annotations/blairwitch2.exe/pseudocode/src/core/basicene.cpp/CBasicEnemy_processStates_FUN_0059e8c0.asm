@@ -151,7 +151,7 @@ section .text
     PUSH dword ptr [ESP + 0x10]         ; 0059e9c5
     PUSH ESI                            ; 0059e9c9
     CALL core_basicene.cpp_CBasicEnemy_processNothingState_FUN_0059ebc0 ; 0059e9ca
-        ;   XREF to: 0059ebc0 (UNCONDITIONAL_CALL)  ; void core_basicene.cpp_CBasicEnemy_processNothingState_FUN_0059ebc0(CBasicEnemy * this_ptr)
+        ;   XREF to: 0059ebc0 (UNCONDITIONAL_CALL)  ; void core_basicene.cpp_CBasicEnemy_processNothingState_FUN_0059ebc0(CBasicEnemy * this_ptr, float delta_time)
     ADD ESP,0x8                         ; 0059e9cf
     POP ESI                             ; 0059e9d2
     POP EBX                             ; 0059e9d3

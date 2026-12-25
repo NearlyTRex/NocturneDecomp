@@ -9,34 +9,34 @@
 _FILE * FUN_005c1594(_FILE *param_1)
 
 {
-  _FILE *p_Var1;
+  _FILE *file_handle;
+  FileListNode *pFVar1;
   FileListNode *pFVar2;
-  FileListNode *pFVar3;
   
   (*(code *)PTR_crt_unknown_c_FUN_005c50d4_00626610)();
-  for (pFVar2 = g_AllocatedListHead; pFVar2 != (FileListNode *)0x0; pFVar2 = pFVar2->next) {
-    p_Var1 = pFVar2->file_struct;
-    if (param_1 == p_Var1) {
-      if ((p_Var1->_flag & 3) != 0) {
-        _fclose(p_Var1,1);
+  for (pFVar1 = g_AllocatedListHead; pFVar1 != (FileListNode *)0x0; pFVar1 = pFVar1->next) {
+    file_handle = pFVar1->file_struct;
+    if (param_1 == file_handle) {
+      if ((file_handle->_flag & 3) != 0) {
+        _fclose(file_handle,1);
       }
       (*(code *)PTR_crt_unknown_c_FUN_005c50d4_00626614)();
       return param_1;
     }
   }
-  pFVar2 = (FileListNode *)&g_FreeListHeadPointer;
+  pFVar1 = (FileListNode *)&g_FreeListHeadPointer;
   do {
-    pFVar3 = pFVar2;
-    pFVar2 = pFVar3->next;
-    if (pFVar2 == (FileListNode *)0x0) {
+    pFVar2 = pFVar1;
+    pFVar1 = pFVar2->next;
+    if (pFVar1 == (FileListNode *)0x0) {
       setErrno(4);
       (*(code *)PTR_crt_unknown_c_FUN_005c50d4_00626614)();
       return (_FILE *)0x0;
     }
-  } while (param_1 != pFVar2->file_struct);
-  pFVar3->next = pFVar2->next;
-  pFVar2->next = g_AllocatedListHead;
-  g_AllocatedListHead = pFVar2;
+  } while (param_1 != pFVar1->file_struct);
+  pFVar2->next = pFVar1->next;
+  pFVar1->next = g_AllocatedListHead;
+  g_AllocatedListHead = pFVar1;
   (*(code *)PTR_crt_unknown_c_FUN_005c50d4_00626614)();
   return param_1;
 }

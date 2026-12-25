@@ -263,9 +263,9 @@ void __cdecl core_dlight_cpp_CDemonLight_renderVolumetricLightShaft_FUN_0045dea0
             pCVar7->vertex_buffer_ptr[3].v = 0x80000;
             engine_drender_cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046c510
                       (pCVar7,&local_190);
-            engine_drender_cpp_pop_FUN_0046d080();
-            local_1c = (UVector3 *)((int)&(local_1c->f).x + 1);
-          } while ((int)local_1c < 0x19);
+            engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
+            local_18 = local_18 + 1;
+          } while (local_18 < 0x19);
           engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046d4b0
                     (g_CDemonRenderer_PTR_005f2afc,0);
           return;

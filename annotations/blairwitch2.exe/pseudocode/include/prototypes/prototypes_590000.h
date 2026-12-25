@@ -75,8 +75,8 @@ void __cdecl core_xform_cpp_clearTranslation_FUN_00591ab0(CMatrix3x4f *matrix);
 void __cdecl core_xform_cpp_buildMatrixFromEulerAndPosition_FUN_00591ad0(CMatrix3x4f *output_matrix,CVector3f *position,CVector3f *euler_angles);
 void __cdecl core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00591c10(CMatrix3x4f *output_matrix,CVector3f *position,CVector3f *euler_angles);
 float __cdecl core_xform_cpp_angleFromSinCos_FUN_00591d10(float sin_value,float cos_value);
-CVector3f * __cdecl core_xform_cpp_matrixToEulerAngles_FUN_00591de0(CMatrix3x4f *matrix_in,CVector3f *euler_out);
-CVector3f * __cdecl core_xform_cpp_matrixToEulerAnglesZYX_FUN_00592280(CMatrix3x4f *matrix_ptr,CVector3f *euler_out);
+CVector3f * __stack_esi core_xform_cpp_matrixToEulerAngles_FUN_00591de0(CMatrix3x4f *matrix_in,CVector3f *euler_out);
+CVector3f * __stack_esi core_xform_cpp_matrixToEulerAnglesZYX_FUN_00592280(CMatrix3x4f *matrix_ptr,CVector3f *euler_out);
 CVector3f * __stack_esi core_xform_cpp_getTranslation_FUN_00592720(CMatrix3x4f *matrix_in,CVector3f *vector_out);
 CVector3f * __stack_esi core_xform_cpp_invertAndGetTranslation_FUN_00592760(CMatrix3x4f *matrix_in,CVector3f *vector_out);
 double __cdecl core_xform_cpp_determinant_FUN_005927e0(CMatrix3x4f *matrix);
@@ -208,7 +208,7 @@ CGameHook * __cdecl core_gmehook_cpp_CGameHook_ctor_FUN_0059c290(CGameHook *this
 CGameHook * __cdecl core_gmehook_cpp_CGameHook_dtor_FUN_0059c2b0(CGameHook *this_ptr,uint flags);
 void __cdecl core_gmehook_cpp_CGameHook_printBanner_FUN_0059c2c0(CGameHook *this_ptr);
 void __cdecl core_gmehook_cpp_CGameHook_formatFlag_FUN_0059c380(CGameHook *this_ptr,char *label,int value,char *buffer);
-void __cdecl core_gmehook_cpp_CGameHook_showDebugMenu_FUN_0059c3d0(CGameHook *this_ptr);
+void __cdecl core_gmehook_cpp_CGameHook_showDebugMenu_FUN_0059c3d0(CGameHook *this_ptr,int developer_mode_enabled);
 void __cdecl core_hpatrol_cpp_staticInit_FUN_0059c580(void);
 CPatrolPoint * __cdecl core_hpatrol_cpp_factoryFuncPatrolPoint_FUN_0059c5b0(void);
 CDemonActorType * __cdecl core_hpatrol_cpp_CPatrolPoint_getActorType_FUN_0059c5d0(CPatrolPoint *this_ptr);
@@ -282,7 +282,7 @@ void __cdecl core_basicene_cpp_CBasicEnemy_setAnimation_FUN_0059e7c0(CBasicEnemy
 void __cdecl core_basicene_cpp_CBasicEnemy_advanceMotion_FUN_0059e7d0(CBasicEnemy *this_ptr,float delta_time);
 void __cdecl core_basicene_cpp_CBasicEnemy_processMotionEvent_FUN_0059e880(CBasicEnemy *this_ptr,int event_id);
 void __cdecl core_basicene_cpp_CBasicEnemy_processStates_FUN_0059e8c0(CBasicEnemy *this_ptr,float delta_time,int mode);
-void __cdecl core_basicene_cpp_CBasicEnemy_processNothingState_FUN_0059ebc0(CBasicEnemy *this_ptr);
+void __cdecl core_basicene_cpp_CBasicEnemy_processNothingState_FUN_0059ebc0(CBasicEnemy *this_ptr,float delta_time);
 void __cdecl core_basicene_cpp_CBasicEnemy_processAnimationState_FUN_0059ebe0(CBasicEnemy *this_ptr,float delta_time);
 void __cdecl core_basicene_cpp_CBasicEnemy_processAlertState_FUN_0059ec10(CBasicEnemy *this_ptr,float delta_time);
 void __cdecl core_basicene_cpp_CBasicEnemy_processAlertInvisibleState_FUN_0059ed50(CBasicEnemy *this_ptr,float delta_time);

@@ -23,10 +23,10 @@
 ;   crt_math.c_round_FUN_005a3120
 ;   engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30
 ;   engine_drender.cpp_CDemonRenderer_captureTexture_FUN_0046e5e0
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046ce90
 ;   engine_drender.cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046c510
 ;   engine_drender.cpp_CDemonRenderer_setBlendMode_FUN_0046d4b0
-;   engine_drender.cpp_pop_FUN_0046d080
 ;   engine_special.cpp_transformAndProjectPoint_FUN_005632a3
 ;
 ; *****************************************************************************
@@ -477,8 +477,8 @@ section .text
         ;   XREF to: 0045e737 (CONDITIONAL_JUMP)  ; LAB_0045e737
     MOV EAX,[0x005f2afc]                ; 0045ed0e | g_CDemonRenderer_PTR_005f2afc
     PUSH EAX                            ; 0045ed13
-    CALL engine_drender.cpp_pop_FUN_0046d080 ; 0045ed14
-        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046d080()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080 ; 0045ed14
+        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 0045ed19
     PUSH 0x0                            ; 0045ed1c
     MOV EDX,dword ptr [0x005f2afc]      ; 0045ed1e | g_CDemonRenderer_PTR_005f2afc

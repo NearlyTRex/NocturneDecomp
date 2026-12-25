@@ -11,10 +11,10 @@ void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004d77d0(CGame *this_p
 {
   char cVar1;
   int iVar2;
-  _FILE *p_Var3;
-  byte *pbVar4;
-  char *pcVar5;
-  int iVar6;
+  int iVar3;
+  _FILE *p_Var4;
+  byte *pbVar5;
+  char *pcVar6;
   int iVar7;
   char *pcVar8;
   byte bVar10;
@@ -35,23 +35,25 @@ void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004d77d0(CGame *this_p
   if (this_ptr->bitmap_filename[0] == '\0') {
     return;
   }
+  pcVar9 = this_ptr->bitmap_filename;
   this_ptr->cinematic_skip_in_progress = 0;
-  iVar2 = engine_dosio_cpp_getFileSize_FUN_00478fb0("art",this_ptr->bitmap_filename);
+  iVar2 = engine_dosio_cpp_getFileSize_FUN_00478fb0("art",pcVar9);
   if (iVar2 < 0) {
     shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
-              (g_CEditorToolsPtr,"Can't open %s");
+              (g_CEditorToolsPtr,"Can't open %s",pcVar9);
     this_ptr->bitmap_filename[0] = '\0';
     return;
   }
-  if (iVar2 != this_ptr->bitmap_width * this_ptr->bitmap_height) {
+  iVar3 = this_ptr->bitmap_width * this_ptr->bitmap_height;
+  if (iVar2 != iVar3) {
     shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
-              (g_CEditorToolsPtr,"%s is %d bytes, but expected %dx%d=%d byte file");
+              (g_CEditorToolsPtr,"%s is %d bytes, but expected %dx%d=%d byte file",pcVar9,this_ptr->bitmap_width,
+               this_ptr->bitmap_height,iVar3);
     this_ptr->bitmap_filename[0] = '\0';
     return;
   }
-  splitpath
-            (this_ptr->bitmap_filename,(char *)0x0,(char *)0x0,local_12c,(char *)0x0);
-  pcVar5 = ".act";
+  splitpath(pcVar9,(char *)0x0,(char *)0x0,local_12c,(char *)0x0);
+  pcVar6 = ".act";
   iVar2 = -1;
   pcVar9 = local_12c;
   do {
@@ -64,31 +66,31 @@ void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004d77d0(CGame *this_p
   } while (cVar1 != '\0');
   pcVar8 = pcVar8 + -1;
   do {
-    cVar1 = *pcVar5;
+    cVar1 = *pcVar6;
     *pcVar8 = cVar1;
     if (cVar1 == '\0') break;
-    cVar1 = pcVar5[1];
-    pcVar5 = pcVar5 + 2;
+    cVar1 = pcVar6[1];
+    pcVar6 = pcVar6 + 2;
     pcVar8[1] = cVar1;
     pcVar8 = pcVar8 + 2;
   } while (cVar1 != '\0');
-  p_Var3 = engine_dosio_cpp_getFile_FUN_00479180("art",local_12c,"rb");
-  if (p_Var3 == (_FILE *)0x0) {
+  p_Var4 = engine_dosio_cpp_getFile_FUN_00479180("art",local_12c,"rb");
+  if (p_Var4 == (_FILE *)0x0) {
     shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
-              (g_CEditorToolsPtr,"Can't open %s");
+              (g_CEditorToolsPtr,"Can't open %s",local_12c);
   }
   else {
-    _fread(local_62c,1,0x300,p_Var3);
-    _fclose(p_Var3);
+    _fread(local_62c,1,0x300,p_Var4);
+    _fclose(p_Var4);
     iVar2 = 0;
-    iVar6 = 0;
+    iVar3 = 0;
     local_1c = 0;
     do {
       if (g_INT_0061b4a0 == 0x10) {
         local_2c = (uint)local_62c[iVar2];
         local_2c = (uint)local_62c[iVar2] / (uint)g_RedScaleFactor;
         local_28 = (uint)local_62c[iVar2 + 2] / (uint)g_BlueScaleFactor;
-        *(ushort *)((int)auStack_32c + iVar6) =
+        *(ushort *)((int)auStack_32c + iVar3) =
              (ushort)((uint)local_62c[iVar2 + 2] / (uint)g_BlueScaleFactor <<
                      (g_BlueBitPosition.bytes[0] & 0x1f)) |
              (ushort)((uint)local_62c[iVar2 + 1] / (uint)g_GreenScaleFactor <<
@@ -106,10 +108,10 @@ void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004d77d0(CGame *this_p
              (uint)local_62c[iVar2] << 0x10 | (uint)local_62c[iVar2 + 1] << 8 |
              (uint)local_62c[iVar2 + 2];
       }
-      iVar6 = iVar6 + 2;
+      iVar3 = iVar3 + 2;
       iVar2 = iVar2 + 3;
       local_1c = local_1c + 4;
-    } while (iVar6 != 0x200);
+    } while (iVar3 != 0x200);
     wincore_wddvmem_cpp_openScreenDevice_FUN_005acb10();
     engine_special_cpp_lockFrame_FUN_00581f50();
     engine_special_cpp_clearScreen_FUN_0057dc40();
@@ -118,16 +120,17 @@ void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004d77d0(CGame *this_p
     wincore_wddvmem_cpp_swapBuffers_FUN_005acff0();
     local_18 = malloc(this_ptr->bitmap_width * this_ptr->bitmap_height);
     if (local_18 != (void *)0x0) {
-      p_Var3 = engine_dosio_cpp_getFile_FUN_00479180
+      p_Var4 = engine_dosio_cpp_getFile_FUN_00479180
                          ("art",this_ptr->bitmap_filename,"rb");
-      if (p_Var3 == (_FILE *)0x0) {
+      if (p_Var4 == (_FILE *)0x0) {
         g_CurrentFilename = "..\\core\\game.cpp";
         g_CurrentLineNumber = 4688;
-        core_main_c_displayErrorAndQuit_FUN_005030e0("Can't open %s");
+        core_main_c_displayErrorAndQuit_FUN_005030e0
+                  ("Can't open %s",this_ptr->bitmap_filename);
       }
-      _fread(local_18,this_ptr->bitmap_width,this_ptr->bitmap_height,p_Var3)
+      _fread(local_18,this_ptr->bitmap_width,this_ptr->bitmap_height,p_Var4)
       ;
-      _fclose(p_Var3);
+      _fclose(p_Var4);
       local_24 = 0;
       if (0 < g_INT_0061b49c) {
         local_20 = 0;
@@ -137,21 +140,21 @@ void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004d77d0(CGame *this_p
           iVar2 = 0;
           if (0 < g_INT_0061b498) {
             iVar7 = 0;
-            iVar6 = 0;
+            iVar3 = 0;
             do {
-              pbVar4 = (byte *)((this_ptr->bitmap_width * iVar2) / g_INT_0061b498 + local_14 +
+              pbVar5 = (byte *)((this_ptr->bitmap_width * iVar2) / g_INT_0061b498 + local_14 +
                                (int)local_18);
               if (g_INT_0061b4a0 == 0x10) {
-                *(ushort *)(*(int *)((int)g_ScreenBufferArray + local_20) + iVar6) =
-                     auStack_32c[*pbVar4];
+                *(ushort *)(*(int *)((int)g_ScreenBufferArray + local_20) + iVar3) =
+                     auStack_32c[*pbVar5];
               }
               else {
                 *(uint *)(*(int *)((int)g_ScreenBufferArray + local_20) + iVar7) =
-                     auStack_a2c[*pbVar4];
+                     auStack_a2c[*pbVar5];
               }
               iVar7 = iVar7 + 4;
               iVar2 = iVar2 + 1;
-              iVar6 = iVar6 + 2;
+              iVar3 = iVar3 + 2;
             } while (iVar2 < g_INT_0061b498);
           }
           local_24 = local_24 + 1;

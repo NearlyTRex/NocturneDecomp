@@ -18,7 +18,7 @@ void __cdecl core_actor_cpp_archiveActor_FUN_0040b9e0(CDemonActor **actor_ptr,ch
     *actor_ptr = pCVar1;
     return;
   }
-  _fprintf(g_ActorDataFile,"%s");
+  _fprintf(g_ActorDataFile,"%s",g_PropertyNamePrefix);
   core_mission_cpp_CDemonMission_saveActor_FUN_004fc1a0
             (g_CDemonMission_PTR_00618170,*actor_ptr,g_ActorDataFile,g_CurrentActorBeingProcessed,
              property_name);

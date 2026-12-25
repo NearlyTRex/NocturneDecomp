@@ -269,17 +269,17 @@ void __cdecl CGame::processPointAndClickControls(CGame *this_ptr,SPlayerInput *p
 // Address: 004c4870
 void __cdecl CGame::onSetLoaded(CGame *this_ptr);
 
-// Original: core_game.cpp_loadCursorBitmaps_FUN_004c48b0
+// Original: core_game.cpp_CGame_loadCursorBitmaps_FUN_004c48b0
 // Address: 004c48b0
-void __cdecl loadCursorBitmaps(void);
+void __cdecl CGame::loadCursorBitmaps(CGame *this_ptr);
 
-// Original: core_game.cpp_freeCursorBitmaps_FUN_004c49f0
+// Original: core_game.cpp_CGame_freeCursorBitmaps_FUN_004c49f0
 // Address: 004c49f0
-void __cdecl freeCursorBitmaps(void);
+void __cdecl CGame::freeCursorBitmaps(CGame *this_ptr);
 
-// Original: core_game.cpp_drawCursor_FUN_004c4a10
+// Original: core_game.cpp_CGame_drawCursor_FUN_004c4a10
 // Address: 004c4a10
-void __cdecl drawCursor(void);
+void __cdecl CGame::drawCursor(CGame *this_ptr);
 
 // Original: core_game.cpp_CGame_playMusic_FUN_004c4a60
 // Address: 004c4a60

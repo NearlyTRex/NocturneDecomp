@@ -2,17 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 2365,
-    "complexity_score": 492,
+    "complexity_score": 493,
     "cross_reference_count": 1,
     "function_call_count": 7,
     "global_count": 46,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 467,
+    "pseudocode_lines": 468,
     "suspect_count": 2,
     "suspect_types": [
       "sign_compare_idiom"
     ],
-    "total_lines": 2832
+    "total_lines": 2833
   },
   "cross_references": [
     {
@@ -42,7 +42,7 @@
     },
     {
       "addr": "005a28c0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005a28c0"
     },
     {
@@ -647,18 +647,18 @@
   "suspects": [
     {
       "description": "Signed borrow/overflow flag-math (SBORROW/SCARRY) for a signed comparison; replace with a plain </<=/>/>= operator in a .keep.",
-      "line": 160,
+      "line": 161,
       "match": "SBORROW4",
       "severity": "moderate",
-      "text": "bVar3 = SBORROW4(iVar2,g_INT_01d22c58);",
+      "text": "bVar4 = SBORROW4(iVar3,g_INT_01d22c58);",
       "type": "sign_compare_idiom"
     },
     {
       "description": "Signed borrow/overflow flag-math (SBORROW/SCARRY) for a signed comparison; replace with a plain </<=/>/>= operator in a .keep.",
-      "line": 173,
+      "line": 174,
       "match": "SBORROW4",
       "severity": "moderate",
-      "text": "bVar3 = SBORROW4(iVar2,g_INT_01d22c58);",
+      "text": "bVar4 = SBORROW4(iVar3,g_INT_01d22c58);",
       "type": "sign_compare_idiom"
     }
   ]

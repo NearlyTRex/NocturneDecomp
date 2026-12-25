@@ -32,15 +32,19 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004cf5e0(CGame *this_ptr)
   engine_console_cpp_CConsole_reset_FUN_004455d0(g_CConsolePtr);
   engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"Nocturne is alive and kicking\n")
   ;
-  engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"game.cpp built on %s %s\n\n");
-  engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"System RAM: %d\n");
+  engine_console_cpp_CConsole_printf_FUN_00445430
+            (g_CConsolePtr,"game.cpp built on %s %s\n\n","Sep 11 2000",
+             "09:46:30");
+  engine_console_cpp_CConsole_printf_FUN_00445430
+            (g_CConsolePtr,"System RAM: %d\n",g_TotalPhysicalMemory);
   local_18 = 1;
-  engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"Swap file: %d\n");
+  engine_console_cpp_CConsole_printf_FUN_00445430
+            (g_CConsolePtr,"Swap file: %d\n",g_AvailableSwapSpace);
   shape_edittool_cpp_CEditorTools_displayMemoryDiagnostics_FUN_00498e40(g_CEditorToolsPtr,local_120)
   ;
-  engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s\n");
+  engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s\n",local_120);
   local_20 = (byte *)&local_8a0;
-  engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"ESP: %08X\n");
+  engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"ESP: %08X\n",&local_8a0);
   this_ptr->camera_view_index = 0;
   this_ptr->is_paused = 0;
   this_ptr->is_game_active = 1;
@@ -85,7 +89,7 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004cf5e0(CGame *this_ptr)
   }
   core_dlight_cpp_CDemonLight_init_FUN_00462590(&g_CDemonLightInstance);
   pcVar3 = "Flashlight";
-  core_game_cpp_loadCursorBitmaps_FUN_004dc040();
+  core_game_cpp_CGame_loadCursorBitmaps_FUN_004dc040(this_ptr);
   pcVar8 = g_CDemonLightInstance.base.camera_name;
   do {
     cVar1 = *pcVar3;
@@ -422,7 +426,7 @@ LAB_004cfbd7:
   engine_keys_cpp_CKeys_toggleInputMask_FUN_004fd2b0(this_ptr_00,0);
   core_sound_cpp_CSound_shutdown_FUN_0057cdb0(g_CSound_PTR_006236b8);
   core_bmppuzzl_cpp_releasePuzzleGraphics_FUN_00415c80();
-  core_game_cpp_freeCursorBitmaps_FUN_004dc180();
+  core_game_cpp_CGame_freeCursorBitmaps_FUN_004dc180(this_ptr);
   core_game_cpp_CGame_setScreenResolutionAndDisplayFangs_FUN_004cf530(this_ptr);
   (*g_CKeys_PTR_0061f2a4->vtable->clearKeypresses)(g_CKeys_PTR_0061f2a4);
   core_set_cpp_CDemonSet_clearLights_FUN_00551b90(g_CDemonSetPtr);

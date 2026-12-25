@@ -29,10 +29,10 @@
 ;   core_set.cpp_CDemonSet_computeLighting_FUN_005317c0
 ;   engine_drender.cpp_CDemonRenderer_applyDirectTransform_FUN_0046b300
 ;   engine_drender.cpp_CDemonRenderer_captureTexture_FUN_0046ca00
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0
 ;   engine_drender.cpp_CDemonRenderer_renderBlendedDirect_FUN_0046ab50
 ;   engine_drender.cpp_CDemonRenderer_setRenderAlpha_FUN_0046b8e0
-;   engine_drender.cpp_pop_FUN_0046b4a0
 ;   engine_special.cpp_transformAndProjectPoint_FUN_0055d723
 ;   engine_special.cpp_transformPoint_FUN_0055d9ec
 ;
@@ -308,8 +308,8 @@ section .text
     PUSH EAX                            ; 004c791f | g_CDemonRenderer_01ba5c50
     XOR EBX,EBX                         ; 004c7920
     LEA EDI,[ESP + 0x50]                ; 004c7922
-    CALL engine_drender.cpp_pop_FUN_0046b4a0 ; 004c7926
-        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046b4a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0 ; 004c7926
+        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(CDemonRenderer * this_ptr)
     MOV EDX,0x3f800000                  ; 004c792b
     ADD ESP,0x4                         ; 004c7930
     MOV ECX,0x3ccccccd                  ; 004c7933
@@ -594,8 +594,8 @@ section .text
     ADD ESP,0x8                         ; 004c7d12
     MOV ESI,dword ptr [0x0060b280]      ; 004c7d15 | g_CDemonRenderer_PTR_0060b280
     PUSH ESI                            ; 004c7d1b | g_CDemonRenderer_01ba5c50
-    CALL engine_drender.cpp_pop_FUN_0046b4a0 ; 004c7d1c
-        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046b4a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0 ; 004c7d1c
+        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004c7d21
     MOV EDI,dword ptr [ESP + 0x108]     ; 004c7d24
     INC EDI                             ; 004c7d2b

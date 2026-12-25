@@ -21,10 +21,10 @@ void __cdecl wincore_winrun_cpp_loadControllerSettings_FUN_005b4650(CIniFile *in
   auStack_20[1] = 0x2c9d1d4;
   do {
     iStack_24 = 0;
-    _sprintf(&stack0xfffffedc,"Controller_%d_type");
+    _sprintf(&stack0xfffffedc,"Controller_%d_type",controller_index);
     engine_ini_cpp_CIniFile_getInteger_FUN_004f4d10(ini,&stack0xfffffedc,&iStack_24);
     auStack_20[0] = controller_index;
-    _sprintf(&stack0xfffffedc,"Controller_%d_pc_port");
+    _sprintf(&stack0xfffffedc,"Controller_%d_pc_port",controller_index);
     engine_ini_cpp_CIniFile_getInteger_FUN_004f4d10(ini,&stack0xfffffedc,(int *)auStack_20);
     wincore_winrun_cpp_initController_FUN_005b41c0(controller_index,iStack_24,auStack_20[0]);
     iVar1 = 0;

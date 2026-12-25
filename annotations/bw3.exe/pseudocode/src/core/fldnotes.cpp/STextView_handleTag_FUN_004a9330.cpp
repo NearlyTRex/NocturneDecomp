@@ -52,9 +52,9 @@ int __cdecl core_fldnotes_cpp_STextView_handleTag_FUN_004a9330(STextView *this_p
       iVar1 = _strnicmp(tag,"twanachar",9);
       if (iVar1 == 0) {
         local_14 = -1;
-        sscanf(tag + 9," %s%n");
+        sscanf(tag + 9," %s%n",local_220,&local_14);
         if (local_14 < 3) {
-          _sprintf(g_CHAR_ARRAY_01d0d010,"Error parsing 'twanachar' parms: '%s'");
+          _sprintf(g_CHAR_ARRAY_01d0d010,"Error parsing 'twanachar' parms: '%s'",tag);
           return -1;
         }
         this_ptr_01 = operator_new(0x4c);
@@ -84,7 +84,7 @@ int __cdecl core_fldnotes_cpp_STextView_handleTag_FUN_004a9330(STextView *this_p
       else {
         iVar1 = _stricmp(tag,"twanaentry");
         if (iVar1 != 0) {
-          _sprintf(g_CHAR_ARRAY_01d0d010,"Ignoring unknown markup tag: %s");
+          _sprintf(g_CHAR_ARRAY_01d0d010,"Ignoring unknown markup tag: %s",tag);
           return -1;
         }
         this_ptr_02 = operator_new(0x118);
@@ -113,9 +113,10 @@ int __cdecl core_fldnotes_cpp_STextView_handleTag_FUN_004a9330(STextView *this_p
       return 0;
     }
     local_18 = -1;
-    sscanf(tag + 5,"%s %d %d%n");
+    sscanf
+              (tag + 5,"%s %d %d%n",local_120,&local_20,&local_1c,&local_18);
     if (local_18 < 3) {
-      _sprintf(g_CHAR_ARRAY_01d0d010,"Error parsing 'image' tag parms: '%s'");
+      _sprintf(g_CHAR_ARRAY_01d0d010,"Error parsing 'image' tag parms: '%s'",tag);
       return -1;
     }
     iVar2 = core_fldnotes_cpp_STextView_ensureSpace_FUN_004a9710(this_ptr,local_20,local_1c);

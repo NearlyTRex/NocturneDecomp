@@ -59,7 +59,8 @@ int __cdecl core_motion_cpp_CMotionController_advance_FUN_00524270(CMotionContro
       default:
         g_CurrentFilename = "..\\core\\motion.cpp";
         g_CurrentLineNumber = 502;
-        core_main_c_displayErrorAndQuit_FUN_005030e0("Invalid transition command returned by CMotionControler::advanceComplex: %d");
+        core_main_c_displayErrorAndQuit_FUN_005030e0
+                  ("Invalid transition command returned by CMotionControler::advanceComplex: %d",local_44.cmd);
       }
       goto LAB_00524411;
     }
@@ -101,7 +102,8 @@ int __cdecl core_motion_cpp_CMotionController_advance_FUN_00524270(CMotionContro
     default:
       g_CurrentFilename = "..\\core\\motion.cpp";
       g_CurrentLineNumber = 445;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("CMotionController::advance: Tweening active but invalid tweenType: %d");
+      core_main_c_displayErrorAndQuit_FUN_005030e0
+                ("CMotionController::advance: Tweening active but invalid tweenType: %d",this_ptr->tween_type);
     }
 switchD_00524379_caseD_3:
     if (local_1c != 0) {
@@ -139,7 +141,7 @@ LAB_00524411:
       this_ptr->in_transition = (SMotionTransition *)0x0;
     }
     if (iVar2 != 0) {
-      _sprintf(local_a8,"signal%d");
+      _sprintf(local_a8,"signal%d",iVar2);
       core_event_cpp_CEventList_executeCommands_FUN_004a1b70(g_CEventListPtr,local_a8);
       return iVar2;
     }

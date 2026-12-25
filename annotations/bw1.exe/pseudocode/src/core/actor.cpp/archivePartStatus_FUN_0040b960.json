@@ -2,17 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 257,
-    "complexity_score": 88,
+    "complexity_score": 107,
     "cross_reference_count": 11,
     "function_call_count": 7,
     "global_count": 23,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 73,
-    "suspect_count": 1,
+    "pseudocode_lines": 82,
+    "suspect_count": 2,
     "suspect_types": [
       "shadow_pointer_walk"
     ],
-    "total_lines": 330
+    "total_lines": 339
   },
   "cross_references": [
     {
@@ -122,12 +122,12 @@
     },
     {
       "addr": "005c03c0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fprintf_FUN_005c03c0"
     },
     {
       "addr": "005c04b0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fscanf_FUN_005c04b0"
     }
   ],
@@ -345,8 +345,8 @@
         "call_type": "direct",
         "caller": "core_djien.cpp_CDjien_archive_FUN_00460e80",
         "estimated_params": 2,
-        "instructions_analyzed": 4,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
         "stack_bytes": 8,
         "stack_params": 2
@@ -477,8 +477,16 @@
   },
   "suspects": [
     {
+      "description": "Watcom shadow-pointer walk \u2014 `pCVar3` self-updates via the address of a sibling field whose byte offset equals the array stride. Replace `pCVar3->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
+      "line": 20,
+      "match": "pCVar3 = (T *)&(pCVar3->FIELD).SUBFIELD",
+      "severity": "moderate",
+      "text": "pCVar3 = (CDeformableModelInstance *)&(pCVar3->base).current_motion_index;",
+      "type": "shadow_pointer_walk"
+    },
+    {
       "description": "Watcom shadow-pointer walk \u2014 `model_ptr` self-updates via the address of a sibling field whose byte offset equals the array stride. Replace `model_ptr->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 17,
+      "line": 28,
       "match": "model_ptr = (T *)&(model_ptr->FIELD).SUBFIELD",
       "severity": "moderate",
       "text": "model_ptr = (CDeformableModelInstance *)&(model_ptr->base).current_motion_index;",

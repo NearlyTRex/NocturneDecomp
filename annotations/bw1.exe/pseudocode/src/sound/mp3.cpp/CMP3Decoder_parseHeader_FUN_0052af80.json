@@ -2,17 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 131,
-    "complexity_score": 74,
+    "complexity_score": 75,
     "cross_reference_count": 1,
     "function_call_count": 12,
     "global_count": 6,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 59,
+    "pseudocode_lines": 60,
     "suspect_count": 1,
     "suspect_types": [
       "raw_address_constant"
     ],
-    "total_lines": 190
+    "total_lines": 191
   },
   "cross_references": [
     {
@@ -37,7 +37,7 @@
   "function_calls": [
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -297,7 +297,7 @@
   "suspects": [
     {
       "description": "Raw hex address 0x52b09d assigned to bare local `iVar5`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `iVar5` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 54,
+      "line": 55,
       "match": "0x52b09d",
       "severity": "moderate",
       "text": "iVar5 = 0x52b09d;",

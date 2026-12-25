@@ -22,7 +22,7 @@ void __cdecl cockpit_pkbmpset_cpp_CPackedBitmapSet_loadBitmapSetFromRange_FUN_00
   if (start_index <= end_index) {
     iVar1 = 0;
     do {
-      _sprintf(acStack_64,(char *)end_index);
+      _sprintf(acStack_64,(char *)end_index,start_index);
       start_index = start_index + 1;
       cockpit_pkbitmap_cpp_CPackedBitmap_reloadFromBitmapFile_FUN_0050f910
                 ((CPackedBitmap *)(this_ptr->bitmap_array->filename + iVar1),acStack_64,

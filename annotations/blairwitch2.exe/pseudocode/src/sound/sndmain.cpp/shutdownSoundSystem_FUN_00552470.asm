@@ -5,7 +5,7 @@
 ;
 ;
 ; XREF[1]:
-;   core_sound.cpp_shutdownSoundSystem_FUN_0055a160 at 0055a160
+;   core_sound.cpp_CSound_dtor_FUN_0055a160 at 0055a160
 ;
 ; Referenced Globals:
 ;   int g_ShutdownInProgress

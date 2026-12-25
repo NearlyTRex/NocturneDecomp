@@ -66,7 +66,7 @@ int __cdecl core_inv_cpp_CInventory_addItem_FUN_004f7690(CInventory *this_ptr,CD
       pcVar13 = pcVar13 + 2;
     } while (cVar1 != '\0');
     if (pCVar5 != (CDemonActor *)0x0) {
-      _sprintf(acStack_234,"%d ");
+      _sprintf(acStack_234,"%d ",pCVar5[2].process_order);
       pcVar13 = acStack_234;
       iVar11 = -1;
       pcVar6 = acStack_334;
@@ -1258,10 +1258,10 @@ LAB_004f84d6:
             (*((actor->vtable)._ub)->onPickup)(actor,(CDemonActor *)this_ptr);
             core_actor_cpp_deleteActor_FUN_00408560(pCStack_18->items[0]);
             pCStack_18->items[0] = actor;
-            core_actor_cpp_CDemonActor_getActorClassName_FUN_00408830(pCVar5);
+            pcVar13 = core_actor_cpp_CDemonActor_getActorClassName_FUN_00408830(pCVar5);
             bVar2 = true;
             engine_console_cpp_CConsole_printf_FUN_00445430
-                      (g_CConsolePtr,"Converting existing ammo for %s to weapon\n");
+                      (g_CConsolePtr,"Converting existing ammo for %s to weapon\n",pcVar13);
           }
         }
         pCStack_18 = (CInventory *)&pCStack_18->owner;

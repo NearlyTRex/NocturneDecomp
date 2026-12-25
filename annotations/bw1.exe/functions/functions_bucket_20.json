@@ -21152,6 +21152,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_00480a20",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -21234,6 +21235,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_00480ca0",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -21446,6 +21448,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_00480fa0",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -21722,8 +21725,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"engine_drender.cpp_pop_FUN_004839a0",
-    "ret":"void"
+    "name":"engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CDemonRenderer*"
+        }
+      ]
+    }
   },
   {
     "addr":"00483a20",
@@ -24042,6 +24065,7 @@
     "importable":true,
     "name":"shape_edittool.cpp_CEditorTools_showError_FUN_004943a0",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -24126,6 +24150,7 @@
     "importable":true,
     "name":"shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_00494d20",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -34694,6 +34719,7 @@
     "importable":true,
     "name":"engine_font.cpp_CBitFont_drawTextCenterInBoundsF_FUN_004c23a0",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -36472,8 +36498,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_game.cpp_drawCursor_FUN_004dc1a0",
-    "ret":"void"
+    "name":"core_game.cpp_CGame_drawCursor_FUN_004dc1a0",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CGame*"
+        }
+      ]
+    }
   },
   {
     "addr":"004e0520",

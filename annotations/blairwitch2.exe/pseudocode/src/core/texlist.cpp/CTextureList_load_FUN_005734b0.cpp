@@ -70,7 +70,7 @@ LAB_00573500:
     g_CurrentLineNumber = 106;
     core_main_c_displayErrorAndQuit_FUN_004e4500("CTextureList::load - Bad filename!");
   }
-  _fscanf(local_2c,"%d\n");
+  _fscanf(local_2c,"%d\n",this_ptr);
   local_1c = 0;
   if (this_ptr->texture_count < 1) {
 LAB_0057370c:
@@ -92,7 +92,7 @@ LAB_0057370c:
   local_20 = this_ptr->texture_entries[0].texture_name;
   local_24 = this_ptr;
 LAB_005735c3:
-  _fscanf(local_2c,"%s\n");
+  _fscanf(local_2c,"%s\n",local_12c);
   pcVar7 = local_12c;
   do {
     pcVar6 = pcVar7;

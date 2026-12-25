@@ -128,8 +128,8 @@ void __cdecl core_ghoul_cpp_CGhoul_processDamage_FUN_004c40f0(CGhoul *this_ptr,S
                 (&(this_ptr->base).base.model.base,(iVar9 == 0) + 3,iVar7);
     }
     else {
-      core_actor_cpp_getRandomInt_FUN_0040cfc0(1,2);
-      _sprintf(acStack_78,"guul flinch%d");
+      iVar9 = core_actor_cpp_getRandomInt_FUN_0040cfc0(1,2);
+      _sprintf(acStack_78,"guul flinch%d",iVar9);
       iVar9 = 1;
       motion_name = acStack_78;
       this_ptr_01 = core_motion_cpp_CMotionController_getMotionList_FUN_00503860

@@ -1,10 +1,11 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; void __cdecl core_union_cpp_CUnion_processRangeAttackState_FUN_005a4e90(CUnion *this_ptr)
+; void __cdecl core_union_cpp_CUnion_processRangeAttackState_FUN_005a4e90(CUnion *this_ptr,float delta_time)
 ;
 ; Parameters:
 ; CUnion *         Stack[0x4]:4   this_ptr
+; float            Stack[0x8]:4   delta_time
 ;
 ; XREF[1]:
 ;   core_union.cpp_CUnion_processStates_FUN_005a4c50 at 005a4ccd

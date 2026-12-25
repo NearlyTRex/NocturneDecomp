@@ -2,19 +2,19 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 822,
-    "complexity_score": 1272,
+    "complexity_score": 1254,
     "cross_reference_count": 0,
     "function_call_count": 26,
     "global_count": 3,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 217,
-    "suspect_count": 104,
+    "pseudocode_lines": 219,
+    "suspect_count": 102,
     "suspect_types": [
       "raw_address_constant",
       "stack_param",
       "stack_ref"
     ],
-    "total_lines": 1039
+    "total_lines": 1041
   },
   "cross_references": [],
   "function": {
@@ -72,27 +72,27 @@
     },
     {
       "addr": "00480af0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_00480af0"
     },
     {
       "addr": "00480fa0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_00480fa0"
     },
     {
       "addr": "00480ca0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_00480ca0"
     },
     {
       "addr": "00480d90",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaWithWidthPrintf_FUN_00480d90"
     },
     {
       "addr": "00480bc0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInBoundsPrintf_FUN_00480bc0"
     },
     {
@@ -102,7 +102,7 @@
     },
     {
       "addr": "00480950",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredPrintf_FUN_00480950"
     },
     {
@@ -112,17 +112,17 @@
     },
     {
       "addr": "004807b0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_004807b0"
     },
     {
       "addr": "00480880",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00480880"
     },
     {
       "addr": "00480a20",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_00480a20"
     },
     {
@@ -264,57 +264,57 @@
     {
       "description": "Unresolved stack parameter",
       "line": 14,
-      "match": "in_stack_00000228",
+      "match": "in_stack_000001f0",
       "severity": "moderate",
-      "text": "int in_stack_00000228;",
+      "text": "int in_stack_000001f0;",
       "type": "stack_param"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 15,
-      "match": "in_stack_00000288",
+      "match": "in_stack_000001f8",
       "severity": "moderate",
-      "text": "int in_stack_00000288;",
+      "text": "int in_stack_000001f8;",
       "type": "stack_param"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 16,
-      "match": "in_stack_00000290",
+      "match": "in_stack_00000208",
       "severity": "moderate",
-      "text": "int in_stack_00000290;",
+      "text": "int in_stack_00000208;",
       "type": "stack_param"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 17,
-      "match": "in_stack_000002a0",
+      "match": "in_stack_00000224",
       "severity": "moderate",
-      "text": "int in_stack_000002a0;",
+      "text": "int in_stack_00000224;",
       "type": "stack_param"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 18,
-      "match": "in_stack_0000030c",
+      "match": "in_stack_00000230",
       "severity": "moderate",
-      "text": "int in_stack_0000030c;",
+      "text": "int in_stack_00000230;",
       "type": "stack_param"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 19,
-      "match": "in_stack_0000032c",
+      "match": "in_stack_00000234",
       "severity": "moderate",
-      "text": "int in_stack_0000032c;",
+      "text": "int in_stack_00000234;",
       "type": "stack_param"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 20,
-      "match": "in_stack_00000394",
+      "match": "in_stack_00000264",
       "severity": "moderate",
-      "text": "int in_stack_00000394;",
+      "text": "int in_stack_00000264;",
       "type": "stack_param"
     },
     {
@@ -618,7 +618,7 @@
       "line": 113,
       "match": "&stack0x00000184",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000184,g_INT_0061b498 / 2,iVar2,0xc9,iVar3,",
+      "text": "((CDrawSurface *)&stack0x00000184,g_INT_0061b498 / 2,iVar2,0xc9,iVar4,",
       "type": "stack_ref"
     },
     {
@@ -648,417 +648,393 @@
     {
       "description": "Direct stack address reference",
       "line": 127,
-      "match": "&stack0x000001a0",
+      "match": "&stack0x00000190",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000001a0,199,1,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x00000190,199,1,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 129,
-      "match": "&stack0x000001b0",
+      "match": "&stack0x00000190",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000001b0,100,1,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x00000190,100,1,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 132,
-      "match": "&stack0x000001c0",
+      "match": "&stack0x00000190",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000001c0,100,iVar2,\"%s\");",
-      "type": "stack_ref"
-    },
-    {
-      "description": "Direct stack address reference",
-      "line": 134,
-      "match": "&stack0x000001d0",
-      "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000001d0,100,iVar1 * 2 + 1,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x00000190,100,iVar2,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 136,
-      "match": "&stack0x000001e0",
+      "match": "&stack0x00000190",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000001e0,0x32,0x96,iVar3 + iVar1 * -3,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x00000190,100,iStack000001c8,\"%s\");",
       "type": "stack_ref"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 138,
-      "match": "in_stack_00000228",
-      "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000001f4,100,(iVar3 - in_stack_00000228) + -0x32,",
-      "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 138,
-      "match": "&stack0x000001f4",
+      "match": "&stack0x00000190",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000001f4,100,(iVar3 - in_stack_00000228) + -0x32,",
+      "text": "((CDrawSurface *)&stack0x00000190,0x32,0x96,iVar4 + iVar1 * -3,\"%s\");",
       "type": "stack_ref"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 139,
-      "match": "in_stack_00000228",
-      "severity": "moderate",
-      "text": "(iVar3 - in_stack_00000228) + 0x32,\"%s\");",
-      "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 140,
-      "match": "&stack0x00000228",
+      "match": "&stack0x00000190",
       "severity": "moderate",
-      "text": "puStack0000017c = &stack0x00000228;",
+      "text": "((CDrawSurface *)&stack0x00000190,100,(iVar4 - iVar3) + -0x32,(iVar4 - iVar3) + 0x32,",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
-      "line": 143,
-      "match": "&stack0x00000208",
+      "line": 144,
+      "match": "&stack0x00000190",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000208,0x32,0x96,iVar3 + -0x32,iVar3 + 0x32,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x00000190,0x32,0x96,iVar4 + -0x32,iVar4 + 0x32,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 146,
-      "match": "&stack0x00000220",
+      "match": "&stack0x00000190",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000220,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x00000190,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 148,
-      "match": "&stack0x00000228",
+      "match": "&stack0x00000190",
       "severity": "moderate",
-      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x00000228,1,1);",
+      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x00000190,1,1);",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 149,
-      "match": "&stack0x00000234",
+      "match": "&stack0x0000019c",
       "severity": "moderate",
-      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x00000234,199,1)",
+      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x0000019c,199,1)",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 151,
-      "match": "&stack0x00000240",
+      "match": "&stack0x000001a8",
       "severity": "moderate",
-      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x00000240,100,1)",
+      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x000001a8,100,1)",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 154,
-      "match": "&stack0x0000024c",
+      "match": "&stack0x000001b4",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x0000024c,100,iVar2);",
+      "text": "((CDrawSurface *)&stack0x000001b4,100,iVar2);",
       "type": "stack_ref"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 156,
-      "match": "in_stack_00000290",
+      "match": "in_stack_000001f8",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000258,100,in_stack_00000290);",
+      "text": "((CDrawSurface *)&stack0x000001c0,100,in_stack_000001f8);",
       "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 156,
-      "match": "&stack0x00000258",
+      "match": "&stack0x000001c0",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000258,100,in_stack_00000290);",
+      "text": "((CDrawSurface *)&stack0x000001c0,100,in_stack_000001f8);",
       "type": "stack_ref"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 158,
-      "match": "in_stack_00000288",
+      "match": "in_stack_000001f0",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000264,100,in_stack_00000288);",
+      "text": "((CDrawSurface *)&stack0x000001cc,100,in_stack_000001f0);",
       "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 158,
-      "match": "&stack0x00000264",
+      "match": "&stack0x000001cc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000264,100,in_stack_00000288);",
+      "text": "((CDrawSurface *)&stack0x000001cc,100,in_stack_000001f0);",
       "type": "stack_ref"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 160,
-      "match": "in_stack_000002a0",
+      "match": "in_stack_00000208",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000270,100,in_stack_000002a0);",
+      "text": "((CDrawSurface *)&stack0x000001d8,100,in_stack_00000208);",
       "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 160,
-      "match": "&stack0x00000270",
+      "match": "&stack0x000001d8",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000270,100,in_stack_000002a0);",
+      "text": "((CDrawSurface *)&stack0x000001d8,100,in_stack_00000208);",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 162,
-      "match": "&stack0x0000027c",
+      "match": "&stack0x000001e4",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x0000027c,100,iVar3);",
+      "text": "((CDrawSurface *)&stack0x000001e4,100,iVar4);",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 166,
-      "match": "&stack0x00000248",
+      "match": "&stack0x000001b0",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000248,g_INT_0061b498 / 2 + -0xca,iVar3,0xc9,iVar4,",
+      "text": "((CDrawSurface *)&stack0x000001b0,g_INT_0061b498 / 2 + -0xca,iVar3,0xc9,iVar4,",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 169,
-      "match": "&stack0x00000254",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "cockpit_drawsurf_cpp_CDrawSurface_fillFullSurface_FUN_0047ffd0((CDrawSurface *)&stack0x00000254)",
+      "text": "cockpit_drawsurf_cpp_CDrawSurface_fillFullSurface_FUN_0047ffd0((CDrawSurface *)&stack0x000001bc)",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 173,
-      "match": "&stack0x00000254",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000254);",
+      "text": "((CDrawSurface *)&stack0x000001bc);",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 178,
-      "match": "&stack0x00000254",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000254,1,1,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x000001bc,1,1,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 180,
-      "match": "&stack0x00000264",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000264,199,1,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x000001bc,199,1,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 182,
-      "match": "&stack0x00000274",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000274,100,1,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x000001bc,100,1,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 184,
-      "match": "&stack0x00000284",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000284,100,iVar2,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x000001bc,100,iVar2,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 186,
-      "match": "in_stack_0000030c",
+      "match": "in_stack_00000234",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000294,100,in_stack_0000030c,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x000001bc,100,in_stack_00000234,\"%s\");",
       "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 186,
-      "match": "&stack0x00000294",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000294,100,in_stack_0000030c,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x000001bc,100,in_stack_00000234,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 188,
-      "match": "in_stack_0000030c",
+      "match": "in_stack_00000224",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000002a4,0x32,0x96,iVar4 - in_stack_0000030c,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x000001bc,0x32,0x96,iVar4 - in_stack_00000224,\"%s\");",
       "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 188,
-      "match": "&stack0x000002a4",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000002a4,0x32,0x96,iVar4 - in_stack_0000030c,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x000001bc,0x32,0x96,iVar4 - in_stack_00000224,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 189,
-      "match": "in_stack_0000032c",
+      "match": "in_stack_00000230",
       "severity": "moderate",
-      "text": "in_stack_0000032c = iVar4 - in_stack_0000032c;",
+      "text": "in_stack_00000230 = iVar4 - in_stack_00000230;",
       "type": "stack_param"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 189,
-      "match": "in_stack_0000032c",
+      "match": "in_stack_00000230",
       "severity": "moderate",
-      "text": "in_stack_0000032c = iVar4 - in_stack_0000032c;",
+      "text": "in_stack_00000230 = iVar4 - in_stack_00000230;",
       "type": "stack_param"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 191,
-      "match": "in_stack_0000032c",
+      "match": "in_stack_00000230",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000002b8,100,in_stack_0000032c + -0x32,",
+      "text": "((CDrawSurface *)&stack0x000001bc,100,in_stack_00000230 + -0x32,",
       "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 191,
-      "match": "&stack0x000002b8",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000002b8,100,in_stack_0000032c + -0x32,",
+      "text": "((CDrawSurface *)&stack0x000001bc,100,in_stack_00000230 + -0x32,",
       "type": "stack_ref"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 192,
-      "match": "in_stack_0000032c",
+      "match": "in_stack_00000230",
       "severity": "moderate",
-      "text": "in_stack_0000032c + 0x32,\"%s\");",
+      "text": "in_stack_00000230 + 0x32,\"%s\");",
       "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 195,
-      "match": "&stack0x000002cc",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000002cc,0x32,0x96,iVar4 + -0x32,iVar4 + 0x32,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x000001bc,0x32,0x96,iVar4 + -0x32,iVar4 + 0x32,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 197,
-      "match": "&stack0x000002e4",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x000002e4,\"%s\");",
+      "text": "((CDrawSurface *)&stack0x000001bc,\"%s\");",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 199,
-      "match": "&stack0x000002ec",
+      "match": "&stack0x000001bc",
       "severity": "moderate",
-      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x000002ec,1,1);",
+      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x000001bc,1,1);",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 200,
-      "match": "&stack0x000002f8",
+      "match": "&stack0x000001c8",
       "severity": "moderate",
-      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x000002f8,199,1)",
+      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x000001c8,199,1)",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 202,
-      "match": "&stack0x00000304",
+      "match": "&stack0x000001d4",
       "severity": "moderate",
-      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x00000304,100,1)",
+      "text": "cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_0047e870((CDrawSurface *)&stack0x000001d4,100,1)",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 205,
-      "match": "&stack0x00000310",
+      "match": "&stack0x000001e0",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000310,100,iVar2);",
+      "text": "((CDrawSurface *)&stack0x000001e0,100,iVar2);",
       "type": "stack_ref"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 207,
-      "match": "in_stack_00000394",
+      "match": "in_stack_00000264",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x0000031c,100,in_stack_00000394);",
+      "text": "((CDrawSurface *)&stack0x000001ec,100,in_stack_00000264);",
       "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 207,
-      "match": "&stack0x0000031c",
+      "match": "&stack0x000001ec",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x0000031c,100,in_stack_00000394);",
+      "text": "((CDrawSurface *)&stack0x000001ec,100,in_stack_00000264);",
       "type": "stack_ref"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 209,
-      "match": "in_stack_00000394",
+      "match": "in_stack_00000264",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000328,100,in_stack_00000394);",
+      "text": "((CDrawSurface *)&stack0x000001f8,100,in_stack_00000264);",
       "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 209,
-      "match": "&stack0x00000328",
+      "match": "&stack0x000001f8",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000328,100,in_stack_00000394);",
+      "text": "((CDrawSurface *)&stack0x000001f8,100,in_stack_00000264);",
       "type": "stack_ref"
     },
     {
       "description": "Unresolved stack parameter",
       "line": 211,
-      "match": "in_stack_0000032c",
+      "match": "in_stack_00000230",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000334,100,in_stack_0000032c);",
+      "text": "((CDrawSurface *)&stack0x00000204,100,in_stack_00000230);",
       "type": "stack_param"
     },
     {
       "description": "Direct stack address reference",
       "line": 211,
-      "match": "&stack0x00000334",
+      "match": "&stack0x00000204",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000334,100,in_stack_0000032c);",
+      "text": "((CDrawSurface *)&stack0x00000204,100,in_stack_00000230);",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
       "line": 213,
-      "match": "&stack0x00000340",
+      "match": "&stack0x00000210",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x00000340,100,iVar4);",
+      "text": "((CDrawSurface *)&stack0x00000210,100,iVar4);",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
-      "line": 216,
-      "match": "&stack0x0000034c",
+      "line": 218,
+      "match": "&stack0x0000021c",
       "severity": "moderate",
-      "text": "((CDrawSurface *)&stack0x0000034c);",
+      "text": "((CDrawSurface *)&stack0x0000021c);",
       "type": "stack_ref"
     },
     {
@@ -1086,11 +1062,19 @@
       "type": "raw_address_constant"
     },
     {
-      "description": "Raw hex address 0x481681 assigned to bare local `iStack00000188`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `iStack00000188` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 144,
-      "match": "0x481681",
+      "description": "Raw hex address 0x4819d6 assigned to bare local `iStack000001cc`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `iStack000001cc` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 214,
+      "match": "0x4819d6",
       "severity": "moderate",
-      "text": "iStack00000188 = 0x481681;",
+      "text": "iStack000001cc = 0x4819d6;",
+      "type": "raw_address_constant"
+    },
+    {
+      "description": "Raw hex address 0x4819e3 assigned to bare local `iStack000001cc`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `iStack000001cc` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 216,
+      "match": "0x4819e3",
+      "severity": "moderate",
+      "text": "iStack000001cc = 0x4819e3;",
       "type": "raw_address_constant"
     }
   ]

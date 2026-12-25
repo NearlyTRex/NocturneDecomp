@@ -39,12 +39,12 @@ void __cdecl core_set_cpp_CDemonSet_process_FUN_00533010(CDemonSet *this_ptr)
           } while (iVar1 < g_SpotLightCount * 4);
         }
         core_setutil_cpp_C3DSLight_process_FUN_0053b8d0(this_ptr_00,light,local_18);
-        _sprintf(local_118,"%son");
+        _sprintf(local_118,"%son",this_ptr_00->name);
         iVar1 = core_event_cpp_CEventList_evaluateCondition_FUN_0048e340(g_CEventListPtr,local_118);
         if (iVar1 != 0) {
           light->light_enabled_flag = 1;
         }
-        _sprintf(local_118,"%soff");
+        _sprintf(local_118,"%soff",this_ptr_00->name);
         iVar1 = core_event_cpp_CEventList_evaluateCondition_FUN_0048e340(g_CEventListPtr,local_118);
         if (iVar1 != 0) {
           light->light_enabled_flag = 0;

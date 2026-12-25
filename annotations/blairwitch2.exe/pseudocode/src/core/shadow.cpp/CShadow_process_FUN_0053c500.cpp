@@ -222,7 +222,7 @@ LAB_0053c6d5:
       if (EVar1 != WALK_STATE_NO_PATH) goto LAB_0053cbd1;
       core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar17->base,0,1);
       engine_console_cpp_CConsole_printf_FUN_00436710
-                (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
     }
 LAB_0053c6de:
     (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;
@@ -341,7 +341,8 @@ LAB_0053d90f:
             g_CurrentLineNumber = 522;
             core_main_c_displayErrorAndQuit_FUN_004e4500("Alpha werewolf requires 2 waypoints");
           }
-          engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"Phase: %d, Timer: %f\n");
+          engine_console_cpp_CConsole_printf_FUN_00436710
+                    (g_CConsolePtr,"Phase: %d, Timer: %f\n",this_ptr->phase);
           if ((this_ptr->phase == 1) || (this_ptr->phase == 3)) {
             core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408de0
                       (&((this_ptr->base).victim)->base,&(this_ptr->alpha1->location).position,

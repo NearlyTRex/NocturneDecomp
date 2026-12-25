@@ -52,7 +52,7 @@ section .text
     ADD ESP,0x8                         ; 00414eb2
     PUSH EAX                            ; 00414eb5
     CALL core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0 ; 00414eb6
-        ;   XREF to: 0041ceb0 (UNCONDITIONAL_CALL)  ; int core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D * this_ptr)
+        ;   XREF to: 0041ceb0 (UNCONDITIONAL_CALL)  ; int core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D * this_ptr, int skip_shadow_test)
     ADD ESP,0x8                         ; 00414ebb
     MOV ESI,EAX                         ; 00414ebe
     TEST EAX,EAX                        ; 00414ec0

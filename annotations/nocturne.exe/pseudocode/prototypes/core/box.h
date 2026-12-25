@@ -71,7 +71,7 @@ int __cdecl CBoundingBox3D::isVisibleWithShadow(CBoundingBox3D *this_ptr);
 
 // Original: core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0
 // Address: 0041ceb0
-int __cdecl CBoundingBox3D::isVisible(CBoundingBox3D *this_ptr);
+int __cdecl CBoundingBox3D::isVisible(CBoundingBox3D *this_ptr,int skip_shadow_test);
 
 // Original: core_box.cpp_CBoundingBox3D_isVisibleWithCamera_FUN_0041d050
 // Address: 0041d050

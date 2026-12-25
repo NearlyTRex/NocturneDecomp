@@ -10,7 +10,8 @@ void * __cdecl sound_snddx_cpp_CDirectSoundDevice_lockSample_FUN_00556050(CDirec
 
 {
   uint error_code;
-  int iVar1;
+  char *pcVar1;
+  int iVar2;
   uint dwOffset;
   uint dwBytes;
   char acStack_1a8 [400];
@@ -27,10 +28,10 @@ void * __cdecl sound_snddx_cpp_CDirectSoundDevice_lockSample_FUN_00556050(CDirec
     g_CurrentLineNumber = 1088;
     core_main_c_displayErrorAndQuit_FUN_004e4500("DirectSoundDevice::lockSample - already locked!");
   }
-  iVar1 = offset * (int)g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4[buffer_id * 6 + 2] >> 0x1f;
-  iVar1 = (offset * (int)g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4[buffer_id * 6 + 2] + iVar1 * -0x100
-          ) - (uint)(iVar1 << 7 < 0);
-  dwOffset = CONCAT22((short)(char)((uint)iVar1 >> 0x18),(short)((uint)iVar1 >> 8)) & 0xffffffe0;
+  iVar2 = offset * (int)g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4[buffer_id * 6 + 2] >> 0x1f;
+  iVar2 = (offset * (int)g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4[buffer_id * 6 + 2] + iVar2 * -0x100
+          ) - (uint)(iVar2 << 7 < 0);
+  dwOffset = CONCAT22((short)(char)((uint)iVar2 >> 0x18),(short)((uint)iVar2 >> 8)) & 0xffffffe0;
   dwBytes = size + 0x1fU & 0xffffffe0;
   if ((int)((int)g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4[buffer_id * 6 + 3] - dwOffset) <
       (int)dwBytes) {
@@ -50,10 +51,11 @@ void * __cdecl sound_snddx_cpp_CDirectSoundDevice_lockSample_FUN_00556050(CDirec
                          (-0x20 - dwOffset)),0,0x20);
     }
     return (void *)((int)g_IDirectSoundBuffer_PTR_ARRAY_0264a5f4[buffer_id * 6 + 4] +
-                   ((iVar1 >> 8) - dwOffset));
+                   ((iVar2 >> 8) - dwOffset));
   }
-  sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(error_code);
-  _sprintf(acStack_1a8,"DirectSux: Unable to %s.  (%s)");
+  pcVar1 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00554ad0(error_code);
+  _sprintf(acStack_1a8,"DirectSux: Unable to %s.  (%s)","Lock hw sample buffer",pcVar1)
+  ;
   sound_sndmain_cpp_logSoundError_FUN_005549c0(acStack_1a8);
   return (void *)0x0;
 }

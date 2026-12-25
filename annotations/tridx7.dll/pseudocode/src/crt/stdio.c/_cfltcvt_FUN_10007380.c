@@ -9,16 +9,14 @@
 void __cdecl _cfltcvt(double *value,char *buf,int format,size_t size_in_bytes,int precision,int caps)
 
 {
-  int unaff_retaddr;
-  
   if ((format != 0x65) && (format != 0x45)) {
     if (format == 0x66) {
-      _cftof(value,buf,size_in_bytes,unaff_retaddr);
+      _cftof(value,buf,size_in_bytes);
       return;
     }
     _cftog(value,buf,size_in_bytes,precision);
     return;
   }
-  _cftoe(value,buf,size_in_bytes,precision,unaff_retaddr);
+  _cftoe(value,buf,size_in_bytes,precision);
   return;
 }

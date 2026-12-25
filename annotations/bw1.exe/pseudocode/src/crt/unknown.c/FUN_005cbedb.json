@@ -49,6 +49,40 @@
     }
   ],
   "globals": [],
+  "param_estimates": {
+    "call_site_count": 2,
+    "call_sites": [
+      {
+        "call_addr": "005c7644",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_FUN_005c7620",
+        "estimated_params": 0,
+        "instructions_analyzed": 12,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "005c7f2a",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_FUN_005c7f06",
+        "estimated_params": 1,
+        "instructions_analyzed": 12,
+        "method": "push_count",
+        "reg_params": [
+          "EAX"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "medium",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 5.145161290322581,
     "instruction_count": 62,

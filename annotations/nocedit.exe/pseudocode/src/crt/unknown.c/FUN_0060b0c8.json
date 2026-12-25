@@ -2,14 +2,15 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 37,
-    "complexity_score": 131,
+    "complexity_score": 146,
     "cross_reference_count": 1,
     "function_call_count": 0,
     "global_count": 1,
     "max_suspect_severity": "mild",
     "pseudocode_lines": 16,
-    "suspect_count": 11,
+    "suspect_count": 12,
     "suspect_types": [
+      "param_count_too_few",
       "unnamed_param"
     ],
     "total_lines": 53
@@ -50,18 +51,18 @@
         "call_addr": "0060b135",
         "call_type": "direct",
         "caller": "crt_unknown.c_FUN_0060b133",
-        "estimated_params": 1,
-        "instructions_analyzed": 2,
-        "method": "push_count",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
-        "stack_bytes": 4,
-        "stack_params": 1
+        "stack_bytes": 8,
+        "stack_params": 2
       }
     ],
     "confidence": "low",
     "declared_params": 0,
     "declared_stack_bytes": 0,
-    "estimated_params": 1,
+    "estimated_params": 2,
     "matches_declared": false
   },
   "pcode_summary": {
@@ -210,6 +211,17 @@
       "severity": "mild",
       "text": "return param_1;",
       "type": "unnamed_param"
+    },
+    {
+      "call_site_count": 1,
+      "declared_params": 0,
+      "description": "Signature has too few params - likely missing this ptr or other params",
+      "estimated_params": 2,
+      "fix_type": "add_params",
+      "match": "declared:0 vs estimated:2",
+      "param_delta": 2,
+      "text": "Function declares 0 params but call sites push 2 (2 missing)",
+      "type": "param_count_too_few"
     }
   ]
 }

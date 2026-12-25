@@ -18,6 +18,8 @@ uint __cdecl core_sound_cpp_playSfxInternal_FUN_0055f020(void *user_data,char *s
   int iVar7;
   char *pcVar8;
   byte bVar9;
+  float local_178;
+  float local_174;
   char local_170 [100];
   char local_10c [100];
   char local_a8 [100];
@@ -179,13 +181,15 @@ LAB_0055f102:
       engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"Can't find wav: %s\n");
       return 0;
     }
+    local_174 = 1.0;
+    local_178 = 1.0;
     cVar4 = *local_14;
     while (cVar4 != '\0') {
       if ((g_CharacterClassificationTable[(byte)(*local_14 + 1)] & 2) == 0) {
         if (*local_14 == '@') {
           local_24 = -1;
-          sscanf(local_14,"@%f%n");
-          if (local_24 < 2) {
+          sscanf(local_14,"@%f%n",&local_178);
+          if ((local_24 < 2) || (local_178 < 0.0)) {
             g_CurrentFilename = "..\\core\\sound.cpp";
             g_CurrentLineNumber = 420;
             core_main_c_displayErrorAndQuit_FUN_004e4330("Invalid sfx string: %s");
@@ -197,8 +201,8 @@ LAB_0055f102:
         }
         else if (*local_14 == '*') {
           local_20 = -1;
-          sscanf(local_14,"*%f%n");
-          if (local_20 < 2) {
+          sscanf(local_14,"*%f%n",&local_174);
+          if ((local_20 < 2) || (local_174 <= 0.0)) {
             g_CurrentFilename = "..\\core\\sound.cpp";
             g_CurrentLineNumber = 426;
             core_main_c_displayErrorAndQuit_FUN_004e4330("Invalid sfx string: %s");
@@ -228,8 +232,8 @@ LAB_0055f102:
     }
     sound_sndmain_cpp_setNextSfxFlags_FUN_00555f00(flags);
     sound_sndmain_cpp_setNextSfxUserData_FUN_00555e30(0,user_data);
-    sound_sndmain_cpp_setNextSfxVolume_FUN_00555df0(1.0);
-    sound_sndmain_cpp_setNextSfxBaseFrequency_FUN_00555e10(1.0);
+    sound_sndmain_cpp_setNextSfxVolume_FUN_00555df0(local_178);
+    sound_sndmain_cpp_setNextSfxBaseFrequency_FUN_00555e10(local_174);
     uVar2 = sound_sndmain_cpp_startSfx_FUN_00556240(local_a8);
     sound_sndmain_cpp_popSfxOptions_FUN_00556050();
   }

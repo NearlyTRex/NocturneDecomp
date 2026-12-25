@@ -19,21 +19,21 @@ void __cdecl engine_alphabit_cpp_CAlphaBitmap_load_FUN_0040d220(CAlphaBitmap *th
   _FILE *local_14;
   
   engine_alphabit_cpp_CAlphaBitmap_allocate_FUN_0040d0e0(this_ptr,width,height);
-  _sprintf(local_114,"%s.raw");
+  _sprintf(local_114,"%s.raw",filename);
   local_14 = engine_dosio_cpp_getFile_FUN_00479180("art",local_114,"rb");
   if (local_14 == (_FILE *)0x0) {
     g_CurrentFilename = "..\\engine\\alphabit.cpp";
     g_CurrentLineNumber = 225;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CAlphaBitmap::load - Can't open %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("CAlphaBitmap::load - Can't open %s",local_114);
   }
   _fread(this_ptr->raw,width,height,local_14);
   _fclose(local_14);
-  _sprintf(local_114,"%s.act");
+  _sprintf(local_114,"%s.act",filename);
   local_14 = engine_dosio_cpp_getFile_FUN_00479180("art",local_114,"rb");
   if (local_14 == (_FILE *)0x0) {
     g_CurrentFilename = "..\\engine\\alphabit.cpp";
     g_CurrentLineNumber = 231;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CAlphaBitmap::load - Can't open %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("CAlphaBitmap::load - Can't open %s",local_114);
   }
   iVar4 = 0;
   do {
@@ -53,7 +53,7 @@ void __cdecl engine_alphabit_cpp_CAlphaBitmap_load_FUN_0040d220(CAlphaBitmap *th
     iVar4 = iVar1;
   } while (iVar1 != 0x400);
   _fclose(local_14);
-  _sprintf(local_114,"%s.opa");
+  _sprintf(local_114,"%s.opa",filename);
   file = engine_dosio_cpp_getFile_FUN_00479180("art",local_114,"rb");
   if (file == (_FILE *)0x0) {
     iVar1 = width * height;

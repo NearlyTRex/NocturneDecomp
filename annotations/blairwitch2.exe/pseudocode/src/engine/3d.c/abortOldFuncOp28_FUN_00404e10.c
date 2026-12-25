@@ -11,7 +11,7 @@ SMRGLHeaderExtended * __cdecl engine_3d_c_abortOldFuncOp28_FUN_00404e10(SMRGLHea
 {
   char acStack_54 [80];
   
-  _sprintf(acStack_54,"Old func : %d");
+  _sprintf(acStack_54,"Old func : %d",(primitive->base).type);
   g_CurrentLineNumber = 226;
   g_CurrentFilename = "..\\engine\\3d.c";
   core_main_c_displayErrorAndQuit_FUN_004e4500(acStack_54);

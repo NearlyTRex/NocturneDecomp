@@ -39,7 +39,7 @@ void __cdecl CTwigZombie::processDeathState(CTwigZombie *this_ptr,float delta_ti
 
 // Original: core_fforest.cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0
 // Address: 005a2ac0
-void __cdecl CTwigZombie::processMeleeAttackState(CTwigZombie *this_ptr);
+void __cdecl CTwigZombie::processMeleeAttackState(CTwigZombie *this_ptr,float delta_time);
 
 // Original: core_fforest.cpp_CTwigZombie_getDeathState_FUN_005a2dc0
 // Address: 005a2dc0

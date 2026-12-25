@@ -2,18 +2,17 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 142,
-    "complexity_score": 120,
+    "complexity_score": 103,
     "cross_reference_count": 1,
     "function_call_count": 5,
     "global_count": 8,
     "max_suspect_severity": "mild",
-    "pseudocode_lines": 50,
-    "suspect_count": 6,
+    "pseudocode_lines": 48,
+    "suspect_count": 5,
     "suspect_types": [
-      "param_count_too_many",
       "undefined_data"
     ],
-    "total_lines": 192
+    "total_lines": 190
   },
   "cross_references": [
     {
@@ -33,7 +32,7 @@
     ],
     "convention": "__cdecl",
     "name": "crt_locale.c__crtGetStringTypeA_FUN_1000bfc0",
-    "signature": "BOOL __cdecl crt_locale_c__crtGetStringTypeA_FUN_1000bfc0(_locale_t plocinfo,DWORD dw_info_type,LPCSTR lp_src_str,int cch_src,LPWORD lp_char_type,int code_page,BOOL b_error)"
+    "signature": "BOOL __cdecl crt_locale_c__crtGetStringTypeA_FUN_1000bfc0(DWORD dw_info_type,LPCSTR lp_src_str,int cch_src,LPWORD lp_char_type,int code_page,LCID lcid)"
   },
   "function_calls": [
     {
@@ -127,11 +126,11 @@
         "stack_params": 6
       }
     ],
-    "confidence": "low",
-    "declared_params": 7,
-    "declared_stack_bytes": 28,
+    "confidence": "medium",
+    "declared_params": 6,
+    "declared_stack_bytes": 24,
     "estimated_params": 6,
-    "matches_declared": false
+    "matches_declared": true
   },
   "pcode_summary": {
     "avg_pcode_per_instr": 3.7457627118644066,
@@ -161,10 +160,10 @@
     "pcode_op_count": 442
   },
   "stack_frame": {
-    "frame_size": 34,
+    "frame_size": 30,
     "local_size": 6,
     "param_offset": 4,
-    "param_size": 28,
+    "param_size": 24,
     "return_addr_offset": 0,
     "variables": [
       {
@@ -176,52 +175,45 @@
       },
       {
         "is_param": true,
-        "name": "plocinfo",
-        "offset": 4,
-        "size": 4,
-        "type": "_locale_t"
-      },
-      {
-        "is_param": true,
         "name": "dw_info_type",
-        "offset": 8,
+        "offset": 4,
         "size": 4,
         "type": "DWORD"
       },
       {
         "is_param": true,
         "name": "lp_src_str",
-        "offset": 12,
+        "offset": 8,
         "size": 4,
         "type": "LPCSTR"
       },
       {
         "is_param": true,
         "name": "cch_src",
-        "offset": 16,
+        "offset": 12,
         "size": 4,
         "type": "int"
       },
       {
         "is_param": true,
         "name": "lp_char_type",
-        "offset": 20,
+        "offset": 16,
         "size": 4,
         "type": "LPWORD"
       },
       {
         "is_param": true,
         "name": "code_page",
-        "offset": 24,
+        "offset": 20,
         "size": 4,
         "type": "int"
       },
       {
         "is_param": true,
-        "name": "b_error",
-        "offset": 28,
+        "name": "lcid",
+        "offset": 24,
         "size": 4,
-        "type": "BOOL"
+        "type": "LCID"
       }
     ]
   },
@@ -255,27 +247,16 @@
       "line": 32,
       "match": "DAT_10017770",
       "severity": "mild",
-      "text": "lp_char_type = DAT_10017770;",
+      "text": "code_page = DAT_10017770;",
       "type": "undefined_data"
     },
     {
       "description": "Undefined global data reference",
-      "line": 48,
+      "line": 47,
       "match": "DAT_10017760",
       "severity": "mild",
-      "text": "code_page = DAT_10017760;",
+      "text": "lcid = DAT_10017760;",
       "type": "undefined_data"
-    },
-    {
-      "call_site_count": 1,
-      "declared_params": 7,
-      "description": "Signature has too many params - likely wrong calling convention",
-      "estimated_params": 6,
-      "fix_type": "remove_params",
-      "match": "declared:7 vs estimated:6",
-      "param_delta": -1,
-      "text": "Function declares 7 params but call sites push 6 (1 extra)",
-      "type": "param_count_too_many"
     }
   ]
 }

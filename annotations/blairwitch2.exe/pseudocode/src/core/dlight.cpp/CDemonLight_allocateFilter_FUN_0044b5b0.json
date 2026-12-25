@@ -35,7 +35,7 @@
   "function_calls": [
     {
       "addr": "004e4500",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4500"
     },
     {
@@ -77,19 +77,19 @@
         "call_addr": "0053b8c2",
         "call_type": "direct",
         "caller": "core_setutil.cpp_C3DSLight_apply_FUN_0053b810",
-        "estimated_params": 0,
-        "instructions_analyzed": 1,
-        "method": "push_count",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
-        "stack_bytes": 0,
-        "stack_params": 0
+        "stack_bytes": 4,
+        "stack_params": 1
       }
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "declared_params": 1,
     "declared_stack_bytes": 4,
-    "estimated_params": 0,
-    "matches_declared": false
+    "estimated_params": 1,
+    "matches_declared": true
   },
   "pcode_summary": {
     "avg_pcode_per_instr": 3.5,

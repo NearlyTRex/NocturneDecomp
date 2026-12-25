@@ -2,13 +2,13 @@
 // Address: 005a4e90
 // Address Range: [[005a4e90, 005a4fd1]]
 // Convention: __cdecl
-// Signature: void __cdecl core_union_cpp_CUnion_processRangeAttackState_FUN_005a4e90(CUnion *this_ptr)
+// Signature: void __cdecl core_union_cpp_CUnion_processRangeAttackState_FUN_005a4e90(CUnion *this_ptr,float delta_time)
 
 #include "nocturne.h"
 
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl core_union_cpp_CUnion_processRangeAttackState_FUN_005a4e90(CUnion *this_ptr)
+void __cdecl core_union_cpp_CUnion_processRangeAttackState_FUN_005a4e90(CUnion *this_ptr,float delta_time)
 
 {
   SStateMachine *this_ptr_00;

@@ -2,19 +2,19 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 215,
-    "complexity_score": 204,
+    "complexity_score": 205,
     "cross_reference_count": 0,
     "function_call_count": 13,
     "global_count": 2,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 69,
+    "pseudocode_lines": 70,
     "suspect_count": 12,
     "suspect_types": [
       "stack_param",
       "stack_ref",
       "unaffected_reg"
     ],
-    "total_lines": 284
+    "total_lines": 285
   },
   "cross_references": [],
   "function": {
@@ -57,7 +57,7 @@
     },
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -82,7 +82,7 @@
     },
     {
       "addr": "005a28c0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005a28c0"
     },
     {
@@ -271,7 +271,7 @@
       "line": 23,
       "match": "&stack0xfffffe5c",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xfffffe5c,\"Unable to open %s in CPackedBitmapSet::loadJoinedRAW\");",
+      "text": "_sprintf(&stack0xfffffe5c,\"Unable to open %s in CPackedBitmapSet::loadJoinedRAW\",bitmap_width);",
       "type": "stack_ref"
     },
     {
@@ -284,7 +284,7 @@
     },
     {
       "description": "Unaffected register variable",
-      "line": 38,
+      "line": 39,
       "match": "unaff_ESI",
       "severity": "moderate",
       "text": "bitmap_data = (uchar *)malloc(unaff_ESI);",
@@ -292,7 +292,7 @@
     },
     {
       "description": "Unaffected register variable",
-      "line": 49,
+      "line": 50,
       "match": "unaff_ESI",
       "severity": "moderate",
       "text": "SVar3 = _fread(bitmap_data,unaff_ESI,1,unaff_EDI);",
@@ -300,7 +300,7 @@
     },
     {
       "description": "Unaffected register variable",
-      "line": 49,
+      "line": 50,
       "match": "unaff_EDI",
       "severity": "moderate",
       "text": "SVar3 = _fread(bitmap_data,unaff_ESI,1,unaff_EDI);",
@@ -308,7 +308,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 59,
+      "line": 60,
       "match": "in_stack_00000020",
       "severity": "moderate",
       "text": "this_ptr->width,this_ptr->height,in_stack_00000020,apply_palette_flag);",
@@ -316,7 +316,7 @@
     },
     {
       "description": "Unaffected register variable",
-      "line": 64,
+      "line": 65,
       "match": "unaff_EDI",
       "severity": "moderate",
       "text": "_fclose(unaff_EDI);",
@@ -324,7 +324,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 67,
+      "line": 68,
       "match": "in_stack_0000002c",
       "severity": "moderate",
       "text": "if (in_stack_0000002c == 0) {",

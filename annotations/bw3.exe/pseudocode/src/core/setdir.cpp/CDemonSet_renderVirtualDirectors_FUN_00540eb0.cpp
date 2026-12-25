@@ -128,7 +128,7 @@ void __cdecl core_setdir_cpp_CDemonSet_renderVirtualDirectors_FUN_00540eb0(CDemo
           local_20 = local_20 + 0x100;
         } while (local_18 < 0x30);
       }
-      _sprintf(local_c4,"%g");
+      _sprintf(local_c4,"%g",(double)g_FLOAT_ARRAY_02701528[local_3c]);
       iVar6 = local_2c;
       engine_2d_c_drawText_FUN_00401fe0(local_c4,local_2c,local_44);
       engine_2d_c_drawText_FUN_00401fe0(local_60[local_3c].name,iVar6,local_4c);

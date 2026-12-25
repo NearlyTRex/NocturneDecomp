@@ -11,22 +11,30 @@
 void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
 
 {
-  char cVar1;
-  CHero *pCVar2;
+  double dVar1;
+  double dVar2;
+  double dVar3;
+  double dVar4;
+  double dVar5;
+  char cVar6;
+  CHero *pCVar7;
+  CVector3f *pCVar8;
+  float fVar9;
   CNetGame *this_ptr_00;
   CBitFont *this_ptr_01;
-  int iVar3;
-  uint uVar4;
-  int iVar5;
-  EDeathState EVar6;
-  char *pcVar7;
-  uint *puVar8;
-  CLocation *pCVar9;
-  UOrientationVector *pUVar10;
+  int iVar10;
   int iVar11;
   int iVar12;
-  char *pcVar13;
-  byte bVar14;
+  int iVar13;
+  int iVar14;
+  uint uVar15;
+  EDeathState EVar16;
+  char *pcVar17;
+  uint *puVar18;
+  CLocation *pCVar19;
+  UOrientationVector *pUVar20;
+  char *pcVar21;
+  byte bVar22;
   uint auStackY_1080 [518];
   CVector3i *input_ptr;
   CSfxSample local_830;
@@ -61,7 +69,7 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
   int local_18;
   float local_14;
   
-  bVar14 = 0;
+  bVar22 = 0;
   local_40 = 0;
   if (this_ptr->profile_mode != 0) {
     local_44 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
@@ -90,19 +98,19 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
     }
     else {
       core_slew_cpp_CSlew_init_FUN_00549380(&local_b4);
-      pCVar2 = g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4];
-      pCVar9 = &(pCVar2->base).base.location;
-      if (&local_b4 != (CSlew *)pCVar9) {
-        local_b4.position.x = (pCVar9->position).x;
-        local_b4.position.y = (pCVar2->base).base.location.position.y;
-        local_b4.position.z = (pCVar2->base).base.location.position.z;
+      pCVar7 = g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4];
+      pCVar19 = &(pCVar7->base).base.location;
+      if (&local_b4 != (CSlew *)pCVar19) {
+        local_b4.position.x = (pCVar19->position).x;
+        local_b4.position.y = (pCVar7->base).base.location.position.y;
+        local_b4.position.z = (pCVar7->base).base.location.position.z;
       }
-      pCVar2 = g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4];
-      pUVar10 = &(pCVar2->base).base.orient;
-      if (&local_b4.orientation != pUVar10) {
-        local_b4.orientation.vec.x = (pUVar10->vec).x;
-        local_b4.orientation.vec.y = (pCVar2->base).base.orient.vec.y;
-        local_b4.orientation.vec.z = (pCVar2->base).base.orient.vec.z;
+      pCVar7 = g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4];
+      pUVar20 = &(pCVar7->base).base.orient;
+      if (&local_b4.orientation != pUVar20) {
+        local_b4.orientation.vec.x = (pUVar20->vec).x;
+        local_b4.orientation.vec.y = (pCVar7->base).base.orient.vec.y;
+        local_b4.orientation.vec.z = (pCVar7->base).base.orient.vec.z;
       }
       core_slew_cpp_CSlew_processInput_FUN_005493d0(&local_b4);
       (*((g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4]->base).base.vtable._ub)->
@@ -114,23 +122,23 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
                   (&g_CDemonCameraInstance,g_MouseX,g_MouseY,&local_98);
         input_ptr = &local_80;
         local_80.x = local_98.x;
-        *(uint *)((int)local_74 + (uint)bVar14 * -8 + -8) =
-             *(uint *)((int)&local_98 + (uint)bVar14 * -8 + 4);
-        *(uint *)((int)local_74 + (uint)bVar14 * -8 + (uint)bVar14 * -8 + -4) =
-             *(uint *)((int)&local_98 + (uint)bVar14 * -8 + (uint)bVar14 * -8 + 8);
+        *(uint *)((int)local_74 + (uint)bVar22 * -8 + -8) =
+             *(uint *)((int)&local_98 + (uint)bVar22 * -8 + 4);
+        *(uint *)((int)local_74 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + -4) =
+             *(uint *)((int)&local_98 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
         core_dcamera_cpp_CDemonCamera_screenToWorldTransform_FUN_0043c780
                   (&g_CDemonCameraInstance,input_ptr,local_74);
         local_80.x = local_74[0].x;
-        *(uint *)((int)local_74 + (uint)bVar14 * -8 + -8) =
-             *(uint *)((int)local_74 + (uint)bVar14 * -8 + 4);
-        *(uint *)((int)local_74 + (uint)bVar14 * -8 + (uint)bVar14 * -8 + -4) =
-             *(uint *)((int)local_74 + (uint)bVar14 * -8 + (uint)bVar14 * -8 + 8);
+        *(uint *)((int)local_74 + (uint)bVar22 * -8 + -8) =
+             *(uint *)((int)local_74 + (uint)bVar22 * -8 + 4);
+        *(uint *)((int)local_74 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + -4) =
+             *(uint *)((int)local_74 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
         local_8c.x = (float)local_80.x * 0.00390625f;
         local_8c.y = (float)local_80.y * 0.00390625f;
         local_8c.z = (float)local_80.z * 0.00390625f;
-        pCVar2 = g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4];
-        (*((pCVar2->base).base.vtable._ub)->setPositionAndOrientation)
-                  ((CDemonActor *)pCVar2,&local_8c,(CVector3f *)&(pCVar2->base).base.orient);
+        pCVar7 = g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4];
+        (*((pCVar7->base).base.vtable._ub)->setPositionAndOrientation)
+                  ((CDemonActor *)pCVar7,&local_8c,(CVector3f *)&(pCVar7->base).base.orient);
         g_MouseButtonFlags.bytes[0] = g_MouseButtonFlags.bytes[0] & 0xfe;
       }
     }
@@ -143,10 +151,13 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
     engine_drender_cpp_CDemonRenderer_setRenderAlpha_FUN_0046b8e0
               (g_CDemonRenderer_PTR_0060b280,0xffff);
     if (this_ptr->profile_mode != 0) {
-      iVar3 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
-      local_14 = (float)(iVar3 - local_44);
-      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"screen paint : %3.2f ms\n")
-      ;
+      iVar10 = wincore_winrun_cpp_getTime_FUN_0058e9e0();
+      local_14 = (float)(iVar10 - local_44);
+      dVar1 = ((double)(int)local_14 * 0.055555555555555601 * 1.52587890625e-05 * 1000) /
+              (double)g_CGamePtr->delta_time_float;
+      engine_console_cpp_CConsole_printf_FUN_00436710
+                (g_CConsolePtr,"screen paint : %3.2f ms\n",SUB84(__BITCAST_UINT64(dVar1),0),
+                 (int)((ulonglong)dVar1 >> 0x20));
     }
     if (this_ptr->skip_frame_render == 0) {
       engine_special_cpp_lockFrame_FUN_0055f500();
@@ -169,22 +180,23 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
         core_fldnotes_cpp_CFieldNotes_draw_FUN_004a5700(g_CFieldNotesPtr);
       }
       if (((this_ptr->developer_mode_enabled != 0) ||
-          (pcVar13 = getenv("SPOOKHOUSE"), pcVar13 != (char *)0x0))
-         && (iVar3 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_F4), iVar3 != 0)) {
+          (pcVar21 = getenv("SPOOKHOUSE"), pcVar21 != (char *)0x0))
+         && (iVar10 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_F4), iVar10 != 0)) {
         g_ScreenshotIndex = g_ScreenshotIndex + 1;
-        _sprintf(g_ScreenshotFilename,"demon%d.pcx");
+        _sprintf(g_ScreenshotFilename,"demon%d.pcx",g_ScreenshotIndex);
         engine_pcx_c_saveScreenshotGeneral_FUN_00514a30(g_ScreenshotFilename);
       }
-      iVar3 = core_event_cpp_CEventList_findTimer_FUN_004915e0
-                        (g_CEventListPtr,"blood_timer");
-      if (-1 < iVar3) {
-        local_14 = core_event_cpp_CEventList_getTimerValue_FUN_00491240(g_CEventListPtr,iVar3);
+      iVar10 = core_event_cpp_CEventList_findTimer_FUN_004915e0
+                         (g_CEventListPtr,"blood_timer");
+      if (-1 < iVar10) {
+        local_14 = core_event_cpp_CEventList_getTimerValue_FUN_00491240(g_CEventListPtr,iVar10);
         this_ptr_01 = g_ThemeFont;
-        _sprintf(local_4e0,"%.0f");
+        _sprintf(local_4e0,"%.0f",SUB84(__BITCAST_UINT64((double)local_14),0),
+                   (int)((ulonglong)(double)local_14 >> 0x20));
         engine_font_cpp_CBitFont_getCharHeight_FUN_004ab560(this_ptr_01,0x58);
-        iVar3 = engine_font_cpp_CBitFont_getTextWidth_FUN_004aaf00(this_ptr_01,local_4e0);
+        iVar10 = engine_font_cpp_CBitFont_getTextWidth_FUN_004aaf00(this_ptr_01,local_4e0);
         engine_font_cpp_CBitFont_drawText_FUN_004a8df0
-                  (this_ptr_01,local_4e0,(g_INT_006141b8 - iVar3) / 2,0x32,1,0);
+                  (this_ptr_01,local_4e0,(g_INT_006141b8 - iVar10) / 2,0x32,1,0);
       }
       core_inv_cpp_CInventory_renderAllItems_FUN_004dd9b0
                 (g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4]->inventories);
@@ -193,13 +205,13 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
       }
       core_game_cpp_CGame_drawScreenBorder_FUN_004b30d0(this_ptr);
       if (g_MovieRecordingArmed != 0) {
-        iVar3 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LCONTROL);
-        if ((iVar3 != 0) &&
-           (iVar3 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_V), iVar3 != 0)) {
-          iVar3 = g_MovieRecordingActive;
+        iVar10 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LCONTROL);
+        if ((iVar10 != 0) &&
+           (iVar10 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_V), iVar10 != 0)) {
+          iVar10 = g_MovieRecordingActive;
           if (g_MovieRecordingActive == 0) {
             g_MovieRecordingActive = 1;
-            g_MovieRecordingFrameCounter = iVar3;
+            g_MovieRecordingFrameCounter = iVar10;
           }
           else {
             g_MovieRecordingActive = 0;
@@ -208,8 +220,8 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
         if ((g_MovieRecordingMaxFrames < 1) ||
            (g_MovieRecordingFrameCounter < g_MovieRecordingMaxFrames)) {
           if (g_MovieRecordingActive != 0) {
-            _sprintf(local_118,"noc%05d.raw");
-            _sprintf(local_1e0,"Movie recording active: movie\\%s");
+            _sprintf(local_118,"noc%05d.raw",g_MovieRecordingFrameCounter);
+            _sprintf(local_1e0,"Movie recording active: movie\\%s",local_118);
             local_34 = engine_dosio_cpp_getFile_FUN_00460c70
                                  ("movie",local_118,"wb");
             if (local_34 != (_FILE *)0x0) {
@@ -222,41 +234,41 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
                     do {
                       local_28 = (local_30 * g_INT_006141b8) / g_MovieRecordingWidth;
                       local_20 = ((local_30 + 1) * g_INT_006141b8) / g_MovieRecordingWidth;
-                      iVar3 = (local_38 * g_INT_006141bc) / g_MovieRecordingHeight;
-                      iVar5 = (local_3c * g_INT_006141bc) / g_MovieRecordingHeight;
-                      iVar11 = 0;
+                      iVar10 = (local_38 * g_INT_006141bc) / g_MovieRecordingHeight;
+                      iVar11 = (local_3c * g_INT_006141bc) / g_MovieRecordingHeight;
+                      iVar12 = 0;
                       local_1c = 0;
                       local_18 = 0;
-                      iVar12 = 0;
-                      if (iVar3 < iVar5) {
-                        local_24 = iVar3 * 4;
-                        local_2c = iVar5 << 2;
+                      iVar13 = 0;
+                      if (iVar10 < iVar11) {
+                        local_24 = iVar10 * 4;
+                        local_2c = iVar11 << 2;
                         do {
                           if (local_28 < local_20) {
-                            puVar8 = (uint *)(local_28 * 4 +
-                                             *(int *)((int)g_ScreenBufferArray + local_24));
-                            iVar3 = local_28;
+                            puVar18 = (uint *)(local_28 * 4 +
+                                              *(int *)((int)g_ScreenBufferArray + local_24));
+                            iVar10 = local_28;
                             do {
-                              uVar4 = *puVar8;
-                              iVar12 = iVar12 + (uVar4 >> 0x10 & 0xff);
-                              puVar8 = puVar8 + 1;
-                              iVar11 = iVar11 + (uVar4 >> 8 & 0xff);
-                              iVar3 = iVar3 + 1;
-                              local_18 = local_18 + (uVar4 & 0xff);
+                              uVar15 = *puVar18;
+                              iVar13 = iVar13 + (uVar15 >> 0x10 & 0xff);
+                              puVar18 = puVar18 + 1;
+                              iVar12 = iVar12 + (uVar15 >> 8 & 0xff);
+                              iVar10 = iVar10 + 1;
+                              local_18 = local_18 + (uVar15 & 0xff);
                               local_1c = local_1c + 1;
-                            } while (iVar3 < local_20);
+                            } while (iVar10 < local_20);
                           }
                           local_24 = local_24 + 4;
                         } while (local_24 < local_2c);
                       }
-                      iVar11 = iVar11 / local_1c;
+                      iVar12 = iVar12 / local_1c;
                       local_18 = local_18 / local_1c;
-                      _fputc(iVar12 / local_1c,local_34);
-                      _fputc(iVar11,local_34);
-                      iVar3 = local_30 + 1;
-                      local_30 = iVar3;
+                      _fputc(iVar13 / local_1c,local_34);
+                      _fputc(iVar12,local_34);
+                      iVar10 = local_30 + 1;
+                      local_30 = iVar10;
                       _fputc(local_18,local_34);
-                    } while (iVar3 < g_MovieRecordingWidth);
+                    } while (iVar10 < g_MovieRecordingWidth);
                   }
                   local_38 = local_38 + 1;
                 } while (local_38 < g_MovieRecordingHeight);
@@ -281,18 +293,41 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
       else {
         engine_dosio_cpp_splitPath_FUN_00461070
                   (g_CDemonSetPtr->geometry_filename,(char *)0x0,(char *)0x0,local_3e0,(char *)0x0);
-        _sprintf((char *)&local_830.taken,"Set: %s Camera: \"%s\" group %d");
+        _sprintf((char *)&local_830.taken,"Set: %s Camera: \"%s\" group %d",local_3e0,0x1fc7878,
+                   g_CDemonSetPtr->cameras[g_CDemonSetPtr->selected_camera_index].camera_group);
         engine_2d_c_drawText_FUN_00401fe0((char *)&local_830.taken,0,g_INT_006141bc + -0x16);
         g_INT_01cb1118 = g_INT_01cb1118 + 1;
         g_DOUBLE_01cb1110 = g_DOUBLE_01cb1110 + (double)this_ptr->delta_time_float;
-        _sprintf((char *)&local_830.taken,"FR: %f, AVG: %f, PC: %d");
+        dVar1 = 1.0 / (double)this_ptr->delta_time_float;
+        _sprintf((char *)&local_830.taken,"FR: %f, AVG: %f, PC: %d",SUB84(__BITCAST_UINT64(dVar1),0),
+                   (int)((ulonglong)dVar1 >> 0x20),
+                   SUB84(__BITCAST_UINT64((double)g_INT_01cb1118 / g_DOUBLE_01cb1110),0),
+                   (int)((ulonglong)((double)g_INT_01cb1118 / g_DOUBLE_01cb1110) >> 0x20),
+                   g_RenderedTriangleCount);
         engine_2d_c_drawText_FUN_00401fe0((char *)&local_830.taken,0,g_INT_006141bc + -0xb);
-        _sprintf((char *)&local_830.taken,"Hero : %4.2f,%4.2f,%4.2f xyz and %3.2f,%3.2f,%3.2f pbh");
+        pCVar7 = g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4];
+        fVar9 = (float)180;
+        dVar1 = (double)((pCVar7->base).base.orient.vec.y * 0.3183099f * fVar9);
+        dVar2 = (double)((pCVar7->base).base.orient.vec.z * 0.3183099f * fVar9);
+        dVar3 = (double)(fVar9 * (pCVar7->base).base.orient.vec.x * 0.3183099f);
+        dVar4 = (double)(pCVar7->base).base.location.position.z;
+        dVar5 = (double)(pCVar7->base).base.location.position.y;
+        _sprintf((char *)&local_830.taken,"Hero : %4.2f,%4.2f,%4.2f xyz and %3.2f,%3.2f,%3.2f pbh",
+                   (double)(pCVar7->base).base.location.position.x,SUB84(__BITCAST_UINT64(dVar5),0),
+                   (int)((ulonglong)dVar5 >> 0x20),SUB84(__BITCAST_UINT64(dVar4),0),(int)((ulonglong)dVar4 >> 0x20),
+                   SUB84(__BITCAST_UINT64(dVar3),0),(int)((ulonglong)dVar3 >> 0x20),SUB84(__BITCAST_UINT64(dVar2),0),
+                   (int)((ulonglong)dVar2 >> 0x20),SUB84(__BITCAST_UINT64(dVar1),0),(int)((ulonglong)dVar1 >> 0x20));
         engine_2d_c_drawText_FUN_00401fe0((char *)&local_830.taken,0,0);
-        _sprintf((char *)&local_830.taken,"Slew : %s, Virtual Director : %s");
+        _sprintf((char *)&local_830.taken,"Slew : %s, Virtual Director : %s",
+                   (&PTR_s_Off_00616498)[this_ptr->is_paused],
+                   (&PTR_s_Off_00616498)[this_ptr->is_game_active]);
         engine_2d_c_drawText_FUN_00401fe0((char *)&local_830.taken,0,0xb);
-        if (this_ptr->debug_fudge_target != (CVector3f *)0x0) {
-          _sprintf((char *)&local_830.taken,"Fudge: %g,%g,%g");
+        pCVar8 = this_ptr->debug_fudge_target;
+        if (pCVar8 != (CVector3f *)0x0) {
+          _sprintf((char *)&local_830.taken,"Fudge: %g,%g,%g",SUB84(__BITCAST_UINT64((double)pCVar8->x),0),
+                     (int)((ulonglong)(double)pCVar8->x >> 0x20),SUB84(__BITCAST_UINT64((double)pCVar8->y),0),
+                     (int)((ulonglong)(double)pCVar8->y >> 0x20),SUB84(__BITCAST_UINT64((double)pCVar8->z),0),
+                     (int)((ulonglong)(double)pCVar8->z >> 0x20));
           engine_2d_c_drawText_FUN_00401fe0((char *)&local_830.taken,0,g_INT_006141bc + -0x4d);
         }
         sound_sndmain_cpp_getSoundMemoryStats_FUN_00551cb0
@@ -308,24 +343,25 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
         engine_2d_c_drawText_FUN_00401fe0(this_ptr->debug_info_string,0,g_INT_006141bc + -0x21);
         if (g_INT_0264bba0 != 0) {
           engine_special_cpp_getTextureInfo_FUN_005601a0(0x400);
-          engine_special_cpp_getTextureInfo_FUN_005601a0(0x200);
-          engine_special_cpp_getTextureInfo_FUN_005601a0(0x100);
-          engine_special_cpp_getTextureInfo_FUN_005601a0(0x80);
-          engine_special_cpp_getTextureInfo_FUN_005601a0(0x40);
-          engine_special_cpp_getTextureInfo_FUN_005601a0(0x20);
-          _sprintf((char *)&local_830.taken,"32:%d,64:%d,128:%d,256:%d,512:%d,1024:%d");
+          iVar10 = engine_special_cpp_getTextureInfo_FUN_005601a0(0x200);
+          iVar11 = engine_special_cpp_getTextureInfo_FUN_005601a0(0x100);
+          iVar12 = engine_special_cpp_getTextureInfo_FUN_005601a0(0x80);
+          iVar13 = engine_special_cpp_getTextureInfo_FUN_005601a0(0x40);
+          iVar14 = engine_special_cpp_getTextureInfo_FUN_005601a0(0x20);
+          _sprintf((char *)&local_830.taken,"32:%d,64:%d,128:%d,256:%d,512:%d,1024:%d",iVar14,iVar13,
+                     iVar12,iVar11,iVar10);
           engine_2d_c_drawText_FUN_00401fe0((char *)&local_830.taken,0,0x2c);
         }
       }
       if (g_SoundDebugEnabled != 0) {
-        uVar4 = sound_sndmain_cpp_getFirstActiveSfx_FUN_005512f0();
-        iVar3 = 0x37;
-        for (; uVar4 != 0; uVar4 = sound_sndmain_cpp_getNextActiveSfx_FUN_00551330(uVar4)) {
+        uVar15 = sound_sndmain_cpp_getFirstActiveSfx_FUN_005512f0();
+        iVar10 = 0x37;
+        for (; uVar15 != 0; uVar15 = sound_sndmain_cpp_getNextActiveSfx_FUN_00551330(uVar15)) {
           sound_sndmain_cpp_CSfxSample_init_FUN_0054fcd0(&local_830);
-          iVar5 = sound_sndmain_cpp_getSfxSampleInfo_FUN_00550bf0(uVar4,&local_830);
-          if (iVar5 != 0) {
-            engine_2d_c_drawTextXY_FUN_00402140(0,iVar3,(char *)&local_830);
-            iVar3 = iVar3 + 0xb;
+          iVar11 = sound_sndmain_cpp_getSfxSampleInfo_FUN_00550bf0(uVar15,&local_830);
+          if (iVar11 != 0) {
+            engine_2d_c_drawTextXY_FUN_00402140(0,iVar10,(char *)&local_830);
+            iVar10 = iVar10 + 0xb;
           }
         }
       }
@@ -341,20 +377,20 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004b5190(CGame *this_ptr)
                   (g_CEditorToolsPtr,local_5e0);
         engine_2d_c_drawText_FUN_00401fe0(local_5e0,0,g_INT_006141bc + -0x42);
       }
-      EVar6 = (*(((g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4]->base).base.vtable._uc)->_uc).
-                getDeathState)(&g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4]->base);
-      if (EVar6 == DEATH_STATE_DEAD) {
-        pcVar7 = support_newmsg_cpp_getLocalizedString_FUN_0050fe80("You have failed");
-        pcVar13 = local_2e0;
+      EVar16 = (*(((g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4]->base).base.vtable._uc)->_uc).
+                 getDeathState)(&g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4]->base);
+      if (EVar16 == DEATH_STATE_DEAD) {
+        pcVar17 = support_newmsg_cpp_getLocalizedString_FUN_0050fe80("You have failed");
+        pcVar21 = local_2e0;
         do {
-          cVar1 = *pcVar7;
-          *pcVar13 = cVar1;
-          if (cVar1 == '\0') break;
-          cVar1 = pcVar7[1];
-          pcVar7 = pcVar7 + 2;
-          pcVar13[1] = cVar1;
-          pcVar13 = pcVar13 + 2;
-        } while (cVar1 != '\0');
+          cVar6 = *pcVar17;
+          *pcVar21 = cVar6;
+          if (cVar6 == '\0') break;
+          cVar6 = pcVar17[1];
+          pcVar17 = pcVar17 + 2;
+          pcVar21[1] = cVar6;
+          pcVar21 = pcVar21 + 2;
+        } while (cVar6 != '\0');
         engine_font_cpp_CBitFont_drawTextCenterInBounds_FUN_004a93a0
                   (g_MediumFont,0,g_INT_006141b8,g_INT_006141bc + g_MediumFont->max_char_height * -2
                    ,(uint)g_ColorCubeLookup[0x7c00],0,local_2e0);

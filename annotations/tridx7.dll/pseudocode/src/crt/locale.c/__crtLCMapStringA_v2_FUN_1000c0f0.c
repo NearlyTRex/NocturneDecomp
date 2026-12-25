@@ -2,11 +2,11 @@
 // Address: 1000c0f0
 // Address Range: [[1000c0f0, 1000c2fb]]
 // Convention: __cdecl
-// Signature: int __cdecl crt_locale_c___crtLCMapStringA_v2_FUN_1000c0f0(LCID lcid,DWORD map_flags,LPCSTR src,int cch_src,LPSTR dest,int cch_dest,UINT code_page,BOOL error)
+// Signature: int __cdecl crt_locale_c___crtLCMapStringA_v2_FUN_1000c0f0(LCID lcid,DWORD map_flags,LPCSTR src,int cch_src,LPSTR dest,int cch_dest,UINT code_page)
 
 #include "nocturne.h"
 
-int __cdecl __crtLCMapStringA_v2(LCID lcid,DWORD map_flags,LPCSTR src,int cch_src,LPSTR dest,int cch_dest,UINT code_page,BOOL error)
+int __cdecl __crtLCMapStringA_v2(LCID lcid,DWORD map_flags,LPCSTR src,int cch_src,LPSTR dest,int cch_dest,UINT code_page)
 
 {
   int iVar1;

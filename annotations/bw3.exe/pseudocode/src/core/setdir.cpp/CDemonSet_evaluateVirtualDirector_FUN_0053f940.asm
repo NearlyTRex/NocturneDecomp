@@ -51,8 +51,8 @@
 ;   engine_drender.cpp_CDemonRenderer_countVisiblePixelsPoly_FUN_0046b470
 ;   engine_drender.cpp_CDemonRenderer_enableFaceCapture_FUN_0046d500
 ;   engine_drender.cpp_CDemonRenderer_isShadowPass_FUN_0046d540
+;   engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046d320
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046ce90
-;   engine_drender.cpp_CDemonRenderer_pushViewport_FUN_0046d2f0
 ;   ... and 10 more
 ;
 ; *****************************************************************************
@@ -435,8 +435,8 @@ section .text
         ;   XREF to: 0053fea6 (CONDITIONAL_JUMP)  ; LAB_0053fea6
     MOV EAX,[0x005f2afc]                ; 0053feba | g_CDemonRenderer_PTR_005f2afc
     PUSH EAX                            ; 0053febf | g_CDemonRenderer_01bdd7e4
-    CALL engine_drender.cpp_popViewport_FUN_0046d320 ; 0053fec0
-        ;   XREF to: 0046d320 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_popViewport_FUN_0046d320()
+    CALL engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046d320 ; 0053fec0
+        ;   XREF to: 0046d320 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046d320(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 0053fec5
     MOV EDX,dword ptr [ESP + 0x33c]     ; 0053fec8
     PUSH EDX                            ; 0053fecf

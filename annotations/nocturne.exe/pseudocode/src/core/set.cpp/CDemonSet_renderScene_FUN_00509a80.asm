@@ -481,13 +481,13 @@ section .text
     MOV ECX,dword ptr [0x005b96c4]      ; 00509ea0 | g_CGorePtr
     PUSH ECX                            ; 00509ea6
     CALL core_gore.cpp_CGore_renderDecals_FUN_004afe80 ; 00509ea7
-        ;   XREF to: 004afe80 (UNCONDITIONAL_CALL)  ; void core_gore.cpp_CGore_renderDecals_FUN_004afe80(CGore * this_ptr, int render_all, int expire_flag)
+        ;   XREF to: 004afe80 (UNCONDITIONAL_CALL)  ; void core_gore.cpp_CGore_renderDecals_FUN_004afe80(CGore * this_ptr, int render_all)
     ADD ESP,0x8                         ; 00509eac
     PUSH 0x0                            ; 00509eaf
     MOV ESI,dword ptr [0x005b80f0]      ; 00509eb1 | g_CFireEffectPtr
     PUSH ESI                            ; 00509eb7
     CALL core_fire.cpp_CFireEffect_renderDecals_FUN_0048a970 ; 00509eb8
-        ;   XREF to: 0048a970 (UNCONDITIONAL_CALL)  ; void core_fire.cpp_CFireEffect_renderDecals_FUN_0048a970(CFireEffect * this_ptr, int render_mode, int render_completeness)
+        ;   XREF to: 0048a970 (UNCONDITIONAL_CALL)  ; void core_fire.cpp_CFireEffect_renderDecals_FUN_0048a970(CFireEffect * this_ptr, int render_mode)
     MOV EAX,[0x005c11ec]                ; 00509ebd | g_CWaterPtr
     MOV EDI,dword ptr [EAX]             ; 00509ec2 | g_CWaterInstance
     ADD ESP,0x8                         ; 00509ec4

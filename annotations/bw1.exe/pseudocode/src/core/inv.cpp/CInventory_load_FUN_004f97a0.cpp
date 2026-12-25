@@ -29,14 +29,14 @@ void __cdecl core_inv_cpp_CInventory_load_FUN_004f97a0(CInventory *this_ptr,_FIL
   core_inv_cpp_CInventory_initialize_FUN_004f7050(this_ptr);
   _fgets(local_1dc,0xff,file_handle);
   _fgets(local_1dc,0xff,file_handle);
-  _fscanf(file_handle,"%d\n");
+  _fscanf(file_handle,"%d\n",&this_ptr->save_version);
   _fgets(local_1dc,0xff,file_handle);
-  _fscanf(file_handle,"%d\n");
+  _fscanf(file_handle,"%d\n",&this_ptr->item_count);
   _fgets(local_1dc,0xff,file_handle);
-  _fscanf(file_handle,"%d\n");
+  _fscanf(file_handle,"%d\n",&local_14);
   if (0 < this_ptr->save_version) {
     _fgets(local_1dc,0xff,file_handle);
-    _fscanf(file_handle,"%f\n");
+    _fscanf(file_handle,"%f\n",this_ptr);
   }
   _fgets(local_1dc,0xff,file_handle);
   iVar7 = 0;
@@ -57,7 +57,7 @@ void __cdecl core_inv_cpp_CInventory_load_FUN_004f97a0(CInventory *this_ptr,_FIL
         pcVar8 = pcVar8 + ((uint)bVar10 * -2 + 1) * 4;
         pcVar9 = pcVar9 + ((uint)bVar10 * -2 + 1) * 4;
       }
-      _fscanf(file_handle," %s \"%[^\"]\"\n");
+      _fscanf(file_handle," %s \"%[^\"]\"\n",local_dc,local_78);
       if (g_CDemonMission_PTR_0061f650->has_inventory_actors == 0) {
         pcVar8 = local_78;
         pCVar3 = core_actor_cpp_createActorByName_FUN_0040c2b0(local_dc);

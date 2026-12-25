@@ -91,7 +91,7 @@ int __cdecl core_menu_cpp_renderMenuAndGetChoice_FUN_004e7860(char **menu_text_a
     } while (local_20 < menu_count);
   }
   engine_3d_c_setRenderAlpha_FUN_00406bf0(0xffff);
-  _sprintf(local_f0,"Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment, Ver %1.2f");
+  _sprintf(local_f0,"Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment, Ver %1.2f",0xc28f5c29,0x3ff028f5);
   if (g_UseOSFonts == 0) {
     iVar2 = engine_font_cpp_CBitFont_getTextWidth_FUN_004b2a80(g_SmallEditorFont,local_f0);
     iVar5 = engine_font_cpp_CBitFont_getTextHeight_FUN_004b2b30(g_SmallEditorFont,local_f0);

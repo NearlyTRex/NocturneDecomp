@@ -355,9 +355,9 @@ void __cdecl core_fire_cpp_CLaserBeam_render_FUN_0049b1d0(CLaserBeam *this_ptr)
       pCVar5->vertex_buffer_ptr[3].u = 0xf80000;
       pCVar5->vertex_buffer_ptr[3].v = 0x80000;
       engine_drender_cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046c510(pCVar5,&local_2ec);
-      engine_drender_cpp_pop_FUN_0046d080();
-      local_24 = (float)((int)local_24 + 1);
-    } while ((int)local_24 < 0x19);
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
+      local_20 = local_20 + 1;
+    } while (local_20 < 0x19);
     engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046d4b0(g_CDemonRenderer_PTR_005f2afc,0);
   }
   if ((0.0 < local_380) && (ABS(this_ptr->halo_spread) != 0.0)) {
@@ -493,7 +493,7 @@ void __cdecl core_fire_cpp_CLaserBeam_render_FUN_0049b1d0(CLaserBeam *this_ptr)
         local_1c = local_1c + 1;
       } while (local_1c <= (int)local_24);
     }
-    engine_drender_cpp_pop_FUN_0046d080();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
   }
   if (0.0 < local_394) {
     fVar2 = 1.0 / fVar2;
@@ -600,7 +600,7 @@ void __cdecl core_fire_cpp_CLaserBeam_render_FUN_0049b1d0(CLaserBeam *this_ptr)
               (g_CDemonRenderer_PTR_005f2afc,local_1c);
     engine_drender_cpp_CDemonRenderer_renderBlendedPoly_FUN_0046c800
               (g_CDemonRenderer_PTR_005f2afc,(SMRGLPrimitivePoly *)local_37c);
-    engine_drender_cpp_pop_FUN_0046d080();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
   }
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046d4b0(g_CDemonRenderer_PTR_005f2afc,0);
   engine_drender_cpp_CDemonRenderer_setRenderAlpha_FUN_0046d4c0

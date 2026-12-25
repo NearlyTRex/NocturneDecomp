@@ -11,7 +11,7 @@ void __cdecl staticInit(void);
 
 // Original: core_main.c_displayErrorAndQuit_FUN_005030e0
 // Address: 005030e0
-void __cdecl displayErrorAndQuit(char *format);
+void __cdecl displayErrorAndQuit(char *format,...) __attribute__((format(printf, 1, 2)));
 
 // Original: core_main.c_showDeveloperToolsMenu_FUN_005031c0
 // Address: 005031c0

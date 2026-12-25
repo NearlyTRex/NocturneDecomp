@@ -16,7 +16,7 @@ void __cdecl sound_sndmain_cpp_setSfxChannelVol_FUN_00556c90(int channel_index,f
   if ((channel_index < 0) || (0x1f < channel_index)) {
     g_CurrentFilename = "..\\sound\\sndmain.cpp";
     g_CurrentLineNumber = 4374;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("setSfxChannelVol - invalid channel index: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("setSfxChannelVol - invalid channel index: %d",channel_index);
   }
   pCVar1 = g_CSoundDevicePtr;
   g_SfxChannelVolumes[channel_index] = volume;

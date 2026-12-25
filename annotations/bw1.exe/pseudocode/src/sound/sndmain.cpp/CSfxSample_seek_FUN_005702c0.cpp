@@ -18,7 +18,7 @@ void __cdecl sound_sndmain_cpp_CSfxSample_seek_FUN_005702c0(CSfxSample *this_ptr
   if (this_ptr->streaming_slot_index < 0) {
     g_CurrentFilename = "..\\sound\\sndmain.cpp";
     g_CurrentLineNumber = 2270;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("SfxSample::seek - '%s' isn't streamed!");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("SfxSample::seek - '%s' isn't streamed!",this_ptr);
   }
   dVar3 = sound_sndmain_cpp_CSfxSample_normalizePlaybackPos_FUN_005725a0
                     (this_ptr,(double)playback_position,0);
@@ -41,7 +41,8 @@ void __cdecl sound_sndmain_cpp_CSfxSample_seek_FUN_005702c0(CSfxSample *this_ptr
     }
     g_CurrentFilename = "..\\sound\\sndmain.cpp";
     g_CurrentLineNumber = 2290;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("Error seeking %s to %d");
+    core_main_c_displayErrorAndQuit_FUN_005030e0
+              ("Error seeking %s to %d",this_ptr,this_ptr->stream_read_position);
     return;
   }
   bVar1 = support_trstream_cpp_CInStreamFile_isOpen_FUN_005a0d70(&this_ptr->file_stream);

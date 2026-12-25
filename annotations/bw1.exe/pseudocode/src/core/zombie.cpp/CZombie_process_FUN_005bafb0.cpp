@@ -431,7 +431,7 @@ LAB_005bb060:
             core_charactr_cpp_CCharacter_pickupObjectNow_FUN_004325b0
                       ((CCharacter *)this_ptr,iVar7,pCVar16,0.2,(CMatrix3x4f *)0x0);
             engine_console_cpp_CConsole_printf_FUN_00445430
-                      (g_CConsolePtr,"%s picked up %s using hand %d\n");
+                      (g_CConsolePtr,"%s picked up %s using hand %d\n",this_ptr,pCVar16,iVar7);
           }
         }
       }
@@ -447,8 +447,10 @@ LAB_005bb09d:
         g_CurrentLineNumber = 495;
         core_main_c_displayErrorAndQuit_FUN_005030e0("WTF!");
       }
-      if ((this_ptr->base).base.carry_hands[iVar7].carry_actor != (CDemonActor *)0x0) {
-        engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s lugging %s\n");
+      pCVar16 = (this_ptr->base).base.carry_hands[iVar7].carry_actor;
+      if (pCVar16 != (CDemonActor *)0x0) {
+        engine_console_cpp_CConsole_printf_FUN_00445430
+                  (g_CConsolePtr,"%s lugging %s\n",this_ptr,pCVar16);
         CStack_3b0.x = 0.0;
         CStack_3b0.y = 6.0;
         CStack_3b0.z = 17.0;
@@ -469,7 +471,8 @@ LAB_005bb09d:
       }
       pcStack_a8 = (this_ptr->base).base.base.actor_name + iStack_ac * 0x78;
       if (*(int *)(pcStack_a8 + 0x25b0) != 0) {
-        engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s tossing %s\n");
+        engine_console_cpp_CConsole_printf_FUN_00445430
+                  (g_CConsolePtr,"%s tossing %s\n",this_ptr,*(int *)(pcStack_a8 + 0x25b0));
         CStack_368.x = 0.0;
         CStack_368.y = 0.0;
         CStack_368.z = 1.0;
@@ -974,7 +977,8 @@ LAB_005bca7d:
               goto LAB_005bbea7;
             }
           }
-          engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s gave up swing\n");
+          engine_console_cpp_CConsole_printf_FUN_00445430
+                    (g_CConsolePtr,"%s gave up swing\n",this_ptr);
           core_zombie_cpp_CZombie_resetChaseState_FUN_005bed80(this_ptr);
         }
       }
@@ -1051,7 +1055,7 @@ LAB_005bca7d:
                      SQRT(afStack_178[4] * afStack_178[4] + afStack_178[2] * afStack_178[2]) <=
                      (this_ptr->base).guard_distance)) {
                     engine_console_cpp_CConsole_printf_FUN_00445430
-                              (g_CConsolePtr,"%s rising from the grave\n");
+                              (g_CConsolePtr,"%s rising from the grave\n",this_ptr);
                     core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0
                               (&(this_ptr->base).base.model.base,0xf,1);
                     if ((CGrave *)this_ptr->grave_actor != (CGrave *)0x0) {
@@ -1207,7 +1211,7 @@ LAB_005bbe6b:
     core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0
               (&(this_ptr->base).base.model.base,0,1);
     engine_console_cpp_CConsole_printf_FUN_00445430
-              (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+              (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
   }
   (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;
   (this_ptr->base).base.model.accumulated_root_motion.y =

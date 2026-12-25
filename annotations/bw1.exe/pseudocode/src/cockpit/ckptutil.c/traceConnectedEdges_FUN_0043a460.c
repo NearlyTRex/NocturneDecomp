@@ -26,6 +26,7 @@ SEdge * __cdecl cockpit_ckptutil_c_traceConnectedEdges_FUN_0043a460(SEdgeList *e
   uint *puVar15;
   int iVar16;
   int iVar17;
+  ulong new_size;
   SEdge *pSVar18;
   byte bVar19;
   char acStack_1f4 [256];
@@ -113,7 +114,7 @@ SEdge * __cdecl cockpit_ckptutil_c_traceConnectedEdges_FUN_0043a460(SEdgeList *e
         iVar16 = *(int *)((int)piVar4 + iStack_e0 + 0x44) + iVar3;
         iVar17 = iVar16 + -1;
         if (0x1ff < (int)uVar12) {
-          _sprintf(acStack_1f4,"Reached max trace edges: edges %d, scanline %d");
+          _sprintf(acStack_1f4,"Reached max trace edges: edges %d, scanline %d",uVar12,iVar14);
           g_CurrentFilename = "..\\cockpit\\ckptutil.c";
           g_CurrentLineNumber = 2173;
           core_main_c_displayErrorAndQuit_FUN_005030e0(acStack_1f4);
@@ -247,7 +248,7 @@ LAB_0043a766:
           }
         }
         if (0x1ff < (int)uVar12) {
-          _sprintf(acStack_1f4,"Reached max trace edges: edges %d, scanline %d");
+          _sprintf(acStack_1f4,"Reached max trace edges: edges %d, scanline %d",uVar12,iVar14);
           g_CurrentFilename = "..\\cockpit\\ckptutil.c";
           g_CurrentLineNumber = 2231;
           core_main_c_displayErrorAndQuit_FUN_005030e0(acStack_1f4);
@@ -335,9 +336,10 @@ LAB_0043a766:
   if (existing_edges == (SEdge *)0x0) {
     *max_x = 0;
   }
-  pSVar7 = (SEdge *)realloc(existing_edges,*max_x * 8 + uVar12 * 8);
+  new_size = *max_x * 8 + uVar12 * 8;
+  pSVar7 = (SEdge *)realloc(existing_edges,new_size);
   if (pSVar7 == (SEdge *)0x0) {
-    _sprintf(acStack_1f4,"Unable to allocate %u bytes for edge list.");
+    _sprintf(acStack_1f4,"Unable to allocate %u bytes for edge list.",new_size);
     g_CurrentFilename = "..\\cockpit\\ckptutil.c";
     g_CurrentLineNumber = 2294;
     core_main_c_displayErrorAndQuit_FUN_005030e0(acStack_1f4);

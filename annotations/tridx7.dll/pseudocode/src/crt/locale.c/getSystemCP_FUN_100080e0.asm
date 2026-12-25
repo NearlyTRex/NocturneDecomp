@@ -1,8 +1,10 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; uint __cdecl crt_locale_c_getSystemCP_FUN_100080e0(void)
+; uint __cdecl crt_locale_c_getSystemCP_FUN_100080e0(int code_page)
 ;
+; Parameters:
+; int              Stack[0x4]:4   code_page
 ;
 ; XREF[1]:
 ;   crt_locale.c__setmbcp_FUN_10007eb0 at 10007ec6

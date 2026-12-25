@@ -15081,6 +15081,7 @@
     "importable":true,
     "name":"engine_console.cpp_CConsole_printf_FUN_00441ff0",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -22106,6 +22107,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_00469e70",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -27605,6 +27607,7 @@
     "importable":true,
     "name":"core_event.cpp_formatEventError_FUN_0048b7f0",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -33367,6 +33370,7 @@
     "importable":true,
     "name":"engine_font.cpp_CBitFont_drawTextCenterInBoundsF_FUN_004b0ff0",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -34021,8 +34025,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_game.cpp_freeCursorBitmaps_FUN_004c49f0",
-    "ret":"void"
+    "name":"core_game.cpp_CGame_freeCursorBitmaps_FUN_004c49f0",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CGame*"
+        }
+      ]
+    }
   },
   {
     "addr":"004c9b70",
@@ -42685,6 +42709,22 @@
             ]
           },
           "type":"CMotionList*"
+        },
+        {
+          "name":"flags",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"uint"
         }
       ],
       "ret_storage":{

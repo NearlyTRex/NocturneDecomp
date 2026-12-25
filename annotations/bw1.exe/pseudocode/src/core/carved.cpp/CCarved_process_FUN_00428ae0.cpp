@@ -242,7 +242,7 @@ LAB_00428b77:
               core_charactr_cpp_CCharacter_pickupObjectNow_FUN_004325b0
                         ((CCharacter *)this_ptr,iVar7,pCVar13,0.2,(CMatrix3x4f *)0x0);
               engine_console_cpp_CConsole_printf_FUN_00445430
-                        (g_CConsolePtr,"%s picked up %s using hand %d\n");
+                        (g_CConsolePtr,"%s picked up %s using hand %d\n",this_ptr,pCVar13);
             }
           }
         }
@@ -392,7 +392,8 @@ LAB_00428bb4:
         core_main_c_displayErrorAndQuit_FUN_005030e0("WTF!");
       }
       if ((this_ptr->base).base.carry_hands[iVar7].carry_actor != (CDemonActor *)0x0) {
-        engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s lugging %s\n");
+        engine_console_cpp_CConsole_printf_FUN_00445430
+                  (g_CConsolePtr,"%s lugging %s\n",this_ptr);
         CStack_288.z = 17.0;
         CStack_288.x = 0.0;
         CStack_288.y = 6.0;
@@ -412,7 +413,8 @@ LAB_00428bb4:
       }
       pcStack_1c = (this_ptr->base).base.base.actor_name + iStack_30 * 0x78;
       if (*(int *)(pcStack_1c + 0x25b0) != 0) {
-        engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s tossing %s\n");
+        engine_console_cpp_CConsole_printf_FUN_00445430
+                  (g_CConsolePtr,"%s tossing %s\n",this_ptr);
         CStack_1bc.x = 0.0;
         CStack_1bc.y = 0.0;
         CStack_1bc.z = 1.0;

@@ -41,7 +41,7 @@ CDemonActor * __cdecl core_event_cpp_resolveActorByName_FUN_00488d00(char *name,
       actor_ptr = (CHero *)core_mission_cpp_CDemonMission_findActorByName_FUN_004fc740
                                      (g_CDemonMission_PTR_00618170,name);
       if (actor_ptr == (CHero *)0x0) {
-        _sprintf(g_EventErrorMessageBuffer,"Actor \"%s\" does not exist.");
+        _sprintf(g_EventErrorMessageBuffer,"Actor \"%s\" does not exist.",name);
         return (CDemonActor *)0x0;
       }
       goto LAB_00488d8f;
@@ -63,7 +63,7 @@ LAB_00488d8f:
   if (*name == '@') {
     return g_ActorNameSentinel;
   }
-  core_actor_cpp_CDemonActor_getActorClassName_FUN_00408a50((CDemonActor *)actor_ptr);
-  _sprintf(g_EventErrorMessageBuffer,"Actor \"%s\" is of type %s, this command requires an actor of type %s.");
+  pcVar3 = core_actor_cpp_CDemonActor_getActorClassName_FUN_00408a50((CDemonActor *)actor_ptr);
+  _sprintf(g_EventErrorMessageBuffer,"Actor \"%s\" is of type %s, this command requires an actor of type %s.",name,pcVar3,class_name);
   return (CDemonActor *)0x0;
 }

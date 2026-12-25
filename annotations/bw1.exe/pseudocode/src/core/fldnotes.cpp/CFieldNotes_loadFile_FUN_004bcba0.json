@@ -2,18 +2,18 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 1549,
-    "complexity_score": 729,
+    "complexity_score": 768,
     "cross_reference_count": 2,
     "function_call_count": 22,
     "global_count": 67,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 679,
-    "suspect_count": 4,
+    "pseudocode_lines": 698,
+    "suspect_count": 6,
     "suspect_types": [
       "raw_address_constant",
       "unrolled_strcpy"
     ],
-    "total_lines": 2228
+    "total_lines": 2247
   },
   "cross_references": [
     {
@@ -84,7 +84,7 @@
     },
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -109,7 +109,7 @@
     },
     {
       "addr": "005c2cac",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_sscanf_FUN_005c2cac"
     },
     {
@@ -119,7 +119,7 @@
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -144,7 +144,7 @@
     },
     {
       "addr": "004943a0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showError_FUN_004943a0"
     },
     {
@@ -926,16 +926,32 @@
   },
   "suspects": [
     {
+      "description": "Raw hex literal 0x1cc5638 matches address of SNotesMap_ARRAY_01cc55d0 (+104 bytes into) (type SNotesMap[4]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
+      "line": 434,
+      "match": "0x1cc5638",
+      "severity": "moderate",
+      "text": "iVar11 * 0x970 + 0x1cc5638,iVar11 * 0x970 + 0x1cc563c);",
+      "type": "raw_address_constant"
+    },
+    {
+      "description": "Raw hex literal 0x1cc563c matches address of SNotesMap_ARRAY_01cc55d0 (+108 bytes into) (type SNotesMap[4]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
+      "line": 434,
+      "match": "0x1cc563c",
+      "severity": "moderate",
+      "text": "iVar11 * 0x970 + 0x1cc5638,iVar11 * 0x970 + 0x1cc563c);",
+      "type": "raw_address_constant"
+    },
+    {
       "description": "Raw hex literal 0x1cc5670 matches address of SNotesMap_ARRAY_01cc55d0 (+160 bytes into) (type SNotesMap[4]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 496,
+      "line": 500,
       "match": "0x1cc5670",
       "severity": "moderate",
-      "text": "((char *)(iVar6 * 0x970 + 0x1cc5670 + iVar11 * 0x88),\".set\")",
+      "text": "pcVar5 = (char *)(iVar6 * 0x970 + 0x1cc5670 + iVar11 * 0x88);",
       "type": "raw_address_constant"
     },
     {
       "description": "Raw hex literal 0x1cc5894 matches address of SNotesMap_ARRAY_01cc55d0 (+708 bytes into) (type SNotesMap[4]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 550,
+      "line": 564,
       "match": "0x1cc5894",
       "severity": "moderate",
       "text": "pcVar5 = (char *)(iVar11 * 0xd4 + iVar6 * 0x970 + 0x1cc5894);",
@@ -943,7 +959,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 43,
+      "line": 42,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -951,7 +967,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 625,
+      "line": 644,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",

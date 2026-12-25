@@ -385,7 +385,7 @@ LAB_004c73cb:
           core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0
                     ((CMotionController *)this_ptr_04,0,1);
           engine_console_cpp_CConsole_printf_FUN_00445430
-                    (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                    (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
           goto LAB_004c6997;
         }
         pCVar19 = (CVector3f *)0x1;

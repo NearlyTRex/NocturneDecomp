@@ -6,25 +6,25 @@
 
 #include "nocturne.h"
 
+/* WARNING: Type propagation algorithm not settling */
+
 void __cdecl core_prye_cpp_CPrye_updateWeaponPosition_FUN_0051f360(CPrye *this_ptr,int hand_index)
 
 {
   CWeapon *pCVar1;
   CDemonActor_vtable *pCVar2;
   int iVar3;
-  CVector3f *unaff_ESI;
   CMatrix3x4f *pCVar4;
   CMatrix3x4f *pCVar5;
   byte bVar6;
-  float afStackY_1020 [953];
+  uint auStackY_1020 [953];
   CVector3f *new_orientation;
   CMatrix3x4f local_128;
   CMatrix3x4f local_f8;
   CMatrix3x4f local_c8;
   CMatrix3x4f local_98;
   CMatrix3x4f local_68;
-  uint local_38;
-  float afStack_34 [2];
+  CVector3f local_38;
   CVector3f local_2c;
   CVector3f local_20;
   CVector3f local_14;
@@ -56,19 +56,20 @@ void __cdecl core_prye_cpp_CPrye_updateWeaponPosition_FUN_0051f360(CPrye *this_p
     }
     pCVar1 = this_ptr->weapon;
     pCVar2 = (pCVar1->base).vtable._ub;
-    core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&local_f8,unaff_ESI);
-    local_2c.x = (float)local_38;
-    afStack_34[(uint)bVar6 * -2 + 3] = afStack_34[(uint)bVar6 * -2];
-    afStack_34[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4] =
-         afStack_34[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
-    new_orientation = (CVector3f *)(afStack_34 + 2);
+    core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&local_f8,&local_38);
+    local_2c.x = local_38.x;
+    *(uint *)((int)&local_2c + (uint)bVar6 * -8 + 4) =
+         *(uint *)((int)&local_38 + (uint)bVar6 * -8 + 4);
+    *(uint *)((int)&local_2c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+         *(uint *)((int)&local_38 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+    new_orientation = &local_2c;
     core_xform_cpp_getTranslation_FUN_00584450(&local_f8,&local_14);
     local_20.x = local_14.x;
-    afStack_34[(uint)bVar6 * -2 + 6] = *(float *)((int)&local_14 + (uint)bVar6 * -8 + 4);
-    afStack_34[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 7] =
-         *(float *)((int)&local_14 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-    (*pCVar2->setPositionAndOrientation)
-              (&pCVar1->base,(CVector3f *)(afStack_34 + 5),new_orientation);
+    *(uint *)((int)&local_20 + (uint)bVar6 * -8 + 4) =
+         *(uint *)((int)&local_14 + (uint)bVar6 * -8 + 4);
+    *(uint *)((int)&local_20 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+         *(uint *)((int)&local_14 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+    (*pCVar2->setPositionAndOrientation)(&pCVar1->base,&local_20,new_orientation);
   }
   return;
 }

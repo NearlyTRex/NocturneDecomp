@@ -72,7 +72,7 @@ void __cdecl core_litecone_cpp_CLightCone_archive_FUN_004e41d0(CLightCone *this_
 ECollisionType __cdecl core_litecone_cpp_CLightCone_getCollisionType_FUN_004e4260(CLightCone *this_ptr,SCollisionInfo *collision_info);
 CLightCone * __cdecl core_litecone_cpp_CLightCone_dtor_FUN_004e4270(CLightCone *this_ptr,uint flags);
 void __cdecl core_main_c_staticInit_FUN_004e42c0(void);
-void __cdecl core_main_c_displayErrorAndQuit_FUN_004e4330(char *format);
+void __cdecl core_main_c_displayErrorAndQuit_FUN_004e4330(char *format,...) __attribute__((format(printf, 1, 2)));
 void __cdecl core_main_c_showDeveloperToolsMenu_FUN_004e4400(void);
 int __cdecl core_main_c_enterMainGameMenu_FUN_004e44d0(void);
 void __cdecl core_main_c_initializeGameSystems_FUN_004e44e0(int argc,char **argv);

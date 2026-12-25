@@ -19,7 +19,7 @@ void __cdecl core_inv_cpp_loadAssets_FUN_004da990(void)
   p_Var2 = engine_dosio_cpp_getFile_FUN_00460c70
                      ("data","invsize.txt","rt");
   if (p_Var2 != (_FILE *)0x0) {
-    _fscanf(p_Var2,"%d,%d\n");
+    _fscanf(p_Var2,"%d,%d\n",&g_InventoryWidth,&g_InventoryHeight);
     _fclose(p_Var2);
   }
   engine_alphabit_cpp_CAlphaBitmap_load_FUN_0040d5a0

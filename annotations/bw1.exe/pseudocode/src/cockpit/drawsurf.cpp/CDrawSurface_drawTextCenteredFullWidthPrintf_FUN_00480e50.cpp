@@ -2,11 +2,11 @@
 // Address: 00480e50
 // Address Range: [[00480e50, 00480eb1]]
 // Convention: __cdecl
-// Signature: void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_00480e50(CDrawSurface *this_ptr,int y,char *format)
+// Signature: void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_00480e50(CDrawSurface *this_ptr,int y,char *format,...)
 
 #include "nocturne.h"
 
-void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_00480e50(CDrawSurface *this_ptr,int y,char *format)
+void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_00480e50(CDrawSurface *this_ptr,int y,char *format,...)
 
 {
   char acStack_100c [4096];

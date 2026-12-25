@@ -9,6 +9,6 @@
 void __cdecl core_actor_cpp_CDemonActor_restoreRenderState_FUN_004087f0(CDemonActor *this_ptr)
 
 {
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   return;
 }

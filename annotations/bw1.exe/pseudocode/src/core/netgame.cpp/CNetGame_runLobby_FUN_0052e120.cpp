@@ -18,6 +18,7 @@ int __cdecl core_netgame_cpp_CNetGame_runLobby_FUN_0052e120(CNetGame *this_ptr)
   int iVar7;
   char *pcVar8;
   double dVar9;
+  uint uVar10;
   float fStack_138;
   float fStack_134;
   char acStack_130 [256];
@@ -46,9 +47,10 @@ int __cdecl core_netgame_cpp_CNetGame_runLobby_FUN_0052e120(CNetGame *this_ptr)
     pcStack_2c = this_ptr->mission_name;
     while (this_ptr->connection_type != CONNECTION_NONE) {
       engine_special_cpp_clearScreen_FUN_0057dc40();
-      _sprintf(acStack_130,"Mission: %s");
+      _sprintf(acStack_130,"Mission: %s",pcStack_2c);
       engine_2d_c_drawText_FUN_00401fe0(acStack_130,0,0xb);
-      _sprintf(acStack_130,"MyGameSettigsId: %d");
+      _sprintf(acStack_130,"MyGameSettigsId: %d",g_NetNextPlayerId)
+      ;
       engine_2d_c_drawText_FUN_00401fe0(acStack_130,400,0xb);
       engine_2d_c_drawText_FUN_00401fe0("Player",0,0x21);
       engine_2d_c_drawText_FUN_00401fe0("IP",100,0x21);
@@ -100,10 +102,11 @@ LAB_0052e35a:
             pcVar8 = "?";
             goto LAB_0052e35a;
           }
+          uVar10 = 0x52e4c8;
           dVar9 = round
                             ((double)(*(float *)(pcStack_1c + 0x28) * 1000.0f));
           pcStack_1c = (char *)(int)ROUND(dVar9);
-          _sprintf((char *)&fStack_134,"%dms");
+          _sprintf((char *)&fStack_134,"%dms",pcStack_1c,uVar10);
         }
         engine_2d_c_drawText_FUN_00401fe0(acStack_130,200,iVar4);
         if (*(int *)(pcStack_1c + 0x44) == 0) {
@@ -123,10 +126,10 @@ LAB_0052e35a:
           pcVar6 = pcVar6 + 2;
         } while (cVar1 != '\0');
         engine_2d_c_drawText_FUN_00401fe0(acStack_130,300,iVar4);
-        _sprintf(acStack_130,"%d");
+        _sprintf(acStack_130,"%d",*(EHeroType *)(pcStack_1c + 0x14));
         engine_2d_c_drawText_FUN_00401fe0(acStack_130,400,iVar4);
         if (this_ptr->connection_type == CONNECTION_HOST) {
-          _sprintf(acStack_130,"%d");
+          _sprintf(acStack_130,"%d",*(int *)(pcStack_1c + 0x34));
           engine_2d_c_drawText_FUN_00401fe0(acStack_130,500,iVar4);
         }
         iVar4 = iVar4 + 0xb;
@@ -193,7 +196,7 @@ LAB_0052e35a:
           pcVar8 = pcStack_2c;
           if (iVar4 != 0) {
             shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_00494400
-                      (g_CEditorToolsPtr,"Loading %s");
+                      (g_CEditorToolsPtr,"Loading %s",pcStack_2c);
             srand(this_ptr->random_seed);
             core_actor_cpp_setRandomSeed_FUN_0040cb80(this_ptr->random_seed);
             core_mission_cpp_CDemonMission_load_FUN_0051a3f0(g_CDemonMission_PTR_0061f650,pcVar8,0);
@@ -214,7 +217,7 @@ LAB_0052e35a:
       if ((this_ptr->connection_type == CONNECTION_CLIENT) &&
          (this_ptr->network_mode == NET_MODE_SYNCING)) {
         shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_00494400
-                  (g_CEditorToolsPtr,"Loading %s");
+                  (g_CEditorToolsPtr,"Loading %s",this_ptr->mission_name);
         srand(this_ptr->random_seed);
         core_actor_cpp_setRandomSeed_FUN_0040cb80(this_ptr->random_seed);
         core_mission_cpp_CDemonMission_load_FUN_0051a3f0

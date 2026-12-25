@@ -39,7 +39,7 @@ void __cdecl shape_edittool_cpp_CStrList_populateFromFilesNoDuplicates_FUN_00482
     } while (cVar1 != '\0');
   }
   else {
-    _sprintf(local_110,"%s\\%s");
+    _sprintf(local_110,"%s\\%s",directory_path,file_pattern);
   }
   if (g_CDemonPodPtr != (CDemonPod *)0x0) {
     engine_pod_cpp_CPod_initSearch_FUN_00514860(&g_CDemonPodPtr->base,local_110,&local_844);

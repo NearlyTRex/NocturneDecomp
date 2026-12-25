@@ -368,7 +368,8 @@ LAB_004fdb45:
       fVar14 = (float10)fscale(fVar13 + fVar14,fVar12);
       dStack_6c = (double)fVar14;
       fStack_14 = core_actor_cpp_getRandomFloatFromRange_FUN_0040cc00(0.99,1.01);
-      _sprintf(&stack0xfffffd7c,"slime.wav @%f *%f");
+      _sprintf(&stack0xfffffd7c,"slime.wav @%f *%f",(double)(this_ptr->base).base.size_scale,
+                 (double)(fStack_14 * (float)dStack_6c));
       uVar7 = (*((this_ptr->base).base.base.vtable._ub)->playAmbientSound)
                         ((CDemonActor *)this_ptr,&stack0xfffffd7c);
       this_ptr->sfx_handles[1] = uVar7;

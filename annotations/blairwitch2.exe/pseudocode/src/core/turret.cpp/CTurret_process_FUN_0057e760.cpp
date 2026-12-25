@@ -186,7 +186,7 @@ LAB_0057e7f7:
     fStack_18 = fStack_108;
     iVar6 = sound_sndmain_cpp_setSfxBaseFrequency_FUN_00550f50(this_ptr->sfx_handles[0],fStack_108);
     if (iVar6 == 0) {
-      _sprintf(acStack_104,"turret-loop.wav * %f");
+      _sprintf(acStack_104,"turret-loop.wav * %f",(double)fStack_108);
       uVar7 = (*((this_ptr->base).base.vtable._ub)->playAmbientSound)
                         ((CDemonActor *)this_ptr,acStack_104);
       this_ptr->sfx_handles[0] = uVar7;

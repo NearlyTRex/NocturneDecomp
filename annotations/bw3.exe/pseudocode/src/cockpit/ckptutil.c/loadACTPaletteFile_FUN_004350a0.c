@@ -85,7 +85,7 @@ LAB_00435123:
   else {
     iVar2 = support_trstream_cpp_CInStreamFile_read_FUN_00573c00(&CStack_38,output_buffer,0x300);
     if (iVar2 != 0x300) {
-      _sprintf(acStack_88,"Error reading %s.");
+      _sprintf(acStack_88,"Error reading %s.",acStack_d8);
       g_CurrentFilename = "..\\cockpit\\ckptutil.c";
       g_CurrentLineNumber = 281;
       core_main_c_displayErrorAndQuit_FUN_004e4330(acStack_88);

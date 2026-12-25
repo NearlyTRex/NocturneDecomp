@@ -14,9 +14,10 @@ int __cdecl core_vessel_cpp_CCryptVessel_renderTransparent_FUN_005a95c0(CCryptVe
   char *pcVar3;
   char *pcVar4;
   double dVar5;
+  uint uVar6;
   CVector3f CStack_2c;
   CVector3f CStack_20;
-  int iStack_14;
+  uint uStack_14;
   
   if (this_ptr->is_visible == 0) {
     return 0;
@@ -39,11 +40,11 @@ int __cdecl core_vessel_cpp_CCryptVessel_renderTransparent_FUN_005a95c0(CCryptVe
   engine_drender_cpp_CDemonRenderer_setRenderAlpha_FUN_00483de0
             (g_CDemonRenderer_PTR_00612560,0xffff);
   if (this_ptr->visual_type == CRYPT_VESSEL_WATER) {
+    uVar6 = 0x5a974e;
     dVar5 = round((double)this_ptr->water_anim_timer);
-    iStack_14 = (int)ROUND(dVar5);
+    uStack_14 = (uint)ROUND(dVar5);
     pCVar2 = core_dmodel_cpp_CKeyFramedModelInstance_getModelPtr_FUN_00468900(&this_ptr->orb_model);
-    _sprintf(pCVar2->texture_list[0].texture_name,"BWATER%d.RAW")
-    ;
+    _sprintf(pCVar2->texture_list[0].texture_name,"BWATER%d.RAW",uStack_14 & 0xf,uVar6);
     engine_drender_cpp_CDemonRenderer_setRenderAlpha_FUN_00483de0
               (g_CDemonRenderer_PTR_00612560,48000);
   }
@@ -71,7 +72,7 @@ int __cdecl core_vessel_cpp_CCryptVessel_renderTransparent_FUN_005a95c0(CCryptVe
   core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_004688a0
             (&this_ptr->orb_model,0.0,0x267);
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00483dd0(g_CDemonRenderer_PTR_00612560,0);
-  engine_drender_cpp_pop_FUN_004839a0();
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   return 1;
 }
