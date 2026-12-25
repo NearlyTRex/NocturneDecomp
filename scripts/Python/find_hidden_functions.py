@@ -360,23 +360,20 @@ def find_region(regions, starts, offset):
 # ---------------------------------------------------------------------------
 
 def classify_sites(program, sites, exec_set, regions, starts):
-    """Split reloc sites into the two tiers.
+    """Split reloc sites into the tiers.
 
-    Returns (ptr_hits, rgn_hits, stats) where ptr_hits maps a code-pointer target
-    offset to the data sites holding it, and rgn_hits maps a region start offset to
-    the (site, target) pairs found inside it.
+    Returns (ptr_hits, rgn_hits, imm_hits, stats) where ptr_hits maps a code-pointer
+    target offset to the data sites holding it, rgn_hits maps a region start offset to
+    the (site, target, whether the target is code) found inside it, and imm_hits maps
+    a target offset to the operands inside known functions that hold it.
     """
-    memory = program.getMemory()
-    fm = program.getFunctionManager()
     space = program.getAddressFactory().getDefaultAddressSpace()
-
+    fm = program.getFunctionManager()
     stats = Counter()
-    ptr_hits = defaultdict(list)
-    rgn_hits = defaultdict(list)
-    imm_hits = defaultdict(list)
+    ptr_hits, rgn_hits, imm_hits = defaultdict(list), defaultdict(list), defaultdict(list)
 
     for site in sites:
-        block = memory.getBlock(site)
+        block = program.getMemory().getBlock(site)
         if block is None:
             stats["site/no-block"] += 1
             continue
@@ -385,47 +382,47 @@ def classify_sites(program, sites, exec_set, regions, starts):
             stats["site/unreadable"] += 1
             continue
         target = space.getAddress(value) if value else None
+        to_code = target is not None and exec_set.contains(target)
+        # The offset of code that has no function yet
+        new_code = target.getOffset() if target is not None and to_code and fm.getFunctionAt(target) is None else None
 
-        if block.isExecute():
-            if fm.getFunctionContaining(site) is not None:
-                # An absolute operand inside a known function that points at
-                # code with no function: a callback or factory passed by address
-                # (`push offset factoryFuncColonel`). Anything inside a known
-                # body -- a function's own jump table -- scores LOW and is never
-                # defined (score_pointer).
-                if (target is not None and exec_set.contains(target)
-                        and fm.getFunctionAt(target) is None):
-                    stats["site/exec-in-function-to-code"] += 1
-                    imm_hits[target.getOffset()].append(site)
-                else:
-                    stats["site/exec-in-function"] += 1
-                continue
-            region = find_region(regions, starts, site.getOffset())
-            if region is None:
-                stats["site/exec-other"] += 1
-                continue
-            # Where the fixup POINTS decides what the fixup IS. A value landing
-            # back in executable space is a jump-table entry -- data embedded in
-            # code, whose "region" starts at the table, not at a function. A value
-            # landing in data is an instruction operand (`push offset s_...`,
-            # `mov eax, g_Global`), which proves the bytes are real code.
-            to_code = target is not None and exec_set.contains(target)
-            if to_code:
-                stats["site/exec-orphan-jumptable"] += 1
-            else:
-                stats["site/exec-orphan-operand"] += 1
-            rgn_hits[region[0].getOffset()].append((site, target, to_code))
+        if not block.isExecute():
+            stats[_data_site_kind(to_code, new_code)] += 1
+            if new_code is not None:
+                ptr_hits[new_code].append(site)
+        elif fm.getFunctionContaining(site) is not None:
+            # An absolute operand inside a known function that points at
+            # code with no function: a callback or factory passed by address
+            # (`push offset factoryFuncColonel`). Anything inside a known
+            # body -- a function's own jump table -- scores LOW and is never
+            # defined (score_pointer).
+            stats["site/exec-in-function-to-code" if new_code is not None else "site/exec-in-function"] += 1
+            if new_code is not None:
+                imm_hits[new_code].append(site)
         else:
-            if target is None or not exec_set.contains(target):
-                stats["site/data-to-data"] += 1
-                continue
-            if fm.getFunctionAt(target) is not None:
-                stats["site/data-to-known-function"] += 1
-                continue
-            stats["site/data-to-code"] += 1
-            ptr_hits[target.getOffset()].append(site)
+            region = find_region(regions, starts, site.getOffset())
+            stats[_orphan_site_kind(region, to_code)] += 1
+            if region is not None:
+                rgn_hits[region[0].getOffset()].append((site, target, to_code))
 
     return ptr_hits, rgn_hits, imm_hits, stats
+
+
+def _data_site_kind(to_code, new_code):
+    if not to_code:
+        return "site/data-to-data"
+    return "site/data-to-code" if new_code is not None else "site/data-to-known-function"
+
+
+def _orphan_site_kind(region, to_code):
+    """Where the fixup POINTS decides what the fixup IS. A value landing
+    back in executable space is a jump-table entry -- data embedded in
+    code, whose "region" starts at the table, not at a function. A value
+    landing in data is an instruction operand (`push offset s_...`,
+    `mov eax, g_Global`), which proves the bytes are real code."""
+    if region is None:
+        return "site/exec-other"
+    return "site/exec-orphan-jumptable" if to_code else "site/exec-orphan-operand"
 
 
 def score_pointer(program, pseudo, exec_set, target):

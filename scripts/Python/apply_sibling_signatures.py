@@ -447,6 +447,22 @@ def revert(args):
 ACTIONS = ["APPLY", "ALREADY", "STALE", "DRIFT", "BLOCKED", "NO-FUNCTION", "FAILED"]
 
 
+def _param_diffs(func, wanted, types):
+    # Auto-params (a convention's implicit `this`) are not formal parameters and
+    # are not what updateFunction(..., FORMAL_PARAMS) writes, so comparing them
+    # would report a permanent phantom diff.
+    current = [p for p in func.getParameters() if not p.isAutoParameter()]
+    if len(current) != len(wanted):
+        return [("params", f"{len(current)} param(s)", f"{len(wanted)} param(s)")]
+    diffs = []
+    for idx, (cp, want, dt) in enumerate(zip(current, wanted, types)):
+        if str(cp.getName()) != want["name"]:
+            diffs.append((f"param{idx}.name", str(cp.getName()), want["name"]))
+        if not dt.isEquivalent(cp.getDataType()):
+            diffs.append((f"param{idx}.type", str(cp.getDataType().getDisplayName()), want["type"]))
+    return diffs
+
+
 def diff_live(item, func, resolve):
     """Compare a plan item against the live function.
 
@@ -462,14 +478,9 @@ def diff_live(item, func, resolve):
         return None, "unresolved type(s): " + ", ".join(sorted(missing))
     item["_ret_dt"], item["_pdts"] = ret_dt, pdts
 
-    diffs = []
-    cur_name = str(func.getName())
-    if item["name"] and cur_name != item["name"]:
-        diffs.append(("name", cur_name, item["name"]))
-
-    cur_conv = str(func.getCallingConventionName() or "")
-    if item["conv"] and cur_conv != item["conv"]:
-        diffs.append(("conv", cur_conv, item["conv"]))
+    diffs = [(what, current, item[what])
+             for what, current in (("name", str(func.getName())), ("conv", str(func.getCallingConventionName() or "")))
+             if item[what] and current != item[what]]
 
     try:
         cur_ret = func.getReturnType()
@@ -481,24 +492,9 @@ def diff_live(item, func, resolve):
         shown = "<none>" if cur_ret is None else str(cur_ret.getDisplayName())
         diffs.append(("ret", shown, item["ret"]))
 
-    # Auto-params (a convention's implicit `this`) are not formal parameters and
-    # are not what updateFunction(..., FORMAL_PARAMS) writes, so comparing them
-    # would report a permanent phantom diff.
-    cur_params = [p for p in func.getParameters() if not p.isAutoParameter()]
-    if len(cur_params) != len(item["params"]):
-        diffs.append(("params", f"{len(cur_params)} param(s)",
-                      f"{len(item['params'])} param(s)"))
-    else:
-        for idx, (cp, want, dt) in enumerate(zip(cur_params, item["params"], pdts)):
-            if str(cp.getName()) != want["name"]:
-                diffs.append((f"param{idx}.name", str(cp.getName()), want["name"]))
-            if not dt.isEquivalent(cp.getDataType()):
-                diffs.append((f"param{idx}.type",
-                              str(cp.getDataType().getDisplayName()), want["type"]))
-
+    diffs += _param_diffs(func, item["params"], pdts)
     if item["varargs"] is not None and bool(func.hasVarArgs()) != bool(item["varargs"]):
         diffs.append(("varargs", str(bool(func.hasVarArgs())), str(bool(item["varargs"]))))
-
     return diffs, None
 
 

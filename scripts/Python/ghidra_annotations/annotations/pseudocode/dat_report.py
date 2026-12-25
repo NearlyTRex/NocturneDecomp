@@ -274,6 +274,13 @@ def _inside_exact_base(entry, exact_ends):
     return bool(m) and m.group(1) in exact_ends and entry[0] < exact_ends[m.group(1)]
 
 
+def _is_within_gap(offset, gap):
+    """Whether an offset into a global of unknown size is likely its own, given the gap to the next
+    named global, its size's upper bound. Only reasonable gaps (< 16KB) tell, and
+    offsets well within them (< 75%, to avoid boundary ambiguity)."""
+    return gap < 16384 and offset < gap * 3 // 4
+
+
 def is_inside_named_global(dat_addr_int, all_globals, global_addr_map=None):
     """Check if a DAT_ address falls within a named (non-DAT_) global's data range.
 
@@ -295,33 +302,17 @@ def is_inside_named_global(dat_addr_int, all_globals, global_addr_map=None):
 
     prev_addr, prev_name, prev_type, prev_size, prev_exact = global_addr_map[idx]
     offset = dat_addr_int - prev_addr
-    if offset <= 0:
-        return None
-
-    # For types with exact known sizes, check bounds directly
-    if prev_exact and prev_size > 0 and offset < prev_size:
-        return prev_name
-
-    # String types with generous bounds
-    if 'String' in prev_type or prev_type.startswith('s_'):
-        if offset < 256:
-            return prev_name
-
-    # For types with inexact/unknown size, use gap to next global.
-    # This covers: unknown struct types (size==0), and arrays of unknown
-    # struct types where the element size defaulted to 4 (e.g. SFreaky[6]
-    # estimated as 24 bytes but actually much larger).
-    if not prev_exact and prev_type and prev_type not in BASE_TYPE_SIZES:
-        # Use gap to next named global as size upper bound
-        if idx + 1 < len(global_addr_map):
-            next_addr = global_addr_map[idx + 1][0]
-            gap = next_addr - prev_addr
-            # Only use gap-based estimation if the gap is reasonable (< 16KB)
-            # and the offset is well within the gap (< 75% to avoid boundary ambiguity)
-            if gap < 16384 and offset < gap * 3 // 4:
-                return prev_name
-
-    return None
+    # Types with inexact/unknown size: unknown struct types (size==0), and arrays of
+    # unknown struct types where the element size defaulted to 4 (e.g. SFreaky[6]
+    # estimated as 24 bytes but actually much larger)
+    unsized = not prev_exact and prev_type and prev_type not in BASE_TYPE_SIZES
+    is_string = 'String' in prev_type or prev_type.startswith('s_')
+    inside = offset > 0 and (
+        (prev_exact and offset < prev_size)
+        # String types with generous bounds
+        or (is_string and offset < 256)
+        or (unsized and idx + 1 < len(addrs) and _is_within_gap(offset, addrs[idx + 1] - prev_addr)))
+    return prev_name if inside else None
 
 
 # =============================================================================

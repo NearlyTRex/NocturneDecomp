@@ -312,27 +312,23 @@ def seed_manual(ev, a_img, b_img, path, note=print):
             note(f"  manual       : SKIPPED -- ledger is {key}={got}, this run is {want}")
             return 0
 
-    seen_a, seen_b, n, bad = set(), set(), 0, 0
+    seen_a, seen_b, bad = set(), set(), 0
     for rec in doc.get("pairs", []):
-        a = (rec.get("a") or "").lower()
-        b = (rec.get("b") or "").lower()
-        why = rec.get("note", "")
-        if a not in a_img.by_addr or b not in b_img.by_addr:
-            note(f"  manual       : STALE {a}->{b} -- not a function entry in "
-                 f"{(a_img if a not in a_img.by_addr else b_img).program}")
-            bad += 1
-            continue
-        if a in seen_a or b in seen_b:
+        a, b = ((rec.get(side) or "").lower() for side in "ab")
+        stale = next((img for img, addr in ((a_img, a), (b_img, b)) if addr not in img.by_addr), None)
+        if stale:
+            note(f"  manual       : STALE {a}->{b} -- not a function entry in {stale.program}")
+        elif a in seen_a or b in seen_b:
             note(f"  manual       : DUPLICATE {a}->{b} -- an address may appear once")
-            bad += 1
+        else:
+            seen_a.add(a)
+            seen_b.add(b)
+            ev.add(a, b, "manual", rec.get("note", "")[:60])
             continue
-        seen_a.add(a)
-        seen_b.add(b)
-        ev.add(a, b, "manual", why[:60])
-        n += 1
+        bad += 1
     if bad:
         note(f"  manual       : {bad} entr{'y' if bad == 1 else 'ies'} rejected")
-    return n
+    return len(seen_a)
 
 
 def seed_rtti(ev, a_img, b_img):

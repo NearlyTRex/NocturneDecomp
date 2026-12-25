@@ -1,86 +1,9 @@
-# Imports
-import struct
-
 # Third-party imports
 import pytest
 
 # Local imports
-from ghidra_annotations.annotations.pseudocode import globals as gl
+from data_items import CHAR, INT, UINT, UNREADABLE, Array, BuiltIn, Pointer, Struct, Typedef, World, entry, initializer, packed
 import ghidra_fake
-import ghidra_program
-
-Address = ghidra_fake.Address
-BuiltIn = ghidra_fake.BuiltInDataType
-Pointer = ghidra_fake.PointerDataType
-Array = ghidra_fake.ArrayDataType
-Struct = ghidra_fake.StructureDataType
-Typedef = ghidra_fake.TypedefDataType
-INT = BuiltIn("int", 4)
-UINT = BuiltIn("uint", 4)
-CHAR = BuiltIn("char", 1)
-UNREADABLE = object()
-
-
-def packed(fmt, *values):
-    """The little-endian bytes of values in struct's format: packed("ii", 1, -1)."""
-    return list(struct.pack("<" + fmt, *values))
-
-
-class World:
-    """A program holding data items, each in a memory block of its own, and what extraction makes of them."""
-
-    def __init__(self):
-        self.program = ghidra_program.Program()
-        self.next = 0x630000
-
-    def label(self, address, name):
-        self.program.symbol_table.createLabel(Address(address), name, "USER_DEFINED")
-
-    def add(self, data_type, data = None, value = None, name = "g_x"):
-        """An item at the next address: data its bytes (zeros by default, UNREADABLE for none)."""
-        address = self.next
-        self.next += 0x1000
-        if name:
-            self.label(address, name)
-        if data is not UNREADABLE:
-            raw = bytes(data) if data is not None else bytes(data_type.getLength())
-            self.program.memory.add_block("data", address, raw.ljust(data_type.getLength(), b"\0"))
-        self.program.listing.add_data(address, data_type, value)
-        return address
-
-    def string(self, address, text):
-        self.program.listing.add_data(address, ghidra_fake.TerminatedStringDataType(), text)
-
-    def extract(self, **kwargs):
-        globals_list, constants = gl.extract_globals_and_constants(self.program, **kwargs)
-        return {e["name"]: ("global", e) for e in globals_list} | {e["name"]: ("constant", e) for e in constants}
-
-
-def entry(data_type, data = None, value = None, name = "g_x", world = None, **kwargs):
-    world = world or World()
-    world.add(data_type, data, value, name)
-    return world.extract(**kwargs)[gl.sanitize_c_identifier(name)][1]
-
-
-def initializer(*args, **kwargs):
-    return entry(*args, **kwargs)["initializer"]
-
-
-# --- what is extracted -----------------------------------------------------------------
-
-@pytest.mark.parametrize("name", ["FUN_00630000", "LAB_x", "LOOP_x", "IMAGE_DOS_HEADER", "SWITCH_x", "PTR_x"])
-def test_code_labels_and_pointer_labels_are_not_globals(name):
-    world = World()
-    world.add(INT, packed("i", 1), name = name)
-    assert world.extract() == {}
-
-
-def test_an_unnamed_item_is_named_by_its_address_and_records_where_it_is():
-    world = World()
-    world.add(INT, packed("i", 5), name = None)
-    assert world.extract()["DAT_00630000"][1] == {
-        "name": "DAT_00630000", "type": "int", "address": "00630000", "size": 4, "is_initialized": True,
-        "initializer": "0x5", "comment": None}
 
 
 # --- bytes without a value ------------------------------------------------------------
@@ -115,9 +38,14 @@ def test_bytes_without_a_value_are_read_by_their_type(data_type, data, type_name
 
 @pytest.mark.parametrize("data_type, data, text", [
     (Array(Array(CHAR, 3), 2), list(b"ab\0cd\0"), '{"ab", "cd"}'),
-    (Array(Array(CHAR, 2), 2), [1, 2, 3, 4], "{0x01, 0x02, 0x03, 0x04}"),
+    (Array(Array(CHAR, 2), 2), [1, 2, 3, 4], "{(char)0x01, (char)0x02, (char)0x03, (char)0x04}"),
     (Array(CHAR, 4), list(b"ab\0\0"), '"ab"'),
-    (Array(CHAR, 2), [1, 0], "{0x01, 0x00}"),
+    (Array(CHAR, 2), [1, 0], "{(char)0x01, (char)0x00}"),
+    # The first row's text is not the whole array
+    (Array(Array(CHAR, 3), 2), list(b"ab\0\x01\x02\x03"),
+     "{(char)0x61, (char)0x62, (char)0x00, (char)0x01, (char)0x02, (char)0x03}"),
+    (Array(BuiltIn("wchar_t", 2), 3), list(b"a\0b\0\0\0"), "{0x0061, 0x0062, 0x0000}"),
+    (Array(Struct("CCharacter", [(INT, "hp")]), 1), packed("i", 7), "{{.hp = 0x00000007}}"),
     (Array(Array(INT, 2), 2), packed("4i", 1, 2, 3, -1), "{\n    {0x00000001, 0x00000002},\n    {0x00000003, -1}\n}"),
     (Array(BuiltIn("double", 8), 2), packed("dd", 1.5, float("inf")), "{1.5, INFINITY}"),
     (Array(BuiltIn("float", 4), 3), packed("fff", 1.0, float("nan"), 1e-20), "{1.0f, NAN, 9.9999997e-21f}"),
@@ -169,13 +97,24 @@ def test_unreadable_memory_without_a_value_is_an_uninitialized_zero():
     (0, "'\\0'"), (65, "'A'"), (200, "0xC8"), ("", "'\\0'"), ("\\x41", "'A'"), ("\\x00", "'\\0'"), ("\\xC8", "0xC8"),
     ("\\xZZ", "'\\0'"), ("B", "'B'"), ("\x01", "0x01"), ("AB", "'\\0'"),
 ])
-def test_a_char_is_its_literal(value, text):
-    assert initializer(CHAR, [1], value) == text
+def test_an_unreadable_char_is_the_literal_of_its_value(value, text):
+    assert initializer(CHAR, UNREADABLE, value) == text
 
 
-@pytest.mark.parametrize("value, text", [(1, "true"), (0, "false"), ("x", "false")])
-def test_a_bool_is_true_or_false(value, text):
-    assert initializer(BuiltIn("bool", 1), [1], value) == text
+@pytest.mark.parametrize("byte, value, text", [
+    (ord("5"), "5", "'5'"), (ord("'"), "'", "'\\''"), (ord("\\"), "\\", "'\\\\'"), (0xC8, -56, "0xC8"), (0, "0", "'\\0'"),
+])
+def test_a_char_is_the_literal_of_its_byte(byte, value, text):
+    # Ghidra shows the character "5", which is not the number 5
+    assert initializer(CHAR, [byte], value) == text
+
+
+@pytest.mark.parametrize("data, value, text", [
+    ([1], "true", "true"), ([0], "false", "false"), ([1], 1, "true"), (UNREADABLE, "true", "true"),
+    (UNREADABLE, "x", "false"), (UNREADABLE, 1, "true"), (UNREADABLE, 0, "false"),
+])
+def test_a_bool_is_true_or_false(data, value, text):
+    assert initializer(BuiltIn("bool", 1), data, value) == text
 
 
 @pytest.mark.parametrize("value, text", [
@@ -211,10 +150,10 @@ def test_a_string_is_its_literal(data_type, data, value, name, text):
     assert initializer(data_type, data, value, name) == text
 
 
-def test_a_char_pointer_array_value_is_its_strings_or_its_bytes():
+def test_a_char_pointer_array_value_is_its_strings_or_its_addresses():
     array = Array(Pointer(CHAR), 2)
     assert initializer(array, packed("ii", 0x640000, 0), "x", string_map = {"00640000": "hi"}) == '{"hi", nullptr}'
-    assert initializer(array, packed("ii", 0x640000, 0), "x") == "{0x00, 0x00, 0x64, 0x00, 0x00, 0x00, 0x00, 0x00}"
+    assert initializer(array, packed("ii", 0x640000, 0), "x") == "{(char*)0x00640000, nullptr}"
     assert initializer(array, [0] * 8, "x") == "{}"
 
 
@@ -245,6 +184,21 @@ def test_a_char_array_value_is_its_text_or_its_bytes(data_type, data, text):
     assert initializer(data_type, data, "x") == text
 
 
+@pytest.mark.parametrize("target", ["bool", "float", "double", "CCharacter"])
+def test_a_pointer_value_is_an_address_whatever_it_points_at(target):
+    # A string there is the text of a char* only
+    world = World()
+    world.string(0x640000, "s")
+    assert initializer(Pointer(BuiltIn(target, 4)), packed("i", 0x640000), "0x00640000", world = world) == \
+        f"({target}*)0x00640000"
+
+
+def test_an_enum_value_is_its_number_cast():
+    mode = ghidra_fake.EnumDataType("EMode", 4)
+    assert initializer(mode, packed("i", 5), "0x5") == "(EMode)0x5"
+    assert initializer(mode, packed("i", 0), "0x0") == "(EMode)0x0"
+
+
 def test_a_pointer_value_is_its_symbol_or_its_address():
     world = World()
     world.label(0x650000, "g_z")
@@ -266,7 +220,10 @@ def test_an_integer_value_is_read_from_its_bytes(data_type, data, value, text):
     assert initializer(data_type, data, value) == text
 
 
-@pytest.mark.parametrize("data, value, text", [(packed("i", 1), 7, "0x00000007"), (packed("i", 9), "zz", "0x00000009"), (packed("i", 0), "zz", "0")])
+@pytest.mark.parametrize("data, value, text", [
+    (UNREADABLE, 7, "0x00000007"), (packed("i", 9), "zz", "0x00000009"), (packed("i", 0), "zz", "0x00000000"),
+    (UNREADABLE, "zz", "0x00000000"),
+])
 def test_an_undefined_value_is_its_number_or_its_bytes(data, value, text):
     assert initializer(ghidra_fake.UndefinedDataType(4), data, value) == text
 
@@ -283,6 +240,7 @@ def test_a_quoted_value_is_a_string(value, name, text):
     (BuiltIn("SBlob", 4), "AB", "{0x41, 0x42, 0x00, 0x00}"),
     (BuiltIn("SBlob", 20), "AB", "{" + ", ".join(["0x41", "0x42"] + ["0x00"] * 14) + "}"),
     (BuiltIn("SBlob", 20), "A" * 20, "{" + ", ".join(["0x41"] * 12) + " /* ... 20 bytes total */}"),
+    (BuiltIn("SBlob", 4), "0", "{0x00, 0x00, 0x00, 0x00}"),
     (BuiltIn("SBlob", 4), "", "{}"),
 ])
 def test_any_other_value_is_spelled_out_in_bytes(data_type, value, text):
@@ -306,21 +264,3 @@ def test_a_resource_with_a_value_keeps_its_bytes_in_memory():
         "{\n    0x41, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,\n    0x00\n}"
     item = entry(icon, UNREADABLE, "")
     assert (item["type"], item["initializer"]) == ("IconResource", "{}")
-
-
-# --- constants and globals ------------------------------------------------------------
-
-def test_what_is_written_is_a_global_and_what_is_read_only_may_be_a_constant():
-    world = World()
-    written = world.add(INT, packed("i", 5), name = None)
-    world.add(INT, packed("i", 5), name = None)
-    world.add(Array(CHAR, 8), list(b"x\0"), name = "s_x")
-    world.add(Array(CHAR, 4), list(b"ab\0\0"), "x", name = "g_text")
-    world.add(Array(CHAR, 32), list(b"ab\0"), "x", name = "g_buffer")
-    world.add(BuiltIn("float", 4), packed("f", 1.0), 1.0, name = "g_scale")
-    world.add(INT, packed("i", 0), name = "g_zero")
-    world.add(Struct("SBig", length = 12), packed("3i", 1, 2, 3), name = None)
-    kinds = {name: kind for name, (kind, _) in
-             world.extract(write_xref_addrs = {f"{written:08x}"}).items()}
-    assert kinds == {"DAT_00630000": "global", "DAT_00631000": "constant", "s_x": "constant", "g_text": "constant",
-                     "g_buffer": "global", "g_scale": "constant", "g_zero": "global", "DAT_00637000": "global"}

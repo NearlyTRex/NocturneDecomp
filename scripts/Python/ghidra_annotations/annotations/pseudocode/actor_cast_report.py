@@ -122,6 +122,42 @@ def _find_expected_class_string_based(lines, line_no):
     return None
 
 
+def _calls_of(func_name, lines):
+    """(line number, line) of each call to a function in a body."""
+    call_re = _call_re(func_name)
+    for line_no, line in enumerate(lines, 1):
+        # Skip comments and preprocessor lines, and a line at column 0: the
+        # function's own signature or a declaration, never a call in a body
+        if call_re.search(line) and not line.lstrip().startswith(('//', '#')) and line[:1].isspace():
+            yield line_no, line
+
+
+def _declared_class(var_name, content):
+    """The class a pointer variable is declared with, None without such a declaration."""
+    decl_m = re.search(r'^\s+(C\w+)\s+\*\s*' + re.escape(var_name) + r'\s*[;=]', content, re.MULTILINE)
+    return decl_m.group(1) if decl_m else None
+
+
+def _cast_type(lines, line_no, content):
+    """The class the result of the call on a line is assigned as, None when none is found.
+
+    The assignment is on the call's line or the few before it; the closest one counts.
+    """
+    for back, pre_line in enumerate(reversed(lines[max(0, line_no - 4):line_no])):
+        # A line ending a statement or block belongs to an earlier statement
+        if back and pre_line.rstrip().endswith((';', '{', '}')):
+            break
+        # "= (CType *)" is more reliable than a bare "(CType *)", which could
+        # be an argument's cast. Without one the variable's declaration tells.
+        assign_cast_m = _ASSIGN_CAST_RE.search(pre_line)
+        assign_m = _ASSIGN_RE.search(pre_line)
+        cast_type = assign_cast_m.group(1) if assign_cast_m else (
+            _declared_class(assign_m.group(1), content) if assign_m else None)
+        if cast_type:
+            return cast_type
+    return None
+
+
 def _find_resolution_calls(filepath, classinfo_map):
     """Find all calls to actor resolution functions and extract cast info."""
     with open(filepath, encoding="utf-8") as f:
@@ -129,85 +165,28 @@ def _find_resolution_calls(filepath, classinfo_map):
 
     results = []
     lines = content.split('\n')
-
     for func_name, method in RESOLUTION_FUNCTIONS.items():
-        call_re = _call_re(func_name)
-        for line_no, line in enumerate(lines, 1):
-            m = call_re.search(line)
-            if not m:
-                continue
-            # Skip comments and preprocessor lines, and a line at column 0: the
-            # function's own signature or a declaration, never a call in a body
-            if line.lstrip().startswith(('//', '#')) or not line[:1].isspace():
-                continue
-
+        for line_no, line in _calls_of(func_name, lines):
             if method == 'hash':
                 expected_class = _find_expected_class_hash_based(lines, line_no, classinfo_map)
             else:
                 expected_class = _find_expected_class_string_based(lines, line_no)
-
-            if not expected_class:
-                # Record as unresolved for the report
-                window_start = max(0, line_no - 3)
-                window_end = min(len(lines), line_no + 3)
-                window_lines = []
-                for w in range(window_start, window_end):
-                    window_lines.append("    %d: %s" % (w + 1, lines[w].rstrip()))
-                results.append({
-                    'file': filepath,
-                    'line_no': line_no,
-                    'line': line.strip(),
-                    'function': func_name,
-                    'expected_class': None,
-                    'cast_type': None,
-                    'window': '\n'.join(window_lines),
-                })
-                continue
-
-            cast_type = None
-
-            # Search backward from the call line for the assignment context.
-            # The assignment is typically on the call line itself or 1-2 lines before.
-            pre_start = max(0, line_no - 4)
-            pre_lines = lines[pre_start:line_no]
-
-            # Search lines in reverse order to find the assignment closest to the call.
-            # Look for assignment cast "= (CType *)" first, which is more reliable
-            # than a bare "(CType *)" that could be an argument cast.
-            for back, pre_line in enumerate(reversed(pre_lines)):
-                # A line ending a statement or block belongs to an earlier statement
-                if back and pre_line.rstrip().endswith((';', '{', '}')):
-                    break
-                # Assignment with explicit cast: var = (CType *)
-                assign_cast_m = _ASSIGN_CAST_RE.search(pre_line)
-                if assign_cast_m:
-                    cast_type = assign_cast_m.group(1)
-                    break
-
-                # Assignment without cast: var = func(...)
-                # Look up the variable's declared type
-                assign_m = _ASSIGN_RE.search(pre_line)
-                if assign_m:
-                    var_name = assign_m.group(1)
-                    decl_m = re.search(
-                        r'^\s+(C\w+)\s+\*\s*' + re.escape(var_name) + r'\s*[;=]',
-                        content, re.MULTILINE)
-                    if decl_m:
-                        cast_type = decl_m.group(1)
-                        break
-
-            if not cast_type:
-                cast_type = '(unknown)'
-
-            results.append({
+            result = {
                 'file': filepath,
                 'line_no': line_no,
                 'line': line.strip(),
                 'function': func_name,
-                'expected_class': expected_class,
-                'cast_type': cast_type,
-            })
-
+                'expected_class': expected_class or None,
+                'cast_type': None,
+            }
+            if expected_class:
+                result['cast_type'] = _cast_type(lines, line_no, content) or '(unknown)'
+            else:
+                # Recorded as unresolved for the report
+                first = max(0, line_no - 3)
+                result['window'] = '\n'.join(
+                    "    %d: %s" % (w, text.rstrip()) for w, text in enumerate(lines[first:line_no + 3], first + 1))
+            results.append(result)
     return results
 
 

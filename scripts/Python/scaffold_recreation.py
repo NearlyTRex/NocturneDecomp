@@ -484,38 +484,36 @@ class Declarations:
 
     def type_ref(self, ref, extra_ptr=0):
         ptr = ref.get("ptr", 0) + len(ref.get("array", [])) + extra_ptr
-        kind, name = ref.get("kind"), ref["name"]
-        if kind == "builtin":
-            if name not in BUILTIN_TYPES:
-                raise Unmappable("builtin %s" % name)
-            spelled, include = BUILTIN_TYPES[name]
-        elif kind == "system" and name in BUILTIN_TYPES:
-            spelled, include = BUILTIN_TYPES[name]
-        elif kind == "system":
-            if name not in SYSTEM_TYPES:
-                raise Unmappable("platform type %s (%s.h)" % (name, ref.get("header", "?")))
-            spelled, include = SYSTEM_TYPES[name]
-        elif kind == "typedef":
-            target = self.scaffold.model.types.get(name, {}).get("target")
+        if ref.get("kind") == "typedef":
+            target = self.scaffold.model.types.get(ref["name"], {}).get("target")
             if not target:
-                raise Unmappable("typedef %s" % name)
+                raise Unmappable("typedef %s" % ref["name"])
             return self.type_ref(target, ptr)
-        elif kind in ("class", "struct", "union", "enum"):
-            # A declaration needs only the forward declaration, even by value.
-            spelled, include = self.qualify(name), None
-        elif kind == "funcdef":
-            alias = self.scaffold.funcdef_alias.get(name)
-            if alias is None:
-                raise Unmappable("funcdef %s" % name)
-            spelled, include = alias[0], None
-            self.headers.add(alias[1])
-        else:
-            raise Unmappable("%s type %s" % (kind, name))
-        if include:
-            self.system_includes.add(include)
+        spelled = self.spell(ref.get("kind"), ref["name"], ref.get("header", "?"))
         if ptr and spelled.endswith("*"):
             return spelled + "*" * ptr
         return spelled + (" " + "*" * ptr if ptr else "")
+
+    def spell(self, kind, name, header):
+        """The name a type has here, adding the header that declares it to those included."""
+        if kind in ("class", "struct", "union", "enum"):
+            # A declaration needs only the forward declaration, even by value.
+            return self.qualify(name)
+        if kind == "funcdef":
+            alias = self.scaffold.funcdef_alias.get(name)
+            if alias is None:
+                raise Unmappable("funcdef %s" % name)
+            self.headers.add(alias[1])
+            return alias[0]
+        if kind not in ("builtin", "system"):
+            raise Unmappable("%s type %s" % (kind, name))
+        known = BUILTIN_TYPES if kind == "builtin" else {**SYSTEM_TYPES, **BUILTIN_TYPES}
+        if name not in known:
+            raise Unmappable("builtin %s" % name if kind == "builtin" else "platform type %s (%s.h)" % (name, header))
+        spelled, include = known[name]
+        if include:
+            self.system_includes.add(include)
+        return spelled
 
     def parameters(self, params, variadic):
         used, out = set(), []

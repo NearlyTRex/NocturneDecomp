@@ -25,29 +25,31 @@ def get_permission_string(perms):
     return ("R" if perms["read"] else "-") + ("W" if perms["write"] else "-") + ("X" if perms["execute"] else "-")
 
 
+def _read_only_purpose(name):
+    if name in (".rdata", ".rodata", "_rdata", "rdata"):
+        return "Read-only data, strings, imports"
+    if "const" in name:
+        return "Constants"
+    return "Resources" if "rsrc" in name or "resource" in name else "Read-only data"
+
+
+def _writable_purpose(name, initialized):
+    if not initialized or name in (".bss", "_bss", "bss"):
+        return "Uninitialized data (zero-filled)"
+    return "Initialized read-write data" if name in (".data", "_data", "data") else "Read-write data"
+
+
 def guess_section_purpose(name, perms, initialized):
-    name_lower = name.lower()
-    if perms["execute"] or name_lower in [".text", ".code", "_text", "code"]:
+    name = name.lower()
+    if perms["execute"] or name in (".text", ".code", "_text", "code"):
         return "Executable code"
-    if not perms["write"] and perms["read"]:
-        if name_lower in [".rdata", ".rodata", "_rdata", "rdata"]:
-            return "Read-only data, strings, imports"
-        if "const" in name_lower:
-            return "Constants"
-        if "rsrc" in name_lower or "resource" in name_lower:
-            return "Resources"
-        return "Read-only data"
-    if perms["write"] and perms["read"]:
-        if not initialized or name_lower in [".bss", "_bss", "bss"]:
-            return "Uninitialized data (zero-filled)"
-        if name_lower in [".data", "_data", "data"]:
-            return "Initialized read-write data"
-        return "Read-write data"
-    if name_lower in [".idata", ".edata", "_idata", "_edata", "idata", "edata"]:
+    if perms["read"]:
+        return _writable_purpose(name, initialized) if perms["write"] else _read_only_purpose(name)
+    if name in (".idata", ".edata", "_idata", "_edata", "idata", "edata"):
         return "Import/Export tables"
     for word, purpose in [("debug", "Debug information"), ("pdb", "Debug information"), ("reloc", "Relocation data"),
                           ("stack", "Stack space"), ("heap", "Heap space")]:
-        if word in name_lower:
+        if word in name:
             return purpose
     return "Custom section"
 

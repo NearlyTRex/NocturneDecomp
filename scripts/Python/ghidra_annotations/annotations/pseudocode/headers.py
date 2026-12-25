@@ -411,6 +411,18 @@ def make_unique_param_name(param_name, used_names):
     return unique_name
 
 
+BASETYPES_HEADER = "system/basetypes.h"
+
+
+def _forward_declaration(name, path):
+    """The forward declaration for a type used through pointers, None when it needs none."""
+    # Function definitions don't need forward decls for pointer use
+    if '/funcdefs/' in path:
+        return None
+    # classes/ and structs/ are both struct types in C, and what a type without a path is taken for
+    return '%s %s;' % ('union' if '/unions/' in path else 'struct', name)
+
+
 def generate_dependency_includes(type_name, direct_deps, pointer_deps, type_to_path_map, needs_basetypes=False):
     """Generate #include lines and forward declarations for a type header.
 
@@ -424,64 +436,23 @@ def generate_dependency_includes(type_name, direct_deps, pointer_deps, type_to_p
     Returns:
         List of lines with forward declarations and #includes
     """
-    lines = []
-    includes = set()
-    forward_decls = []
-
-    # Add basetypes.h if needed (for Ghidra primitives like uint, uchar, etc.)
+    # Without the struct/union prefix added by resolve_data_type_name_for_headers
+    direct = {strip_type_prefix(dep) for dep in direct_deps} - {type_name}
+    pointers = {strip_type_prefix(dep) for dep in pointer_deps} - {type_name}
+    # Pointer-only deps get forward declarations instead of includes
+    declared = (_forward_declaration(name, type_to_path_map.get(name, '')) for name in pointers - direct)
+    forward_decls = {declaration for declaration in declared if declaration}
+    includes = {type_to_path_map[name] for name in direct if name in type_to_path_map}
+    # For Ghidra primitives like uint, uchar, etc.
     if needs_basetypes:
-        includes.add("system/basetypes.h")
+        includes.add(BASETYPES_HEADER)
 
-    # Process pointer-only deps - generate forward declarations instead of includes
-    for dep in sorted(pointer_deps):
-        # Strip struct/union prefix for matching (added by resolve_data_type_name_for_headers)
-        dep_name = strip_type_prefix(dep)
-        if dep_name == type_name:
-            continue
-        if dep in direct_deps or dep_name in direct_deps:
-            continue
-        if dep_name in type_to_path_map:
-            dep_path = type_to_path_map[dep_name]
-            # Skip function definitions - they don't need forward decls for pointer use
-            if '/funcdefs/' in dep_path:
-                continue
-            # Determine if it's a struct or union based on path
-            if '/unions/' in dep_path:
-                forward_decls.append('union %s;' % dep_name)
-            else:
-                # classes/ and structs/ are both struct types in C
-                forward_decls.append('struct %s;' % dep_name)
-        # No path - generate struct forward decl as fallback
-        else:
-            forward_decls.append('struct %s;' % dep_name)
-
-    # Process direct deps
-    for dep in sorted(direct_deps):
-        # Strip struct/union prefix for matching (added by resolve_data_type_name_for_headers)
-        dep_name = strip_type_prefix(dep)
-        if dep_name == type_name:
-            continue
-        if dep_name in type_to_path_map:
-            includes.add(type_to_path_map[dep_name])
-
-    # Generate forward declarations section first (before includes)
+    lines = []
     if forward_decls:
-        lines.append("")
-        lines.append("// Forward declarations")
-        for fwd in sorted(set(forward_decls)):
-            lines.append(fwd)
-
-    # Generate includes section
+        lines += ["", "// Forward declarations", *sorted(forward_decls)]
     if includes:
-        lines.append("")
-        lines.append("// Dependencies")
-        # Put basetypes.h first if present
-        if "system/basetypes.h" in includes:
-            lines.append('#include "system/basetypes.h"')
-            includes.remove("system/basetypes.h")
-        for inc_path in sorted(includes):
-            lines.append('#include "%s"' % inc_path)
-
+        ordered = sorted(includes, key=lambda path: (path != BASETYPES_HEADER, path))
+        lines += ["", "// Dependencies", *('#include "%s"' % path for path in ordered)]
     return lines
 
 

@@ -653,33 +653,30 @@ class SkipRules:
     split_strong_only: bool = False
 
 
+def _skip_reason(finding, rules, patterns):
+    """Why the rules leave a finding out, None when they do not."""
+    if finding["kind"].split("(")[0] not in rules.kinds:
+        return "--kind"
+    if finding.get("joins"):
+        return JOIN_SKIP
+    if rules.split_strong_only and finding["kind"].startswith("SPLIT") and not finding.get("spans"):
+        return "--split-strong-only (A not fragmented around B)"
+    if rules.only_fun and not finding["name"].startswith("FUN_"):
+        return "--only-fun"
+    return next(("--exclude /%s/" % rx.pattern for rx in patterns if rx.search(finding["name"])), None)
+
+
 def annotate_skips(findings, rules, cave_ranges, patch_addrs):
     """Set f['skip'] to a reason string (or None) for every finding."""
     patterns = [re.compile(rx) for rx in rules.excludes]
     for f in findings:
-        reason = None
-        name = f["name"]
-        if f["kind"].split("(")[0] not in rules.kinds:
-            reason = "--kind"
-        elif f.get("joins"):
-            reason = JOIN_SKIP
-        elif (rules.split_strong_only and f["kind"].startswith("SPLIT")
-              and not f.get("spans")):
-            reason = "--split-strong-only (A not fragmented around B)"
-        elif rules.only_fun and not name.startswith("FUN_"):
-            reason = "--only-fun"
-        else:
-            for rx in patterns:
-                if rx.search(name):
-                    reason = "--exclude /%s/" % rx.pattern
-                    break
-        if reason is None and not rules.allow_patched:
+        f["skip"] = _skip_reason(f, rules, patterns)
+        if f["skip"] is None and not rules.allow_patched:
             patched = _body_is_patched(f.get("func"), cave_ranges, patch_addrs)
             if patched is None and f.get("other") is not None:
                 patched = _body_is_patched(f["other"], cave_ranges, patch_addrs)
             if patched:
-                reason = "patched (%s)" % patched
-        f["skip"] = reason
+                f["skip"] = "patched (%s)" % patched
     return findings
 
 

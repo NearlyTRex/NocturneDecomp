@@ -274,6 +274,18 @@ def observe_sizes(a_img, b_img, pairs, uses):
     return seen
 
 
+def _typed_sightings(insns_a, insns_b, typed, sizes, align):
+    """(struct, reference offset, target offset) of each paired member access whose
+    reference instruction the decompiler typed."""
+    for (va, m1, o1), (_, m2, o2) in aligned(insns_a, insns_b, align):
+        roots = typed.get(va)
+        if not roots or m1 != m2 or m1 in ("call", "jmp") or _NUM.sub("#", o1) != _NUM.sub("#", o2):
+            continue
+        for vx, vy in zip(_displacements(o1, ("esp",)), _displacements(o2, ("esp",))):
+            yield from ((name, vx, vy) for name, offset in roots
+                        if offset == vx and 0 <= offset < sizes.get(name, 0))
+
+
 def observe_typed(images, pairs, typed, sizes, include_unshifted=False, align=False):
     """observe() on the (reference, target) images, crediting each sighting to the struct the reference's decompiler
     types the access with (`typed`, from load_typed) rather than to the method's
@@ -290,20 +302,12 @@ def observe_typed(images, pairs, typed, sizes, include_unshifted=False, align=Fa
         if not insns_a or not insns_b:
             continue
         touched = set()
-        for (va, m1, o1), (_, m2, o2) in aligned(insns_a, insns_b, align):
-            roots = typed.get(va)
-            if not roots or m1 != m2 or m1 in ("call", "jmp") or _NUM.sub("#", o1) != _NUM.sub("#", o2):
-                continue
-            for vx, vy in zip(_displacements(o1, ("esp",)), _displacements(o2, ("esp",))):
-                for name, offset in roots:
-                    if offset != vx or not 0 <= offset < sizes.get(name, 0):
-                        continue
-                    touched.add(name)
-                    if vx != vy or include_unshifted:
-                        obs[name][(vx, vy)] += 1
-        for name in touched:
-            pairs_seen[name] += 1
-            compared[name] += 1
+        for name, vx, vy in _typed_sightings(insns_a, insns_b, typed, sizes, align):
+            touched.add(name)
+            if vx != vy or include_unshifted:
+                obs[name][(vx, vy)] += 1
+        pairs_seen.update(touched)
+        compared.update(touched)
     return obs, defaultdict(Counter), pairs_seen, compared
 
 

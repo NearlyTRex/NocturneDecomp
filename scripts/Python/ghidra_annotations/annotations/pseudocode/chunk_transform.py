@@ -184,6 +184,32 @@ def _parse_declaration(line):
     return None
 
 
+def _is_comment_line(line):
+    return line.strip().startswith(('/*', '*')) or line.strip().endswith('*/')
+
+
+def _split_signature_lines(lines):
+    """(the comment lines, the signature's lines, the index of the opening brace or None)."""
+    brace_idx = next((i for i, line in enumerate(lines) if line.strip() == '{'), None)
+    before = lines[:brace_idx]
+    return ([line for line in before if _is_comment_line(line)],
+            [line for line in before if line.strip() and not _is_comment_line(line)],
+            brace_idx)
+
+
+def _split_declarations(lines, start):
+    """(the variables declared from a line on, the index of the first line that declares none, or None)."""
+    local_vars = []
+    for i, line in enumerate(lines[start:], start):
+        if line.strip() == '':
+            continue
+        var = _parse_declaration(line)
+        if var is None:
+            return local_vars, i
+        local_vars.append(var)
+    return local_vars, None
+
+
 def parse_function_parts(decompiled_code):
     """Parse decompiled code into signature, declarations, and body.
 
@@ -192,42 +218,11 @@ def parse_function_parts(decompiled_code):
         or None if parsing fails.
     """
     lines = decompiled_code.split('\n')
-
-    warning_lines = []
-    sig_lines = []
-    brace_idx = None
-
-    for i, line in enumerate(lines):
-        stripped = line.strip()
-        if stripped.startswith('/*') or stripped.startswith('*') or stripped.endswith('*/'):
-            warning_lines.append(line)
-            continue
-        if stripped == '':
-            continue
-        if stripped == '{':
-            brace_idx = i
-            break
-        sig_lines.append(line)
-
+    warning_lines, sig_lines, brace_idx = _split_signature_lines(lines)
     if not sig_lines or brace_idx is None:
         return None
-
     param_vars = parse_signature_params(' '.join(s.strip() for s in sig_lines))
-
-    # Find variable declarations (between { and first non-declaration line)
-    local_vars = []
-    body_start = None
-
-    for i in range(brace_idx + 1, len(lines)):
-        line = lines[i]
-        if line.strip() == '':
-            continue
-        var = _parse_declaration(line)
-        if var is None:
-            body_start = i
-            break
-        local_vars.append(var)
-
+    local_vars, body_start = _split_declarations(lines, brace_idx + 1)
     if body_start is None:
         return None
 

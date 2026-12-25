@@ -998,6 +998,42 @@ _PHANTOM_F2I_MAGIC_RE = re.compile(r'g_Fast(?:Inv)?SqrtMagic')
 _PHANTOM_F2I_FLOAT_TYPES = frozenset(('float', 'double', 'float10'))
 
 
+def _phantom_f2i_skip_roots(decompiled_code):
+    """The pointers and arrays among the variables and parameters, whose casts convert no float field."""
+    roots = set(_PHANTOM_F2I_PTR_DECL_RE.findall(decompiled_code))
+    roots |= set(_PHANTOM_F2I_ARR_DECL_RE.findall(decompiled_code))
+    sig_m = _SFO_SIG_RE.search(decompiled_code)
+    params = sig_m.group(1).split(',') if sig_m else []
+    pointers = (re.match(r'^\s*[A-Za-z_]\w*\s*\*+\s*([A-Za-z_]\w*)\s*$', part) for part in params)
+    return roots | {pm.group(1) for pm in pointers if pm}
+
+
+def _is_bit_compare(cast, line):
+    """Whether a cast is compared with a hex literal as a bit pattern — bit_int_float_compare."""
+    cast = re.escape(cast)
+    return re.search(cast + r'\s*[<>=!]=?\s*0x[0-9a-fA-F]{6,}', line) or \
+        re.search(r'0x[0-9a-fA-F]{6,}\s*[<>=!]=?\s*' + cast, line)
+
+
+def _phantom_f2i_suspect(line_number, line, cast, path):
+    return {
+        'line': line_number,
+        'type': 'phantom_float_to_int',
+        'match': cast,
+        'text': line.strip()[:120],
+        'description': (
+            "`{expr}` numerically converts float field `{path}` to an "
+            "integer, but this function's `.asm` contains no "
+            "`FIST`/`FISTP` — the binary never performs a float-to-int "
+            "conversion here, so the cast is fabricated. Ghidra lost "
+            "the real integer (usually a local or global it dropped) "
+            "and reached for a float field sharing the stack slot. See "
+            "§32 — recover the true value from the asm; do not keep "
+            "the cast.").format(expr=cast, path=path),
+        'severity': 'moderate',
+    }
+
+
 def identify_phantom_float_to_int(decompiled_code, assembly_code,
                                   struct_layout_map=None):
     """Detect `(int)<float struct field>` casts the assembly cannot perform.
@@ -1019,56 +1055,23 @@ def identify_phantom_float_to_int(decompiled_code, assembly_code,
     Returns:
         List of suspect dicts, one per cast site.
     """
-    suspects = []
     if not decompiled_code or not assembly_code or not struct_layout_map:
-        return suspects
+        return []
     if _PHANTOM_F2I_FIST_RE.search(assembly_code):
-        return suspects
+        return []
     var_types = _sfo_resolve_var_types(decompiled_code)
-    skip_roots = set(_PHANTOM_F2I_PTR_DECL_RE.findall(decompiled_code))
-    skip_roots |= set(_PHANTOM_F2I_ARR_DECL_RE.findall(decompiled_code))
-    sig_m = _SFO_SIG_RE.search(decompiled_code)
-    if sig_m:
-        for part in sig_m.group(1).split(','):
-            pm = re.match(r'^\s*[A-Za-z_]\w*\s*\*+\s*([A-Za-z_]\w*)\s*$', part)
-            if pm:
-                skip_roots.add(pm.group(1))
+    skip_roots = _phantom_f2i_skip_roots(decompiled_code)
 
-    for i, line in enumerate(decompiled_code.split('\n')):
-        stripped = line.strip()
-        if not stripped or stripped.startswith('//'):
-            continue
-        if _PHANTOM_F2I_MAGIC_RE.search(line):
+    suspects = []
+    for line_number, line in enumerate(decompiled_code.split('\n'), 1):
+        if line.strip().startswith('//') or _PHANTOM_F2I_MAGIC_RE.search(line):
             continue
         for m in _PHANTOM_F2I_CAST_RE.finditer(line):
             path = m.group(1)
-            if path.split('.')[0] in skip_roots:
-                continue
-            if resolve_access_path_type(
-                    path, var_types, struct_layout_map) not in \
-                    _PHANTOM_F2I_FLOAT_TYPES:
-                continue
-            cast = re.escape(m.group(0))
-            # Bit-pattern compare against a hex literal — bit_int_float_compare.
-            if (re.search(cast + r'\s*[<>=!]=?\s*0x[0-9a-fA-F]{6,}', line) or
-                    re.search(r'0x[0-9a-fA-F]{6,}\s*[<>=!]=?\s*' + cast, line)):
-                continue
-            suspects.append({
-                'line': i + 1,
-                'type': 'phantom_float_to_int',
-                'match': m.group(0),
-                'text': stripped[:120],
-                'description': (
-                    "`{expr}` numerically converts float field `{path}` to an "
-                    "integer, but this function's `.asm` contains no "
-                    "`FIST`/`FISTP` — the binary never performs a float-to-int "
-                    "conversion here, so the cast is fabricated. Ghidra lost "
-                    "the real integer (usually a local or global it dropped) "
-                    "and reached for a float field sharing the stack slot. See "
-                    "§32 — recover the true value from the asm; do not keep "
-                    "the cast.").format(expr=m.group(0), path=path),
-                'severity': 'moderate',
-            })
+            if (path.split('.')[0] not in skip_roots
+                    and resolve_access_path_type(path, var_types, struct_layout_map) in _PHANTOM_F2I_FLOAT_TYPES
+                    and not _is_bit_compare(m.group(0), line)):
+                suspects.append(_phantom_f2i_suspect(line_number, line, m.group(0), path))
     return suspects
 
 

@@ -606,42 +606,43 @@ def section_b(brackets, unbracketed, ctx, show, tu_filter, absent=None):
     return proposals, ranked
 
 
-def section_e(unbracketed, ctx, show, tu_filter):
-    """Unit edges ranked against the target's unnamed residue in the same unit."""
-    a_img, b_img = ctx.a_img, ctx.b_img
-    banner("E. UNIT EDGES  (residue no bracket bounds)")
-    print(f"  {a_img.program} functions before a unit's first anchor or after its last,")
-    print(f"  graded against every unnamed, unpaired {b_img.program} function the same")
-    print("  unit holds. No window narrows these, so read the margin.\n")
-
+def _unnamed_by_unit(ctx):
+    """{unit: the target's unnamed, unpaired functions in it}, each sorted by address."""
     pool = defaultdict(list)
-    for f in b_img.functions:
+    for f in ctx.b_img.functions:
         addr = f.get("addr", "").lower()
         tu, core = sm.split_qualified_name(f.get("name"))
         if addr and addr not in ctx.b2a and tu and core is None:
             pool[tu].append(addr)
+    return {tu: sorted(addrs) for tu, addrs in pool.items()}
 
+
+def section_e(unbracketed, ctx, show, tu_filter):
+    """Unit edges ranked against the target's unnamed residue in the same unit."""
+    banner("E. UNIT EDGES  (residue no bracket bounds)")
+    print(f"  {ctx.a_img.program} functions before a unit's first anchor or after its last,")
+    print(f"  graded against every unnamed, unpaired {ctx.b_img.program} function the same")
+    print("  unit holds. No window narrows these, so read the margin.\n")
+
+    pool = _unnamed_by_unit(ctx)
+    regions = [edge for edge in unbracketed if edge[0] in pool]
     ranked, printed = [], 0
-    for tu, addrs, reason in unbracketed:
+    for tu, addrs, reason in regions:
         if tu_filter and tu != tu_filter:
             continue
-        cands = sorted(pool.get(tu, ()))
-        if not cands:
-            continue
-        guesses = rank(ctx, addrs, cands)
+        guesses = rank(ctx, addrs, pool[tu])
         ranked += [ranked_record(ctx, g, tu, reason) for g in guesses]
         if show and printed >= show:
             continue
         printed += 1
         print("-" * 78)
-        print(f"{tu}   {reason}: {len(addrs)} vs {len(cands)} unnamed")
+        print(f"{tu}   {reason}: {len(addrs)} vs {len(pool[tu])} unnamed")
         for g in guesses:
             print_ranked(ctx, g)
     if printed:
         print("-" * 78)
-    regions = sum(1 for tu, _, _ in unbracketed if pool.get(tu))
-    if show and regions > printed:
-        print(f"... and {regions - printed} more regions (raise --show)")
+    if show and len(regions) > printed:
+        print(f"... and {len(regions) - printed} more regions (raise --show)")
     print(f"\n  {len(ranked)} edge function(s) ranked, "
           f"{sum(1 for r in ranked if r['mutual'])} with a mutual best")
     return ranked

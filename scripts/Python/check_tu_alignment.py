@@ -412,17 +412,9 @@ def order_grade(f, program):
     return grade
 
 
-def report(program, runs, spans, findings, show):
-    """Print one program's findings. Returns how many of them fail the check."""
-    contiguity, order, dos83, folders = findings
-    print("=" * 78)
-    print("%s   %d checked TUs, %d runs (crt included for context only)" %
-          (program, len(spans), len(runs)))
-    print("=" * 78)
-
+def _report_contiguity(contiguity, show):
     high = [f for f in contiguity if f["kind"] == "INTRUDER"]
     low = [f for f in contiguity if f["kind"] == "TRAILER"]
-
     print("\n-- CONTIGUITY --  %d intruder, %d trailer" % (len(high), len(low)))
     for f in high + low:
         if f["host"]:
@@ -436,22 +428,34 @@ def report(program, runs, spans, findings, show):
             print("        %s" % n)
         if len(f["names"]) > show:
             print("        ... %d more" % (len(f["names"]) - show))
+    return len(high)
 
-    suspect = unproven(order)
-    nobody = [f for f in order if f["no_body"]]
-    proven = [f for f in order if f["proven"] and not f["no_body"]]
+
+def _report_order(order, program):
+    nobody = sum(1 for f in order if f["no_body"])
+    proven = sum(1 for f in order if f["proven"] and not f["no_body"])
     print("\n-- LINK ORDER (informational) --  %d out of position:"
           " %d unproven, %d asserted by the binary, %d with no body here"
-          % (len(order), len(suspect), len(proven), len(nobody)))
+          % (len(order), len(unproven(order)), proven, nobody))
     for f in order:
-        drift = abs(f["actual"] - f["expected"])
-        grade = order_grade(f, program)
         print("\n  %s   %08x   position %d, expected %d  (drift %d)"
-              % (f["tu"], f["addr"], f["actual"], f["expected"], drift))
-        print("        %s" % grade)
+              % (f["tu"], f["addr"], f["actual"], f["expected"], abs(f["actual"] - f["expected"])))
+        print("        %s" % order_grade(f, program))
         if not f["proven"] and not f["no_body"] and f["prev"] and f["next"]:
             print("        real basename sorts in (%s .. %s)"
                   % (basename(f["prev"]), basename(f["next"])))
+
+
+def report(program, runs, spans, findings, show):
+    """Print one program's findings. Returns how many of them fail the check."""
+    contiguity, order, dos83, folders = findings
+    print("=" * 78)
+    print("%s   %d checked TUs, %d runs (crt included for context only)" %
+          (program, len(spans), len(runs)))
+    print("=" * 78)
+
+    intruders = _report_contiguity(contiguity, show)
+    _report_order(order, program)
 
     print("\n-- DOS 8.3 --  %d TU name(s) the original build could not have had"
           % len(dos83))
@@ -464,7 +468,7 @@ def report(program, runs, spans, findings, show):
     for f in folders:
         print("  %s   folder %s is not a source directory" % (f["tu"], f["folder"]))
 
-    return len(high) + len(dos83) + len(folders)
+    return intruders + len(dos83) + len(folders)
 
 
 def gate(functions, skip_path=SKIP_PATH):

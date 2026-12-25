@@ -6508,6 +6508,79 @@ def identify_struct_reinterpret_walk(code, struct_size_map=None):
     return suspects
 
 
+def _alloc_suspect(code, start, call_text, match, description):
+    """An alloc_magic_size suspect at an offset of the code, the call collapsed to one line."""
+    return {
+        'line': code.count('\n', 0, start) + 1,
+        'type': 'alloc_magic_size',
+        'match': match,
+        'text': re.sub(r'\s+', ' ', call_text).strip()[:200],
+        'description': description,
+        'severity': SUSPECT_SEVERITY.get('alloc_magic_size', 'moderate'),
+    }
+
+
+def _cast_alloc_suspects(code, struct_size_map):
+    """Allocations cast where they are made.
+
+    Matched across the whole blob (not line-by-line): Ghidra frequently wraps a
+    long allocation so the cast+callee and its `(args)` land on separate lines
+    (`(CPoly *)realloc\\n  (old, n * 0x68)`). `\\s*` between callee and `(`
+    spans the newline, and _extract_balanced_parens walks the args across it.
+    """
+    for m in _ALLOC_CAST_CALL_RE.finditer(code):
+        call = None if _in_comment_line(code, m.start()) else _extract_balanced_parens(code[m.end() - 1:])
+        if call is None:
+            continue
+        consts = _alloc_stride_consts(call[1:-1])
+        elem_type, stars = m.group(1), m.group(2)
+        tsize = 4 if len(stars) >= 2 else struct_size_map.get(elem_type)
+        if tsize is None or tsize not in consts:
+            continue
+        if len(stars) >= 2:
+            desc = (
+                'Pointer-array allocation strides by 4 (== 32-bit '
+                'sizeof(%s *)). Replace the magic 4 with sizeof(%s *): a raw '
+                '4 under-allocates and corrupts memory once pointers are 8 '
+                'bytes at 64-bit (§27).' % (elem_type, elem_type))
+            match = '(%s%s) alloc stride 4' % (elem_type, stars)
+        else:
+            desc = (
+                'Allocation size hardcodes 0x%x == sizeof(%s). Replace the '
+                'magic with sizeof(%s) so it stays correct if the struct '
+                'layout (or a contained pointer) changes size at 64-bit '
+                '(§17/§18).' % (tsize, elem_type, elem_type))
+            match = '(%s%s) alloc stride 0x%x' % (elem_type, stars, tsize)
+        yield _alloc_suspect(code, m.start(), m.group(0)[:-1] + call, match, desc)
+
+
+def _vec_new_suspects(code, struct_size_map):
+    """Watcom array-new allocations.
+
+    `(T *)__vec_new(mem, count, ti)` casts the result, but the element stride
+    lives in a *separate* alloc that fed `mem` (`mem = alloc(count * STRIDE [+ 4])`).
+    T comes from the cast, the stride from the nearest preceding alloc that
+    assigned `mem`.
+    """
+    for m in _VEC_NEW_CAST_RE.finditer(code):
+        elem_type, mem_var = m.group(1), m.group(2)
+        assign_re = re.compile(
+            r'(?<![A-Za-z0-9_])' + re.escape(mem_var) +
+            r'\s*=\s*(?:\([^)]*\)\s*)?[A-Za-z_]\w*(?:[Mm]alloc|[Aa]lloc)[A-Za-z0-9_]*\s*\(')
+        tsize = struct_size_map.get(elem_type)
+        assigned = list(assign_re.finditer(code, 0, m.start())) if tsize is not None else []
+        call = _extract_balanced_parens(code[assigned[-1].end() - 1:]) if assigned else None
+        if call is not None and tsize in _alloc_stride_consts(call[1:-1]):
+            start = assigned[-1].start()
+            yield _alloc_suspect(
+                code, start, code[start:assigned[-1].end() - 1] + call,
+                '(%s *) array-new alloc stride 0x%x' % (elem_type, tsize),
+                'Watcom array-new allocation hardcodes 0x%x == sizeof(%s) as the '
+                'element stride (the buffer fed to __vec_new). Replace with '
+                'sizeof(%s) so it stays correct if the struct grows at 64-bit '
+                '(§17/§18).' % (tsize, elem_type, elem_type))
+
+
 def identify_alloc_magic_size(code, struct_size_map=None):
     """Flag allocation sizes that hardcode a struct byte-size as a magic number.
 
@@ -6536,99 +6609,9 @@ def identify_alloc_magic_size(code, struct_size_map=None):
     Returns:
         List of suspect dicts (type alloc_magic_size), one per matched site.
     """
-    suspects = []
     if not code or not struct_size_map:
-        return suspects
-
-    # Match across the whole blob (not line-by-line): Ghidra frequently wraps a
-    # long allocation so the cast+callee and its `(args)` land on separate lines
-    # (`(CPoly *)realloc\n  (old, n * 0x68)`). `\s*` between callee and `(`
-    # spans the newline, and _extract_balanced_parens walks the args across it.
-    for m in _ALLOC_CAST_CALL_RE.finditer(code):
-        if _in_comment_line(code, m.start()):
-            continue
-
-        elem_type, stars = m.group(1), m.group(2)
-        call = _extract_balanced_parens(code[m.end() - 1:])
-        if call is None:
-            continue
-        args = call[1:-1]  # strip the outer parens
-
-        consts = _alloc_stride_consts(args)
-        if not consts:
-            continue
-
-        if len(stars) >= 2:
-            if 4 not in consts:
-                continue
-            desc = (
-                'Pointer-array allocation strides by 4 (== 32-bit '
-                'sizeof(%s *)). Replace the magic 4 with sizeof(%s *): a raw '
-                '4 under-allocates and corrupts memory once pointers are 8 '
-                'bytes at 64-bit (§27).' % (elem_type, elem_type))
-            match = '(%s%s) alloc stride 4' % (elem_type, stars)
-        else:
-            tsize = struct_size_map.get(elem_type)
-            if tsize is None or tsize not in consts:
-                continue
-            desc = (
-                'Allocation size hardcodes 0x%x == sizeof(%s). Replace the '
-                'magic with sizeof(%s) so it stays correct if the struct '
-                'layout (or a contained pointer) changes size at 64-bit '
-                '(§17/§18).' % (tsize, elem_type, elem_type))
-            match = '(%s%s) alloc stride 0x%x' % (elem_type, stars, tsize)
-
-        # Line of the cast; snippet is the cast..call collapsed to one line.
-        line_no = code.count('\n', 0, m.start()) + 1
-        snippet = re.sub(r'\s+', ' ', m.group(0)[:-1] + call).strip()
-        suspects.append({
-            'line': line_no,
-            'type': 'alloc_magic_size',
-            'match': match,
-            'text': snippet[:200],
-            'description': desc,
-            'severity': SUSPECT_SEVERITY.get('alloc_magic_size', 'moderate'),
-        })
-
-    # Second pass: Watcom array-new. `(T *)__vec_new(mem, count, ti)` casts the
-    # result here, but the element stride lives in a *separate* alloc that fed
-    # `mem` (`mem = alloc(count * STRIDE [+ 4])`) — invisible to the inline-cast
-    # loop above. Resolve T from the cast, back-reference the nearest preceding
-    # alloc that assigned `mem`, and flag when its stride equals sizeof(T).
-    for m in _VEC_NEW_CAST_RE.finditer(code):
-        elem_type, mem_var = m.group(1), m.group(2)
-        tsize = struct_size_map.get(elem_type)
-        if tsize is None:
-            continue
-        assign_re = re.compile(
-            r'(?<![A-Za-z0-9_])' + re.escape(mem_var) +
-            r'\s*=\s*(?:\([^)]*\)\s*)?[A-Za-z_]\w*(?:[Mm]alloc|[Aa]lloc)[A-Za-z0-9_]*\s*\(')
-        best = None
-        for am in assign_re.finditer(code, 0, m.start()):
-            best = am  # nearest preceding assignment
-        if best is None:
-            continue
-        call = _extract_balanced_parens(code[best.end() - 1:])
-        if call is None:
-            continue
-        if tsize not in _alloc_stride_consts(call[1:-1]):
-            continue
-        line_no = code.count('\n', 0, best.start()) + 1
-        snippet = re.sub(r'\s+', ' ', code[best.start():best.end() - 1] + call).strip()
-        suspects.append({
-            'line': line_no,
-            'type': 'alloc_magic_size',
-            'match': '(%s *) array-new alloc stride 0x%x' % (elem_type, tsize),
-            'text': snippet[:200],
-            'description': (
-                'Watcom array-new allocation hardcodes 0x%x == sizeof(%s) as the '
-                'element stride (the buffer fed to __vec_new). Replace with '
-                'sizeof(%s) so it stays correct if the struct grows at 64-bit '
-                '(§17/§18).' % (tsize, elem_type, elem_type)),
-            'severity': SUSPECT_SEVERITY.get('alloc_magic_size', 'moderate'),
-        })
-
-    return suspects
+        return []
+    return [*_cast_alloc_suspects(code, struct_size_map), *_vec_new_suspects(code, struct_size_map)]
 
 
 
@@ -7317,34 +7300,20 @@ def _flat_index_evidence(code, var):
     """
     v = re.escape(var)
     rows, steps, copies = set(), set(), {}
-    for m in re.finditer(r'\b%s\s*=\s*([^;]+);' % v, code):
-        rhs = m.group(1)
-        for k in re.findall(r'\*\s*%s(?!\w)|(?<!\w)%s\s*\*'
-                            % (_INT_LIT, _INT_LIT), rhs):
-            lit = k[0] or k[1]
-            val = int(lit, 0)
-            if val >= 2:
-                rows.add(val)
-        for k in re.findall(r'\b%s\s*\+\s*%s\b' % (v, _INT_LIT), rhs):
-            val = int(k, 0)
-            if val >= 0x100:
-                steps.add(val)
-    for m in re.finditer(r'\b%s\s*\+=\s*%s\s*;' % (v, _INT_LIT), code):
-        val = int(m.group(1), 0)
-        if val >= 0x100:
-            steps.add(val)
+    for rhs in re.findall(r'\b%s\s*=\s*([^;]+);' % v, code):
+        factors = re.findall(r'\*\s*%s(?!\w)|(?<!\w)%s\s*\*' % (_INT_LIT, _INT_LIT), rhs)
+        rows |= {int(after or before, 0) for after, before in factors}
+        steps |= {int(k, 0) for k in re.findall(r'\b%s\s*\+\s*%s\b' % (v, _INT_LIT), rhs)}
+    steps |= {int(k, 0) for k in re.findall(r'\b%s\s*\+=\s*%s\s*;' % (v, _INT_LIT), code)}
+    rows = {val for val in rows if val >= 2}
+    steps = {val for val in steps if val >= 0x100}
     # `col = row_base; ... col = col + 1; ... row_base = row_base + 0x140;`
     if 1 in _self_steps(code, var):
-        for m in re.finditer(r'\b%s\s*=\s*([A-Za-z_]\w*)\s*;' % v, code):
-            src = m.group(1)
-            if src == var or not _is_pure_counter(code, src):
-                continue
-            strides = {k for k in _self_steps(code, src) if k >= 2}
+        for src in set(re.findall(r'\b%s\s*=\s*([A-Za-z_]\w*)\s*;' % v, code)) - {var}:
+            strides = {k for k in _self_steps(code, src) if k >= 2} if _is_pure_counter(code, src) else None
             if strides:
-                copies.setdefault(src, set()).update(strides)
-    if not rows and not steps and not copies:
-        return None
-    return rows, steps, copies
+                copies[src] = strides
+    return (rows, steps, copies) if rows or steps or copies else None
 
 
 def identify_flattened_array_index(code):
@@ -8037,6 +8006,48 @@ def detect_content_suspects(code, global_interval_map=None,
 
 
 
+_FUN_ADDR_RE = re.compile(r'FUN_([0-9a-fA-F]+)')
+
+
+def _variadic_callees(func_calls):
+    """The addresses of the variadic functions called: names can have dots or underscores,
+    their FUN_XXXXX suffix is reliable."""
+    addrs = set()
+    for call in func_calls:
+        if call.get('is_variadic', False):
+            addrs.add(call.get('addr', '').lower())
+            addrs.update(addr.lower() for addr in _FUN_ADDR_RE.findall(call.get('name', ''))[:1])
+    return addrs - {''}
+
+
+def _format_mismatch(line_num, line, call):
+    """The suspect for a call to a variadic function, None when its arguments fit its format string."""
+    args = _parse_call_arguments(line, call.end()) or []
+    found = _find_format_string_index(args)
+    if found is None:
+        return None
+    format_idx, format_string = found
+    expected_args = count_format_specifiers(format_string)
+    actual_args = len(args) - format_idx - 1
+    if expected_args == actual_args:
+        return None
+    return {
+        'type': 'format_string_mismatch',
+        'match': line.strip()[:100],
+        'text': 'Format string expects %d args but got %d' % (expected_args, actual_args),
+        'description': 'Format "%s" has %d specifiers but %d arguments after it' % (
+            format_string[:50] + ('...' if len(format_string) > 50 else ''),
+            expected_args,
+            actual_args
+        ),
+        'line_number': line_num,
+        'function_name': call.group(1),
+        'format_string': format_string,
+        'expected_args': expected_args,
+        'actual_args': actual_args,
+    }
+
+
 def identify_format_string_mismatch(decompiled_code, func_calls=None):
     """Identify variadic calls where format string args don't match specifier count.
 
@@ -8051,83 +8062,17 @@ def identify_format_string_mismatch(decompiled_code, func_calls=None):
     Returns:
         List of suspect dictionaries for format string mismatches
     """
+    variadic_addrs = _variadic_callees(func_calls or ())
+    if not decompiled_code or not variadic_addrs:
+        return []
+
     suspects = []
-
-    if not decompiled_code or not func_calls:
-        return suspects
-
-    # Build set of variadic function address suffixes (FUN_XXXXX)
-    # This is more reliable than name matching since names can have dots vs underscores
-    variadic_addrs = set()
-    for call in func_calls:
-        if call.get('is_variadic', False):
-            # Use address if available
-            addr = call.get('addr', '')
-            if addr:
-                variadic_addrs.add(addr.lower())
-            # Also extract FUN_XXXXX suffix from name as fallback
-            name = call.get('name', '')
-            addr_match = re.search(r'FUN_([0-9a-fA-F]+)', name)
-            if addr_match:
-                variadic_addrs.add(addr_match.group(1).lower())
-
-    if not variadic_addrs:
-        return suspects
-
-    # Pattern to match function calls - capture function name with potential FUN_XXXXX suffix
-    call_pattern = re.compile(r'(\w+)\s*\(')
-
-    lines = decompiled_code.split('\n')
-    for line_num, line in enumerate(lines, 1):
-        # Find function calls in this line
-        for match in call_pattern.finditer(line):
-            func_name = match.group(1)
-
-            # Extract address suffix from function name (FUN_XXXXX)
-            addr_match = re.search(r'FUN_([0-9a-fA-F]+)', func_name)
-            if not addr_match:
-                continue
-            func_addr = addr_match.group(1).lower()
-
-            # Check if this is a variadic function by address
-            if func_addr not in variadic_addrs:
-                continue
-
-            # Parse arguments
-            args = _parse_call_arguments(line, match.end())
-            if args is None or len(args) == 0:
-                continue
-
-            # Find the format string argument
-            found = _find_format_string_index(args)
-            if found is None:
-                continue
-            format_idx, format_string = found
-
-            # Count expected arguments from format string
-            expected_args = count_format_specifiers(format_string)
-
-            # Count actual arguments after the format string
-            actual_args = len(args) - format_idx - 1
-
-            if expected_args != actual_args:
-                suspects.append({
-                    'type': 'format_string_mismatch',
-                    'match': line.strip()[:100],
-                    'text': 'Format string expects %d args but got %d' % (expected_args, actual_args),
-                    'description': 'Format "%s" has %d specifiers but %d arguments after it' % (
-                        format_string[:50] + ('...' if len(format_string) > 50 else ''),
-                        expected_args,
-                        actual_args
-                    ),
-                    'line_number': line_num,
-                    'function_name': func_name,
-                    'format_string': format_string,
-                    'expected_args': expected_args,
-                    'actual_args': actual_args,
-                })
-
-    return suspects
+    for line_num, line in enumerate(decompiled_code.split('\n'), 1):
+        for call in re.finditer(r'(\w+)\s*\(', line):
+            addr_match = _FUN_ADDR_RE.search(call.group(1))
+            if addr_match and addr_match.group(1).lower() in variadic_addrs:
+                suspects.append(_format_mismatch(line_num, line, call))
+    return [suspect for suspect in suspects if suspect]
 
 
 

@@ -95,6 +95,26 @@ def field_path(layouts, cls, off, depth=0):
     return None
 
 
+def _field_moves(insns_a, insns_b, size):
+    """(nocedit offset, nocturne offset or None for a removed field) of each field the first function touches."""
+    mapped = align(insns_a, insns_b)
+    # "No counterpart" only means a removed field if the rest of the two
+    # streams actually line up. When a class's offsets have moved a long way
+    # the instruction texts stop matching, difflib aligns almost nothing, and
+    # every field reads as removed -- which is how CPodFile appeared to drop
+    # the file_count and directory_entries a POD reader cannot work without.
+    aligned = sum(1 for v in mapped.values() if v is not None)
+    trust_removals = aligned >= 0.75 * len(insns_a)
+    for index, insn in enumerate(insns_a):
+        counterpart = mapped.get(index)
+        if any(text and text.split()[0] in ("call", "jmp") for text in (insn, counterpart)):
+            continue                       # vtable dispatch, not a field
+        offsets = [off for off in (int(m.group(2), 0) for m in _FIELD_OP.finditer(insn)) if 0 < off < size]
+        bm = _FIELD_OP.search(counterpart or "")
+        if bm or (counterpart is None and trust_removals):
+            yield from ((off, int(bm.group(2), 0) if bm else None) for off in offsets)
+
+
 def collect(mapping, a_img, b_img, cls, size, show_pairs=False):
     """nocedit offset -> Counter of nocturne offset (or None for removed).
 
@@ -112,35 +132,10 @@ def collect(mapping, a_img, b_img, cls, size, show_pairs=False):
         insns_b = disassemble(b_img, pair["b"])
         if not insns_a or not insns_b:
             continue
-        mapped = align(insns_a, insns_b)
-        # "No counterpart" only means a removed field if the rest of the two
-        # streams actually line up. When a class's offsets have moved a long way
-        # the instruction texts stop matching, difflib aligns almost nothing, and
-        # every field reads as removed -- which is how CPodFile appeared to drop
-        # the file_count and directory_entries a POD reader cannot work without.
-        aligned = sum(1 for v in mapped.values() if v is not None)
-        trust_removals = aligned >= 0.75 * len(insns_a)
-        touched = 0
-        for index, insn in enumerate(insns_a):
-            if insn.split()[0] in ("call", "jmp"):
-                continue                       # vtable dispatch, not a field
-            for m in _FIELD_OP.finditer(insn):
-                off = int(m.group(2), 0)
-                if not 0 < off < size:
-                    continue
-                counterpart = mapped.get(index)
-                if counterpart is None:
-                    if trust_removals:
-                        seen[off][None] += 1
-                        touched += 1
-                    continue
-                if counterpart.split()[0] in ("call", "jmp"):
-                    continue
-                bm = _FIELD_OP.search(counterpart)
-                if bm:
-                    seen[off][int(bm.group(2), 0)] += 1
-                    touched += 1
-        if touched:
+        moves = list(_field_moves(insns_a, insns_b, size))
+        for off, moved_to in moves:
+            seen[off][moved_to] += 1
+        if moves:
             used_pairs.append((pair["name"], len(insns_a), len(insns_b)))
     if show_pairs:
         for name, la, lb in used_pairs:

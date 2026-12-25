@@ -405,29 +405,31 @@ class Scanner:
     def track(self, ins, mem, regs, pushes, name):
         """Advance the register/push model past `ins`."""
         m = ins.mnemonic
-        written = [ins.reg_name(r) for r in ins.regs_access()[1]]
         if m == "push":
             pushes.append(self.operand_source(ins, ins.operands[0], regs))
             return
-        if m == "pop":
-            if pushes:
-                pushes.pop()
-        elif m == "call":
+        if m == "call":
             self.call(ins, regs, pushes, name)
             return
-        new = None
-        if m == "mov" and len(ins.operands) == 2 and ins.operands[0].type == X86_OP_REG:
-            new = self.operand_source(ins, ins.operands[1], regs)
-        elif m == "lea" and mem and not mem[0].mem.base and not mem[0].mem.index:
-            a = self.data_addr(ins, ins.disp_offset, mem[0].mem.disp & 0xFFFFFFFF)
-            new = ("imm", a) if a is not None else None
-        for r in written:
-            regs.pop(r, None)
+        if m == "pop" and pushes:
+            pushes.pop()
+        new = self.loaded(ins, mem, regs)
+        for r in ins.regs_access()[1]:
+            regs.pop(ins.reg_name(r), None)
         if new is not None:
             regs[ins.reg_name(ins.operands[0].reg)] = new
         if m in ("ret", "jmp"):
             regs.clear()
             pushes.clear()
+
+    def loaded(self, ins, mem, regs):
+        """What `ins` loads into its register, None when that is not known."""
+        if ins.mnemonic == "mov" and len(ins.operands) == 2 and ins.operands[0].type == X86_OP_REG:
+            return self.operand_source(ins, ins.operands[1], regs)
+        if ins.mnemonic == "lea" and mem and not mem[0].mem.base and not mem[0].mem.index:
+            a = self.data_addr(ins, ins.disp_offset, mem[0].mem.disp & 0xFFFFFFFF)
+            return ("imm", a) if a is not None else None
+        return None
 
     def call(self, ins, regs, pushes, name):
         target = None
@@ -913,11 +915,10 @@ class Inferrer:
         for addr in self.sorted_keys:
             evs = self.by_addr[addr]
             text = self.p.read_string(addr)
-            dest = any(e.source == "dest" for e in evs)
             if text is None:
                 # an uninitialised buffer handed to a function that writes into it
                 block = self.p.block_of(addr)
-                if dest and block and not block[3]:
+                if block and not block[3] and any(e.source == "dest" for e in evs):
                     self.place_char_array(addr, 1, self.sources(evs), "written buffer")
                 continue
             if self.written(addr, addr + len(text) + 1):
@@ -925,15 +926,18 @@ class Inferrer:
                 self.place_char_array(addr, len(text) + 1, self.sources(evs),
                                       "initialised buffer %r" % text[:30])
                 continue
-            arg = any(e.source == "argument" and e.type == "char" for e in evs)
-            taken = any(e.source == "taken" for e in evs)
-            accessed = any(e.source in ("access", "indexed", "based") and e.size and e.size > 1
-                           for e in evs)
-            if accessed or not (arg or taken):
-                continue
-            if not arg and len(text) < 3:
-                continue
-            self.place_string(addr, "high" if arg else "medium", self.sources(evs))
+            confidence = self.literal_confidence(evs, text)
+            if confidence:
+                self.place_string(addr, confidence, self.sources(evs))
+
+    @staticmethod
+    def literal_confidence(evs, text):
+        """How sure the evidence makes it that `text` is a string literal; None when it is not one."""
+        if any(e.source in ("access", "indexed", "based") and e.size and e.size > 1 for e in evs):
+            return None
+        if any(e.source == "argument" and e.type == "char" for e in evs):
+            return "high"
+        return "medium" if len(text) >= 3 and any(e.source == "taken" for e in evs) else None
 
     def place_string(self, addr, confidence, sources):
         """A string at `addr`, or at the start of the string `addr` is the tail of.

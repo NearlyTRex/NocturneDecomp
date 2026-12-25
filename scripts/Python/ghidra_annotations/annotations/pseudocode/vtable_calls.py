@@ -200,6 +200,30 @@ def _int_literal(text):
     return int(text, 16) if text.lower().startswith('0x') else int(text)
 
 
+def _cleaned_params(next_lines):
+    """The argument count an ADD ESP,N after a call gives, None when the next call, return or push comes first."""
+    for line in next_lines:
+        line = line.strip()
+        upper = line.upper()
+        if 'CALL ' in upper or 'RET' in upper or upper.startswith('PUSH '):
+            return None
+        add_match = ADD_ESP_RE.match(line)
+        if add_match:
+            return _int_literal(add_match.group(1)) // 4
+    return None
+
+
+def _pushed_params(prev_lines):
+    """How many PUSHes there are before a call, back to the previous call or jump."""
+    count = 0
+    for line in reversed(prev_lines):
+        upper = line.strip().upper()
+        if any(x in upper for x in ('CALL ', 'RET', 'JMP ')):
+            break
+        count += upper.startswith('PUSH ')
+    return count
+
+
 def analyze_indirect_call_in_asm(asm_path, vtable_offset):
     """Analyze an assembly file to find indirect calls at a given vtable offset.
 
@@ -227,36 +251,13 @@ def analyze_indirect_call_in_asm(asm_path, vtable_offset):
         match = call_pattern.search(line)
         if not match or (vtable_offset != 0 and _int_literal(match.group(1)) != vtable_offset):
             continue
-
-        # Primary method: scan FORWARD for ADD ESP,N (handles early pushes)
-        stack_params = None
-        method = 'push_count'
-        for next_line in lines[i + 1:i + 15]:
-            next_line = next_line.strip()
-            upper = next_line.upper()
-            if 'CALL ' in upper or 'RET' in upper or upper.startswith('PUSH '):
-                break
-            add_match = ADD_ESP_RE.match(next_line)
-            if add_match:
-                stack_params = _int_literal(add_match.group(1)) // 4
-                method = 'add_esp'
-                break
-
-        # Fallback: count PUSHes before this call (scan backward)
-        if stack_params is None:
-            stack_params = 0
-            for prev_line in reversed(lines[max(0, i - 29):i]):
-                upper = prev_line.strip().upper()
-                if any(x in upper for x in ('CALL ', 'RET', 'JMP ')):
-                    break
-                if upper.startswith('PUSH '):
-                    stack_params += 1
-
+        # The cleanup after the call also counts arguments that were pushed early
+        cleaned = _cleaned_params(lines[i + 1:i + 15])
         addr_match = CALL_ADDR_RE.search(line)
         results.append({
             'call_addr': addr_match.group(1) if addr_match else 'unknown',
-            'estimated_params': stack_params,
-            'method': method,
+            'estimated_params': _pushed_params(lines[max(0, i - 29):i]) if cleaned is None else cleaned,
+            'method': 'push_count' if cleaned is None else 'add_esp',
             'line_num': i + 1
         })
     return results

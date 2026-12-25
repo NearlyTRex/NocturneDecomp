@@ -4133,122 +4133,93 @@ def _get_tool_check_id(tool_name, diag):
     return 'unknown'
 
 
+def _static_analysis_stats(functions):
+    """({tool: its counts}, how many functions have analysis data, how many several tools flagged)."""
+    tool_stats = {}
+    funcs_with_analysis = 0
+    multi_tool_flagged = 0
+    for func in functions:
+        sa = func.get('static_analysis')
+        if not sa:
+            continue
+        funcs_with_analysis += 1
+        tools = {name: sa[name] for name in _get_all_tool_keys(sa) if sa.get(name)}
+        for tool_name, tool_data in tools.items():
+            stats = tool_stats.setdefault(tool_name, Counter())
+            stats['files_analyzed'] += 1
+            stats['errors'] += bool(tool_data.get('error'))
+            stats['files_with_findings'] += bool(tool_data.get('diagnostics'))
+            stats['total_diags'] += len(tool_data.get('diagnostics', []))
+        if sum(bool(tool_data.get('diagnostics')) for tool_data in tools.values()) > 1:
+            multi_tool_flagged += 1
+    return tool_stats, funcs_with_analysis, multi_tool_flagged
+
+
+def _static_analysis_checks(functions):
+    """{tool: {check: how often it was found}}."""
+    counts = defaultdict(Counter)
+    for func in functions:
+        sa = func.get('static_analysis') or {}
+        for tool_name in _get_all_tool_keys(sa):
+            for diag in (sa.get(tool_name) or {}).get('diagnostics', []):
+                counts[tool_name][_get_tool_check_id(tool_name, diag)] += 1
+    return counts
+
+
+def _top_findings_lines(tool_name, checks, files_analyzed):
+    lines = [
+        "=" * 100,
+        "TOP FINDINGS - %s" % _get_tool_display_name(tool_name),
+        "=" * 100,
+        "",
+    ]
+    for check_id, count in checks.most_common(15):
+        # Flag likely decompiler artifacts. A check is counted only from an
+        # analyzed file, so files_analyzed is never 0 here.
+        artifact_flag = '  [likely decompiler artifact]' if count * 100.0 / files_analyzed > 50 else ''
+        lines.append("  %-55s %5d%s" % (check_id, count, artifact_flag))
+    return [*lines, ""]
+
+
 def generate_static_analysis_summary_report(functions, output_path):
     """Generate summary report of static analysis findings across all tools.
 
     Shows per-tool statistics, most common findings, and flags likely
     decompiler artifact patterns.
     """
-    lines = []
-    lines.append("=" * 100)
-    lines.append("STATIC ANALYSIS SUMMARY")
-    lines.append("=" * 100)
-    lines.append("")
-    lines.append("Results from running static analysis tools on decompiled pseudocode.")
-    lines.append("Only .cpp and .keep.cpp files are analyzed (not .mmx.cpp or .byval.cpp).")
-    lines.append("")
-
-    # Collect data from all functions
-    tool_stats = {}  # tool -> {files_analyzed, files_with_findings, total_diags, check_counts}
-    funcs_with_analysis = 0
-    multi_tool_flagged = 0
-
-    for func in functions:
-        sa = func.get('static_analysis')
-        if not sa:
-            continue
-        funcs_with_analysis += 1
-
-        func_total_diags = 0
-        func_tools_with_findings = 0
-
-        for tool_name in _get_all_tool_keys(sa):
-            tool_data = sa.get(tool_name)
-            if not tool_data:
-                continue
-
-            if tool_name not in tool_stats:
-                tool_stats[tool_name] = {
-                    'files_analyzed': 0,
-                    'files_with_findings': 0,
-                    'total_diags': 0,
-                    'check_counts': defaultdict(int),
-                    'errors': 0,
-                }
-
-            stats = tool_stats[tool_name]
-            stats['files_analyzed'] += 1
-
-            diags = tool_data.get('diagnostics', [])
-            diag_count = len(diags)
-
-            if tool_data.get('error'):
-                stats['errors'] += 1
-
-            if diag_count > 0:
-                stats['files_with_findings'] += 1
-                stats['total_diags'] += diag_count
-                func_total_diags += diag_count
-                func_tools_with_findings += 1
-
-                for diag in diags:
-                    check_id = _get_tool_check_id(tool_name, diag)
-                    stats['check_counts'][check_id] += 1
-
-        if func_tools_with_findings > 1:
-            multi_tool_flagged += 1
-
-    # Summary
-    lines.append("-" * 100)
-    lines.append("SUMMARY")
-    lines.append("-" * 100)
-    lines.append("")
-    lines.append("  Functions with static analysis data: %d" % funcs_with_analysis)
-    lines.append("  Functions flagged by multiple tools: %d" % multi_tool_flagged)
-    lines.append("")
-
+    tool_stats, funcs_with_analysis, multi_tool_flagged = _static_analysis_stats(functions)
+    lines = [
+        "=" * 100,
+        "STATIC ANALYSIS SUMMARY",
+        "=" * 100,
+        "",
+        "Results from running static analysis tools on decompiled pseudocode.",
+        "Only .cpp and .keep.cpp files are analyzed (not .mmx.cpp or .byval.cpp).",
+        "",
+        "-" * 100,
+        "SUMMARY",
+        "-" * 100,
+        "",
+        "  Functions with static analysis data: %d" % funcs_with_analysis,
+        "  Functions flagged by multiple tools: %d" % multi_tool_flagged,
+        "",
+    ]
     if not tool_stats:
-        lines.append("  No static analysis results found.")
-        lines.append("  Run static analysis tools first (see static_analysis.py).")
-        lines.append("")
-        _write_report(os.path.join(output_path, "static_analysis_summary.txt"), '\n'.join(lines),
-                      "static analysis summary report")
-        return
-
-    # Per-tool summary
-    for tool_name in sorted(tool_stats.keys()):
-        stats = tool_stats[tool_name]
-        display_name = _get_tool_display_name(tool_name)
-
-        lines.append("  %s:" % display_name)
+        lines += [
+            "  No static analysis results found.",
+            "  Run static analysis tools first (see static_analysis.py).",
+            "",
+        ]
+    for tool_name, stats in sorted(tool_stats.items()):
+        lines.append("  %s:" % _get_tool_display_name(tool_name))
         lines.append("    Files analyzed:      %d" % stats['files_analyzed'])
         lines.append("    Files with findings: %d" % stats['files_with_findings'])
         lines.append("    Total diagnostics:   %d" % stats['total_diags'])
         if stats['errors'] > 0:
             lines.append("    Tool errors:         %d" % stats['errors'])
         lines.append("")
-
-    # Top findings per tool
-    for tool_name in sorted(tool_stats.keys()):
-        stats = tool_stats[tool_name]
-        if not stats['check_counts']:
-            continue
-
-        display_name = _get_tool_display_name(tool_name)
-        lines.append("=" * 100)
-        lines.append("TOP FINDINGS - %s" % display_name)
-        lines.append("=" * 100)
-        lines.append("")
-
-        sorted_checks = sorted(stats['check_counts'].items(), key=lambda x: -x[1])
-        for check_id, count in sorted_checks[:15]:
-            # Flag likely decompiler artifacts. A check is counted only from an
-            # analyzed file, so files_analyzed is never 0 here.
-            artifact_flag = ''
-            if count * 100.0 / stats['files_analyzed'] > 50:
-                artifact_flag = '  [likely decompiler artifact]'
-            lines.append("  %-55s %5d%s" % (check_id, count, artifact_flag))
-        lines.append("")
+    for tool_name, checks in sorted(_static_analysis_checks(functions).items()):
+        lines += _top_findings_lines(tool_name, checks, tool_stats[tool_name]['files_analyzed'])
 
     _write_report(os.path.join(output_path, "static_analysis_summary.txt"), '\n'.join(lines),
                   "static analysis summary report")
