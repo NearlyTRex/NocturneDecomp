@@ -179,6 +179,17 @@ def padding_length(program, addr):
     return 0
 
 
+def after_multibyte_nop(program, addr, exec_set):
+    """Whether a multi-byte no-op ends right before addr."""
+    for pattern in MULTIBYTE_NOPS:
+        cand = step(addr, -len(pattern))
+        if cand is None or not exec_set.contains(cand):
+            continue
+        if padding_length(program, cand) == len(pattern):
+            return True
+    return False
+
+
 def boundary_kind(program, addr, exec_set):
     """Classify what precedes addr: 'PADDING' (alignment padding or a return, i.e.
     a real function boundary), 'START' (block edge), or 'OTHER'.
@@ -195,13 +206,8 @@ def boundary_kind(program, addr, exec_set):
     if pb is None:
         return "START"
 
-    # A multi-byte no-op whose last byte is at addr-1.
-    for pattern in MULTIBYTE_NOPS:
-        cand = step(addr, -len(pattern))
-        if cand is None or not exec_set.contains(cand):
-            continue
-        if padding_length(program, cand) == len(pattern):
-            return "PADDING"
+    if after_multibyte_nop(program, addr, exec_set):
+        return "PADDING"
 
     if pb in PADDING_BYTES or pb in RET_BYTES:
         before = step(addr, -2)
@@ -252,6 +258,16 @@ def collect_reloc_sites_api(program):
     return sites
 
 
+def reloc_block_sites(program, block, page, size):
+    """The addresses the HIGHLOW entries of one relocation block give, `page` being its first."""
+    sites = []
+    for i in range((size - 8) // 2):
+        entry = read_short(program, block.add(8 + i * 2))
+        if entry is not None and (entry >> 12) == RELOC_HIGHLOW:
+            sites.append(page.add(entry & 0xFFF))
+    return sites
+
+
 def collect_reloc_sites_manual(program):
     """Fallback: parse the .reloc block directly.
 
@@ -260,11 +276,7 @@ def collect_reloc_sites_manual(program):
     """
     memory = program.getMemory()
     space = program.getAddressFactory().getDefaultAddressSpace()
-    block = None
-    for candidate in memory.getBlocks():
-        if candidate.getName() == ".reloc":
-            block = candidate
-            break
+    block = next((b for b in memory.getBlocks() if b.getName() == ".reloc"), None)
     if block is None:
         return []
 
@@ -281,10 +293,7 @@ def collect_reloc_sites_manual(program):
         # A malformed/terminating block ends the walk rather than desyncing it.
         if block_size < 8 or block_size > 0x10000 or pos + block_size > end:
             break
-        for i in range((block_size - 8) // 2):
-            entry = read_short(program, space.getAddress(pos + 8 + i * 2))
-            if entry is not None and (entry >> 12) == RELOC_HIGHLOW:
-                sites.append(space.getAddress(image_base + page_rva + (entry & 0xFFF)))
+        sites += reloc_block_sites(program, header, space.getAddress(image_base + page_rva), block_size)
         pos += block_size
     return sites
 
@@ -429,11 +438,11 @@ def score_pointer(program, pseudo, exec_set, target):
         return "LOW", "inside %s" % inside.getName(), inside
 
     valid = valid_subroutine(pseudo, target)
-    boundary = boundary_kind(program, target, exec_set)
+    after_padding = boundary_kind(program, target, exec_set) in ("PADDING", "START")
     aligned = (target.getOffset() % 16) == 0
 
     reasons = []
-    if boundary in ("PADDING", "START"):
+    if after_padding:
         reasons.append("after padding")
     if aligned:
         reasons.append("16-byte aligned")
@@ -442,14 +451,10 @@ def score_pointer(program, pseudo, exec_set, target):
     if has_call_reference(program, target):
         reasons.append("has CALL ref")
 
-    if valid and (boundary in ("PADDING", "START") or aligned):
-        conf = "VERY_HIGH"
-    elif valid:
-        conf = "HIGH"
-    elif boundary in ("PADDING", "START") or aligned:
-        conf = "MEDIUM"
+    if after_padding or aligned:
+        conf = "VERY_HIGH" if valid else "MEDIUM"
     else:
-        conf = "LOW"
+        conf = "HIGH" if valid else "LOW"
     return conf, ", ".join(reasons) or "code pointer only", None
 
 
@@ -487,15 +492,29 @@ def relocs_align_with_decode(pseudo, start, end_offset, reloc_offsets):
     return (len(pending) == 0), decoded
 
 
-def score_region(program, pseudo, exec_set, start, n_operand, n_jumptable,
-                 aligned=None):
+def region_confidence(called, aligned, boundary, valid):
+    if called and aligned and valid:
+        conf = "VERY_HIGH"
+    elif aligned and boundary in ("PADDING", "START") and valid:
+        conf = "HIGH"
+    elif aligned and valid:
+        conf = "MEDIUM"
+    else:
+        conf = "LOW"
+    return conf
+
+
+def score_region(program, pseudo, exec_set, start, relocs, aligned=None):
     """Confidence that a non-function code region's start is a function entry.
+
+    relocs is (n_operand, n_jumptable), the relocs in the region by kind:
 
     n_operand   - relocs in the region whose value points at data (instruction
                   operands -> the bytes are provably code)
     n_jumptable - relocs whose value points back into code (jump-table entries ->
                   the bytes are probably an embedded table, not instructions)
     """
+    n_operand, n_jumptable = relocs
     if n_operand == 0:
         # Nothing but code->code fixups: this is a jump table, and its start is a
         # table entry rather than a function entry. Report it, never define it.
@@ -524,14 +543,7 @@ def score_region(program, pseudo, exec_set, start, n_operand, n_jumptable,
     if boundary == "OTHER":
         reasons.append("mid-flow start")
 
-    if called and aligned and valid:
-        conf = "VERY_HIGH"
-    elif aligned and boundary in ("PADDING", "START") and valid:
-        conf = "HIGH"
-    elif aligned and valid:
-        conf = "MEDIUM"
-    else:
-        conf = "LOW"
+    conf = region_confidence(called, aligned, boundary, valid)
     return conf, ", ".join(reasons)
 
 
@@ -584,7 +596,7 @@ def discover(program):
                 pseudo, start, end.getOffset(),
                 [s.getOffset() for s, _t, to_code in hits if not to_code])
         conf, reason = score_region(program, pseudo, exec_set, start,
-                                    n_operand, n_jumptable, aligned)
+                                    (n_operand, n_jumptable), aligned)
         # Only data-space targets are listed as evidence: those name what the
         # hidden code actually uses (strings, globals). Code-space targets are
         # jump-table destinations and say nothing about the region's purpose.
@@ -684,13 +696,43 @@ def tier_summary(rows):
     return lines
 
 
-def write_report(path, program_name, rows, stats, source, applied, min_conf, tiers):
+def candidate_lines(row):
+    """The report's lines on one candidate and the first of its evidence."""
+    size = ("%5d b" % row["size"]) if row["size"] else "       "
+    lines = ["%s  %-10s %s  n=%-3d %-9s %s" % (
+        row["addr"], row["confidence"], size, row["n_evidence"],
+        row.get("result") or "", row["reason"])]
+    lines += ["        %s" % ev for ev in row["evidence"][:MAX_EVIDENCE]]
+    extra = len(row["evidence"]) - MAX_EVIDENCE
+    if extra > 0:
+        lines.append("        ... %d more" % extra)
+    return lines
+
+
+def symbol_lines(rows):
+    """Reverse index: which data/string symbols are referenced from code that no
+    function covers. Each entry names a hidden function's job."""
+    refs = defaultdict(list)
+    for row in rows:
+        if row["tier"] != TIER_RGN:
+            continue
+        for ev in row["evidence"]:
+            refs[ev[3:]].append(row["addr"])
+    lines = []
+    for name in sorted(refs, key=lambda n: (-len(refs[n]), n)):
+        addrs = refs[name]
+        shown = ", ".join(str(a) for a in addrs[:6])
+        more = "" if len(addrs) <= 6 else " ... +%d" % (len(addrs) - 6)
+        lines.append("  %-48s %2d region(s): %s%s" % (name, len(addrs), shown, more))
+    return lines
+
+
+def write_report(path, program_name, rows, stats, source, mode="report only"):
     lines = ["Hidden Function Candidates (reloc-guided)"]
     lines.append("=" * 72)
     lines.append("Program: %s" % program_name)
     lines.append("Relocation source: %s" % source)
-    lines.append("Mode: %s" % ("APPLIED (>= %s, tiers %s)" % (min_conf, ",".join(tiers))
-                               if applied else "report only"))
+    lines.append("Mode: %s" % mode)
     lines.append("Total candidates: %d" % len(rows))
     lines += tier_summary(rows)
     lines.append("")
@@ -708,35 +750,15 @@ def write_report(path, program_name, rows, stats, source, applied, min_conf, tie
         lines.append("== %s (%d) ==" % (tier, len(sub)))
         lines.append("")
         for row in sub:
-            size = ("%5d b" % row["size"]) if row["size"] else "       "
-            lines.append("%s  %-10s %s  n=%-3d %-9s %s" % (
-                row["addr"], row["confidence"], size, row["n_evidence"],
-                row.get("result") or "", row["reason"]))
-            for ev in row["evidence"][:MAX_EVIDENCE]:
-                lines.append("        %s" % ev)
-            extra = len(row["evidence"]) - MAX_EVIDENCE
-            if extra > 0:
-                lines.append("        ... %d more" % extra)
+            lines += candidate_lines(row)
         lines.append("")
 
-    # Reverse index: which data/string symbols are referenced from code that no
-    # function covers. Each entry names a hidden function's job.
     lines.append("=" * 72)
     lines.append("== STRING/DATA EVIDENCE ==")
     lines.append("Symbols referenced from reloc sites inside non-function code.")
     lines.append("A symbol here is used by code Ghidra never turned into a function.")
     lines.append("")
-    refs = defaultdict(list)
-    for row in rows:
-        if row["tier"] != TIER_RGN:
-            continue
-        for ev in row["evidence"]:
-            refs[ev[3:]].append(row["addr"])
-    for name in sorted(refs, key=lambda n: (-len(refs[n]), n)):
-        addrs = refs[name]
-        shown = ", ".join(str(a) for a in addrs[:6])
-        more = "" if len(addrs) <= 6 else " ... +%d" % (len(addrs) - 6)
-        lines.append("  %-48s %2d region(s): %s%s" % (name, len(addrs), shown, more))
+    lines += symbol_lines(rows)
     lines.append("")
 
     with open(path, "w", encoding="utf-8") as fh:
@@ -756,7 +778,9 @@ def run(program, args, tiers, out_path):
     print("\n=== plan (%d candidates) ===" % len(rows))
     print("\n".join(tier_summary(rows)))
 
+    mode = "report only"
     if args.apply:
+        mode = "APPLIED (>= %s, tiers %s)" % (args.min_confidence, ",".join(tiers))
         print("\n[apply] tiers=%s min-confidence=%s" % (",".join(tiers),
                                                        args.min_confidence))
         ok, created, failed, n = apply_rows(program, rows, args.min_confidence, tiers)
@@ -767,8 +791,7 @@ def run(program, args, tiers, out_path):
             print("NEXT: run validate_function_ranges.py and "
                   "fix_function_boundaries.py as a QA gate.")
 
-    write_report(out_path, args.program_name, rows, stats, source,
-                 args.apply, args.min_confidence, tiers)
+    write_report(out_path, args.program_name, rows, stats, source, mode)
     print("Report written to: %s" % out_path)
     if not args.apply:
         print("[dry-run] re-run with --apply to define them.")

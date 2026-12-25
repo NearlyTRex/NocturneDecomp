@@ -68,18 +68,18 @@ import re
 import struct
 import sys
 from collections import Counter, defaultdict
+from dataclasses import dataclass, field
 
 import sibling_match as sm  # noqa: E402
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs  # noqa: E402
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG  # noqa: E402
 import command_line
+from ghidra_annotations.util.log import setup_logging
+from program_layout import (
+    is_undefined_type, load_blocks, load_defined, load_labels, load_type_sizes, parse_relocations
+)
 from ghidra_session import java_error, open_program, save
 
-# Blocks that hold no program globals: the PE header, the import table, the
-# relocations themselves and the resources.
-NON_DATA_BLOCKS = frozenset(("Headers", ".idata", ".reloc", ".rsrc"))
-DEFINED_KINDS = ("applied_basic_types", "applied_arrays", "applied_structs", "applied_unions",
-                 "applied_enums", "applied_pointers", "applied_strings")
 CONFIDENCE = ("high", "medium", "low")
 STRING_TYPES = frozenset(("string", "TerminatedCString"))
 # Parameter names that receive written bytes: what is passed there is a buffer
@@ -113,114 +113,8 @@ WRITE = 2
 
 
 # --------------------------------------------------------------------------
-# PE relocations
-# --------------------------------------------------------------------------
-
-def parse_relocations(data, image_base, sections):
-    """VAs of every 4-byte field the loader relocates (IMAGE_REL_BASED_HIGHLOW).
-
-    Found through data directory 5, or the `.reloc` section when the directory
-    is empty."""
-    e_lfanew = struct.unpack_from("<I", data, 0x3C)[0]
-    opt = e_lfanew + 24
-    rva, size = struct.unpack_from("<II", data, opt + 96 + 5 * 8)
-    start = None
-    for s in sections:
-        if rva and s.raw_off and s.va <= image_base + rva < s.va + s.raw_size:
-            start = s.raw_off + image_base + rva - s.va
-        elif not rva and s.name == ".reloc" and s.raw_off:
-            start, size = s.raw_off, s.raw_size
-    out = set()
-    if start is None:
-        return out
-    p, end = start, start + size
-    while p + 8 <= end:
-        page, block = struct.unpack_from("<II", data, p)
-        if block < 8:
-            break
-        for k in range(p + 8, min(p + block, end), 2):
-            entry, = struct.unpack_from("<H", data, k)
-            if entry >> 12 == 3:
-                out.add(image_base + page + (entry & 0xFFF))
-        p += block
-    return out
-
-
-# --------------------------------------------------------------------------
 # Program model
 # --------------------------------------------------------------------------
-
-def parse_range(text):
-    lo, hi = text.split("-")
-    return int(lo, 16), int(hi, 16)
-
-
-def load_blocks(program):
-    """[(start, end_exclusive, name, initialized)] of the program's data blocks."""
-    path = os.path.join(sm.ANNOTATIONS, program, "memory_layout", "memory_layout.json")
-    with open(path, encoding="utf-8") as fh:
-        overview = json.load(fh)["analysis"]["overview"]
-    out = []
-    for b in overview:
-        if b.get("type") != "memory_block" or b["name"] in NON_DATA_BLOCKS:
-            continue
-        if "X" in b.get("permissions", ""):
-            continue
-        lo, hi = parse_range(b["range"])
-        out.append((lo, hi + 1, b["name"], bool(b.get("initialized"))))
-    return sorted(out)
-
-
-def is_undefined_type(name):
-    return name.startswith("undefined")
-
-
-def load_defined(program):
-    """[(start, length, type, count)] of data the program already defines.
-
-    `undefinedN` is what auto-analysis leaves at a referenced address; it is
-    not a definition and is left out, so a candidate may replace it."""
-    out = []
-    for kind in DEFINED_KINDS:
-        for r in sm.load_buckets(program, kind):
-            kind_type = r.get("type") or r.get("name") or "?"
-            if "addr" not in r or is_undefined_type(kind_type):
-                continue
-            out.append((int(r["addr"], 16), max(int(r.get("len") or 1), 1), kind_type,
-                        r.get("count")))
-    return sorted(out)
-
-
-def load_labels(program):
-    """addr -> name of every label a person or the pipeline chose (not DAT_/s_/PTR_)."""
-    out = {}
-    for r in sm.load_buckets(program, "symbols_label"):
-        name = r.get("name", "")
-        if "addr" in r and not re.match(r"^(DAT|PTR|s|u|LAB|switchD|caseD|FLOAT|DOUBLE)_", name):
-            out.setdefault(int(r["addr"], 16), name)
-    return out
-
-
-def load_type_sizes(program):
-    """(type name -> byte length, typedef name -> base name) from the data_types export.
-
-    Typedefs are exported without a length (`HGLOBAL` -> `HANDLE`), so they are
-    sized through their base."""
-    path = os.path.join(sm.ANNOTATIONS, program, "data_types", "data_types.json")
-    sizes, bases = {}, {}
-    try:
-        with open(path, encoding="utf-8") as fh:
-            doc = json.load(fh)
-    except OSError:
-        return sizes, bases
-    for kind in ("structs", "unions", "typedefs", "enums"):
-        for r in doc.get(kind) or []:
-            if r.get("name") and r.get("len"):
-                sizes[r["name"]] = r["len"]
-            elif r.get("name") and r.get("base"):
-                bases[r["name"]] = r["base"]
-    return sizes, bases
-
 
 class Program:
     """One program: its image, relocations, data blocks, definitions and prototypes."""
@@ -318,19 +212,26 @@ class Program:
 # Evidence
 # --------------------------------------------------------------------------
 
+@dataclass(slots=True)
 class Evidence:
     """One observation about the global at `addr`."""
+    addr: int
+    source: str
+    type: str | None = None
+    size: int | None = None
+    scale: int | None = None
+    count: int | None = None
+    end: int | None = None
+    # The function it was made in, and the instruction
+    func: str | None = None
+    at: int | None = None
+    note: str | None = None
+    # sibling: (reference object's start, offset the operand hit)
+    ref: tuple[int, int] | None = None
 
-    __slots__ = ("addr", "source", "type", "size", "scale", "count", "end", "func", "at", "note", "ref")
-
-    def __init__(self, addr, source, type_name=None, size=None, scale=None, count=None, end=None,
-                 func=None, at=None, note=None, ref=None):
-        self.ref = ref            # sibling: (reference object's start, offset the operand hit)
-        if type_name in ("void*", "undefined*"):
-            type_name = "pointer"
-        self.addr, self.source, self.type, self.size = addr, source, type_name, size
-        self.scale, self.count, self.end = scale, count, end
-        self.func, self.at, self.note = func, at, note
+    def __post_init__(self):
+        if self.type in ("void*", "undefined*"):
+            self.type = "pointer"
 
 
 def pointee(type_name):
@@ -423,23 +324,23 @@ class Scanner:
             for o in mem:
                 base = ins.reg_name(o.mem.base) if o.mem.base else None
                 if m != "lea" and base in regs and regs[base][0] == "load":
-                    self.add(regs[base][1], "pointer", type_name="pointer", func=name, at=ins.address,
+                    self.add(regs[base][1], "pointer", type="pointer", func=name, at=ins.address,
                              note="dereferenced")
                 g = self.data_addr(ins, ins.disp_offset, o.mem.disp & 0xFFFFFFFF, count=True)
                 if g is None or m == "lea":
                     continue
                 rw = "write" if o.access & WRITE else "read"
                 if o.mem.index and not o.mem.base:
-                    self.add(g, "indexed", type_name=access_type(m, o.size), size=o.size, scale=o.mem.scale,
+                    self.add(g, "indexed", type=access_type(m, o.size), size=o.size, scale=o.mem.scale,
                              func=name, at=ins.address, note=rw)
                 elif o.mem.base or o.mem.index:
-                    self.add(g, "based", type_name=access_type(m, o.size), size=o.size, func=name,
+                    self.add(g, "based", type=access_type(m, o.size), size=o.size, func=name,
                              at=ins.address, note=rw)
                 else:
                     t = access_type(m, o.size)
                     if m in ("call", "jmp"):
                         t = "code*"
-                    self.add(g, "access", type_name=t, size=o.size, func=name, at=ins.address,
+                    self.add(g, "access", type=t, size=o.size, func=name, at=ins.address,
                              note="write" if o.access & WRITE else "read")
                     self.store_source(ins, o, g, regs, name)
             # relocated immediates: address-taken data, end markers, pointer stores
@@ -450,7 +351,7 @@ class Scanner:
                             and self.p.is_code(o.imm & 0xFFFFFFFF)):
                         g = self.direct_mem(ins, mem[0])
                         if g is not None:
-                            self.add(g, "pointer", type_name="code*", func=name, at=ins.address,
+                            self.add(g, "pointer", type="code*", func=name, at=ins.address,
                                      note="stores a code address")
                     continue
                 if m == "cmp":
@@ -458,7 +359,7 @@ class Scanner:
                 elif m == "mov" and mem:
                     g = self.direct_mem(ins, mem[0])
                     if g is not None:
-                        self.add(g, "pointer", type_name=self.pointer_to(a), func=name, at=ins.address,
+                        self.add(g, "pointer", type=self.pointer_to(a), func=name, at=ins.address,
                                  note="stores %08x" % a)
                 self.add(a, "taken", func=name, at=ins.address, note=m)
             if m == "lea" and mem and not mem[0].mem.base and not mem[0].mem.index:
@@ -484,9 +385,9 @@ class Scanner:
             return
         held = regs.get(ins.reg_name(src.reg))
         if held and held[0] == "ret":
-            self.add(g, "argument", type_name=held[1], func=name, at=ins.address, note="stores a returned value")
+            self.add(g, "argument", type=held[1], func=name, at=ins.address, note="stores a returned value")
         elif held and held[0] == "imm":
-            self.add(g, "pointer", type_name=self.pointer_to(held[1]), func=name, at=ins.address,
+            self.add(g, "pointer", type=self.pointer_to(held[1]), func=name, at=ins.address,
                      note="stores %08x" % held[1])
 
     def operand_source(self, ins, o, regs):
@@ -544,19 +445,27 @@ class Scanner:
                 if src[0] == "imm":
                     inner = pointee(ptype)
                     if inner:
-                        self.add(src[1], "argument", type_name=inner, func=name, at=ins.address,
+                        self.add(src[1], "argument", type=inner, func=name, at=ins.address,
                                  note="%s %s" % (target.get("name"), param.get("name")))
                     if (param.get("name") or "").lower() in DEST_NAMES and inner in BYTE_POINTEES:
                         self.add(src[1], "dest", func=name, at=ins.address,
                                  note="%s %s" % (target.get("name"), param.get("name")))
                 elif not is_undefined_type(ptype):
-                    self.add(src[1], "argument", type_name=ptype, func=name, at=ins.address,
+                    self.add(src[1], "argument", type=ptype, func=name, at=ins.address,
                              note="value of %s %s" % (target.get("name"), param.get("name")))
         pushes.clear()
         for r in CALL_CLOBBERS:
             regs.pop(r, None)
         if target is not None and pointee(target.get("ret") or ""):
             regs["eax"] = ("ret", target["ret"].replace(" ", ""))
+
+
+def table_evidence(run):
+    """The evidence a run of consecutive pointers, [(address, what it points to)], gives."""
+    kinds = {k for _, k in run}
+    if len(run) > 1 and len(kinds) == 1 and None not in kinds:
+        return [Evidence(run[0][0], "table", type=run[0][1], count=len(run), size=4)]
+    return [Evidence(x, "table", type=k, count=1, size=4) for x, k in run if k]
 
 
 def pointer_tables(program):
@@ -577,11 +486,7 @@ def pointer_tables(program):
         run = []
         for a in addrs + [None]:
             if run and (a is None or a != run[-1][0] + 4):
-                kinds = {k for _, k in run}
-                if len(run) > 1 and len(kinds) == 1 and None not in kinds:
-                    out.append(Evidence(run[0][0], "table", type_name=run[0][1], count=len(run), size=4))
-                else:
-                    out += [Evidence(x, "table", type_name=k, count=1, size=4) for x, k in run if k]
+                out += table_evidence(run)
                 run = []
             if a is not None:
                 raw = program.read_bytes(a, 4)
@@ -658,22 +563,27 @@ def reference_shapes(scanner, objects):
     return shapes
 
 
-def sibling_evidence(target, reference, mapping_path, min_confidence=0.9):
-    """(evidence on the target's globals from aligned bodies of mapped functions,
-    the reference objects' access shapes)."""
+def mapped_functions(mapping_path, target, reference, min_confidence):
+    """(reference function, target function) for each sure pair of the mapping both programs have."""
     with open(mapping_path, encoding="utf-8") as fh:
         pairs = json.load(fh).get("pairs") or []
-    ts, rs = Scanner(target), Scanner(reference)
-    objects = ReferenceObjects(reference)
-    shapes = reference_shapes(Scanner(reference), objects)
-    out = []
     for pair in pairs:
         if pair.get("ambiguous") or (pair.get("confidence") or 0) < min_confidence:
             continue
         fa = reference.functions.get(int(pair["a"], 16))
         fb = target.functions.get(int(pair["b"], 16))
-        if fa is None or fb is None:
-            continue
+        if fa is not None and fb is not None:
+            yield fa, fb
+
+
+def sibling_evidence(target, reference, mapping_path, min_confidence=0.9):
+    """(evidence on the target's globals from aligned bodies of mapped functions,
+    the reference objects' access shapes)."""
+    ts, rs = Scanner(target), Scanner(reference)
+    objects = ReferenceObjects(reference)
+    shapes = reference_shapes(Scanner(reference), objects)
+    out = []
+    for fa, fb in mapped_functions(mapping_path, target, reference, min_confidence):
         for ra, tb in aligned_addresses(body_operands(rs, fa), body_operands(ts, fb)):
             obj = objects.containing(ra)
             if obj is None:
@@ -685,7 +595,7 @@ def sibling_evidence(target, reference, mapping_path, min_confidence=0.9):
             off = ra - start
             if off and target.size_of(elem, borrow=False) not in (None, reference.size_of(elem)):
                 continue
-            out.append(Evidence(tb - off, "sibling", type_name=elem, size=length,
+            out.append(Evidence(tb - off, "sibling", type=elem, size=length,
                                 count=count, func=fb.get("name"), at=tb,
                                 note=ref_name or "%s@%08x" % (t, start), ref=(start, off)))
     return out, shapes
@@ -700,12 +610,21 @@ def element_type(t):
 # Inference
 # --------------------------------------------------------------------------
 
+@dataclass(eq=False)
 class Candidate:
-    def __init__(self, start, type_name, count, size, confidence, sources, note=None):
-        self.start, self.type, self.count, self.size = start, type_name, count, size
-        self.confidence, self.sources, self.note = confidence, sources, note
-        self.bounded: str | None = None
-        self.text = None          # a string's text, for its label
+    """A global to define: what it is, and how sure the evidence makes it."""
+    start: int
+    type: str
+    # Elements, for an array
+    count: int | None
+    size: int
+    confidence: str
+    # How many observations each kind of evidence gave
+    sources: dict
+    note: str | None = None
+    bounded: str | None = field(default=None, init=False)
+    # A string's text, for its label
+    text: str | None = field(default=None, init=False)
 
     @property
     def end(self):
@@ -850,12 +769,16 @@ class Inferrer:
             return "candidate at %08x" % self.placed[i][0]
         return None
 
+    def wrong_extent(self, cand, defined):
+        """Did an earlier run define this reference object with another size?"""
+        start, size = defined[:2]
+        return (start == cand.start and size != cand.size and self.p.is_auto_label(start)
+                and cand.confidence == "high" and (cand.note or "").startswith("reference:"))
+
     def place(self, cand):
         d = self.p.defined_at(cand.start)
         if d is not None:
-            if d[0] == cand.start and d[1] != cand.size and self.p.is_auto_label(d[0]) \
-                    and cand.confidence == "high" and (cand.note or "").startswith("reference:"):
-                # an earlier run defined this object with the wrong extent
+            if self.wrong_extent(cand, d):
                 cand.note += "; blocked by existing %s at %08x" % (d[2], d[0])
                 self.conflicts.append(cand)
             else:
@@ -963,6 +886,14 @@ class Inferrer:
         cand.bounded = "next global"
         self.place(cand)
 
+    def accesses_within(self, addr, size):
+        """(offset, width, type) of each typed access to the object's bytes."""
+        lo, hi = (bisect.bisect_left(self.sorted_keys, a) for a in (addr, addr + size))
+        for k in self.sorted_keys[lo:hi]:
+            for e in self.by_addr[k]:
+                if e.source == "access" and e.size and e.type:
+                    yield k - addr, e.size, e.type
+
     def layout_changed(self, addr, size, evs):
         """Does this build touch the object's bytes in a way the reference never does?
 
@@ -975,17 +906,8 @@ class Inferrer:
             allowed |= self.ref_shapes.get(e.ref[0] if e.ref else None, set())
         if not allowed:
             return False
-        i = bisect.bisect_left(self.sorted_keys, addr)
-        while i < len(self.sorted_keys) and self.sorted_keys[i] < addr + size:
-            k = self.sorted_keys[i]
-            for e in self.by_addr[k]:
-                if e.source != "access" or not e.size or not e.type:
-                    continue
-                own = (k - addr, e.size, e.type)
-                if own not in allowed and any(o < own[0] + own[1] and own[0] < o + w for o, w, _ in allowed):
-                    return True
-            i += 1
-        return False
+        return any(own not in allowed and any(o < own[0] + own[1] and own[0] < o + w for o, w, _ in allowed)
+                   for own in self.accesses_within(addr, size))
 
     def place_strings(self):
         for addr in self.sorted_keys:
@@ -1065,7 +987,7 @@ class Inferrer:
                 self.conflicts.append(Candidate(addr, evs[0].type, None, 0, "low", self.sources(evs),
                                                 note="type %s not in the program" % evs[0].type))
                 continue
-            t = vote_type(known)
+            t = scalar_type(known)
             size = self.p.size_of(t)
             unanimous = all(e.type == t for e in evs)
             self.place(Candidate(addr, t, None, size, "high" if unanimous else "medium",
@@ -1196,6 +1118,19 @@ def check_no_overlaps(program, candidates):
         last = c
 
 
+def definitions_over(program, c):
+    """The existing definitions in a candidate's bytes."""
+    hits = []
+    a = program.next_defined(c.start)
+    while a is not None and a < c.end:
+        hits.append(program.defined_at(a))
+        a = program.next_defined(a)
+    d = program.defined_at(c.start)
+    if d is not None:
+        hits.append(d)
+    return hits
+
+
 def contradicted_definitions(program, conflicts):
     """start -> (type, size) of definitions nobody chose that a candidate overrules.
 
@@ -1207,34 +1142,27 @@ def contradicted_definitions(program, conflicts):
     lies inside it. And a high-confidence reference object replaces what an
     earlier run defined under automatic `g_<TYPE>_<addr>` labels inside it: a
     folded ±N piece, or the object itself with the wrong extent."""
+    def inside(h, c):
+        return h[0] >= c.start and h[0] + h[1] <= c.end
+
+    def unnamed_string(h):
+        return h[2] in STRING_TYPES and h[0] not in program.labels
+
+    def auto_piece(h, c):
+        # a piece that starts inside the object, even an array an earlier run
+        # sized to the next global and so ran past the object's end
+        return program.is_auto_label(h[0]) and (inside(h, c) or h[0] > c.start)
+
     out = {}
     for c in conflicts:
-        a = program.next_defined(c.start)
-        hits = []
-        while a is not None and a < c.end:
-            hits.append(program.defined_at(a))
-            a = program.next_defined(a)
-        d = program.defined_at(c.start)
-        if d is not None:
-            hits.append(d)
+        hits = definitions_over(program, c)
         if not hits:
             continue
 
-        def inside(h):
-            return h[0] >= c.start and h[0] + h[1] <= c.end
-
-        def unnamed_string(h):
-            return h[2] in STRING_TYPES and h[0] not in program.labels
-
-        def auto_piece(h):
-            # a piece that starts inside the object, even an array an earlier run
-            # sized to the next global and so ran past the object's end
-            return program.is_auto_label(h[0]) and (inside(h) or h[0] > c.start)
-
         high = c.confidence == "high"
         reference = (c.note or "").startswith("reference:")
-        if all(unnamed_string(h) and (high or (c.type == "string" and inside(h)))
-               or high and reference and auto_piece(h) for h in hits):
+        if all(unnamed_string(h) and (high or (c.type == "string" and inside(h, c)))
+               or high and reference and auto_piece(h, c) for h in hits):
             for h in hits:
                 out[h[0]] = (h[2], h[1])
     return out
@@ -1400,14 +1328,29 @@ def live_blocker(listing, addr, end, clearing, undefined, address_set):
     return None
 
 
-def apply_plan(project_dir, project_name, program_name, doc, min_confidence="medium", apply=False,
-               replace_strings=False, replace_auto=False):
+def clear_placeholders(listing, span):
+    """Clear the data that reaches into an address range. Auto-analysis placeholders
+    (undefinedN, and `undefined1 *` pointers it makes at relocations) are all that
+    live_blocker let through; createData clears only the former."""
+    first, last = span.getMinAddress().getOffset(), span.getMaxAddress().getOffset()
+    held = [d for d in listing.getDefinedData(span, True)
+            if d.getMinAddress().getOffset() <= last
+            and d.getMinAddress().getOffset() + d.getLength() > first]
+    for d in held:
+        listing.clearCodeUnits(d.getMinAddress(), d.getMaxAddress(), False)
+
+
+def apply_plan(target, doc, min_confidence="medium", apply=False, replace=()):
     """Check every candidate against the live program; with `apply`, define it.
+
+    `target` is the (project folder, project name, program name). `replace` names
+    the kinds of definition the plan may clear: "strings", "auto" (labelled by
+    an earlier analysis).
 
     Returns [(start, shape, outcome)]. Without `apply` nothing is written: each
     row says what would happen -- "would define", "would clear", or the live
     datum that blocks it (the export may be older than the program)."""
-    with open_program(project_dir, project_name, program_name) as p:
+    with open_program(*target) as p:
         from ghidra.program.model.data import (ArrayDataType, ByteDataType, CharDataType, DoubleDataType,
                                                Float10DataType, FloatDataType, IntegerDataType,
                                                LongLongDataType, PointerDataType, QWordDataType, ShortDataType,
@@ -1417,7 +1360,6 @@ def apply_plan(project_dir, project_name, program_name, doc, min_confidence="med
         from ghidra.program.model.address import AddressSet
         from ghidra.program.model.data import DataUtilities, Undefined
         from ghidra_annotations.util.label import create_label_for_data
-        from ghidra_annotations.util.log import setup_logging
         # the label tools log through this; warnings only, not one line per label
         setup_logging(name="infer_globals", level=logging.WARNING)
         builtins = {"byte": ByteDataType.dataType, "char": CharDataType.dataType,
@@ -1445,7 +1387,7 @@ def apply_plan(project_dir, project_name, program_name, doc, min_confidence="med
             clearing = set()
             for r in doc["replaced_definitions"]:
                 is_string = r["type"] in STRING_TYPES
-                if not (replace_strings if is_string else replace_auto):
+                if ("strings" if is_string else "auto") not in replace:
                     continue
                 shape = "string" if is_string else r["type"]
                 addr = space.getAddress(int(r["start"], 16))
@@ -1488,15 +1430,7 @@ def apply_plan(project_dir, project_name, program_name, doc, min_confidence="med
                 if not apply:
                     rows.append((c["start"], shape, "would define"))
                     continue
-                end = addr.add(size - 1)
-                # Auto-analysis placeholders (undefinedN, and `undefined1 *` pointers it
-                # makes at relocations) are all that live_blocker let through; createData
-                # clears only the former, so clear each placeholder in the range here.
-                held = [d for d in listing.getDefinedData(AddressSet(addr, end), True)
-                        if d.getMinAddress().getOffset() <= end.getOffset()
-                        and d.getMinAddress().getOffset() + d.getLength() > addr.getOffset()]
-                for d in held:
-                    listing.clearCodeUnits(d.getMinAddress(), d.getMaxAddress(), False)
+                clear_placeholders(listing, AddressSet(addr, addr.add(size - 1)))
                 try:
                     data = DataUtilities.createData(p, addr, dt, size, False,
                                                     DataUtilities.ClearDataMode.CLEAR_ALL_UNDEFINED_CONFLICT_DATA)
@@ -1538,8 +1472,9 @@ def main(argv=None):
     print("%s: %d candidates, %d conflicts -> %s" % (args.program, len(doc["candidates"]),
                                                     len(doc["conflicts"]), tpath))
     if args.project:
-        rows = apply_plan(args.project, args.project_name, args.program, doc, args.min_confidence,
-                          args.apply, args.replace_strings, args.replace_auto)
+        replace = [kind for kind, wanted in (("strings", args.replace_strings), ("auto", args.replace_auto)) if wanted]
+        rows = apply_plan((args.project, args.project_name, args.program), doc, args.min_confidence,
+                          args.apply, replace)
         path = os.path.join(os.path.dirname(tpath), "inferred_globals_apply.txt")
         with open(path, "w", encoding="utf-8") as fh:
             fh.writelines("%s %-32s %s\n" % row for row in rows)

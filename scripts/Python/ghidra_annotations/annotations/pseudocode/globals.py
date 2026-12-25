@@ -13,10 +13,11 @@ from ghidra_annotations.annotations.pseudocode.char_buffer import is_char_buffer
 from ghidra_annotations.annotations.pseudocode.basetypes import (
     bytes_to_int_le, format_int_by_size, get_types_needing_basetypes, is_primitive_type, strip_type_prefix
 )
-from ghidra_annotations.util.string import sanitize_c_identifier, CPP_KEYWORDS
+from ghidra_annotations.util.string import sanitize_c_identifier
 from ghidra_annotations.annotations.pseudocode.strings import (
     get_safe_str, escape_c_string,
-    format_single_char_pointer, format_2d_char_array, format_array_initializer, _memory_c_string
+    format_single_char_pointer, format_2d_char_array, format_array_initializer, _memory_c_string,
+    resolve_pointer_to_symbol
 )
 from ghidra_annotations.annotations.pseudocode.functions import _detect_format_attribute
 
@@ -187,127 +188,6 @@ def is_pointer_typedef(data_type, type_name):
         return True
 
     return False
-
-
-# Prefixes for local/internal symbols that can't be used in global scope
-LOCAL_PREFIXES = (
-    'caseD_', 'switchD_', 'switchdataD_',  # Switch case labels
-    'LAB_',                                  # Local labels
-    'DAT_',                                  # Auto-generated data labels
-    'PTR_',                                  # Pointer labels
-    'ADDR_',                                 # Address labels
-    'IMAGE_',                                # PE image headers (not exported)
-)
-
-
-def resolve_pointer_to_symbol(current_program, address_int):
-    """Try to resolve a pointer address to a symbol name.
-
-    Returns both a usable symbol (for code) and any symbol (for comments).
-    Usable symbols are those that can be referenced in global scope.
-    Comment symbols include local labels, switch cases, etc.
-
-    Args:
-        current_program: The Ghidra program
-        address_int: Integer address value
-
-    Returns:
-        Tuple of (usable_symbol, comment_symbol) where:
-        - usable_symbol: Symbol name usable in global scope, or None
-        - comment_symbol: Any symbol at this address for commenting, or None
-    """
-    if address_int == 0:
-        return (None, None)
-
-    usable_symbol = None
-    comment_symbol = None
-
-    addr_factory = current_program.getAddressFactory()
-    addr = addr_factory.getDefaultAddressSpace().getAddress(address_int)
-
-    # First check if it's a function - functions are always usable
-    func_manager = current_program.getFunctionManager()
-    func = func_manager.getFunctionAt(addr)
-    if func:
-        func_name = func.getName()
-        comment_symbol = func_name
-        # Skip thunks, auto-generated names, and keywords for usable
-        if not func_name.startswith("FUN_") and not func_name.startswith("thunk_") and func_name not in CPP_KEYWORDS:
-            # Replace dots with underscores for valid C identifier
-            usable_symbol = func_name.replace('.', '_')
-        return (usable_symbol, comment_symbol)
-
-    # Check symbol table for symbols
-    symbol_table = current_program.getSymbolTable()
-    symbols = list(symbol_table.getSymbols(addr))
-
-    # Find best symbol for commenting (prefer non-DAT names)
-    for sym in symbols:
-        sym_name = sym.getName()
-        if not sym_name.startswith("DAT_"):
-            comment_symbol = sym_name
-            break
-    if not comment_symbol and symbols:
-        comment_symbol = symbols[0].getName()
-
-    # Find usable symbol (skip local/internal symbols and keywords)
-    for sym in symbols:
-        sym_name = sym.getName()
-        # Skip local/internal symbols
-        if any(sym_name.startswith(prefix) for prefix in LOCAL_PREFIXES):
-            continue
-        # Skip C/C++ keywords
-        if sym_name in CPP_KEYWORDS:
-            continue
-        # Skip symbol labels that look like functions but have no actual function
-        # (e.g., engine_palette.cpp_FUN_00545454 where no function exists at that address)
-        # We already checked func_manager.getFunctionAt above and it returned None,
-        # so if this symbol looks like a function reference, it's invalid
-        if '_FUN_' in sym_name or sym_name.startswith('FUN_'):
-            continue
-
-        # Check if this is a string constant (s_*, STR_*)
-        # String constants are arrays, so the name decays to a pointer - no & needed
-        is_string_constant = sym_name.startswith('s_') or sym_name.startswith('STR_')
-
-        # Check if this is an array/member access expression (needs & prefix)
-        # vs a namespace-style name (needs . replaced with _)
-        needs_address_of = '[' in sym_name
-        is_namespace_pattern = '.cpp_' in sym_name or '.c_' in sym_name or \
-                               sym_name.endswith('.cpp') or sym_name.endswith('.c')
-
-        if is_string_constant:
-            # String constants are arrays - name decays to pointer, no & needed
-            # Must sanitize the name to match how it was declared in constants
-            usable_symbol = sanitize_c_identifier(sym_name)
-            break
-        if needs_address_of or ('.' in sym_name and not is_namespace_pattern):
-            # Array element or member access - use & to take address
-            # Replace namespace dots with _ but keep member access dots
-            c_name = sym_name
-            # Replace .cpp_ and .c_ patterns with _cpp_ and _c_
-            c_name = c_name.replace('.cpp_', '_cpp_').replace('.c_', '_c_')
-            # Check if there's an arithmetic offset (e.g., +1, -2)
-            # If so, we need to cast through char* for valid pointer arithmetic
-            offset_match = re.search(r'([+-]\d+)$', c_name)
-            if offset_match:
-                base_name = c_name[:offset_match.start()]
-                offset = offset_match.group(1)
-                usable_symbol = '(char*)(&%s)%s' % (base_name, offset)
-            else:
-                usable_symbol = '&' + c_name
-            break
-        if is_namespace_pattern:
-            # Namespace-style name - replace . with _ (which no keyword holds)
-            usable_symbol = sym_name.replace('.', '_')
-            break
-        # Simple identifier (keywords were skipped above) - a global
-        # variable, so take its address
-        usable_symbol = '&' + sym_name
-        break
-
-
-    return (usable_symbol, comment_symbol)
 
 
 def _special_float(value):
@@ -710,6 +590,14 @@ def _struct_size_map(current_program):
     return m
 
 
+def _string_label_text(symbol_name):
+    """The text part of a string's label, s_<text> or s_<text>_<address>."""
+    text, _, address = symbol_name.removeprefix('s_').rpartition('_')
+    if text and address and all(c in '0123456789abcdefABCDEF' for c in address):
+        return text
+    return symbol_name.removeprefix('s_')
+
+
 def _watcom_type_candidates(symbol_name):
     """Extract candidate C type names from a WatcomTypeInfo-related symbol.
 
@@ -728,15 +616,22 @@ def _watcom_type_candidates(symbol_name):
             if tok and tok[0].isalpha():
                 cands.append(tok)
     if symbol_name.startswith('s_'):
-        base = symbol_name[2:]
-        parts = base.rsplit('_', 1)
-        if len(parts) == 2 and parts[1] and all(c in '0123456789abcdefABCDEF' for c in parts[1]):
-            base = parts[0]
+        base = _string_label_text(symbol_name)
         if base and base[0].isalpha():
             cands.append(base)
             if not base.startswith('C'):
                 cands.append('C' + base)
     return cands
+
+
+def _initializer_fields(data_type, raw_bytes):
+    """{field name: its little-endian value} for the fields of a struct the bytes reach."""
+    fields = {}
+    for comp in data_type.getComponents():
+        off, ln = comp.getOffset(), comp.getLength()
+        if off + ln <= len(raw_bytes):
+            fields[comp.getFieldName()] = bytes_to_int_le(raw_bytes[off:off + ln])
+    return fields
 
 
 def watcom_typeinfo_sizeof_type(data_type, raw_bytes, current_program):
@@ -755,25 +650,15 @@ def watcom_typeinfo_sizeof_type(data_type, raw_bytes, current_program):
     if current_program is None or data_type.getName() != "WatcomTypeInfo":
         return None
 
-    inst_size = None
-    ptr_fields = {}  # field name -> address
-    for comp in data_type.getComponents():
-        fname = comp.getFieldName()
-        off, ln = comp.getOffset(), comp.getLength()
-        if off + ln > len(raw_bytes):
-            continue
-        val = bytes_to_int_le(raw_bytes[off:off + ln])
-        if fname == "instance_size":
-            inst_size = val
-        elif fname in ("ctor", "dtor", "class_name"):
-            ptr_fields[fname] = val
+    fields = _initializer_fields(data_type, raw_bytes)
+    inst_size = fields.get("instance_size")
     if not inst_size:
         return None
 
     # Gather candidate type names from ctor, dtor, and the class_name string.
     candidates = []
     for fname in ("ctor", "dtor", "class_name"):
-        addr = ptr_fields.get(fname)
+        addr = fields.get(fname)
         if not addr:
             continue
         usable, comment = resolve_pointer_to_symbol(current_program, addr)
@@ -976,8 +861,8 @@ def format_struct_initializer(data_type, raw_bytes, current_program=None, use_de
             pointer_cast_type = comp_type.getDisplayName()
 
         # Helper to append field with optional name
-        def append_field(value):
-            field_values.append((field_name, value))
+        def append_field(value, name = field_name):
+            field_values.append((name, value))
 
         # WatcomTypeInfo.instance_size: emit an arch-portable sizeof() (see
         # watcom_typeinfo_sizeof_type). Unresolved -> literal + loud FIXME.

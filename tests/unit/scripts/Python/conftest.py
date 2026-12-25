@@ -27,7 +27,7 @@ class CurrentStdout:
 # only handler on it yet is the one setup_logging added.
 @pytest.fixture(autouse = True)
 def package_logger(monkeypatch, request):
-    monkeypatch.setattr(log, "logger_instance", None)
+    monkeypatch.setattr(log, "_active", {})
     logger = log.setup_logging(name = f"ghidra_annotations.{request.node.nodeid}")
     for handler in logger.handlers:
         handler.setStream(CurrentStdout())

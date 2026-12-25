@@ -58,7 +58,7 @@ import os
 import re
 import sys
 from collections import Counter
-from typing import Any
+from typing import Any, NamedTuple
 
 import sibling_match as sm
 
@@ -206,6 +206,12 @@ def main_spans(runs, checkable):
     return {tu: (lo, hi) for tu, (lo, hi, _n) in best.items()}
 
 
+def neighbours(runs, i):
+    """The units of the runs before and after runs[i], None past either end."""
+    return (runs[i - 1][0] if i > 0 else None,
+            runs[i + 1][0] if i + 1 < len(runs) else None)
+
+
 def check_contiguity(runs, spans, checkable):
     """Orphan runs, classified by what sits on either side of them.
 
@@ -238,16 +244,13 @@ def check_contiguity(runs, spans, checkable):
     for i, (tu, lo, hi, names) in enumerate(runs):
         if not checkable(tu):
             continue
-        prev_tu = runs[i - 1][0] if i > 0 else None
-        next_tu = runs[i + 1][0] if i + 1 < len(runs) else None
+        prev_tu, next_tu = neighbours(runs, i)
+        whole = (lo, hi) == spans.get(tu)
         host = prev_tu if (prev_tu == next_tu and prev_tu != tu) else None
-        if host is not None:
-            is_body = (lo, hi) == spans.get(tu) and largest[tu] >= BODY_MIN
-            if is_body:
-                host = None
-        if host is None:
-            if counts[tu] < 2 or (lo, hi) == spans.get(tu):
-                continue                  # contiguous, or this is its body
+        if whole and largest[tu] >= BODY_MIN:
+            host = None
+        if host is None and (counts[tu] < 2 or whole):
+            continue                  # contiguous, or this is its body
         findings.append({
             "tu": tu, "lo": lo, "hi": hi, "names": names,
             "kind": "INTRUDER" if host else "TRAILER", "host": host,
@@ -383,10 +386,38 @@ def unproven(order):
     return [f for f in order if not f["proven"] and not f["no_body"]]
 
 
-def report(program, runs, spans_count, contiguity, order, dos83, show, folders=()):
+class Findings(NamedTuple):
+    """What each check found in one program."""
+    contiguity: list
+    order: list
+    dos83: list
+    folders: list
+
+
+def order_grade(f, program):
+    """What the binary says for or against a unit found out of link order."""
+    if f["no_body"]:
+        grade = ("NO BODY  largest run is %d function(s) -- this TU barely "
+                 "exists in this build; see the contiguity findings"
+                 % f["body_size"])
+    elif f["proven"]:
+        src = "" if f["literal_from"] == program else \
+              " (via %s)" % f["literal_from"]
+        grade = "PROVEN  __FILE__ says %s%s -- ordering rule is the " \
+                "exception here, not the name" % (f["literal"], src)
+    elif f["literal"]:
+        grade = "CONFLICT  __FILE__ says %s" % f["literal"]
+    else:
+        grade = "UNPROVEN  this TU never asserts, so the name was inferred"
+    return grade
+
+
+def report(program, runs, spans, findings, show):
+    """Print one program's findings. Returns how many of them fail the check."""
+    contiguity, order, dos83, folders = findings
     print("=" * 78)
     print("%s   %d checked TUs, %d runs (crt included for context only)" %
-          (program, len(spans_count), len(runs)))
+          (program, len(spans), len(runs)))
     print("=" * 78)
 
     high = [f for f in contiguity if f["kind"] == "INTRUDER"]
@@ -414,19 +445,7 @@ def report(program, runs, spans_count, contiguity, order, dos83, show, folders=(
           % (len(order), len(suspect), len(proven), len(nobody)))
     for f in order:
         drift = abs(f["actual"] - f["expected"])
-        if f["no_body"]:
-            grade = ("NO BODY  largest run is %d function(s) -- this TU barely "
-                     "exists in this build; see the contiguity findings"
-                     % f["body_size"])
-        elif f["proven"]:
-            src = "" if f["literal_from"] == program else \
-                  " (via %s)" % f["literal_from"]
-            grade = "PROVEN  __FILE__ says %s%s -- ordering rule is the " \
-                    "exception here, not the name" % (f["literal"], src)
-        elif f["literal"]:
-            grade = "CONFLICT  __FILE__ says %s" % f["literal"]
-        else:
-            grade = "UNPROVEN  this TU never asserts, so the name was inferred"
+        grade = order_grade(f, program)
         print("\n  %s   %08x   position %d, expected %d  (drift %d)"
               % (f["tu"], f["addr"], f["actual"], f["expected"], drift))
         print("        %s" % grade)
@@ -502,13 +521,13 @@ def main():
         # 8.3 applies to every TU including crt: the rule is about what the
         # 1990s filesystem could hold, which the CRT's sources obeyed too.
         all_tus = {tu for tu, _lo, _hi, _n in runs if tu not in skip}
-        failures += report(program, runs, spans,
-                           check_contiguity(runs, spans, checkable),
-                           check_order(sorted_part(spans, ex["appended"].get(program)),
-                                       program, largest_run(runs), skip | ex["order"]),
-                           check_dos83(all_tus, skip | ex["dos83"]),
-                           args.show,
-                           check_folders(all_tus, skip | ex["folder"]))
+        findings = Findings(
+            check_contiguity(runs, spans, checkable),
+            check_order(sorted_part(spans, ex["appended"].get(program)),
+                        program, largest_run(runs), skip | ex["order"]),
+            check_dos83(all_tus, skip | ex["dos83"]),
+            check_folders(all_tus, skip | ex["folder"]))
+        failures += report(program, runs, spans, findings, args.show)
         print()
 
     if failures:

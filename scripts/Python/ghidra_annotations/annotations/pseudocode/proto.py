@@ -302,9 +302,7 @@ def register_proto_overrides(annotations_dir=None, function_overrides=()):
     Returns:
         Number of proto overrides loaded
     """
-    global _pending_proto_overrides
-
-    _pending_proto_overrides = []
+    _pending_proto_overrides.clear()
 
     # Find proto_overrides.json - accept either directory or direct path
     json_path = annotations_dir

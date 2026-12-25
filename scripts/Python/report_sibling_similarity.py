@@ -107,9 +107,10 @@ def body_tokens(image, md, function):
         buf = image.range_bytes(start, end)
         if buf:
             parts.append(buf)
-    found = (df.tokens(md, b"".join(parts), int(function["addr"], 16), image.line_number_global)
-             if parts else None)
-    return found if found and found[0] else None
+    if not parts:
+        return None
+    found = df.tokens(md, b"".join(parts), int(function["addr"], 16), image.line_number_global)
+    return found if found[0] else None
 
 
 def compare(tokens_by_program, keys_by_program):

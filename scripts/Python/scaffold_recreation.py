@@ -37,6 +37,9 @@ import subprocess
 import sys
 
 import command_line
+from declared_functions import (
+    DeclaredClass, is_copy_assignment, is_trivial, parameter_key, pointer_join, signature_key, void_pointer_count
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ANNOTATIONS = os.path.join(ROOT, "annotations")
@@ -546,36 +549,6 @@ class Declarations:
         return ret, params, types
 
 
-def void_pointer_count(f):
-    return sum(1 for p in f.get("params", [])
-               if p["type"]["name"] == "void" and p["type"].get("ptr", 0) > 0)
-
-
-def is_trivial(f):
-    """No calls and at most `MOV EAX,[ESP+4]; RET`: the body only returns `this`."""
-    return not f.get("calls") and f.get("instructions", 3) <= 2
-
-
-def is_copy_assignment(f):
-    """An `assign` from its own class that calls nothing: a member-wise operator=."""
-    params = f.get("params", [])
-    return (re.match(r"^assign\d*$", f["method"]) is not None and not f.get("calls")
-            and len(params) == 1 and params[0]["type"]["name"] == f.get("cls"))
-
-
-def parameter_key(f):
-    refs = [p["type"] for p in f.get("params", [])]
-    return json.dumps(refs, sort_keys=True) + str(bool(f.get("variadic")))
-
-
-def signature_key(f):
-    return json.dumps(f["ret"], sort_keys=True) + parameter_key(f)
-
-
-def pointer_join(spelled):
-    return spelled if spelled.endswith("*") else spelled + " "
-
-
 class Scaffold:
     def __init__(self, model):
         self.model = model
@@ -593,6 +566,11 @@ class Scaffold:
         self.type_home = self.assign_homes()
         self.header_files = self.assign_header_files()
         self.funcdef_alias = {}
+        # What plan_virtuals decides, by (introducing class, slot offset): each slot's (name, the
+        # function its signature is from), its implementations, and the slots only the editor has
+        self.virtual_decl = {}
+        self.virtual_impls = {}
+        self.editor_slots = set()
 
     # -- vtables ----------------------------------------------------------
 
@@ -608,6 +586,18 @@ class Scaffold:
                 self.report["secondary vtable ignored"].append(
                     "%s: %s (%d slots) besides %s" % (owner, extra["addr"], len(extra["slots"]), owned[0]["addr"]))
         return primary
+
+    def shared_offsets(self, tables):
+        """The slot offsets all the tables have, their destructors' aside."""
+        shared = []
+        for table in tables:
+            offsets = set()
+            for slot in table["slots"]:
+                f = self.slot_method(slot)
+                if f is None or not re.match(r"^dtor\d*$", f["method"]):
+                    offsets.add(slot["offset"])
+            shared.append(offsets)
+        return set.intersection(*shared)
 
     def add_abstract_tables(self):
         """Give a table-less base the slots all its derived tables share.
@@ -627,14 +617,7 @@ class Scaffold:
         for base, tables in sorted(children.items()):
             if len(tables) < 2:
                 continue
-            shared = None
-            for table in tables:
-                offsets = set()
-                for slot in table["slots"]:
-                    f = self.slot_method(slot)
-                    if f is None or not re.match(r"^dtor\d*$", f["method"]):
-                        offsets.add(slot["offset"])
-                shared = offsets if shared is None else shared & offsets
+            shared = self.shared_offsets(tables)
             if shared:
                 self.vtable_of[base] = {"addr": None, "owner": base, "synthetic": True,
                                         "slots": [{"addr": None, "offset": o, "pure": True} for o in sorted(shared)]}
@@ -694,7 +677,6 @@ class Scaffold:
                 if filled[slot["addr"]] == 1 and not slot.get("foreign"):
                     votes[key][f["method"]] += 1
 
-        self.virtual_decl = {}
         self.virtual_impls = impls
         game = self.model.in_scope.keys() | self.model.replaced.keys()
         self.editor_slots = {key for key, fs in impls.items() if not any(f["addr"] in game for f in fs)}
@@ -730,7 +712,7 @@ class Scaffold:
             # Ghidra types some parameters void * where the decompiled output reads
             # better that way; the most specific prototype wins, then the introducer's.
             named = [f for f in impls[key] if f["method"] == name] or impls[key]
-            source = min(named, key=lambda f: (void_pointer_count(f), f["cls"] != intro))
+            source = min(named, key=lambda f, introducer=intro: (void_pointer_count(f), f["cls"] != introducer))
             self.virtual_decl[key] = (name, source)
 
     def virtuals_above(self, cls):
@@ -776,7 +758,7 @@ class Scaffold:
             rtti = self.model.types[cls].get("rtti_file")
             if counts:
                 ctor_tus = {f["tu"] for f in self.methods[cls] if f["method"].startswith("ctor")}
-                homes[cls] = max(sorted(counts), key=lambda tu: (counts[tu], tu in ctor_tus))
+                homes[cls] = max(sorted(counts), key=lambda tu, n=counts, ctors=ctor_tus: (n[tu], tu in ctors))
             elif rtti and rtti in {f["tu"] for f in self.model.in_scope.values()}:
                 homes[cls] = rtti
         usage = collections.defaultdict(collections.Counter)
@@ -789,7 +771,7 @@ class Scaffold:
             if usage.get(name):
                 lowest = min({module_of(tu) for tu in usage[name]}, key=module_layer)
                 tus = [tu for tu in sorted(usage[name]) if module_of(tu) == lowest]
-                homes[name] = max(tus, key=lambda tu: usage[name][tu])
+                homes[name] = max(tus, key=usage[name].__getitem__)
         for name in [n for n, home in homes.items() if home == MATH_HOME]:
             if name not in self.classes and name not in usage:
                 del homes[name]
@@ -1037,8 +1019,8 @@ class Scaffold:
         emit(path, self.header_text(decls, path, module, body))
 
         abstract = any(e["virtual"] == "pure" for e in resolved)
-        self.emit_class_test(emit, cls, path, module, parent, base_spelled,
-                             is_poly, abstract, ctors, resolved + plain, names)
+        self.emit_class_test(emit, path, module, DeclaredClass(
+            cls, parent, base_spelled, is_poly, abstract, ctors, resolved + plain, names))
 
     def render_tu(self, tu, emit):
         path = self.tu_header(tu)
@@ -1141,24 +1123,33 @@ class Scaffold:
                 pointer, target, pointer)
         return "static_assert(std::is_same_v<decltype(%s), %s>);" % (target, pointer)
 
-    def emit_class_test(self, emit, cls, path, module, parent, base_spelled, is_poly, abstract, ctors, members, names):
+    @staticmethod
+    def constructor_checks(name, ctors):
+        """A static_assert for each constructor whose parameters a test can name."""
+        checks = []
+        for e in ctors:
+            if "..." in e["types"] or any(not t.endswith("*") and "::" not in t and t[:1].isupper() for t in e["types"]):
+                continue
+            checks.append("static_assert(std::is_constructible_v<%s>);" % ", ".join([name] + e["types"]))
+        return checks
+
+    def emit_class_test(self, emit, path, module, declared):
+        cls, ctors = declared.name, declared.ctors
         cases = []
-        if parent:
-            cases.append(("DerivesFrom%s" % parent, ["static_assert(std::is_base_of_v<%s, %s>);" % (base_spelled, cls)]))
-        if is_poly:
+        if declared.parent:
+            cases.append(("DerivesFrom%s" % declared.parent,
+                          ["static_assert(std::is_base_of_v<%s, %s>);" % (declared.base_spelled, cls)]))
+        if declared.is_poly:
             cases.append(("HasVirtualDestructor", ["static_assert(std::has_virtual_destructor_v<%s>);" % cls]))
-        cases.append(("IsAbstract" if abstract else "IsConcrete",
-                      ["static_assert(%sstd::is_abstract_v<%s>);" % ("" if abstract else "!", cls)]))
-        if ctors and not abstract:
-            checks = []
-            for e in ctors:
-                if "..." in e["types"] or any(not t.endswith("*") and "::" not in t and t[:1].isupper() for t in e["types"]):
-                    continue
-                checks.append("static_assert(std::is_constructible_v<%s>);" % ", ".join([cls] + e["types"]))
+        cases.append(("IsAbstract" if declared.abstract else "IsConcrete",
+                      ["static_assert(%sstd::is_abstract_v<%s>);" % ("" if declared.abstract else "!", cls)]))
+        if ctors and not declared.abstract:
+            checks = self.constructor_checks(cls, ctors)
             if checks:
                 cases.append(("Constructors", checks))
-        if members:
-            cases.append(("PublicInterface", [self.signature_check(cls, e, names[e["name"]] > 1) for e in members]))
+        if declared.members:
+            cases.append(("PublicInterface", [self.signature_check(cls, e, declared.overloads[e["name"]] > 1)
+                                              for e in declared.members]))
         self.emit_test(emit, path, module, cls, cases)
 
     def emit_tu_test(self, emit, tu, path, module, entries):

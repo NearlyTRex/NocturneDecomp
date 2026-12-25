@@ -129,6 +129,29 @@ def image_string(img, value):
     return m.group(1).decode("ascii") if m else None
 
 
+def calls_with_pushes(lines, funcs, img):
+    """(call target, [(pushed value, its string or None)]) for each call of an exported .asm,
+    with the pushes since the call before it."""
+    pushes = []
+    for line in lines:
+        code = line.split(";")[0]
+        m = PUSH_RE.match(code)
+        if m:
+            value = "%08x" % int(m.group(1), 16)
+            s = STR_RE.search(line)
+            if s:
+                text = s.group(1)
+            else:
+                # A function entry is the factory, never a name
+                text = None if value in funcs else image_string(img, value)
+            pushes.append((value, text))
+            continue
+        c = CALL_RE.match(code)
+        if c:
+            yield c.group(1), pushes
+            pushes = []              # the next call's args start here
+
+
 def class_to_factory(program, verbose=False):
     """class name -> {factory addresses}, parsed from each staticInit's register call."""
     img = sm.Image(program)
@@ -140,37 +163,22 @@ def class_to_factory(program, verbose=False):
             continue
         seen += 1
         # A TU with several actor classes registers each in turn, so every
-        # register call is read, each from the pushes since the call before it.
-        pushes, hit = [], False
+        # register call is read.
+        hit = False
         with open(path, encoding="utf-8") as fh:
             lines = fh.readlines()
-        for line in lines:
-            code = line.split(";")[0]
-            m = PUSH_RE.match(code)
-            if m:
-                value = "%08x" % int(m.group(1), 16)
-                s = STR_RE.search(line)
-                if s:
-                    text = s.group(1)
-                else:
-                    # A function entry is the factory, never a name
-                    text = None if value in funcs else image_string(img, value)
-                pushes.append((value, text))
+        for target, pushes in calls_with_pushes(lines, funcs, img):
+            if REGISTER_HINT not in target.lower():
                 continue
-            c = CALL_RE.match(code)
-            if not c:
-                continue
-            if REGISTER_HINT in c.group(1).lower():
-                hit = True
-                cls = next((s for _v, s in pushes if s), None)
-                # The factory is the pushed value that is a real function entry.
-                # Using the function list rather than an address range matters:
-                # the two images have different .text extents and a range guess
-                # silently loses matches.
-                facs = [v for v, s in pushes if s is None and v in funcs]
-                if cls and facs:
-                    out.setdefault(cls, set()).update(facs)
-            pushes = []              # the next call's args start here
+            hit = True
+            cls = next((s for _v, s in pushes if s), None)
+            # The factory is the pushed value that is a real function entry.
+            # Using the function list rather than an address range matters:
+            # the two images have different .text extents and a range guess
+            # silently loses matches.
+            facs = [v for v, s in pushes if s is None and v in funcs]
+            if cls and facs:
+                out.setdefault(cls, set()).update(facs)
         if not hit:
             noreg += 1
     if verbose:

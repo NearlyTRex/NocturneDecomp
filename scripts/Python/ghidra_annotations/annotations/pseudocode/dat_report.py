@@ -3,11 +3,13 @@
 
 import bisect
 import glob as glob_mod
+import math
 import os
 import re
 from collections import defaultdict
 from ghidra_annotations.util.log import log_info
 from ghidra_annotations.annotations.pseudocode.json_cache import read_json
+from ghidra_annotations.annotations.pseudocode.suspects import get_struct_size_map
 
 
 def _source_files(pseudocode_src_dir, *patterns):
@@ -22,63 +24,6 @@ def _source_files(pseudocode_src_dir, *patterns):
                 with open(path, encoding="utf-8") as f:
                     lines = f.readlines()
                 yield path, lines
-
-
-# =============================================================================
-# Struct/class size cache from data_types.json
-# =============================================================================
-
-_struct_size_cache = None
-# The tree the cache was built from; an --all-programs export moves to the next
-# program's tree, which has its own sizes
-_struct_size_cache_dir = None
-
-
-def build_struct_size_cache(pseudocode_src_dir):
-    """Build a cache of struct/class sizes from data_types.json.
-
-    Locates data_types.json relative to pseudocode_src_dir and extracts
-    the 'len' field from each struct/class definition.
-
-    Returns dict: type_name -> size_in_bytes
-    """
-    global _struct_size_cache, _struct_size_cache_dir
-    if _struct_size_cache is not None and _struct_size_cache_dir == pseudocode_src_dir:
-        return _struct_size_cache
-    _struct_size_cache_dir = pseudocode_src_dir
-
-    # Derive data_types.json path: pseudocode_src_dir is .../pseudocode/src
-    # so we need .../data_types/data_types.json
-    # The walk stops at the root, whose dirname is itself
-    annotations_base = pseudocode_src_dir
-    while annotations_base and os.path.basename(annotations_base) != 'pseudocode':
-        parent = os.path.dirname(annotations_base)
-        annotations_base = '' if parent == annotations_base else parent
-
-    cache = {}
-    if not annotations_base:
-        log_info("Could not locate pseudocode base dir for struct size cache")
-        _struct_size_cache = cache
-        return cache
-
-    exe_dir = os.path.dirname(annotations_base)
-    data_types_path = os.path.join(exe_dir, 'data_types', 'data_types.json')
-    if not os.path.exists(data_types_path):
-        log_info("No struct sizes: %s not found" % data_types_path)
-        _struct_size_cache = cache
-        return cache
-    data_types = read_json(data_types_path, "struct sizes", dict)
-
-    for section in ('structs', 'unions'):
-        for entry in data_types.get(section, []):
-            name = entry.get('name', '')
-            size = entry.get('len')
-            if name and size is not None and size > 0:
-                cache[name] = size
-
-    _struct_size_cache = cache
-    log_info("Built struct size cache: %d types with known sizes" % len(cache))
-    return cache
 
 
 # =============================================================================
@@ -208,6 +153,13 @@ BASE_TYPE_SIZES = {
 }
 
 
+def _array_size(gtype, dims, struct_sizes):
+    """(bytes, whether the element's size is known) of an array type with the given dimensions."""
+    base_type = re.sub(r'\[\d+\]', '', gtype).strip()
+    elem_size = BASE_TYPE_SIZES.get(base_type) or struct_sizes.get(base_type) or 4
+    return elem_size * math.prod(map(int, dims)), base_type in BASE_TYPE_SIZES or base_type in struct_sizes
+
+
 def estimate_global_size(gtype, struct_sizes=None):
     """Estimate the byte size of a global from its type string.
 
@@ -216,25 +168,19 @@ def estimate_global_size(gtype, struct_sizes=None):
 
     Args:
         struct_sizes: Optional dict mapping struct/class names to byte sizes
-                      (from build_struct_size_cache).
+                      (from get_struct_size_map).
     """
     if not gtype:
         return 4, False
 
     if struct_sizes is None:
-        struct_sizes = _struct_size_cache or {}
+        struct_sizes = {}
 
     # Array types: e.g. "int[100]", "SFogImagePlane[16]", "char[241][320]"
     # Handle multi-dimensional arrays by multiplying all dimensions
     dims = re.findall(r'\[(\d+)\]', gtype)
     if dims:
-        base_type = re.sub(r'\[\d+\]', '', gtype).strip()
-        elem_size = BASE_TYPE_SIZES.get(base_type) or struct_sizes.get(base_type) or 4
-        is_known = base_type in BASE_TYPE_SIZES or base_type in struct_sizes
-        total = elem_size
-        for d in dims:
-            total *= int(d)
-        return total, is_known
+        return _array_size(gtype, dims, struct_sizes)
 
     # String types
     if 'String' in gtype or gtype.startswith('s_') or gtype.startswith('char['):
@@ -285,7 +231,7 @@ def _find_base_global_name(name, all_globals):
     return None
 
 
-def build_global_address_map(all_globals):
+def build_global_address_map(all_globals, struct_sizes=None):
     """Build a sorted list of (addr, name, type, estimated_size) for all named globals.
 
     Skips sub-references (array elements, struct fields) when the base global
@@ -307,7 +253,7 @@ def build_global_address_map(all_globals):
         except (ValueError, KeyError):
             continue
         gtype = info.get('type', '')
-        size, is_exact = estimate_global_size(gtype)
+        size, is_exact = estimate_global_size(gtype, struct_sizes)
         entries.append((addr, name, gtype, size, is_exact))
 
     # An offset label (g_Path+4) inside a base of known size is part of it,
@@ -528,7 +474,7 @@ def sort_dat_globals(pseudocode_src_dir, all_globals):
                     the code only ever uses as a constant value
     A DAT_ whose address does not parse is in none of them.
     """
-    global_addr_map = build_global_address_map(all_globals)
+    global_addr_map = build_global_address_map(all_globals, get_struct_size_map(pseudocode_src_dir))
     extent = named_extent(global_addr_map)
     real, inside, outside = {}, {}, []
     for name, info in all_globals.items():
@@ -602,9 +548,6 @@ def generate_dat_report(pseudocode_src_dir, reports_dir):
     then infers likely types from usage patterns.
     """
     log_info("Generating DAT_ globals analysis report...")
-
-    # Build struct size cache from data_types.json
-    build_struct_size_cache(pseudocode_src_dir)
 
     all_globals = collect_globals(pseudocode_src_dir)
     dat_globals, filtered_out, outside, immediate_constants = sort_dat_globals(pseudocode_src_dir, all_globals)
@@ -956,9 +899,6 @@ def generate_struct_detection_report(pseudocode_src_dir, reports_dir):
     """Generate a report detecting likely arrays and structs among DAT_ globals."""
     log_info("Generating DAT_ struct/array detection report...")
 
-    # Build struct size cache from data_types.json
-    build_struct_size_cache(pseudocode_src_dir)
-
     all_globals = collect_globals(pseudocode_src_dir)
     real_dat_globals, filtered_out, outside, immediate_constants = sort_dat_globals(pseudocode_src_dir, all_globals)
 
@@ -1165,14 +1105,13 @@ def generate_globals_gap_report(pseudocode_src_dir, reports_dir):
     """
     log_info("Generating globals gap report...")
 
-    # Build struct size cache so estimate_global_size can resolve struct types
-    build_struct_size_cache(pseudocode_src_dir)
+    struct_sizes = get_struct_size_map(pseudocode_src_dir)
 
     all_globals = collect_globals(pseudocode_src_dir)
     log_info("Collected %d unique globals for gap analysis" % len(all_globals))
 
     # Build sorted address map (filters to top-level named globals, skips DAT_)
-    addr_map = build_global_address_map(all_globals)
+    addr_map = build_global_address_map(all_globals, struct_sizes)
 
     if len(addr_map) < 2:
         log_info("Not enough globals to compute gaps")
@@ -1192,7 +1131,7 @@ def generate_globals_gap_report(pseudocode_src_dir, reports_dir):
         if not start <= addr < end:
             continue
         gtype = info['type']
-        size, is_exact = estimate_global_size(gtype)
+        size, is_exact = estimate_global_size(gtype, struct_sizes)
         dat_entries.append((addr, name, gtype, size, is_exact))
 
     # Merge named globals and DAT_ globals into one list by address, named first

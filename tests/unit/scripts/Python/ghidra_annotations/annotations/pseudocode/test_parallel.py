@@ -1,13 +1,10 @@
 # Imports
-import sys
 import threading
-import types
 
 # Third-party imports
 import pytest
 
 # Local imports
-from ghidra_annotations.annotations.pseudocode import decompiler
 from ghidra_annotations.annotations.pseudocode import parallel as par
 
 
@@ -148,12 +145,15 @@ class TLS:
         return "interface"
 
 
-def worker(**kwargs):
-    args = {"func": Func(), "current_program": "program", "decompiler_tls": TLS(), "symbol_table": "symbols",
-            "reference_manager": "refs", "string_map": {}, "global_symbols": {},
-            "program_listing": Listing(chain(Instr("PUSH", "EBP"), Instr("MOV", "EBP", "ESP")))}
-    args.update(kwargs)
-    return par.DecompileWorker(**args)
+class Prog:
+    """The program: its listing opens with an EBP frame's prologue."""
+
+    def getListing(self):
+        return Listing(chain(Instr("PUSH", "EBP"), Instr("MOV", "EBP", "ESP")))
+
+
+def worker(process = None, **context):
+    return par.DecompileWorker(Func(), par.DecompileContext(Prog(), TLS(), {}, {}, **context), process)
 
 
 @pytest.fixture(name = "java")
@@ -177,21 +177,13 @@ def fixture_java(monkeypatch):
     fake("export_stack_frame", "frame")
     fake("detect_stack_patterns_from_listing", ["pattern"])
     fake("estimate_call_site_params", {"vtable_info": "vt", "params": 2})
-    monkeypatch.setattr(decompiler, "extract_signature_from_decompiled_code", lambda code: "void g(int a)")
+    monkeypatch.setattr(par, "extract_signature_from_decompiled_code", lambda code: "void g(int a)")
     return calls
 
 
-def exporter_module(monkeypatch, process):
-    name = "ghidra_annotations.annotations.pseudocode.exporter"
-    module = types.ModuleType(name)
-    module.process_python_only = process
-    monkeypatch.setitem(sys.modules, name, module)
-
-
-def test_a_worker_collects_every_java_result_then_post_processes(java, monkeypatch):
+def test_a_worker_collects_every_java_result_then_post_processes(java):
     seen = []
-    exporter_module(monkeypatch, lambda result, *args: seen.append(args) or "processed")
-    result = worker(switch_targets = "sw", pseudocode_src_dir = "src", constants_map = {}, vtable_data = "vtables")()
+    result = worker(lambda result: seen.append(result) or "processed", switch_targets = "sw", vtable_data = "vtables")()
     assert result.success and result.error is None
     assert (result.func_name, result.func_addr, result.func_convention) == ("f_FUN_00401000", "00401000", "__cdecl")
     assert result.func_signature == "void g(int a)"
@@ -200,11 +192,11 @@ def test_a_worker_collects_every_java_result_then_post_processes(java, monkeypat
     assert java["estimate_call_site_params"][0][2] == "vtables"
     assert result.vtable_info == "vt" and result.param_estimates == {"params": 2}
     assert result.is_ebp_frame and result.stack_patterns_raw == ["pattern"]
-    assert result.processed == "processed" and seen == [("src", {}, None, None)]
+    assert result.processed == "processed" and seen == [result]
 
 
 def test_a_signature_the_decompiled_code_lacks_keeps_the_prototype(java, monkeypatch):
-    monkeypatch.setattr(decompiler, "extract_signature_from_decompiled_code", lambda code: None)
+    monkeypatch.setattr(par, "extract_signature_from_decompiled_code", lambda code: None)
     monkeypatch.setattr(par, "estimate_call_site_params", lambda *args: {"params": 0})
     result = worker()()
     assert result.func_signature == "void f(void)" and result.vtable_info is None
@@ -213,10 +205,10 @@ def test_a_signature_the_decompiled_code_lacks_keeps_the_prototype(java, monkeyp
 
 def test_a_parameter_estimate_that_crashes_fails_the_function(java, monkeypatch):
     monkeypatch.setattr(par, "estimate_call_site_params", lambda *args: None)
-    result = worker(pseudocode_src_dir = "src")()     # no constants map, so no post-processing
+    result = worker()()
     assert result.success and result.param_estimates is None and result.processed is None
     monkeypatch.setattr(par, "estimate_call_site_params", lambda *args: 1 / 0)
-    result = worker(pseudocode_src_dir = "src")()
+    result = worker()()
     assert not result.success and result.error == "division by zero"
 
 
@@ -224,13 +216,12 @@ def test_a_java_failure_is_the_result_error(java, monkeypatch):
     def fail(*args, **kwargs):
         raise RuntimeError("decompiler died")
     monkeypatch.setattr(par, "decompile_function_raw", fail)
-    result = worker(pseudocode_src_dir = "src", constants_map = {})()
+    result = worker(lambda result: "processed")()
     assert not result.success and result.error == "decompiler died" and result.processed is None
 
 
-def test_a_post_processing_failure_is_kept_apart_from_success(java, monkeypatch):
-    def fail(*args):
+def test_a_post_processing_failure_is_kept_apart_from_success(java):
+    def fail(_result):
         raise ValueError("bad transform")
-    exporter_module(monkeypatch, fail)
-    result = worker(pseudocode_src_dir = "src", constants_map = {})()
+    result = worker(fail)()
     assert result.success and result.process_error == "bad transform" and result.processed is None

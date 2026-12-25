@@ -190,8 +190,9 @@ def test_the_report_prints_every_kind_of_finding_and_counts_the_failures(capsys)
              dict(base, tu = "core_p.cpp", proven = True, literal = "core/p.cpp"),
              dict(base, tu = "core_q.cpp", proven = True, literal = "core/q.cpp", literal_from = "nocedit.exe"),
              dict(base, tu = "core_c.cpp", literal = "core/other.cpp")]
-    failures = cta.report("bw1.exe", [], {}, contiguity, order, [{"tu": "core_long9.cpp", "why": ["w"]}], 2,
-                          [{"tu": "unkafter_a.cpp", "folder": "unkafter"}])
+    failures = cta.report("bw1.exe", [], {}, cta.Findings(
+        contiguity, order, [{"tu": "core_long9.cpp", "why": ["w"]}],
+        [{"tu": "unkafter_a.cpp", "folder": "unkafter"}]), 2)
     out = capsys.readouterr().out
     assert failures == 1 + 1 + 1
     for text in ("splits core_a.cpp", "between <start> and <end>", "... 1 more", "UNPROVEN", "NO BODY",

@@ -556,13 +556,12 @@ def test_the_summary_from_a_relative_reports_dir_stops_at_the_top(tmp_path, monk
 
 
 def test_pass_by_value_sites_come_from_each_listing(tmp_path, monkeypatch):
-    from ghidra_annotations.annotations.pseudocode import pass_by_value as pbv
     good, other = tmp_path / "good.asm", tmp_path / "other.asm"
     good.write_text("x")
     other.write_text("x")
     seen = []
-    monkeypatch.setattr(pbv, "analyze_single_file", lambda path: ([os.path.basename(path)], 3, 1))
-    monkeypatch.setattr(pbv, "format_report", lambda sites, movsd, count: seen.append((sites, movsd, count)) or "R")
+    monkeypatch.setattr(an, "analyze_single_file", lambda path: ([os.path.basename(path)], 3, 1))
+    monkeypatch.setattr(an, "format_report", lambda sites, movsd, count: seen.append((sites, movsd, count)) or "R")
     functions = [fn("a", _asm_path = str(good)), fn("b", _asm_path = str(other)), fn("c", _asm_path = str(tmp_path / "no.asm")),
                  fn("d")]
     assert an.generate_pass_by_value_report(functions, str(tmp_path)) == "R"

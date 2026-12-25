@@ -95,6 +95,9 @@ from collections import Counter
 
 from function_prototypes import type_resolver
 from ghidra_session import java_error, open_program, save, transaction
+from signature_ledger import (
+    BASES, CONF_RANK, basis_of, ledger_program, lint_ledger, load_ledger, needs_custom_storage
+)
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(THIS_DIR))
@@ -193,40 +196,6 @@ def strip_ptr(t):
     return (t or "").replace("*", "").strip()
 
 
-FPU_CONV_PREFIX = "__fpu"
-
-
-def needs_custom_storage(func):
-    """Storage this pass must not try to derive.
-
-    Two cases, and only two:
-
-      * an FPU convention -- returns on the x87 stack, which Ghidra has no rule
-        to allocate. Handing it DYNAMIC_STORAGE throws *after* setting the
-        custom-storage flag, leaving the function with a flag and no storage;
-        `getReturnType()` then raises and aborts the whole annotation export.
-      * the source carries genuine custom variable storage -- somebody assigned
-        it by hand because allocation by rule was wrong. transfer_custom_storage.py
-        copies that across; this pass must not overwrite it.
-
-    Deliberately NOT included: a parameter whose storage names a register.
-    apply_sibling_annotations.py treats that as a red flag because it transfers
-    storage verbatim, but the Watcom register-passing conventions
-    (`__stack2_esi`, `__stack_esi`, `__edi_esi_ebx`, ...) put parameters in
-    registers *by rule*, with `custom_storage` false. This pass copies types
-    and names only and lets Ghidra allocate from the convention, which is
-    exactly right for them. Treating those as dangerous excludes 102 functions
-    in nocedit that transfer perfectly well -- and transfer_custom_storage.py
-    will not pick them up either, because their source has no custom storage,
-    so they would simply be left undone.
-    """
-    if str(func.get("conv") or "").startswith(FPU_CONV_PREFIX):
-        return True
-    if str(func.get("ret") or "").startswith("float10"):
-        return True
-    return bool(func.get("custom_storage"))
-
-
 def index_by_core(program):
     index, dupes = {}, set()
     for func in load_functions(program):
@@ -312,143 +281,6 @@ def build_plan_namecore(src_prog, dst_prog):
 # ---- ledger source ---------------------------------------------------------
 LEDGER_PATH = os.path.join(REPO, "annotations", "verified_transfers.json")
 
-REQUIRED_ENTRY_KEYS = ("program", "address", "ret", "conv", "params")
-
-# How an entry knows what it knows.
-#
-#   sibling   the answer already existed in the other binary and was verified
-#             against this one's assembly. The name is a transfer.
-#   derived   no counterpart exists -- the function is unique to this build, or
-#             the sibling's version is a stub carrying no evidence. The name was
-#             reasoned out from this binary's own assembly: assert strings, call
-#             graph, constants. It is a proposal, not a transfer.
-#
-# The distinction matters because the two fail differently. A wrong transfer
-# means the pairing was wrong and the whole entry is suspect. A wrong derived
-# name is just a name -- the signature beside it can still be perfectly good.
-# Keeping them separable lets you apply the transfers and hold the proposals.
-BASES = ("sibling", "derived")
-CONF_RANK: dict[str | None, int] = {"high": 3, "medium": 2, "low": 1}
-
-
-def basis_of(entry):
-    """Explicit `basis`, else inferred from whether a source binary is named."""
-    b = entry.get("basis")
-    if b:
-        return b
-    return "sibling" if (entry.get("source") or {}).get("program") else "derived"
-
-
-def load_ledger(path):
-    if not os.path.exists(path):
-        sys.exit(f"ERROR: no ledger at {path}")
-    with open(path, encoding="utf-8") as fh:
-        data = json.load(fh)
-    if data.get("schema") != 1:
-        sys.exit(f"ERROR: {path}: unsupported schema {data.get('schema')!r}")
-    entries = data.get("entries")
-    if not isinstance(entries, list):
-        sys.exit(f"ERROR: {path}: 'entries' must be a list")
-    return entries
-
-
-def lint_ledger(entries, path):
-    """Structural checks that do not need Ghidra, so entries can be validated
-    as they are written rather than at the end of a batch."""
-    problems, seen = [], {}
-    for i, e in enumerate(entries):
-        where = f"entry[{i}]"
-        if not isinstance(e, dict):
-            problems.append(f"{where}: not an object")
-            continue
-        addr = str(e.get("address") or "")
-        where = f"{where} {e.get('program')}:{addr}"
-        for key in REQUIRED_ENTRY_KEYS:
-            if e.get(key) is None:
-                problems.append(f"{where}: missing required key {key!r}")
-        if addr and not re.fullmatch(r"[0-9a-f]{6,16}", addr):
-            problems.append(f"{where}: address must be lowercase hex, no 0x")
-        key = (e.get("program"), addr.lower())
-        if key in seen:
-            problems.append(f"{where}: duplicate of entry[{seen[key]}]")
-        seen[key] = i
-        for j, p in enumerate(e.get("params") or []):
-            if not isinstance(p, dict) or not p.get("name") or not p.get("type"):
-                problems.append(f"{where}: params[{j}] needs both 'name' and 'type'")
-                continue
-            # Auto-parameters are Ghidra's, not the prototype's. They show up in
-            # exported signature strings, but getParameters() excludes them and
-            # FORMAL_PARAMS cannot set them, so an entry carrying one never
-            # converges: every run reports the same diff and re-applies it.
-            if p["name"] == "__return_storage_ptr__" or p["name"].startswith("__auto"):
-                problems.append(f"{where}: params[{j}] is the Ghidra auto-parameter "
-                                f"{p['name']!r}, not a formal parameter -- drop it")
-        # The name is written verbatim, so a name copied wholesale from the
-        # sibling would stamp the sibling's address onto a nocturne function --
-        # silently, and in the one field that is supposed to identify it.
-        nm = e.get("name") or ""
-        if nm:
-            m = re.search(r"_FUN_([0-9a-fA-F]+)$", nm)
-            sib = str((e.get("source") or {}).get("address") or "").lower()
-            if not m:
-                problems.append(f"{where}: name {nm!r} has no _FUN_<address> suffix")
-            elif m.group(1).lower() != addr.lower():
-                hint = "  <- that is the sibling's address" if m.group(1).lower() == sib else ""
-                problems.append(f"{where}: name suffix _FUN_{m.group(1)} does not match"
-                                f" address {addr}{hint}")
-
-        # Catch the storage hazard while the ledger is being written, not at
-        # apply time -- by then the damage is a repair job, and it takes down
-        # the annotation export with it.
-        if needs_custom_storage(e):
-            problems.append(
-                f"{where}: {e.get('conv')} / ret {e.get('ret')} needs CUSTOM_STORAGE"
-                " -- this pass writes DYNAMIC_STORAGE, which throws after setting"
-                " the storage flag and leaves getReturnType() raising. Drop the"
-                " entry; transfer_custom_storage.py owns storage, and a (void)"
-                " float10 thunk has none to copy, so leave it unsignatured")
-
-        src = e.get("source") or {}
-        if not src.get("note"):
-            problems.append(f"{where}: source.note is required -- an entry without"
-                            " stated evidence is a guess wearing a ledger's clothes")
-        if e.get("basis") is not None and e["basis"] not in BASES:
-            problems.append(f"{where}: basis must be one of {BASES}, got {e['basis']!r}")
-        basis = basis_of(e)
-        conf = src.get("confidence")
-        if conf is not None and conf not in CONF_RANK:
-            problems.append(f"{where}: source.confidence must be one of"
-                            f" {tuple(CONF_RANK)}, got {conf!r}")
-        if basis == "sibling":
-            # A transfer has to say what it transferred FROM, or it is really a
-            # derived name wearing a transfer's clothes and cannot be re-checked.
-            for k in ("program", "address", "name"):
-                if not src.get(k):
-                    problems.append(f"{where}: basis 'sibling' requires source.{k}")
-        else:
-            # Half-filled provenance is worse than none: it reads as a verified
-            # transfer at a glance while nothing actually corroborates the name.
-            present = [k for k in ("program", "address", "name") if src.get(k)]
-            if present:
-                problems.append(f"{where}: basis 'derived' must not set source."
-                                f"{'/'.join(present)} -- a derived name has no"
-                                " counterpart to transfer from")
-            if conf is None:
-                problems.append(f"{where}: basis 'derived' requires source.confidence"
-                                " -- a proposed name must state how sure it is")
-        exp = e.get("expect") or {}
-        rng = exp.get("range")
-        if rng is not None and (not isinstance(rng, list) or len(rng) != 2):
-            problems.append(f"{where}: expect.range must be [start, end]")
-    print(f"lint {path}: {len(entries)} entries, {len(problems)} problem(s)")
-    for p in problems:
-        print(f"  {p}")
-    by_prog = Counter(e.get("program") for e in entries if isinstance(e, dict))
-    for prog, n in sorted(by_prog.items()):
-        print(f"  {prog}: {n}")
-    return 1 if problems else 0
-
-
 def build_plan_ledger(entries, program, only=None, basis=None, min_conf=None):
     plan, skipped = [], Counter()
     floor = CONF_RANK.get(min_conf, 0)
@@ -505,7 +337,8 @@ def build_plan_ledger(entries, program, only=None, basis=None, min_conf=None):
     return plan, skipped
 
 
-def report(plan, skipped, src_dupes, dst_dupes, show, src="nocedit.exe", dst="nocturne.exe"):
+def report(plan, skipped, dupes, show, src="nocedit.exe", dst="nocturne.exe"):
+    src_dupes, dst_dupes = dupes
     print("=" * 78)
     print(f"SIGNATURE TRANSFER PLAN  ({src} -> {dst})")
     print("=" * 78)
@@ -739,6 +572,21 @@ def run_ghidra(plan, args):
     os._exit(code)
 
 
+def live_action(item, func, resolve, args):
+    """(action, detail, field differences) for writing `item` to `func`, or to nothing there."""
+    if func is None:
+        return "NO-FUNCTION", "no function at address", []
+    action, detail = check_guards(item, func, args.ignore_drift)
+    if action:
+        return action, detail, []
+    if func.hasCustomVariableStorage() and not args.allow_custom_storage:
+        return "BLOCKED", "has hand-assigned custom storage; DYNAMIC_STORAGE would discard it", []
+    diffs, blocked = diff_live(item, func, resolve)
+    if blocked:
+        return "BLOCKED", blocked, []
+    return "APPLY" if diffs else "ALREADY", "", diffs
+
+
 def diff_and_apply(program, plan, args, monitor_class):
     """The live diff, and the write under --apply. Returns the exit code."""
     resolve = type_resolver(program)
@@ -747,25 +595,8 @@ def diff_and_apply(program, plan, args, monitor_class):
 
     for item in plan:
         func = fm.getFunctionAt(af.getAddress(item["addr"]))
-        if func is None:
-            item["action"], item["detail"] = "NO-FUNCTION", "no function at address"
-            continue
-        action, detail = check_guards(item, func, args.ignore_drift)
-        if action:
-            item["action"], item["detail"] = action, detail
-            continue
-        if func.hasCustomVariableStorage() and not args.allow_custom_storage:
-            item["action"] = "BLOCKED"
-            item["detail"] = ("has hand-assigned custom storage; "
-                              "DYNAMIC_STORAGE would discard it")
-            continue
-        diffs, blocked = diff_live(item, func, resolve)
-        if blocked:
-            item["action"], item["detail"] = "BLOCKED", blocked
-            continue
-        item["_diffs"], item["_func"] = diffs, func
-        item["action"] = "APPLY" if diffs else "ALREADY"
-        item["detail"] = ""
+        item["action"], item["detail"], item["_diffs"] = live_action(item, func, resolve, args)
+        item["_func"] = func
 
     counts = Counter(item["action"] for item in plan)
     report_live(plan, counts, args)
@@ -797,6 +628,22 @@ def diff_and_apply(program, plan, args, monitor_class):
     return 0 if not failures else 1
 
 
+def report_changes(todo, show):
+    """The functions the live diff would write, with the fields that change."""
+    by_basis = Counter(i.get("basis") or "?" for i in todo)
+    breakdown = "  ".join(f"{k}={v}" for k, v in sorted(by_basis.items()))
+    print(f"\n  APPLY -- {len(todo)} function(s) [{breakdown}], changed fields only:")
+    for i in todo[:show]:
+        tag = i.get("basis") or "?"
+        conf = i.get("confidence")
+        tag += f"/{conf}" if conf else ""
+        print(f"    {i['addr']}  {i['dst_name']}   ({tag})")
+        for field, cur, want in i["_diffs"]:
+            print(f"        {field:14} {cur!r}  ->  {want!r}")
+    if len(todo) > show:
+        print(f"    ... and {len(todo) - show} more (raise --show)")
+
+
 def report_live(plan, counts, args):
     print()
     print("=" * 78)
@@ -819,31 +666,34 @@ def report_live(plan, counts, args):
 
     todo = [i for i in plan if i["action"] == "APPLY"]
     if todo:
-        by_basis = Counter(i.get("basis") or "?" for i in todo)
-        breakdown = "  ".join(f"{k}={v}" for k, v in sorted(by_basis.items()))
-        print(f"\n  APPLY -- {len(todo)} function(s) [{breakdown}], changed fields only:")
-        for i in todo[:args.show]:
-            tag = i.get("basis") or "?"
-            conf = i.get("confidence")
-            tag += f"/{conf}" if conf else ""
-            print(f"    {i['addr']}  {i['dst_name']}   ({tag})")
-            for field, cur, want in i["_diffs"]:
-                print(f"        {field:14} {cur!r}  ->  {want!r}")
-        if len(todo) > args.show:
-            print(f"    ... and {len(todo) - args.show} more (raise --show)")
+        report_changes(todo, args.show)
 
 
-def ledger_program(entries):
-    """The one program a ledger's entries are for, or exit naming the choices.
+def write_plan(path, plan):
+    """Write the plan as JSON, without the fields that hold live objects."""
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump([{k: v for k, v in p.items() if not k.startswith("_")}
+                   for p in plan], fh, indent=1)
+    print(f"\nwrote {path}")
 
-    Defaulting to nocturne.exe instead skipped every entry of a ledger written
-    for another build, and reported it only as `other_program`.
-    """
-    programs = sorted({name for e in entries if isinstance(e, dict) and (name := e.get("program"))})
-    if len(programs) == 1:
-        return programs[0]
-    sys.exit("ERROR: the ledger names %s; pass --to <program>"
-             % (", ".join(programs) if programs else "no program"))
+
+def ledger_plan(args, entries):
+    """The plan for the ledger's entries that the options select."""
+    plan, skipped = build_plan_ledger(entries, args.dst, args.only,
+                                      args.basis, args.min_confidence)
+    print(f"ledger {args.ledger}: {len(plan)} entr(ies) for {args.dst}"
+          + (f"  (skipped: {dict(skipped)})" if skipped else ""))
+    return plan
+
+
+def namecore_plan(args):
+    """The bulk plan, for functions of the target that have no signature yet."""
+    if args.lint:
+        sys.exit("ERROR: --lint applies to --source ledger")
+    args.dst = args.dst or "nocturne.exe"
+    plan, skipped, *dupes = build_plan_namecore(args.src, args.dst)
+    report(plan, skipped, dupes, args.show, args.src, args.dst)
+    return plan
 
 
 def main(argv=None):
@@ -895,24 +745,14 @@ def main(argv=None):
         if args.lint:
             return lint_ledger(entries, args.ledger)
         args.dst = args.dst or ledger_program(entries)
-        plan, skipped = build_plan_ledger(entries, args.dst, args.only,
-                                          args.basis, args.min_confidence)
-        print(f"ledger {args.ledger}: {len(plan)} entr(ies) for {args.dst}"
-              + (f"  (skipped: {dict(skipped)})" if skipped else ""))
+        plan = ledger_plan(args, entries)
         if not plan:
             return 0
     else:
-        if args.lint:
-            sys.exit("ERROR: --lint applies to --source ledger")
-        args.dst = args.dst or "nocturne.exe"
-        plan, skipped, src_dupes, dst_dupes = build_plan_namecore(args.src, args.dst)
-        report(plan, skipped, src_dupes, dst_dupes, args.show, args.src, args.dst)
+        plan = namecore_plan(args)
 
     if args.out:
-        with open(args.out, "w", encoding="utf-8") as fh:
-            json.dump([{k: v for k, v in p.items() if not k.startswith("_")}
-                       for p in plan], fh, indent=1)
-        print(f"\nwrote {args.out}")
+        write_plan(args.out, plan)
 
     # The bulk pass keeps its fast offline report as the default; the ledger is
     # about what differs *now*, so it always goes to Ghidra unless told not to.

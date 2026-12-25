@@ -6,6 +6,7 @@ import bisect
 import re
 from ghidra_annotations.annotations.pseudocode.pass_by_value import byvalue_callee
 from ._common import (
+    _extract_balanced_parens,
     SUSPECT_SEVERITY, _find_global_at, _find_global_in_range, _normalize_addr
 )
 from ._structtypes import (
@@ -933,19 +934,10 @@ def _is_read_only_struct_local(lines, decl_line, var_name, callee_out_arg):
         read_only = 0
         for cm in call_re.finditer(stmt):
             out_arg = callee_out_arg.get(cm.group(2))
-            open_paren = cm.end() - 1
-            depth, close_paren = 0, -1
-            for k in range(open_paren, len(stmt)):
-                if stmt[k] == '(':
-                    depth += 1
-                elif stmt[k] == ')':
-                    depth -= 1
-                    if depth == 0:
-                        close_paren = k
-                        break
-            if close_paren < 0:
+            call = _extract_balanced_parens(stmt[cm.end() - 1:])
+            if call is None:
                 continue
-            for pos, arg in enumerate(_split_top_level(stmt[open_paren + 1:close_paren])):
+            for pos, arg in enumerate(_split_top_level(call[1:-1])):
                 if addr_re.match(arg):
                     if out_arg is None or out_arg == pos:
                         return False

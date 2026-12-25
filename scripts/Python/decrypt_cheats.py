@@ -92,6 +92,16 @@ def decrypt(buf):
     return cleartext, header, bytes(decoded[:null_idx + 1])
 
 
+def print_cheats(rows, path):
+    """The table of (symbol, cleartext, filler header, error) rows."""
+    name_w = max(len(r[0]) for r in rows)
+    print("Decrypted %d cheat strings from %s\n" % (len(rows), path))
+    print("%-*s  %s" % (name_w, "Symbol", "Cleartext (type this in-game)"))
+    print("%-*s  %s" % (name_w, "-" * name_w, "-" * 40))
+    for name, cleartext, _header, err in rows:
+        print("%-*s  %s" % (name_w, name, repr(cleartext) if err is None else "ERROR: %s" % err))
+
+
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
     paths = argv if argv else DEFAULT_PATHS
@@ -118,17 +128,7 @@ def main(argv=None):
         print("No g_CheatStr_* declarations found in %s" % path)
         return 1
 
-    # Print results.
-    name_w = max(len(r[0]) for r in rows)
-    print("Decrypted %d cheat strings from %s\n" % (len(rows), path))
-    print("%-*s  %s" % (name_w, "Symbol", "Cleartext (type this in-game)"))
-    print("%-*s  %s" % (name_w, "-" * name_w, "-" * 40))
-    for name, cleartext, header, err in rows:
-        if err is None:
-            display = repr(cleartext)
-        else:
-            display = "ERROR: %s" % err
-        print("%-*s  %s" % (name_w, name, display))
+    print_cheats(rows, path)
 
     if len(headers_seen) == 1:
         print("\nAll cheats share filler header (offsets 2..0x16): %r"

@@ -32,6 +32,7 @@ import re
 from collections import Counter, defaultdict
 from collections import OrderedDict
 from ghidra_annotations.util.log import log_info
+from ghidra_annotations.annotations.pseudocode.pass_by_value import analyze_single_file, format_report
 from ghidra_annotations.annotations.pseudocode.suspects import has_only_safe_suspects
 from ghidra_annotations.annotations.pseudocode.struct_report import generate_struct_report
 
@@ -176,6 +177,20 @@ def create_pie_chart_svg(data, title, filename, output_path, colors=None):
     _write_report(os.path.join(output_path, filename), '\n'.join(svg_parts), "SVG pie chart")
 
 
+# The width of the bars in the overall progress SVG
+OVERALL_BAR_WIDTH = 450
+
+
+def _svg_progress_bar(x, y, height, percent, color, radius):
+    """A grey bar OVERALL_BAR_WIDTH wide, filled up to a percentage."""
+    rect = '  <rect x="%d" y="%d" width="%d" height="%d" fill="%s" rx="%d"/>'
+    parts = [rect % (x, y, OVERALL_BAR_WIDTH, height, '#E0E0E0', radius)]
+    filled = int(percent / 100.0 * OVERALL_BAR_WIDTH)
+    if filled > 0:
+        parts.append(rect % (x, y, filled, height, color, radius))
+    return parts
+
+
 def create_overall_progress_svg(functions, compilation_results, output_path):
     """Generate SVG showing combined decompilation + compilation progress.
 
@@ -224,7 +239,6 @@ def create_overall_progress_svg(functions, compilation_results, output_path):
     # SVG dimensions
     width = 750
     height = 200
-    bar_width = 450
     bar_height = 30
     small_bar_height = 16
     margin_left = 120
@@ -234,7 +248,6 @@ def create_overall_progress_svg(functions, compilation_results, output_path):
     complete_color = '#2E7D32'    # Dark green - fully done
     decompile_color = '#4CAF50'  # Green - clean decompilation
     compile_color = '#2196F3'    # Blue - compiles
-    bg_color = '#E0E0E0'         # Gray background
 
     svg_parts = []
     svg_parts.append('<?xml version="1.0" encoding="UTF-8"?>')
@@ -260,19 +273,11 @@ def create_overall_progress_svg(functions, compilation_results, output_path):
     svg_parts.append('  <text x="%d" y="%d" class="label" text-anchor="end">Complete</text>' % (
         margin_left - 10, y + bar_height // 2 + 5))
 
-    # Background bar
-    svg_parts.append('  <rect x="%d" y="%d" width="%d" height="%d" fill="%s" rx="4"/>' % (
-        margin_left, y, bar_width, bar_height, bg_color))
-
-    # Progress bar
-    progress_width = int(complete_pct / 100.0 * bar_width)
-    if progress_width > 0:
-        svg_parts.append('  <rect x="%d" y="%d" width="%d" height="%d" fill="%s" rx="4"/>' % (
-            margin_left, y, progress_width, bar_height, complete_color))
+    svg_parts += _svg_progress_bar(margin_left, y, bar_height, complete_pct, complete_color, 4)
 
     # Percentage label
     svg_parts.append('  <text x="%d" y="%d" class="percent">%.1f%% (%s/%s)</text>' % (
-        margin_left + bar_width + 10, y + bar_height // 2 + 5, complete_pct, fmt_num(complete_count), fmt_num(total)))
+        margin_left + OVERALL_BAR_WIDTH + 10, y + bar_height // 2 + 5, complete_pct, fmt_num(complete_count), fmt_num(total)))
 
     # Detail bars
     detail_y = y + bar_height + 25
@@ -280,27 +285,17 @@ def create_overall_progress_svg(functions, compilation_results, output_path):
     # Decompilation bar
     svg_parts.append('  <text x="%d" y="%d" class="small-label" text-anchor="end">Decompiled</text>' % (
         margin_left - 10, detail_y + small_bar_height // 2 + 4))
-    svg_parts.append('  <rect x="%d" y="%d" width="%d" height="%d" fill="%s" rx="3"/>' % (
-        margin_left, detail_y, bar_width, small_bar_height, bg_color))
-    decompile_width = int(decompiled_pct / 100.0 * bar_width)
-    if decompile_width > 0:
-        svg_parts.append('  <rect x="%d" y="%d" width="%d" height="%d" fill="%s" rx="3"/>' % (
-            margin_left, detail_y, decompile_width, small_bar_height, decompile_color))
+    svg_parts += _svg_progress_bar(margin_left, detail_y, small_bar_height, decompiled_pct, decompile_color, 3)
     svg_parts.append('  <text x="%d" y="%d" class="small-percent">%.1f%%</text>' % (
-        margin_left + bar_width + 10, detail_y + small_bar_height // 2 + 4, decompiled_pct))
+        margin_left + OVERALL_BAR_WIDTH + 10, detail_y + small_bar_height // 2 + 4, decompiled_pct))
 
     # Compilation bar
     compile_y = detail_y + small_bar_height + 8
     svg_parts.append('  <text x="%d" y="%d" class="small-label" text-anchor="end">Compiles</text>' % (
         margin_left - 10, compile_y + small_bar_height // 2 + 4))
-    svg_parts.append('  <rect x="%d" y="%d" width="%d" height="%d" fill="%s" rx="3"/>' % (
-        margin_left, compile_y, bar_width, small_bar_height, bg_color))
-    compile_width = int(compiled_pct / 100.0 * bar_width)
-    if compile_width > 0:
-        svg_parts.append('  <rect x="%d" y="%d" width="%d" height="%d" fill="%s" rx="3"/>' % (
-            margin_left, compile_y, compile_width, small_bar_height, compile_color))
+    svg_parts += _svg_progress_bar(margin_left, compile_y, small_bar_height, compiled_pct, compile_color, 3)
     svg_parts.append('  <text x="%d" y="%d" class="small-percent">%.1f%%</text>' % (
-        margin_left + bar_width + 10, compile_y + small_bar_height // 2 + 4, compiled_pct))
+        margin_left + OVERALL_BAR_WIDTH + 10, compile_y + small_bar_height // 2 + 4, compiled_pct))
 
     # Summary footer
     summary_y = height - 15
@@ -442,18 +437,10 @@ def create_all_files_decompilation_svg(files, output_path):
     _write_report(output_path, '\n'.join(svg_parts), "all files decompilation SVG")
 
 
-def create_all_files_compilation_svg(results, src_dir, output_path):
-    """Generate SVG showing compilation status for ALL virtual files.
+def _compiled_by_file(results, src_dir):
+    """{virtual file: its counts of functions that compile, fail and in all}, CRT and entry files left out.
 
-    Args:
-        results: Dict from compile_all_functions() mapping func_name -> result dict
-        src_dir: Source directory to calculate relative paths
-        output_path: Path to write the SVG file
-    """
-    if not results:
-        return
-
-    # Group results by virtual file (parent directory of cpp file)
+    A virtual file is the parent directory of its functions' .cpp files."""
     virtual_files = {}
     for result in results.values():
         cpp_path = result.get('cpp_path', '')
@@ -466,18 +453,25 @@ def create_all_files_compilation_svg(results, src_dir, output_path):
         except ValueError:
             rel_path = os.path.dirname(cpp_path)
 
-        if rel_path not in virtual_files:
-            virtual_files[rel_path] = {'success': 0, 'failed': 0, 'total': 0}
+        counts = virtual_files.setdefault(rel_path, {'success': 0, 'failed': 0, 'total': 0})
+        counts['total'] += 1
+        counts['success' if result.get('success', False) else 'failed'] += 1
 
-        virtual_files[rel_path]['total'] += 1
-        if result.get('success', False):
-            virtual_files[rel_path]['success'] += 1
-        else:
-            virtual_files[rel_path]['failed'] += 1
+    return {k: v for k, v in virtual_files.items() if not _is_crt_or_entry(k)}
 
-    # Filter out CRT and entry files
-    virtual_files = {k: v for k, v in virtual_files.items() if not _is_crt_or_entry(k)}
 
+def create_all_files_compilation_svg(results, src_dir, output_path):
+    """Generate SVG showing compilation status for ALL virtual files.
+
+    Args:
+        results: Dict from compile_all_functions() mapping func_name -> result dict
+        src_dir: Source directory to calculate relative paths
+        output_path: Path to write the SVG file
+    """
+    if not results:
+        return
+
+    virtual_files = _compiled_by_file(results, src_dir)
     if not virtual_files:
         return
 
@@ -1196,6 +1190,11 @@ def generate_suspect_type_analysis(functions, output_path):
     return report_text
 
 
+def _unclean_functions(data):
+    """The functions of one virtual file that still need work."""
+    return [f for f in data['functions'] if not _is_effectively_clean(f)]
+
+
 def generate_easy_wins_list(functions, files, output_path):
     """Generate prioritized list of easy wins."""
 
@@ -1228,13 +1227,12 @@ def generate_easy_wins_list(functions, files, output_path):
         lines.append("")
         lines.append("  %s (%d remaining of %d)" % (vfile, data['remaining'], data['total_count']))
         # List the remaining functions
-        for func in data['functions']:
-            if not _is_effectively_clean(func):
-                func_info = func.get('function', {})
-                suspects = func.get('suspects', [])
-                suspect_types = [s.get('type', '?') for s in suspects]
-                lines.append("    - %s" % func_info.get('name', 'unknown'))
-                lines.append("      Suspects: %s" % ', '.join(suspect_types))
+        for func in _unclean_functions(data):
+            func_info = func.get('function', {})
+            suspects = func.get('suspects', [])
+            suspect_types = [s.get('type', '?') for s in suspects]
+            lines.append("    - %s" % func_info.get('name', 'unknown'))
+            lines.append("      Suspects: %s" % ', '.join(suspect_types))
     lines.append("")
 
     # 2. Simple functions with 1 suspect (under 50 lines)
@@ -1276,13 +1274,12 @@ def generate_easy_wins_list(functions, files, output_path):
         lines.append("")
         lines.append("  %s (%.1f%% complete)" % (vfile, data['clean_percent']))
         lines.append("    %d functions remaining:" % data['remaining'])
-        for func in data['functions']:
-            if not _is_effectively_clean(func):
-                func_info = func.get('function', {})
-                complexity = func.get('complexity', {})
-                suspect_types = complexity.get('suspect_types', [])
-                lines.append("      %s (%d lines)" % (func_info.get('name', 'unknown'), complexity.get('pseudocode_lines', 0)))
-                lines.append("        Types: %s" % suspect_types)
+        for func in _unclean_functions(data):
+            func_info = func.get('function', {})
+            complexity = func.get('complexity', {})
+            suspect_types = complexity.get('suspect_types', [])
+            lines.append("      %s (%d lines)" % (func_info.get('name', 'unknown'), complexity.get('pseudocode_lines', 0)))
+            lines.append("        Types: %s" % suspect_types)
     lines.append("")
 
     # 4. All remaining files with incomplete functions
@@ -2100,10 +2097,6 @@ def generate_pass_by_value_report(functions, output_path):
         functions: List of function data dicts (with _asm_path)
         output_path: Directory to write report
     """
-    from ghidra_annotations.annotations.pseudocode.pass_by_value import (
-        analyze_single_file, format_report
-    )
-
     all_call_sites = []
     total_movsd = 0
     pbv_count = 0
@@ -3453,6 +3446,48 @@ def generate_double_usage_report(functions, output_path):
     return report_text
 
 
+def _cave_lines(cave):
+    """One cave: its state, what was removed to make it and what is allocated in it."""
+    lines = []
+    name = cave.get('name', '?')
+    start = cave.get('start', '?')
+    total = cave.get('total_size', 0)
+    free_off = cave.get('free_offset', 0)
+    free_bytes = total - free_off
+    allocs = cave.get('allocations', [])
+    removed = cave.get('removed_functions', [])
+
+    status = "FREE" if free_off == 0 else (
+        "FULL" if free_bytes == 0 else "%d/%d used" % (free_off, total))
+
+    lines.append("")
+    lines.append("  %-30s  %s  %5d bytes  [%s]" % (
+        name, start, total, status))
+
+    for func_name in removed:
+        lines.append("    removed: %s" % func_name)
+
+    if allocs:
+        lines.append("    Allocations:")
+        for alloc in allocs:
+            alloc_name = alloc.get('name', '?')
+            alloc_offset = alloc.get('offset', 0)
+            alloc_size = alloc.get('size', 0)
+            used_by = alloc.get('used_by', [])
+            desc = alloc.get('description', '')
+            lines.append("      +0x%04x  %3d bytes  %-25s  %s" % (
+                alloc_offset, alloc_size, alloc_name,
+                ', '.join(used_by) if used_by else ''))
+            if desc:
+                lines.append("               %s" % desc)
+
+        lines.append("    Free space: %d bytes (offset 0x%04x - 0x%04x)" % (
+            free_bytes, free_off, total))
+    else:
+        lines.append("    (entirely free — no allocations)")
+    return lines
+
+
 def generate_code_cave_report(annotations_dir, output_path):
     """Generate code cave analysis report from code_caves.json.
 
@@ -3501,43 +3536,7 @@ def generate_code_cave_report(annotations_dir, output_path):
     lines.append("CAVES")
     lines.append("-" * 100)
     for cave in sorted(caves, key=lambda c: c.get('start', '')):
-        name = cave.get('name', '?')
-        start = cave.get('start', '?')
-        total = cave.get('total_size', 0)
-        free_off = cave.get('free_offset', 0)
-        free_bytes = total - free_off
-        allocs = cave.get('allocations', [])
-        removed = cave.get('removed_functions', [])
-
-        status = "FREE" if free_off == 0 else (
-            "FULL" if free_bytes == 0 else "%d/%d used" % (free_off, total))
-
-        lines.append("")
-        lines.append("  %-30s  %s  %5d bytes  [%s]" % (
-            name, start, total, status))
-
-        if removed:
-            for func_name in removed:
-                lines.append("    removed: %s" % func_name)
-
-        if allocs:
-            lines.append("    Allocations:")
-            for alloc in allocs:
-                alloc_name = alloc.get('name', '?')
-                alloc_offset = alloc.get('offset', 0)
-                alloc_size = alloc.get('size', 0)
-                used_by = alloc.get('used_by', [])
-                desc = alloc.get('description', '')
-                lines.append("      +0x%04x  %3d bytes  %-25s  %s" % (
-                    alloc_offset, alloc_size, alloc_name,
-                    ', '.join(used_by) if used_by else ''))
-                if desc:
-                    lines.append("               %s" % desc)
-
-            lines.append("    Free space: %d bytes (offset 0x%04x - 0x%04x)" % (
-                free_bytes, free_off, total))
-        else:
-            lines.append("    (entirely free — no allocations)")
+        lines += _cave_lines(cave)
 
     lines.append("")
 
@@ -4314,8 +4313,7 @@ def generate_static_analysis_detailed_report(functions, output_path):
         lines.append("=" * 100)
         lines.append("")
 
-        for check_id in sorted(by_check, key=lambda c: -len(by_check[c])):
-            findings = by_check[check_id]
+        for check_id, findings in sorted(by_check.items(), key=lambda item: -len(item[1])):
             lines.append("-" * 100)
             lines.append("%s (%d)" % (check_id, len(findings)))
             lines.append("-" * 100)

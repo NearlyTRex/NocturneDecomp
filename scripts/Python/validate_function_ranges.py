@@ -311,6 +311,40 @@ def switch_recoverer(program, monitor):
     return recover, ifc.dispose
 
 
+def disassemble_target(program, func, target, monitor):
+    """Disassemble a target of `func`, clearing stale units in its way.
+
+    Returns (whether there is code there now, the function in the way or None)."""
+    from ghidra.app.cmd.disassemble import DisassembleCommand
+    listing = program.getListing()
+    DisassembleCommand(target, None, True).applyTo(program, monitor)
+    if listing.getInstructionAt(target) is not None:
+        return True, None
+    # blocked - diagnose the obstruction in target's first-instruction window
+    blk = _first_defined_unit(program, target, 16)
+    if blk is None:
+        return False, None  # undefined but still won't disassemble; leave for the report
+    owner = program.getFunctionManager().getFunctionContaining(blk.getMinAddress())
+    if owner is not None and owner.getEntryPoint() != func.getEntryPoint():
+        # misaligned/overlapping function -> delete_function, not here
+        return False, {
+            "victim": func.getEntryPoint(), "victim_name": func.getName(),
+            "target": target,
+            "blocker_entry": owner.getEntryPoint(),
+            "blocker_name": owner.getName(),
+        }
+    # orphan (or self) obstruction -> clear the stale run and retry
+    n, cmin, cmax = _clear_orphan_run(program, target)
+    if not n:
+        return False, None
+    DisassembleCommand(target, None, True).applyTo(program, monitor)
+    if listing.getInstructionAt(target) is None:
+        return False, None
+    print("    cleared %d stale orphan unit(s) [%s-%s] blocking %s, "
+          "re-disassembled" % (n, cmin, cmax, target))
+    return True, None
+
+
 def fixup_function(program, func, findings, monitor, fix_holes, recover_switch=None):
     """Disassemble missing targets following flow, then recompute the body.
 
@@ -335,10 +369,8 @@ def fixup_function(program, func, findings, monitor, fix_holes, recover_switch=N
     Returns (progressed, blockers): progressed is True if any real disassembly/body
     change happened; blockers is a list of dicts describing function-blocked tails.
     """
-    from ghidra.app.cmd.disassemble import DisassembleCommand
     from ghidra.app.cmd.function import CreateFunctionCmd
     listing = program.getListing()
-    fm = program.getFunctionManager()
 
     kinds = ("FLOW_UNDEFINED", "ENTRY_UNDEFINED", "BODY_HOLE") if fix_holes \
         else ("FLOW_UNDEFINED", "ENTRY_UNDEFINED")
@@ -354,31 +386,10 @@ def fixup_function(program, func, findings, monitor, fix_holes, recover_switch=N
         t = f["target"]
         if listing.getInstructionAt(t) is not None:
             continue
-        DisassembleCommand(t, None, True).applyTo(program, monitor)
-        if listing.getInstructionAt(t) is not None:
-            progressed = True
-            continue
-        # blocked - diagnose the obstruction in t's first-instruction window
-        blk = _first_defined_unit(program, t, 16)
-        if blk is None:
-            continue  # undefined but still won't disassemble; leave for the report
-        owner = fm.getFunctionContaining(blk.getMinAddress())
-        if owner is not None and owner.getEntryPoint() != func.getEntryPoint():
-            blockers.append({
-                "victim": func.getEntryPoint(), "victim_name": func.getName(),
-                "target": t,
-                "blocker_entry": owner.getEntryPoint(),
-                "blocker_name": owner.getName(),
-            })
-            continue  # misaligned/overlapping function -> delete_function, not here
-        # orphan (or self) obstruction -> clear the stale run and retry
-        n, cmin, cmax = _clear_orphan_run(program, t)
-        if n:
-            DisassembleCommand(t, None, True).applyTo(program, monitor)
-            if listing.getInstructionAt(t) is not None:
-                progressed = True
-                print("    cleared %d stale orphan unit(s) [%s-%s] blocking %s, "
-                      "re-disassembled" % (n, cmin, cmax, t))
+        disassembled, blocker = disassemble_target(program, func, t, monitor)
+        progressed = progressed or disassembled
+        if blocker is not None:
+            blockers.append(blocker)
 
     # recompute body preserving the function's name/signature
     ok = bool(CreateFunctionCmd.fixupFunctionBody(program, func, monitor))

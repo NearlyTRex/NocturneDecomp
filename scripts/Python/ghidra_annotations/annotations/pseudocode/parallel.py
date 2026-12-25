@@ -6,12 +6,14 @@
 
 import time
 import threading
+from dataclasses import dataclass
+from typing import Any
 from ghidra.app.decompiler import DecompInterface
 from ghidra.app.decompiler import DecompileOptions
 
 # Import Java-heavy functions for workers
 from ghidra_annotations.annotations.pseudocode.decompiler import (
-    decompile_function_raw, export_stack_frame
+    decompile_function_raw, export_stack_frame, extract_signature_from_decompiled_code
 )
 from ghidra_annotations.annotations.pseudocode.assembly import (
     generate_assembly_code_rich
@@ -26,6 +28,7 @@ from ghidra_annotations.annotations.pseudocode.stack_patterns import (
 from ghidra_annotations.annotations.pseudocode.pcode import (
     extract_function_pcode, apply_cfg_esp_tracking
 )
+from ghidra_session import on_failure
 
 # Default number of worker threads for parallel processing
 # With the restructured approach (Java in workers, Python in main thread),
@@ -185,6 +188,19 @@ class DecompileResult:
         self.process_time = 0.0
 
 
+@dataclass(frozen=True)
+class DecompileContext:
+    """What every worker of an export shares: the program and the lookups made from it."""
+    program: Any
+    decompilers: DecompilerThreadLocal
+    string_map: dict
+    global_symbols: dict
+    vtable_data: dict | None = None
+    switch_targets: dict | None = None
+    noreturn_addrs: set | None = None
+    func_conventions: dict | None = None
+
+
 class DecompileWorker:
     """Worker that does ALL Java-heavy operations AND Python post-processing.
 
@@ -198,111 +214,90 @@ class DecompileWorker:
     The main thread only consumes `result.processed` and writes files.
     """
 
-    def __init__(self, func, current_program, decompiler_tls,
-                 symbol_table, reference_manager, program_listing,
-                 string_map, global_symbols, vtable_data=None, switch_targets=None,
-                 noreturn_addrs=None, func_conventions=None,
-                 pseudocode_src_dir=None, constants_map=None,
-                 global_interval_map=None, address_interval_map=None):
+    def __init__(self, func, context, process=None):
+        """process(result) makes `result.processed`; without it the worker only decompiles."""
         self.func = func
-        self.current_program = current_program
-        self.decompiler_tls = decompiler_tls
-        self.symbol_table = symbol_table
-        self.reference_manager = reference_manager
-        self.program_listing = program_listing
-        self.string_map = string_map
-        self.global_symbols = global_symbols
-        self.vtable_data = vtable_data
-        self.switch_targets = switch_targets
-        self.noreturn_addrs = noreturn_addrs
-        self.func_conventions = func_conventions
-        # Inputs for in-worker post-processing (Option A).
-        self.pseudocode_src_dir = pseudocode_src_dir
-        self.constants_map = constants_map
-        self.global_interval_map = global_interval_map
-        self.address_interval_map = address_interval_map
+        self.context = context
+        self.process = process
 
     def __call__(self):
         """Execute all Java-heavy operations and return results."""
         result = DecompileResult()
-        try:
-            func = self.func
-            result.func = func
-            result.func_name = func.getName()
-            result.func_addr = str(func.getEntryPoint())
-            result.func_signature = func.getPrototypeString(True, False)
-            result.func_addr_range = func.getBody()
-            result.func_convention = func.getCallingConventionName()
 
-            # Get thread-local decompiler interface
-            interface = self.decompiler_tls.get()
+        def decompile_failed(error):
+            result.error = str(error)
 
-            # === JAVA-HEAVY: Decompilation (GIL released during JVM call) ===
-            decompile_start = time.time()
-            result.raw_decompiled_code = decompile_function_raw(
-                interface, func, self.string_map, timeout=60)
-            result.decompile_time = time.time() - decompile_start
+        def process_failed(error):
+            result.process_error = str(error)
 
-            # Extract actual signature from decompiled code (more accurate than getPrototypeString)
-            from ghidra_annotations.annotations.pseudocode.decompiler import extract_signature_from_decompiled_code
-            extracted_sig = extract_signature_from_decompiled_code(result.raw_decompiled_code)
-            if extracted_sig:
-                result.func_signature = extracted_sig
-
-            # === JAVA-HEAVY: Assembly generation (GIL released during JVM calls) ===
-            assembly_start = time.time()
-            result.assembly_code = generate_assembly_code_rich(
-                self.current_program, func, self.symbol_table, self.reference_manager,
-                self.program_listing, self.string_map, self.global_symbols)
-            result.assembly_time = time.time() - assembly_start
-
-            # === JAVA-HEAVY: Get globals early (needed for ESP tracking) ===
-            result.func_globals = get_function_globals(self.current_program, func)
-
-            # === JAVA-HEAVY: P-code extraction (GIL released during JVM calls) ===
-            pcode_start = time.time()
-            result.pcode_data = extract_function_pcode(self.current_program, func)
-            # Apply CFG-aware ESP tracking to resolve ESP values across branches
-            # Pass func_conventions and func_globals for CALLIND stdcall handling
-            apply_cfg_esp_tracking(result.pcode_data, self.switch_targets, self.noreturn_addrs,
-                                   self.func_conventions, result.func_globals)
-            result.pcode_time = time.time() - pcode_start
-
-            # === JAVA-HEAVY: Function metadata (xrefs, calls) ===
-            metadata_start = time.time()
-            result.func_xrefs = get_function_xrefs(self.current_program, func)
-            result.func_calls = get_function_calls(self.current_program, func)
-            result.stack_frame = export_stack_frame(func)
-            result.is_ebp_frame = detect_ebp_frame(self.program_listing, func)
-            result.stack_patterns_raw = detect_stack_patterns_from_listing(
-                self.program_listing, func)
-            param_result = estimate_call_site_params(
-                self.current_program, func, self.vtable_data)
-            # Extract vtable_info to top level (it's function metadata, not param-specific)
-            if param_result and 'vtable_info' in param_result:
-                result.vtable_info = param_result.pop('vtable_info')
-            result.param_estimates = param_result
-            result.metadata_time = time.time() - metadata_start
-
+        with on_failure(decompile_failed):
+            self._decompile(result)
             result.success = True
-        except Exception as e:
-            result.error = str(e)
-            result.success = False
-            return result
 
         # === PYTHON-ONLY: Post-processing (transforms, suspects, output build) ===
         # Runs in the worker so it overlaps with other workers' Java time.
-        # Lazy-imported to avoid a parallel.py <-> exporter.py circular import.
-        if self.pseudocode_src_dir is not None and self.constants_map is not None:
-            try:
-                from ghidra_annotations.annotations.pseudocode.exporter import (
-                    process_python_only,
-                )
+        if result.success and self.process is not None:
+            with on_failure(process_failed):
                 process_start = time.time()
-                result.processed = process_python_only(
-                    result, self.pseudocode_src_dir, self.constants_map,
-                    self.global_interval_map, self.address_interval_map)
+                result.processed = self.process(result)
                 result.process_time = time.time() - process_start
-            except Exception as e:
-                result.process_error = str(e)
         return result
+
+    def _decompile(self, result):
+        """Fill in everything that has to be asked of Ghidra."""
+        func = self.func
+        context = self.context
+        program = context.program
+        result.func = func
+        result.func_name = func.getName()
+        result.func_addr = str(func.getEntryPoint())
+        result.func_signature = func.getPrototypeString(True, False)
+        result.func_addr_range = func.getBody()
+        result.func_convention = func.getCallingConventionName()
+
+        # Get thread-local decompiler interface
+        interface = context.decompilers.get()
+
+        # === JAVA-HEAVY: Decompilation (GIL released during JVM call) ===
+        decompile_start = time.time()
+        result.raw_decompiled_code = decompile_function_raw(
+            interface, func, context.string_map, timeout=60)
+        result.decompile_time = time.time() - decompile_start
+
+        # Extract actual signature from decompiled code (more accurate than getPrototypeString)
+        extracted_sig = extract_signature_from_decompiled_code(result.raw_decompiled_code)
+        if extracted_sig:
+            result.func_signature = extracted_sig
+
+        # === JAVA-HEAVY: Assembly generation (GIL released during JVM calls) ===
+        assembly_start = time.time()
+        result.assembly_code = generate_assembly_code_rich(
+            program, func, context.string_map, context.global_symbols)
+        result.assembly_time = time.time() - assembly_start
+
+        # === JAVA-HEAVY: Get globals early (needed for ESP tracking) ===
+        result.func_globals = get_function_globals(program, func)
+
+        # === JAVA-HEAVY: P-code extraction (GIL released during JVM calls) ===
+        pcode_start = time.time()
+        result.pcode_data = extract_function_pcode(program, func)
+        # Apply CFG-aware ESP tracking to resolve ESP values across branches
+        # Pass func_conventions and func_globals for CALLIND stdcall handling
+        apply_cfg_esp_tracking(result.pcode_data, context.switch_targets, context.noreturn_addrs,
+                               context.func_conventions, result.func_globals)
+        result.pcode_time = time.time() - pcode_start
+
+        # === JAVA-HEAVY: Function metadata (xrefs, calls) ===
+        metadata_start = time.time()
+        listing = program.getListing()
+        result.func_xrefs = get_function_xrefs(program, func)
+        result.func_calls = get_function_calls(program, func)
+        result.stack_frame = export_stack_frame(func)
+        result.is_ebp_frame = detect_ebp_frame(listing, func)
+        result.stack_patterns_raw = detect_stack_patterns_from_listing(listing, func)
+        param_result = estimate_call_site_params(program, func, context.vtable_data)
+        # Extract vtable_info to top level (it's function metadata, not param-specific)
+        if param_result and 'vtable_info' in param_result:
+            result.vtable_info = param_result.pop('vtable_info')
+        result.param_estimates = param_result
+        result.metadata_time = time.time() - metadata_start

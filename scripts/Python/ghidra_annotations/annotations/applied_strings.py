@@ -17,7 +17,7 @@ def rebuild(program, entry):
 
 
 # createData cannot set a string's charset
-def after_create(data, dt, entry):
+def after_create(data, entry):
     if entry.get("charset"):
         apply_string_charset(data, entry["charset"])
 

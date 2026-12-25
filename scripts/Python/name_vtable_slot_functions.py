@@ -53,6 +53,7 @@ import json
 import os
 import sys
 from collections import Counter, defaultdict
+from typing import NamedTuple
 
 import actor_class_tree as act
 # Imported here, not where it is used: pyghidra.start() rearranges sys.path,
@@ -110,8 +111,31 @@ def common_ancestor(parent, classes):
     return next((a for a in lines[0] if all(a in line for line in lines[1:])), None)
 
 
-def reference_signature(ref_img, ref_tables, parent, cls, sibling_slot, method, kind=None,
-                        ref_names=None):
+class Reference(NamedTuple):
+    """The build whose methods are already named, as far as its vtables tell."""
+    image: sm.Image
+    # class -> its vtable record
+    tables: dict
+    # table address -> {slot: name}, from the structs its tables are typed with
+    names: dict
+
+
+def load_reference(program):
+    image = sm.Image(program)
+    return Reference(image, tables_by_class(image, load_labels(program)), struct_slot_names(program))
+
+
+def with_receiver(rec, receiver):
+    """A function record's prototype with `this_ptr` typed `receiver`, or None where its
+    first parameter is not that."""
+    params = [{"name": p.get("name"), "type": p.get("type")} for p in (rec.get("vars") or {}).get("params", [])]
+    if not params or params[0]["name"] != "this_ptr":
+        return None
+    params[0]["type"] = receiver
+    return {"ret": rec.get("ret"), "conv": rec.get("conv"), "params": params}
+
+
+def reference_signature(ref, parent, cls, sibling_slot, method, kind=None):
     """The reference build's prototype for `method`, with `cls` (typed `kind`) as the receiver.
 
     An override keeps its base's parameters, so any of the reference's own
@@ -121,31 +145,26 @@ def reference_signature(ref_img, ref_tables, parent, cls, sibling_slot, method, 
     folded into several slots is passed over -- its prototype is one of those
     methods' only (CCharacter's one `return 0` serves isGrabbable and the
     three-argument getGrabbed) -- for the next ancestor, then any other table
-    whose slot is the same method. `ref_names` is struct_slot_names(reference).
+    whose slot is the same method. `parent` is the target's class -> base class.
     """
     if sibling_slot is None:
         return None
-    ref_names = ref_names or {}
-    lineage = [a for a in act.ancestry(parent, cls) if a in ref_tables]
-    others = sorted(c for c in ref_tables if c not in lineage)
+    lineage = [a for a in act.ancestry(parent, cls) if a in ref.tables]
+    others = sorted(c for c in ref.tables if c not in lineage)
     for depth, a in enumerate(lineage + others):
-        table = ref_tables[a]
+        table = ref.tables[a]
         funcs = slots_of(table)
         if sibling_slot >= len(funcs):
             continue
-        names = ref_names.get((table.get("addr") or "").lower(), {})
-        if slot_method(ref_img, funcs, sibling_slot, names)[1] != method:
+        names = ref.names.get((table.get("addr") or "").lower(), {})
+        if slot_method(ref.image, funcs, sibling_slot, names)[1] != method:
             if depth == 0 and a in lineage:
                 return None
             continue
         f = funcs[sibling_slot]
-        rec = ref_img.by_addr.get(f) or {}
-        params = [dict(p) for p in (rec.get("vars") or {}).get("params", [])]
-        if funcs.count(f) > 1 or not params or params[0].get("name") != "this_ptr":
-            continue
-        params[0]["type"] = f"{kind or cls}*"
-        return {"ret": rec.get("ret"), "conv": rec.get("conv"),
-                "params": [{"name": p.get("name"), "type": p.get("type")} for p in params]}
+        signature = with_receiver(ref.image.by_addr.get(f) or {}, f"{kind or cls}*")
+        if signature and funcs.count(f) == 1:
+            return signature
     return None
 
 
@@ -197,9 +216,7 @@ def build_plan(program, contract_path, require_tu=False, reference="nocedit.exe"
     with open(contract_path, encoding="utf-8") as fh:
         contract = json.load(fh)
     parent, where = act.load(program)
-    ref_img = sm.Image(reference)
-    ref_tables = tables_by_class(ref_img, load_labels(reference))
-    ref_names = struct_slot_names(reference)
+    ref = load_reference(reference)
 
     slot_row = {c: {int(s["slot"]): s for s in r["slots"]}
                 for c, r in contract.items()}
@@ -328,7 +345,7 @@ def build_plan(program, contract_path, require_tu=False, reference="nocedit.exe"
         if named:
             sig = entry_signature(slot_names[named], kind)
         else:
-            sig = reference_signature(ref_img, ref_tables, parent, cls, sibling_slot, method, kind, ref_names)
+            sig = reference_signature(ref, parent, cls, sibling_slot, method, kind)
         if sig is None:
             stats["plan: no reference signature"] += 1
         plan.append({"addr": f, "cls": cls, "method": method, "tu": tu,

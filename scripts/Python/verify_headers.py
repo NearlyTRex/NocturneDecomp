@@ -61,9 +61,8 @@ def compile_header(header_path, include_dir, compiler=DEFAULT_COMPILER):
         os.unlink(temp_file)
 
 
-def verify_headers(include_dir, verbose=False, stop_on_error=False, compiler=DEFAULT_COMPILER, max_workers=4,
-                   skip_dirs=None, skip_files=None, only_dirs=None):
-    """Verify all headers in the include directory.
+def verify_headers(headers, include_dir, compiler=DEFAULT_COMPILER, verbose=False, stop_on_error=False, max_workers=4):
+    """Verify headers of the include directory, as find_header_files lists them.
 
     Headers compile in parallel unless stop_on_error asks for one at a time;
     either way they are reported in path order.
@@ -71,8 +70,6 @@ def verify_headers(include_dir, verbose=False, stop_on_error=False, compiler=DEF
     Returns:
         Tuple of (passed_count, failed_count, failed_headers)
     """
-    headers = find_header_files(include_dir, skip_dirs, skip_files, only_dirs)
-
     if not headers:
         print("No header files found in %s" % include_dir)
         return (0, 0, [])
@@ -157,14 +154,12 @@ def main(argv=None):
         skip_files += ['constants.h', 'globals.h', 'nocturne.h']
 
     passed, failed, failed_headers = verify_headers(
+        find_header_files(args.include_dir, args.skip_dir, skip_files, args.only_dir),
         args.include_dir,
+        compiler=args.compiler,
         verbose=args.verbose,
         stop_on_error=args.stop_on_error,
-        compiler=args.compiler,
-        max_workers=args.jobs,
-        skip_dirs=args.skip_dir,
-        skip_files=skip_files,
-        only_dirs=args.only_dir
+        max_workers=args.jobs
     )
 
     print("-" * 60)

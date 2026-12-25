@@ -273,12 +273,10 @@ def test_every_function_compiles_once_then_only_failures_rerun(tmp_path, monkeyp
     root = pseudocode(tmp_path, count = 99)
     compiler = Compiler(failing = {"bad.cpp"})
     monkeypatch.setattr(fc.subprocess, "run", compiler)
-    progress = []
-    results = fc.compile_all_functions(str(root / "src"), str(root / "include"), num_threads = 2,
-                                       progress_callback = lambda done, total: progress.append((done, total)))
+    results = fc.compile_all_functions(str(root / "src"), str(root / "include"), num_threads = 2)
     assert len(results) == 101 and "g" not in results and not results["bad"]["success"]
     assert sorted(compiler.compiled) == sorted([f"f{i:03d}.cpp" for i in range(99)] + ["bad.cpp", "nested.cpp"])
-    assert progress[-1] == (101, 101) and "  Compiled 100/101 functions..." in logged
+    assert "  Compiled 100/101 functions..." in logged
     assert status_of(root, "f000") == {"success": True, "errors": [], "warnings": []}
     assert status_of(root, "bad")["errors"][0]["category"] == "syntax_error"
     compiler.compiled.clear()

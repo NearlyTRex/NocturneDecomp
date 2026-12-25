@@ -255,6 +255,23 @@ def computed_jump_targets(program, func, cache):
     return cache[key]
 
 
+def dispatching_owner(program, func, anchors, jt_cache):
+    """(function, why) when the anchor above `func` has a jump table into it, else None."""
+    entry = func.getEntryPoint()
+    cand = preceding_anchor(anchors, entry)
+    if cand is None:
+        return None
+    lo = entry.getOffset() - PHASE_SLACK
+    hi = func.getBody().getMaxAddress().getOffset()
+    hits = sorted(t for t in computed_jump_targets(program, cand, jt_cache) if lo <= t <= hi)
+    if not hits:
+        return None
+    shift = entry.getOffset() - hits[0]
+    return cand, (f"{cand.getName()} jump-table dispatches into this block "
+                  f"({len(hits)} case target(s), first at "
+                  f"{hits[0]:08x}, entry is +{shift} bytes off)")
+
+
 def find_owner(program, func, suspects, anchors, jt_cache):
     """The real function this block belongs to, or None.
 
@@ -274,19 +291,9 @@ def find_owner(program, func, suspects, anchors, jt_cache):
     """
     fm = program.getFunctionManager()
     entry = func.getEntryPoint()
-    body = func.getBody()
-    lo = entry.getOffset() - PHASE_SLACK
-    hi = body.getMaxAddress().getOffset()
-
-    cand = preceding_anchor(anchors, entry)
-    if cand is not None:
-        hits = sorted(t for t in computed_jump_targets(program, cand, jt_cache)
-                      if lo <= t <= hi)
-        if hits:
-            shift = entry.getOffset() - hits[0]
-            return cand, (f"{cand.getName()} jump-table dispatches into this block "
-                          f"({len(hits)} case target(s), first at "
-                          f"{hits[0]:08x}, entry is +{shift} bytes off)")
+    dispatching = dispatching_owner(program, func, anchors, jt_cache)
+    if dispatching is not None:
+        return dispatching
 
     tgt = terminal_target(program, func)
     if tgt is not None:

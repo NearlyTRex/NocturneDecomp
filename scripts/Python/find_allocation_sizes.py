@@ -72,6 +72,19 @@ def stored_vtable(insns, names):
     return None
 
 
+def follow_move(operands, held):
+    """Update the registers holding a value for one mov. Returns the global it stores the value to, or None."""
+    dst, _, src = operands.partition(", ")
+    store = GLOBAL_STORE.match(dst)
+    if src in held and store:
+        return int(store.group(1), 16)
+    if src in held and " " not in dst:
+        held.add(dst)
+    else:
+        held.discard(dst)
+    return None
+
+
 def consumer(insns, i):
     """("ctor", address, index of the call) or ("global", address, index) the result of
     the call at insns[i] goes to, or None.
@@ -87,14 +100,9 @@ def consumer(insns, i):
             if nm == "call" and no.startswith("0x"):
                 return "ctor", int(no, 16), i + j + 2
         if m == "mov":
-            dst, _, src = o.partition(", ")
-            store = GLOBAL_STORE.match(dst)
-            if src in held and store:
-                return "global", int(store.group(1), 16), i + j + 1
-            if src in held and " " not in dst:
-                held.add(dst)
-            elif dst in held:
-                held.discard(dst)
+            stored_to = follow_move(o, held)
+            if stored_to is not None:
+                return "global", stored_to, i + j + 1
         if m == "call":
             return None
     return None

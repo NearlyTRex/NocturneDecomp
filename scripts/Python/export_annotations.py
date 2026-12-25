@@ -64,13 +64,14 @@
 #@category Annotations
 
 import argparse
+import contextlib
+import functools
 import os
 import subprocess
 import sys
-import traceback
 
 from ghidra_annotations.util.log import log_info, setup_logging
-from ghidra_session import start_pyghidra
+from ghidra_session import on_failure, print_error, start_pyghidra
 
 # Every category, in the order a full export runs them: recreation reads the
 # exported vtables, and pseudocode goes last. Known before PyGhidra starts, so a
@@ -165,7 +166,7 @@ def category_arguments(category, options):
     """The keyword arguments the category's export function takes from the options."""
     if category == "pseudocode":
         return {"strict": options["strict"], "deep_analysis": options["deep_analysis"],
-                **options["pseudocode_options"]}
+                "checks": options["pseudocode_options"]}
     if category == "type_info":
         return {name: options[name] for name in ("allow_size_mismatch",)}
     if category == "functions":
@@ -283,8 +284,8 @@ def run_export(current_program, output_folder, categories, options=None):
         allow_tu_name_violations: report a TU in a placeholder folder or not 8.3,
             not fail
         allow_duplicate_data_types: report two data types sharing a name, not fail
-        pseudocode_options: export_pseudocode's header_compile, function_compile
-            and static_analysis switches (all on if absent)
+        pseudocode_options: export_pseudocode's `checks`: the header_compile,
+            function_compile and static_analysis switches (all on if absent)
     """
     options = dict(DEFAULT_OPTIONS, **(options or {}))
 
@@ -458,73 +459,71 @@ def export_options(args, program_name):
     }
 
 
-def export_programs(pyghidra, args, categories):
-    """Export each program the arguments name. Returns (exit code, names exported)."""
-    print("Opening project: %s/%s" % (args.project_path, args.project_name))
-    exit_code = 0
-    exported_ok = []
-    project = None
+def export_reported(name, export):
+    """Run export(), the export of one program. Returns its exit code, never raising.
+
+    A library deep in the export (e.g. data-type dependency resolution) may call
+    sys.exit() on a per-program problem, which must not end a batch either.
+    """
+    # Only importable once the JVM is up
+    from ghidra_annotations.annotations.pseudocode.parallel import dispose_decompilers
+    exit_code = 1
     try:
-        project = pyghidra.open_project(args.project_path, args.project_name)
-
-        # Determine which programs to export
-        if args.all_programs:
-            program_paths = list_project_program_paths(project)
-            if not program_paths:
-                print("ERROR: No programs found in project '%s'" % args.project_name)
-                exit_code = 1
-            else:
-                print("Found %d program(s): %s" % (
-                    len(program_paths), ", ".join(name for _, name in program_paths)))
-        else:
-            program_paths = [("/" + args.program_name, args.program_name)]
-
-        # Export each program. In --all-programs mode output_folder is a parent
-        # directory and each program lands in <output_folder>/<program_name>
-        # (matching the existing annotations/<program_name> layout). In single-
-        # program mode output_folder is used verbatim for backward compatibility.
-        for pathname, name in program_paths:
-            ok = True
-            if args.all_programs:
-                out_folder = os.path.join(args.output_folder, name)
-            else:
-                out_folder = args.output_folder
-
-            print("Opening program: %s -> %s" % (pathname, out_folder))
-            try:
-                with pyghidra.program_context(project, pathname) as current_program:
-                    run_export(current_program, out_folder, categories, export_options(args, name))
-            except SystemExit as e:
-                # A library deep in the export (e.g. data-type dependency resolution)
-                # may call sys.exit() on a per-program problem. SystemExit is a
-                # BaseException, so it would otherwise bypass the handler below and
-                # abort the whole batch, skipping the remaining programs.
-                code = e.code if isinstance(e.code, int) else 1
-                print("ERROR exporting '%s': export exited with code %s" % (name, code))
-                exit_code = code or 1
-                ok = False
-            except Exception as e:  # one bad program must not abort the batch
-                print("ERROR exporting '%s': %s" % (name, str(e)))
-                traceback.print_exc()
-                exit_code = 1
-                ok = False
-            finally:
-                # A failed export skips the exporter's own cleanup; never let
-                # one program's decompiler processes outlive it.
-                from ghidra_annotations.annotations.pseudocode.parallel import dispose_decompilers
-                leaked = dispose_decompilers()
-                if leaked:
-                    print("Disposed %d leftover decompiler interfaces for '%s'" % (leaked, name))
-            if ok:
-                exported_ok.append(name)
-    except Exception as e:
-        print("ERROR: %s" % str(e))
-        traceback.print_exc()
-        exit_code = 1
+        with on_failure(lambda error: print_error(error, "ERROR exporting '%s'" % name)):
+            export()
+            exit_code = 0
+    except SystemExit as e:
+        code = e.code if isinstance(e.code, int) else 1
+        print("ERROR exporting '%s': export exited with code %s" % (name, code))
+        exit_code = code or 1
     finally:
-        if project is not None:
-            project.close()
-    return exit_code, exported_ok
+        # A failed export skips the exporter's own cleanup; never let
+        # one program's decompiler processes outlive it.
+        leaked = dispose_decompilers()
+        if leaked:
+            print("Disposed %d leftover decompiler interfaces for '%s'" % (leaked, name))
+    return exit_code
+
+
+def programs_to_export(project, args):
+    """The (path, name) of each program the arguments name."""
+    if not args.all_programs:
+        return [("/" + args.program_name, args.program_name)]
+    program_paths = list_project_program_paths(project)
+    if program_paths:
+        print("Found %d program(s): %s" % (
+            len(program_paths), ", ".join(name for _, name in program_paths)))
+    else:
+        print("ERROR: No programs found in project '%s'" % args.project_name)
+    return program_paths
+
+
+def export_programs(pyghidra, args, categories):
+    """Export each program the arguments name. Returns (exit code, names exported).
+
+    With --all-programs, output_folder is a parent directory and each program
+    lands in <output_folder>/<program_name> (matching the annotations/<program_name>
+    layout); a single program goes into output_folder itself.
+    """
+    def export(project, pathname, name, out_folder):
+        with pyghidra.program_context(project, pathname) as current_program:
+            run_export(current_program, out_folder, categories, export_options(args, name))
+
+    print("Opening project: %s/%s" % (args.project_path, args.project_name))
+    results = []
+    finished = False
+    with on_failure(print_error):
+        with contextlib.closing(pyghidra.open_project(args.project_path, args.project_name)) as project:
+            for pathname, name in programs_to_export(project, args):
+                out_folder = os.path.join(args.output_folder, name) if args.all_programs else args.output_folder
+                print("Opening program: %s -> %s" % (pathname, out_folder))
+                work = functools.partial(export, project, pathname, name, out_folder)
+                results.append((name, export_reported(name, work)))
+        finished = bool(results)
+    failures = [code for _, code in results if code]
+    if not finished:
+        failures.append(1)
+    return failures[-1] if failures else 0, [name for name, code in results if not code]
 
 
 def main():

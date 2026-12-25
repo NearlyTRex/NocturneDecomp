@@ -6,7 +6,6 @@ import pytest
 
 # Local imports
 from ghidra_annotations.annotations.pseudocode import headers as hd
-from ghidra_annotations.annotations.pseudocode import globals as gl
 import ghidra_fake as gf
 
 INT = gf.BuiltInDataType("int", 4)
@@ -318,7 +317,7 @@ def test_a_packed_struct_holding_a_symbol_at_a_misaligned_64bit_offset_drops_its
     data = [Data(0x100, gf.ArrayDataType(hazard, 2)), Data(0x200, null), Data(0x300, nested), Data(0x400, aligned),
             Data(0x500, INT), Data(0x600, looped), Data(0x700, natural), Data(0x8100, unused), Data(0x9100, unused)]
     words = {0x101: 0x5000, 0x201: 0}
-    monkeypatch.setattr(gl, "resolve_pointer_to_symbol", lambda program, value: ("sym", 0) if value == 0x5000 else (None, 0))
+    monkeypatch.setattr(hd, "resolve_pointer_to_symbol", lambda program, value: ("sym", 0) if value == 0x5000 else (None, 0))
     program = Program(data, words)
     found = hd._find_misaligned_pointer_structs(program)
     assert found == {"Hazard"}

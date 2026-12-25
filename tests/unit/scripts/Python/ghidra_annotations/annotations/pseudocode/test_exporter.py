@@ -8,8 +8,6 @@ import pytest
 
 # Local imports
 from ghidra_annotations.annotations.pseudocode import exporter as e
-from ghidra_annotations.annotations.pseudocode import asm_transform, chunk_transform
-from ghidra_annotations.annotations.pseudocode import adjacency_sentinel_transform as adjacency
 
 
 @pytest.fixture(name = "logs")
@@ -159,13 +157,6 @@ def test_prototypes_take_the_decompiled_signature_and_name_the_convention(logs):
 
 # --- process_python_only ----------------------------------------------------------------
 
-OUTPUT_ARGS = ("pseudocode_src_dir", "source_filename", "func_name", "func_addr", "func_addr_range",
-               "func_convention", "func_signature", "decompiled_code", "assembly_code", "func_xrefs",
-               "func_globals", "func_calls", "stack_frame", "suspects", "complexity", "custom_replacements",
-               "stack_patterns", "param_estimates", "vtable_info", "pcode_data", "pcode_overrides",
-               "resolved_suspects", "is_ebp_frame", "proto_overrides", "decompiler_fixes")
-
-
 def suspect(kind, match, **extra):
     return {"type": kind, "match": match, **extra}
 
@@ -231,10 +222,10 @@ class Post:
         for cache, value in ((e.replacements_cache, lambda: self.replacements), (e.pcode_overrides_cache, lambda: {"p": 1}),
                              (e.proto_cache, lambda: {"q": 2}), (e.per_function_fixes_cache, lambda: {"r": 3})):
             monkeypatch.setattr(cache, "load_for_function", self.see("json_path", lambda path, value = value: value()))
-        monkeypatch.setattr(asm_transform, "generate_mmx_asm_cpp", lambda result, code: self.mmx or code)
-        monkeypatch.setattr(asm_transform, "generate_byval_asm_cpp", lambda result, code: self.byval or code)
-        monkeypatch.setattr(chunk_transform, "is_chunked", self.is_chunked)
-        monkeypatch.setattr(chunk_transform, "generate_chunked_code", lambda code, name: "CHUNKED")
+        monkeypatch.setattr(e, "generate_mmx_asm_cpp", lambda result, code: self.mmx or code)
+        monkeypatch.setattr(e, "generate_byval_asm_cpp", lambda result, code: self.byval or code)
+        monkeypatch.setattr(e, "is_chunked", self.is_chunked)
+        monkeypatch.setattr(e, "generate_chunked_code", lambda code, name: "CHUNKED")
 
     def see(self, key, func):
         def call(*args, **kwargs):
@@ -247,8 +238,9 @@ class Post:
             raise ValueError("bad config")
         return self.chunked
 
-    def write(self, *args, **kwargs):
-        self.output = dict(zip(OUTPUT_ARGS, args), **kwargs)
+    def write(self, _base, _source, result, code, variants, metadata):
+        self.output = dict(vars(metadata), decompiled_code = code, variants = variants,
+                           func_signature = result.func_signature)
         return self.contents
 
     def keep(self, text, ext = ".keep.cpp"):
@@ -299,9 +291,9 @@ def test_a_function_without_a_keep_reports_every_detector(post):
                                                ("a_r", "1", "pcode"), ("c_r", "2", "pcode")]
     # The stack issue reaches the variadic detector
     assert post.seen["variadic"][2] is True
-    assert out["compile_source"] == "cpp" and out["chunked"] is False and out["chunked_decompiled_code"] is None
-    assert out["mmx_decompiled_code"] is None and out["byval_decompiled_code"] is None
-    assert out["custom_replacements"] is None and out["decompiled_code"] == "CPP"
+    assert out["compile_source"] == "cpp" and out["chunked"] is False
+    assert out["variants"] == {"mmx": None, "byval": None, "chunked": None}
+    assert out["replacements"] is None and out["decompiled_code"] == "CPP"
     assert (out["pcode_overrides"], out["proto_overrides"], out["decompiler_fixes"]) == ({"p": 1}, {"q": 2}, {"r": 3})
     assert post.seen["json_path"] == (str(post.src / "core/a.cpp/f_FUN_00401000.json"),)
     assert processed["success"] and processed["suspect_count"] == 8 and processed["virtual_filename"] == "core/a.cpp"
@@ -314,9 +306,9 @@ def test_the_variants_replacements_and_chunks_reach_the_output(post):
     post.mmx, post.byval, post.replacements, post.chunked, post.virtual = "MMX", "BYVAL", [{"a": "b"}], True, None
     post.contents = None
     processed, out = post.run()
-    assert (out["mmx_decompiled_code"], out["byval_decompiled_code"]) == ("MMX", "BYVAL")
-    assert out["decompiled_code"] == "CPP\n// replaced" and out["custom_replacements"] == [{"a": "b"}]
-    assert out["chunked"] is True and out["chunked_decompiled_code"] == "CHUNKED"
+    assert out["variants"] == {"mmx": "MMX", "byval": "BYVAL", "chunked": "CHUNKED"}
+    assert out["decompiled_code"] == "CPP\n// replaced" and out["replacements"] == [{"a": "b"}]
+    assert out["chunked"] is True
     assert processed["function_group_entry"] is None and processed["success"] is False
 
 
@@ -531,9 +523,9 @@ class Export:
         monkeypatch.setattr(e.proto_cache, "preload_directory", self.stub("proto_preload_directory"))
         monkeypatch.setattr(e.proto_cache, "function_entries", lambda: [])
         monkeypatch.setattr(e.replacements_cache, "preload_directory", self.stub("replacements_preload_directory"))
-        monkeypatch.setattr(chunk_transform, "preload_chunked_flags", self.stub("preload_chunked_flags"))
-        monkeypatch.setattr(adjacency, "init_context", self.stub("init_adjacency"))
-        monkeypatch.setattr(adjacency, "write_rewrite_report", self.stub("write_adjacency_report"))
+        monkeypatch.setattr(e, "preload_chunked_flags", self.stub("preload_chunked_flags"))
+        monkeypatch.setattr(e, "init_adjacency_context", self.stub("init_adjacency"))
+        monkeypatch.setattr(e, "write_adjacency_report", self.stub("write_adjacency_report"))
 
     def stub(self, name):
         def call(*args, **kwargs):
@@ -654,7 +646,7 @@ def test_what_an_export_could_not_do_is_reported_and_an_old_report_goes(export):
 
 
 def test_an_export_of_nothing_skips_what_it_was_told_to(export, logs):
-    export.run([], header_compile = False, function_compile = False, static_analysis = False)
+    export.run([], checks = {"header_compile": False, "function_compile": False, "static_analysis": False})
     assert "Skipping header, globals and shim compilation (--no-header-compile)" in logs
     assert "Skipping function compilation (--no-function-compile)" in logs
     assert "Skipping static analysis (--no-static-analysis)" in logs

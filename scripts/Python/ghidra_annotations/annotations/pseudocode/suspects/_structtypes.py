@@ -184,7 +184,6 @@ def build_struct_layout_map(data_types_path):
 def get_struct_layout_map(pseudocode_src_dir):
     """Cached struct layout map, located relative to pseudocode_src_dir.
 
-    Mirrors dat_report.build_struct_size_cache's path derivation:
     pseudocode_src_dir is .../<exe>/pseudocode/src, data_types.json is at
     .../<exe>/data_types/data_types.json.
     """
@@ -565,12 +564,9 @@ def _sfo_field_owner_offset(path, var_types, layout):
 def _sfo_field_at_offset(layout, struct_name, off):
     """Return the field of `struct_name` whose [offset, offset+len) contains
     `off` (innermost/smallest when several overlap, e.g. unions), or None."""
-    best = None
-    for fl in layout.get(struct_name) or ():
-        if fl['offset'] <= off < fl['offset'] + fl['len']:
-            if best is None or fl['len'] < best['len']:
-                best = fl
-    return best
+    covering = [fl for fl in layout.get(struct_name) or ()
+                if fl['offset'] <= off < fl['offset'] + fl['len']]
+    return min(covering, key=lambda fl: fl['len'], default=None)
 
 
 
@@ -653,6 +649,19 @@ def _sfo_deref_inner(line, start):
     return None
 
 
+def _sfo_const_derefs(code):
+    """(line number, stripped line, base expression, constant) of each `*(T *)(p + CONST)`."""
+    for line_no, line in enumerate(code.split('\n'), 1):
+        s = line.strip()
+        if s.startswith(('//', '/*')):
+            continue
+        for dm in _SFO_DEREF_START_RE.finditer(line):
+            inner = _sfo_deref_inner(line, dm.end())
+            split = _sfo_split_ptr_const(inner) if inner is not None else None
+            if split and split[1]:
+                yield line_no, s, *split
+
+
 def _sfo_field_base_deref_overruns(code, var_types, layout, seen):
     """Detect `*(T *)(p + CONST)` where `p` is derived from a struct field and
     `field_offset + CONST` lands in a *different* field of the same struct.
@@ -675,50 +684,40 @@ def _sfo_field_base_deref_overruns(code, var_types, layout, seen):
     if not layout:
         return out
     local_field_base = _sfo_local_field_bases(code, var_types, layout)
-    # Scan cast-derefs.
-    for line_no, line in enumerate(code.split('\n'), 1):
-        s = line.strip()
-        if s.startswith(('//', '/*')):
+    for line_no, s, base_expr, const in _sfo_const_derefs(code):
+        # A local carries the byte delta its assignment added to the field
+        ext, delta = (_sfo_local_base_at(local_field_base, base_expr, line_no)
+                      or (_sfo_field_extent(base_expr, var_types, layout), 0))
+        if ext is None:
             continue
-        for dm in _SFO_DEREF_START_RE.finditer(line):
-            inner = _sfo_deref_inner(line, dm.end())
-            split = _sfo_split_ptr_const(inner) if inner is not None else None
-            if not split or not split[1]:
-                continue
-            base_expr, const = split
-            # A local carries the byte delta its assignment added to the field
-            ext, delta = (_sfo_local_base_at(local_field_base, base_expr, line_no)
-                          or (_sfo_field_extent(base_expr, var_types, layout), 0))
-            if ext is None:
-                continue
-            root_struct, foff, flen, addr = ext
-            reach = delta + const  # bytes past the base field's start
-            # Only an array (decays to its address) or an explicit `&field`
-            # forms a struct-base pointer. A scalar/pointer field's value plus
-            # an offset walks elsewhere (the pointed-to buffer, or a mistyped
-            # handle), not the struct — never a base-shift.
-            if not addr or reach < flen:
-                continue  # not a base pointer, or stays within the base field
-            sib = _sfo_field_at_offset(layout, root_struct, foff + reach)
-            if sib is None or sib['offset'] == foff:
-                continue
-            key = ('sfo_deref', line_no, base_expr, const)
-            if key in seen:
-                continue
-            seen.add(key)
-            out.append({
-                'line': line_no,
-                'type': 'struct_field_overrun',
-                'match': '*(...)(%s + 0x%x)' % (base_expr, const),
-                'text': s[:120],
-                'description': (
-                    '*(...)(%s + 0x%x): the pointer is based on a field at '
-                    'offset 0x%x (size %d in %s) but the +0x%x byte offset '
-                    'lands in field %s (offset 0x%x). Ghidra anchored on the '
-                    'wrong field — rewrite as direct access to %s (#15 '
-                    'base-shift; forms an out-of-array pointer, trips UBSan).'
-                    % (base_expr, const, foff, flen, root_struct,
-                       reach, sib['name'], sib['offset'], sib['name'])),
-                'severity': SUSPECT_SEVERITY['struct_field_overrun'],
-            })
+        root_struct, foff, flen, addr = ext
+        reach = delta + const  # bytes past the base field's start
+        # Only an array (decays to its address) or an explicit `&field`
+        # forms a struct-base pointer. A scalar/pointer field's value plus
+        # an offset walks elsewhere (the pointed-to buffer, or a mistyped
+        # handle), not the struct — never a base-shift.
+        if not addr or reach < flen:
+            continue  # not a base pointer, or stays within the base field
+        sib = _sfo_field_at_offset(layout, root_struct, foff + reach)
+        if sib is None or sib['offset'] == foff:
+            continue
+        key = ('sfo_deref', line_no, base_expr, const)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({
+            'line': line_no,
+            'type': 'struct_field_overrun',
+            'match': '*(...)(%s + 0x%x)' % (base_expr, const),
+            'text': s[:120],
+            'description': (
+                '*(...)(%s + 0x%x): the pointer is based on a field at '
+                'offset 0x%x (size %d in %s) but the +0x%x byte offset '
+                'lands in field %s (offset 0x%x). Ghidra anchored on the '
+                'wrong field — rewrite as direct access to %s (#15 '
+                'base-shift; forms an out-of-array pointer, trips UBSan).'
+                % (base_expr, const, foff, flen, root_struct,
+                   reach, sib['name'], sib['offset'], sib['name'])),
+            'severity': SUSPECT_SEVERITY['struct_field_overrun'],
+        })
     return out

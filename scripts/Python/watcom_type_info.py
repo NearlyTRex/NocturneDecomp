@@ -117,6 +117,16 @@ def read_cstring(image, va, limit=256):
     return image.data[off:end].decode("latin1") if end > 0 else None
 
 
+def data_records(image):
+    """(address, RECORD's fields) at every dword of the image's initialised data."""
+    for s in image.sections:
+        if s.flags & EXECUTE or not (s.raw_off and s.raw_size):
+            continue
+        end = min(s.raw_off + s.raw_size, len(image.data))
+        for off in range(s.raw_off, end - RECORD.size + 1, 4):
+            yield s.va + off - s.raw_off, RECORD.unpack_from(image.data, off)
+
+
 def scan_type_info(image):
     """Every WatcomTypeInfo record in the image, one per class.
 
@@ -133,30 +143,24 @@ def scan_type_info(image):
         return va == 0 or any(lo <= va < hi for lo, hi in code)
 
     by_class = {}
-    for s in image.sections:
-        if s.flags & EXECUTE or not (s.raw_off and s.raw_size):
+    for va, (flags, ctor, copy, dtor, size, name_ptr) in data_records(image):
+        if not (code_or_null(ctor) and code_or_null(copy) and code_or_null(dtor)
+                and 0 < size < 0x1000000):
             continue
-        end = min(s.raw_off + s.raw_size, len(image.data))
-        for off in range(s.raw_off, end - RECORD.size + 1, 4):
-            va = s.va + off - s.raw_off
-            flags, ctor, copy, dtor, size, name_ptr = RECORD.unpack_from(image.data, off)
-            if not (code_or_null(ctor) and code_or_null(copy) and code_or_null(dtor)
-                    and 0 < size < 0x1000000):
-                continue
-            mangled = read_cstring(image, name_ptr)
-            m = MANGLED.match(mangled or "")
-            if not m:
-                continue
-            name = m.group(1)
-            scope = [p for p in m.group(2).strip(":$").split("$:") if p]
-            if name in by_class:
-                continue
-            by_class[name] = {"addr": "%08x" % va, "class": name, "scope": scope,
-                              "type": type_name(name),
-                              "flags": "%08x" % flags, "ctor": "%08x" % ctor,
-                              "copy": "%08x" % copy, "dtor": "%08x" % dtor,
-                              "size": size, "name_addr": "%08x" % name_ptr,
-                              "mangled": mangled}
+        mangled = read_cstring(image, name_ptr)
+        m = MANGLED.match(mangled or "")
+        if not m:
+            continue
+        name = m.group(1)
+        scope = [p for p in m.group(2).strip(":$").split("$:") if p]
+        if name in by_class:
+            continue
+        by_class[name] = {"addr": "%08x" % va, "class": name, "scope": scope,
+                          "type": type_name(name),
+                          "flags": "%08x" % flags, "ctor": "%08x" % ctor,
+                          "copy": "%08x" % copy, "dtor": "%08x" % dtor,
+                          "size": size, "name_addr": "%08x" % name_ptr,
+                          "mangled": mangled}
     return sorted(by_class.values(), key=lambda r: r["addr"])
 
 

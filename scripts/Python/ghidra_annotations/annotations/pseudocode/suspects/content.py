@@ -5,6 +5,7 @@
 import bisect
 import re
 import struct
+from typing import NamedTuple
 from ._common import (
     JUMP_WARNINGS, SUSPECT_SEVERITY, _extract_balanced_parens, _find_format_string_index,
     _find_global_at, _find_neighbor_after, _parse_call_arguments, call_after,
@@ -269,6 +270,17 @@ SUSPECT_PATTERNS = [
 
 
 
+def _warning_context(issue_type, lines, index):
+    """What is_safe_suspect needs to judge a warning on lines[index]."""
+    if issue_type == 'warning_noreturn':
+        # Cleared when the call is to a real exit function
+        return {'callee': call_after(lines, index)}
+    if issue_type in JUMP_WARNINGS:
+        # Cleared when the body is one call through a typed pointer
+        return {'tail_call': is_pointer_tail_call(lines, index)}
+    return {}
+
+
 def identify_suspect_lines(decompiled_code):
     """Identify suspect patterns in decompiled code.
 
@@ -292,21 +304,15 @@ def identify_suspect_lines(decompiled_code):
             if is_comment and not issue_type.startswith('warning_'):
                 continue
             for match in compiled_pattern.finditer(line):
-                suspect = {
+                suspects.append({
                     'line': line_num,
                     'type': issue_type,
                     'match': match.group(),
                     'text': line_stripped,
                     'description': description,
                     'severity': SUSPECT_SEVERITY.get(issue_type, 'mild'),
-                }
-                if issue_type == 'warning_noreturn':
-                    # is_safe_suspect clears it when the call is to a real exit function
-                    suspect['callee'] = call_after(lines, line_num - 1)
-                elif issue_type in JUMP_WARNINGS:
-                    # is_safe_suspect clears it when the body is one call through a typed pointer
-                    suspect['tail_call'] = is_pointer_tail_call(lines, line_num - 1)
-                suspects.append(suspect)
+                    **_warning_context(issue_type, lines, line_num - 1),
+                })
     return suspects
 
 
@@ -538,18 +544,49 @@ def _ptr_trunc_field(struct_name, field, layout):
 
 
 
-def _ptr_trunc_operand_is_pointer(amp, root, steps, ptr_vars, var_struct,
-                                  global_ptr, global_arr_ptr, layout):
+class DeclaredTypes(NamedTuple):
+    """What the declarations say of the names a function uses."""
+    # Pointer locals/params
+    ptr_vars: set
+    # Identifier -> declared base type name
+    var_struct: dict
+    # Names of the globals that are pointers, and of those that are arrays of them
+    global_ptr: set
+    global_arr_ptr: set
+    # Struct field layout map (with 'is_ptr'/'stars'/'n')
+    layout: dict
+
+
+def _ptr_trunc_field_is_pointer(root, prefix, last, types):
+    """_ptr_trunc_operand_is_pointer for a path that ends in `->field` / `.field`, optionally
+    with a trailing `[i]`: `last` is that step's match and `prefix` the steps before it."""
+    fname = last.group(1)
+    field_subscript = last.group(2) is not None
+    # Resolve the struct type the final field lives in: walk var_struct ->
+    # layout across the intermediate steps. Reuse resolve_access_path_type on
+    # the path WITHOUT the final field to get the owning struct.
+    owner = None
+    if not prefix:
+        owner = types.var_struct.get(root)
+    else:
+        owner = resolve_access_path_type(root + prefix, types.var_struct, types.layout)
+    fld = _ptr_trunc_field(owner, fname, types.layout) if owner else None
+    if not fld or not fld.get('is_ptr'):
+        return False
+    if field_subscript:
+        # `field[i]`: element is a pointer only if the field is an array of
+        # pointers (`T *f[N]`) or a multi-level pointer (`T **f`).
+        return bool(fld.get('n')) or fld.get('stars', 0) >= 2
+    return True
+
+
+def _ptr_trunc_operand_is_pointer(amp, root, steps, types):
     """Decide whether a narrowing-cast operand holds a pointer value.
 
-    amp           '&' if the operand is address-of (always a pointer), else ''.
-    root          leading identifier.
-    steps         trailing '->f'/'.f'/'[..]' text (may be empty).
-    ptr_vars      pointer locals/params.
-    var_struct    identifier -> declared base type name.
-    global_ptr    set of pointer-typed global names.
-    global_arr_ptr set of global names that are arrays-of-pointer.
-    layout        struct field layout map (with 'is_ptr'/'stars'/'n').
+    amp     '&' if the operand is address-of (always a pointer), else ''.
+    root    leading identifier.
+    steps   trailing '->f'/'.f'/'[..]' text (may be empty).
+    types   the function's DeclaredTypes.
 
     Conservative: returns False ("don't know") rather than guessing, so the
     64-bit compiler stays the exhaustive backstop and false positives stay low.
@@ -563,15 +600,15 @@ def _ptr_trunc_operand_is_pointer(amp, root, steps, ptr_vars, var_struct,
 
     if not steps:
         # Bare identifier.
-        if root in global_arr_ptr or root in global_ptr:
+        if root in types.global_arr_ptr or root in types.global_ptr:
             # `(int)g_ptr` truncates; `(int)g_ptrArray` (array decay) also.
             return True
-        return root in ptr_vars
+        return root in types.ptr_vars
 
     if last is None:
         # Steps end in a subscript the last field does not own, e.g.
         # `g_PtrArray[i]` (a step list that does not end in `]` ends in a field).
-        if root in global_arr_ptr:
+        if root in types.global_arr_ptr:
             # `T* arr[N]`: ONE subscript yields the pointer element
             # (`arr[i]` -> `T*`, a real truncation target). A SECOND
             # subscript dereferences that element into a scalar
@@ -581,26 +618,7 @@ def _ptr_trunc_operand_is_pointer(amp, root, steps, ptr_vars, var_struct,
         # element of a pointer-to-scalar (`int *p; p[i]`) is NOT a pointer
         return False
 
-    # Path ends in `->field` / `.field`, optionally with a trailing `[i]`.
-    fname = last.group(1)
-    field_subscript = last.group(2) is not None
-    # Resolve the struct type the final field lives in: walk var_struct ->
-    # layout across the intermediate steps. Reuse resolve_access_path_type on
-    # the path WITHOUT the final field to get the owning struct.
-    prefix = steps[:last.start()]
-    owner = None
-    if not prefix:
-        owner = var_struct.get(root)
-    else:
-        owner = resolve_access_path_type(root + prefix, var_struct, layout)
-    fld = _ptr_trunc_field(owner, fname, layout) if owner else None
-    if not fld or not fld.get('is_ptr'):
-        return False
-    if field_subscript:
-        # `field[i]`: element is a pointer only if the field is an array of
-        # pointers (`T *f[N]`) or a multi-level pointer (`T **f`).
-        return bool(fld.get('n')) or fld.get('stars', 0) >= 2
-    return True
+    return _ptr_trunc_field_is_pointer(root, steps[:last.start()], last, types)
 
 
 
@@ -650,10 +668,10 @@ def identify_pointer_truncation_suspects(decompiled_code, global_interval_map=No
             if '[' in gtype:
                 global_arr_ptr.add(name)
 
+    types = DeclaredTypes(ptr_vars, var_struct, global_ptr, global_arr_ptr, layout)
+
     def operand_is_ptr(amp, root, steps):
-        return _ptr_trunc_operand_is_pointer(
-            amp, root, steps, ptr_vars, var_struct,
-            global_ptr, global_arr_ptr, layout)
+        return _ptr_trunc_operand_is_pointer(amp, root, steps, types)
 
     _lines = decompiled_code.split('\n')
     for line_no, line in enumerate(_lines, 1):
@@ -889,25 +907,16 @@ def _looks_like_pointer_address(addr):
     """
     if addr < 0x400000 or addr >= 0x10000000:
         return False
-    # Powers of two (single bit set) — fixed-point UV scalars / shift bases.
-    if (addr & (addr - 1)) == 0:
-        return False
-    n = addr
-    while n & 1:
-        n >>= 1
-    if n == 0:
-        return False
-    # Near-power-of-two thresholds (2^N - K) — bit-width rollover limits.
-    if any(((addr + k) & (addr + k - 1)) == 0 for k in (1, 2, 3, 4)):
+    # Powers of two (single bit set) — fixed-point UV scalars / shift bases —
+    # and near-power-of-two thresholds (2^N - K) — bit-width rollover limits.
+    if any(((addr + k) & (addr + k - 1)) == 0 for k in range(5)):
         return False
     b0 = addr & 0xff
     b1 = (addr >> 8) & 0xff
     b2 = (addr >> 16) & 0xff
     b3 = (addr >> 24) & 0xff
     # Channel-replicated byte patterns (0xfcfcfc, 0x010101) — per-channel masks.
-    if b3 == 0 and b0 == b1 == b2 and b0 != 0:
-        return False
-    if b0 == b1 == b2 == b3 and b0 != 0:
+    if b0 == b1 == b2 and b3 in (0, b0):
         return False
     # MB-aligned values (low 20 bits zero) — memory-size thresholds.
     if (addr & 0xfffff) == 0:
@@ -1359,6 +1368,32 @@ def _countdown_loops(lines):
     return [i for i in range(len(lines) - 2) if _UNROLLED_MEMCPY_FOR_RE.match(lines[i])]
 
 
+def _short_loop_body(lines, start):
+    """The lines of the loop opening at `start` through its closing brace, or [] when that
+    is not within 7 lines."""
+    body = lines[start + 1:start + 8]
+    for i, line in enumerate(body):
+        if line.strip().startswith('}'):
+            return body[:i + 1]
+    return []
+
+
+def _is_memcpy_loop(lines, start):
+    """Whether the countdown loop opening at `start` closes within 7 lines around a memcpy fingerprint:
+
+    1. The Watcom direction-bool idiom (`(uint)bool * -2 + 1`,
+       `* -8 + 4`) — emitted when Ghidra can't recover type info, so
+       the body uses byte-arithmetic walks. Unique fingerprint.
+    2. Typed-pair: `*ptr = *src;` + `ptr = ptr + 1;` — emitted when
+       Ghidra recovers types, so the body uses typed pointer math.
+       Both signals together rule out generic countdown loops.
+    """
+    body = _short_loop_body(lines, start)
+    return (any(map(_UNROLLED_MEMCPY_DIR_RE.search, body))
+            or (any(map(_UNROLLED_MEMCPY_TYPED_STORE_RE.match, body))
+                and any(map(_UNROLLED_MEMCPY_TYPED_INC_RE.match, body))))
+
+
 def identify_unrolled_memcpy_loops(decompiled_code):
     """Detect Watcom's loop-unrolled memcpy artifacts.
 
@@ -1386,36 +1421,8 @@ def identify_unrolled_memcpy_loops(decompiled_code):
     if not decompiled_code:
         return suspects
     lines = decompiled_code.split('\n')
-    n = len(lines)
     for i in _countdown_loops(lines):
-        # Walk up to 7 lines forward looking for the matching close brace
-        # and one of two memcpy fingerprints:
-        #
-        # 1. The Watcom direction-bool idiom (`(uint)bool * -2 + 1`,
-        #    `* -8 + 4`) — emitted when Ghidra can't recover type info, so
-        #    the body uses byte-arithmetic walks. Unique fingerprint.
-        # 2. Typed-pair: `*ptr = *src;` + `ptr = ptr + 1;` — emitted when
-        #    Ghidra recovers types, so the body uses typed pointer math.
-        #    Both signals together rule out generic countdown loops.
-        has_direction = False
-        has_typed_store = False
-        has_typed_inc = False
-        close_line = None
-        for fwd in range(1, 8):
-            if i + fwd >= n:
-                break
-            body = lines[i + fwd]
-            if _UNROLLED_MEMCPY_DIR_RE.search(body):
-                has_direction = True
-            if _UNROLLED_MEMCPY_TYPED_STORE_RE.match(body):
-                has_typed_store = True
-            if _UNROLLED_MEMCPY_TYPED_INC_RE.match(body):
-                has_typed_inc = True
-            if body.strip().startswith('}'):
-                close_line = i + fwd
-                break
-        confirmed = has_direction or (has_typed_store and has_typed_inc)
-        if not (confirmed and close_line):
+        if not _is_memcpy_loop(lines, i):
             continue
         suspects.append({
             'line': i + 1,
@@ -1472,7 +1479,6 @@ def identify_unrolled_memcpy_dword_cast_loop(decompiled_code):
     if not decompiled_code:
         return suspects
     lines = decompiled_code.split('\n')
-    n = len(lines)
     for i in _countdown_loops(lines):
         # The `N >> 2` / `N & 3` paired form is identify_unrolled_memcpy_
         # dword_byte_split's territory — skip so we never double-flag its
@@ -1480,29 +1486,14 @@ def identify_unrolled_memcpy_dword_cast_loop(decompiled_code):
         if (_UNROLLED_MEMCPY_DWORD_FOR_RE.match(lines[i]) or
                 _UNROLLED_MEMCPY_BYTE_FOR_RE.match(lines[i])):
             continue
-        has_cast_store = False
-        has_direction = False
-        stride4_incs = 0
-        close_line = None
-        for fwd in range(1, 8):
-            if i + fwd >= n:
-                break
-            body = lines[i + fwd]
-            if _UNROLLED_MEMCPY_DIR_RE.search(body):
-                has_direction = True
-            if _UNROLLED_MEMCPY_DWORD_CAST_STORE_RE.match(body):
-                has_cast_store = True
-            if _UNROLLED_MEMCPY_STRIDE4_INC_RE.match(body):
-                stride4_incs += 1
-            if body.strip().startswith('}'):
-                close_line = i + fwd
-                break
+        body = _short_loop_body(lines, i)
         # A direction idiom means identify_unrolled_memcpy_loops already
         # flags this loop — stay quiet to avoid duplicate diagnostics.
-        if has_direction:
+        if any(map(_UNROLLED_MEMCPY_DIR_RE.search, body)):
             continue
         # Require the cast-dword store AND both pointers advanced by +4.
-        if not (has_cast_store and stride4_incs >= 2 and close_line):
+        stride4_incs = sum(1 for line in body if _UNROLLED_MEMCPY_STRIDE4_INC_RE.match(line))
+        if stride4_incs < 2 or not any(map(_UNROLLED_MEMCPY_DWORD_CAST_STORE_RE.match, body)):
             continue
         suspects.append({
             'line': i + 1,
@@ -2678,6 +2669,35 @@ _OFFSET_COPY_WIDTH = {
 
 
 
+def _offset_copy(line):
+    """(type, destination base, source base, destination offset, source offset) of a
+    raw-offset copy of one type, or None."""
+    m = _OFFSET_COPY_RE.match(line)
+    if not m:
+        return None
+    ltype, lbase, loff, rtype, rbase, roff = m.groups()
+    if ltype != rtype or ltype not in _OFFSET_COPY_WIDTH:
+        return None
+    return ltype, lbase, rbase, int(loff, 0), int(roff, 0)
+
+
+def _offset_copy_run(lines, start):
+    """How many lines from lines[start] copy one contiguous block, field after field."""
+    first = _offset_copy(lines[start])
+    if first is None:
+        return 0
+    ctype, lbase, rbase, loff, roff = first
+    # A same-base, same-offset "copy" is `*p = *p` — not real.
+    if (lbase, loff) == (rbase, roff):
+        return 0
+    width = _OFFSET_COPY_WIDTH[ctype]
+    run = 1
+    while (start + run < len(lines)
+           and _offset_copy(lines[start + run]) == (ctype, lbase, rbase, loff + run * width, roff + run * width)):
+        run += 1
+    return run
+
+
 def identify_unrolled_offset_copy(decompiled_code):
     """Detect Watcom raw-offset unrolled struct copies / array shifts.
 
@@ -2711,52 +2731,9 @@ def identify_unrolled_offset_copy(decompiled_code):
     lines = decompiled_code.split('\n')
     n = len(lines)
 
-    def parse(idx):
-        m = _OFFSET_COPY_RE.match(lines[idx])
-        if not m:
-            return None
-        ltype, lbase, loff, rtype, rbase, roff = m.groups()
-        if ltype != rtype:
-            return None
-        width = _OFFSET_COPY_WIDTH.get(ltype)
-        if width is None:
-            return None
-        return {
-            'type': ltype, 'width': width,
-            'lbase': lbase, 'loff': int(loff, 0),
-            'rbase': rbase, 'roff': int(roff, 0),
-        }
-
     i = 0
     while i < n:
-        first = parse(i)
-        if not first:
-            i += 1
-            continue
-        delta = first['roff'] - first['loff']
-        # A same-base, zero-delta "copy" is `*p = *p` — not real.
-        if first['lbase'] == first['rbase'] and delta == 0:
-            i += 1
-            continue
-        width = first['width']
-        prev = first
-        j = i + 1
-        while j < n:
-            cur = parse(j)
-            if not cur:
-                break
-            if (cur['type'] != first['type'] or
-                    cur['lbase'] != first['lbase'] or
-                    cur['rbase'] != first['rbase']):
-                break
-            # Contiguous destination block, constant source delta.
-            if cur['loff'] != prev['loff'] + width:
-                break
-            if cur['roff'] - cur['loff'] != delta:
-                break
-            prev = cur
-            j += 1
-        run_len = j - i
+        run_len = _offset_copy_run(lines, i)
         if run_len >= MIN_RUN:
             suspects.append({
                 'line': i + 1,
@@ -2772,7 +2749,7 @@ def identify_unrolled_offset_copy(decompiled_code):
                     'struct type for the block).' % run_len),
                 'severity': 'moderate',
             })
-            i = j
+            i += run_len
         else:
             i += 1
     return suspects
@@ -2845,6 +2822,10 @@ _CASCADE_TEMP_USE_RE = re.compile(
 _CASCADE_INTERLEAVE_STOP = frozenset((
     'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'return',
     'goto', 'break', 'continue'))
+
+
+# A statement that only assigns: no block opens or closes in it
+_PLAIN_ASSIGNMENT_RE = re.compile(r'[^={}]*=[^{}]*;\Z')
 
 
 
@@ -3002,13 +2983,9 @@ def identify_cascade_constant_fill(decompiled_code):
                 m_first = re.match(r'\s*[(*&]*\s*(\w+)', stripped)
                 first_tok = m_first.group(1) if m_first else ''
                 if (interleave_left > 0
-                        and stripped.endswith(';')
-                        and '=' in stripped
-                        and '{' not in stripped and '}' not in stripped
+                        and _PLAIN_ASSIGNMENT_RE.match(stripped)
                         and first_tok not in _CASCADE_INTERLEAVE_STOP
-                        and anchor_path not in normalize(stripped)
-                        and (bounce_var is None
-                             or bounce_var not in re.findall(r'\w+', stripped))):
+                        and anchor_path not in normalize(stripped)):
                     interleave_left -= 1
                     j += 1
                     continue
@@ -3476,6 +3453,30 @@ _SIBLING_ARRAY_PRIMITIVE_TYPES = frozenset((
 
 
 
+def _struct_array_decls(code):
+    """(line, element type, name, size) of each local array of a type that is not primitive."""
+    # Collect array decls. We don't split into per-function scopes here —
+    # a single decompile typically holds one function body — but if that
+    # changes, callers can pre-split the input.
+    decls = []
+    for line_no, line in enumerate(code.split('\n'), 1):
+        stripped = line.lstrip()
+        if (stripped.startswith('//') or stripped.startswith('/*') or
+                stripped.startswith('* ')):
+            continue
+        m = _TYPED_LOCAL_ARRAY_DECL_RE.match(line)
+        if not m:
+            continue
+        elem_type =' '.join(m.group(1).split())  # collapse whitespace
+        # Pointer-of-T arrays (jump tables / vtables, with intentional varied
+        # sizes) never get here: Ghidra writes `T *name [N]`, and the decl
+        # regex needs whitespace before the name.
+        if elem_type in _SIBLING_ARRAY_PRIMITIVE_TYPES:
+            continue
+        decls.append((line_no, elem_type, m.group(2), int(m.group(3))))
+    return decls
+
+
 def identify_sibling_array_undersized(decompiled_code):
     """Detect Ghidra-split array shapes via sibling-size mismatch.
 
@@ -3506,25 +3507,7 @@ def identify_sibling_array_undersized(decompiled_code):
     if not decompiled_code:
         return suspects
 
-    # Collect array decls. We don't split into per-function scopes here —
-    # a single decompile typically holds one function body — but if that
-    # changes, callers can pre-split the input.
-    decls = []
-    for line_no, line in enumerate(decompiled_code.split('\n'), 1):
-        stripped = line.lstrip()
-        if (stripped.startswith('//') or stripped.startswith('/*') or
-                stripped.startswith('* ')):
-            continue
-        m = _TYPED_LOCAL_ARRAY_DECL_RE.match(line)
-        if not m:
-            continue
-        elem_type =' '.join(m.group(1).split())  # collapse whitespace
-        # Pointer-of-T arrays (jump tables / vtables, with intentional varied
-        # sizes) never get here: Ghidra writes `T *name [N]`, and the decl
-        # regex needs whitespace before the name.
-        if elem_type in _SIBLING_ARRAY_PRIMITIVE_TYPES:
-            continue
-        decls.append((line_no, elem_type, m.group(2), int(m.group(3))))
+    decls = _struct_array_decls(decompiled_code)
 
     # Group by element type.
     by_type = {}
@@ -4943,6 +4926,18 @@ _VEC_CAST_RE = re.compile(r'\(\s*(CVector3[fi])\s*\*\s*\)\s*&\s*(\w+)')
 
 
 
+def _vector_puns(line, declared):
+    """(cast type, name, declared type) of each vector local a line casts to another vector type."""
+    for m in _VEC_CAST_RE.finditer(line):
+        # Skip field-address puns like `(CVector3f *)&x.y` — those are the
+        # subfield_vector_pun detector's job.
+        if line[m.end():m.end() + 1] == '.':
+            continue
+        cast_type, name = m.group(1), m.group(2)
+        if declared.get(name, cast_type) != cast_type:
+            yield cast_type, name, declared[name]
+
+
 def identify_vector_type_pun(decompiled_code):
     """Detect int/float vector type-puns: `(CVector3f *)&LOCAL` where LOCAL is
     declared `CVector3i` (or the reverse).
@@ -4975,15 +4970,7 @@ def identify_vector_type_pun(decompiled_code):
         if (stripped.startswith('//') or stripped.startswith('/*') or
                 stripped.startswith('*')):
             continue
-        for m in _VEC_CAST_RE.finditer(line):
-            # Skip field-address puns like `(CVector3f *)&x.y` — those are the
-            # subfield_vector_pun detector's job.
-            if m.end() < len(line) and line[m.end()] == '.':
-                continue
-            cast_type, name = m.group(1), m.group(2)
-            decl_type = decl.get(name)
-            if decl_type is None or decl_type == cast_type:
-                continue
+        for cast_type, name, decl_type in _vector_puns(line, decl):
             suspects.append({
                 'line': line_no,
                 'type': 'vector_type_pun',
@@ -7696,6 +7683,16 @@ def _stride_base_and_mult(size_arg):
     return re.sub(r'\s+', '', base), mult
 
 
+def _bits_per_pixel_bases(code):
+    """The base count expressions that are a bits-per-pixel ladder on a byte buffer, not an
+    element-stride bug: those the mem* size args multiply by both 2 and 4."""
+    base_mults = {}
+    for _line_no, _m, size_arg in _memfn_size_args(code):
+        base, mult = _stride_base_and_mult(size_arg)
+        base_mults.setdefault(base, set()).add(mult)
+    return {base for base, mults in base_mults.items() if {2, 4} <= mults}
+
+
 def identify_pointer_stride_bytecount(decompiled_code):
     """Flag mem* byte counts that hardcode an element stride.
 
@@ -7733,20 +7730,11 @@ def identify_pointer_stride_bytecount(decompiled_code):
         return suspects
 
     # Pass 1: names assigned a bare element stride, for the split form.
-    stride_names = set()
-    for line in decompiled_code.split('\n'):
-        m = _STRIDE_ASSIGN_RE.match(line)
-        if m:
-            stride_names.add(m.group(1))
+    assigned = map(_STRIDE_ASSIGN_RE.match, decompiled_code.split('\n'))
+    stride_names = {m.group(1) for m in assigned if m}
 
-    # Pass 2 (suppression map): group every mem* size arg by its base count
-    # expression and collect the multipliers it is used with (including the
-    # unflagged * 1 / * 2 forms). A base cleared at both * 2 and * 4 is a
-    # bits-per-pixel ladder on a byte buffer, not an element-stride bug.
-    base_mults = {}
-    for _line_no, _m, size_arg in _memfn_size_args(decompiled_code):
-        base, mult = _stride_base_and_mult(size_arg)
-        base_mults.setdefault(base, set()).add(mult)
+    # Pass 2: the counts to leave alone.
+    ladders = _bits_per_pixel_bases(decompiled_code)
 
     # Pass 3: flag mem* calls whose size arg is a hardcoded element stride or a
     # stride-named local, unless suppressed as a bits-per-pixel ladder.
@@ -7756,10 +7744,8 @@ def identify_pointer_stride_bytecount(decompiled_code):
         is_named = size_arg in stride_names
         if not (is_literal or is_named):
             continue
-        base, _mult = _stride_base_and_mult(size_arg)
-        mults = base_mults.get(base, ())
-        if 2 in mults and 4 in mults:
-            continue  # bits-per-pixel ladder, not an element-stride bug
+        if _stride_base_and_mult(size_arg)[0] in ladders:
+            continue
         if line_no in seen:
             continue
         seen.add(line_no)
@@ -8237,6 +8223,18 @@ def _enums_named_in(code, reverse):
     return named
 
 
+def _renamed_enumerators(keep_named, cpp_named):
+    """{name only the keep has: (its enum, the enum's names only the .cpp has)}."""
+    stale = {}
+    for enum_name, keep_names in keep_named.items():
+        cpp_names = cpp_named.get(enum_name, set())
+        cpp_only = cpp_names - keep_names
+        if cpp_only:
+            for name in keep_names - cpp_names:
+                stale[name] = (enum_name, sorted(cpp_only))
+    return stale
+
+
 def identify_stale_enum_name(keep_code, cpp_code, enum_map):
     """Detect a keep naming an enumerator the regenerated .cpp no longer names.
 
@@ -8273,16 +8271,7 @@ def identify_stale_enum_name(keep_code, cpp_code, enum_map):
         return suspects
     cpp_named = _enums_named_in(_strip_c_comments(cpp_code), reverse)
 
-    # Per enum, the names only the keep has and the names only the .cpp has.
-    stale = {}
-    for enum_name, keep_names in keep_named.items():
-        cpp_names = cpp_named.get(enum_name, set())
-        keep_only = keep_names - cpp_names
-        cpp_only = cpp_names - keep_names
-        if keep_only and cpp_only:
-            for name in keep_only:
-                stale[name] = (enum_name, sorted(cpp_only))
-
+    stale = _renamed_enumerators(keep_named, cpp_named)
     if not stale:
         return suspects
 

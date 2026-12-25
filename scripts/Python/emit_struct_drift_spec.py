@@ -141,6 +141,43 @@ def fmt_field(c):
     return f"{c['name'] or '(unnamed)'} : {c['type']} @ {c['off']:#x}"
 
 
+def group_lines(drift, specs, shift, members):
+    """The section on the classes whose total shift is `shift`."""
+    lines = []
+    lines.append("")
+    lines.append(f"### shift `{shift:+#x}` ({shift:+d} bytes) — {len(members)} class(es)")
+    lines.append("")
+    root = min(members, key=lambda c: specs[c]["nocedit_size"] or 1 << 30)
+    s = specs[root]
+    lines.append(f"Representative: **{root}** "
+             f"({drift['from']} {s['nocedit_size']} bytes -> {drift['to']} "
+             f"{(s['nocedit_size'] or 0) + shift} bytes), "
+             f"{s['observations']} observations over {s['methods']} methods, "
+             f"purity {s['purity']:.2f}.")
+    lines.append("")
+    if s["edits"]:
+        lines.append("| change | between | and | support |")
+        lines.append("|---|---|---|---|")
+        for e in s["edits"]:
+            verb = f"remove {-e['bytes']}" if e["bytes"] < 0 else f"add {e['bytes']}"
+            lines.append(f"| {verb} bytes | `{fmt_field(e['after_field'])}` | "
+                     f"`{fmt_field(e['before_field'])}` | {e['support']} |")
+    else:
+        lines.append("_No confidently-bracketed boundary; shift is known but its "
+                 "location is not._")
+    lines.append("")
+    if len(members) > 1:
+        lines.append("Same shift, so almost certainly the same underlying member — "
+                 "fix the root and re-derive before touching the rest:")
+        lines.append("")
+        for c in sorted(members):
+            sz = specs[c]["nocedit_size"]
+            lines.append(f"- `{c}` ({drift['from']} {sz} bytes, "
+                     f"{specs[c]['observations']} obs)")
+        lines.append("")
+    return lines
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -192,37 +229,7 @@ def main(argv=None):
 
     lines.append("## Per-group detail")
     for shift, members in sorted(groups.items(), key=lambda kv: -len(kv[1])):
-        lines.append("")
-        lines.append(f"### shift `{shift:+#x}` ({shift:+d} bytes) — {len(members)} class(es)")
-        lines.append("")
-        root = min(members, key=lambda c: specs[c]["nocedit_size"] or 1 << 30)
-        s = specs[root]
-        lines.append(f"Representative: **{root}** "
-                 f"({drift['from']} {s['nocedit_size']} bytes -> {drift['to']} "
-                 f"{(s['nocedit_size'] or 0) + shift} bytes), "
-                 f"{s['observations']} observations over {s['methods']} methods, "
-                 f"purity {s['purity']:.2f}.")
-        lines.append("")
-        if s["edits"]:
-            lines.append("| change | between | and | support |")
-            lines.append("|---|---|---|---|")
-            for e in s["edits"]:
-                verb = f"remove {-e['bytes']}" if e["bytes"] < 0 else f"add {e['bytes']}"
-                lines.append(f"| {verb} bytes | `{fmt_field(e['after_field'])}` | "
-                         f"`{fmt_field(e['before_field'])}` | {e['support']} |")
-        else:
-            lines.append("_No confidently-bracketed boundary; shift is known but its "
-                     "location is not._")
-        lines.append("")
-        if len(members) > 1:
-            lines.append("Same shift, so almost certainly the same underlying member — "
-                     "fix the root and re-derive before touching the rest:")
-            lines.append("")
-            for c in sorted(members):
-                sz = specs[c]["nocedit_size"]
-                lines.append(f"- `{c}` ({drift['from']} {sz} bytes, "
-                         f"{specs[c]['observations']} obs)")
-            lines.append("")
+        lines += group_lines(drift, specs, shift, members)
 
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:

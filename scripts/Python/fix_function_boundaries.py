@@ -140,11 +140,13 @@ import os
 import re
 import json
 import argparse
-from collections.abc import Set
+from collections.abc import Collection, Set
+from dataclasses import dataclass
 
 from alignment_nop import is_alignment_nop
 from program_bytes import decode, pseudo_disassembler, step
 from ghidra_session import java_error, reported_transaction, run_on_program, save
+from function_snapshot import clear_vacated_symbol, restore_function, snapshot_function
 
 MAX_CHAIN = 64     # safety bound on prologue-chain walk-back
 MAX_NOP_RUN = 8    # safety bound on leading alignment-padding NOP run
@@ -637,28 +639,41 @@ def _body_is_patched(func, cave_ranges, patch_addrs):
     return None
 
 
-def annotate_skips(findings, only_fun, excludes, allow_patched,
-                   kinds, cave_ranges, patch_addrs, split_strong_only=False):
+@dataclass(frozen=True)
+class SkipRules:
+    """Which findings to leave alone, as the command line sets it."""
+    kinds: Collection[str] = DEFAULT_KINDS
+    # Only functions still named FUN_*
+    only_fun: bool = False
+    # Patterns of function names
+    excludes: Collection[str] = ()
+    # Do not leave out the functions a patch or code cave touches
+    allow_patched: bool = False
+    # Of the splits, only those with the function fragmented around the other
+    split_strong_only: bool = False
+
+
+def annotate_skips(findings, rules, cave_ranges, patch_addrs):
     """Set f['skip'] to a reason string (or None) for every finding."""
-    patterns = [re.compile(rx) for rx in (excludes or [])]
+    patterns = [re.compile(rx) for rx in rules.excludes]
     for f in findings:
         reason = None
         name = f["name"]
-        if f["kind"].split("(")[0] not in kinds:
+        if f["kind"].split("(")[0] not in rules.kinds:
             reason = "--kind"
         elif f.get("joins"):
             reason = JOIN_SKIP
-        elif (split_strong_only and f["kind"].startswith("SPLIT")
+        elif (rules.split_strong_only and f["kind"].startswith("SPLIT")
               and not f.get("spans")):
             reason = "--split-strong-only (A not fragmented around B)"
-        elif only_fun and not name.startswith("FUN_"):
+        elif rules.only_fun and not name.startswith("FUN_"):
             reason = "--only-fun"
         else:
             for rx in patterns:
                 if rx.search(name):
                     reason = "--exclude /%s/" % rx.pattern
                     break
-        if reason is None and not allow_patched:
+        if reason is None and not rules.allow_patched:
             patched = _body_is_patched(f.get("func"), cave_ranges, patch_addrs)
             if patched is None and f.get("other") is not None:
                 patched = _body_is_patched(f["other"], cave_ranges, patch_addrs)
@@ -680,167 +695,6 @@ def report(findings):
         print("  %-18s entry %s -> %s%s%s%s%s" % (
             f["kind"], f["entry"], f["correct"], aligned, named, note, skip))
     return findings
-
-
-def snapshot_function(program, func):
-    """Capture everything a remove+rebuild would otherwise destroy.
-
-    Returns a dict of detached copies (safe to use after removeFunction).
-    """
-    from ghidra.program.model.listing import (
-        ParameterImpl, ReturnParameterImpl, LocalVariableImpl)
-
-    snap = {
-        "name": func.getName(),
-        "namespace": func.getParentNamespace(),
-        "convention": func.getCallingConventionName(),
-        "noreturn": func.hasNoReturn(),
-        "custom_storage": func.hasCustomVariableStorage(),
-        "varargs": func.hasVarArgs(),
-        "comment": func.getComment(),
-        "repeatable_comment": func.getRepeatableComment(),
-        "ret": None, "params": [], "locals": [], "capture_errors": [],
-    }
-    try:
-        ret = func.getReturn()
-        snap["ret"] = ReturnParameterImpl(
-            ret.getDataType(), ret.getVariableStorage(), program)
-    except java_error() as e:
-        snap["capture_errors"].append("return: %s" % e)
-    for p in func.getParameters():
-        try:
-            snap["params"].append(ParameterImpl(
-                p.getName(), p.getDataType(), p.getVariableStorage(), program))
-        except java_error() as e:
-            snap["capture_errors"].append("param %s: %s" % (p.getName(), e))
-    for v in func.getLocalVariables():
-        try:
-            snap["locals"].append(LocalVariableImpl(
-                v.getName(), v.getFirstUseOffset(), v.getDataType(),
-                v.getVariableStorage(), program))
-        except java_error() as e:
-            snap["capture_errors"].append("local %s: %s" % (v.getName(), e))
-    return snap
-
-
-_NAME_ADDR_SUFFIX = re.compile(r'^(.*_FUN_)([0-9a-fA-F]{6,16})$')
-_DEFAULT_FUN_NAME = re.compile(r'^FUN_[0-9a-fA-F]+$')
-
-
-def retarget_name(name, entry):
-    """Rewrite a trailing _FUN_<hex> suffix to match `entry`.
-
-    The project's naming convention embeds the entry address, so a boundary fix
-    that moves the entry must move the suffix too - otherwise the exporter (which
-    takes the address from the *name*, not the entry) emits a file whose name
-    disagrees with its own `// Address:` line.
-
-    Returns (name, changed).
-    """
-    m = _NAME_ADDR_SUFFIX.match(name)
-    if not m:
-        return name, False
-    old_hex = m.group(2)
-    new_hex = "%0*x" % (len(old_hex), entry.getOffset())
-    if new_hex.lower() == old_hex.lower():
-        return name, False
-    return m.group(1) + new_hex, True
-
-
-def restore_function(nf, snap):
-    """Re-apply a snapshot onto a freshly-rebuilt function.
-
-    Returns (problems, renamed_to_or_None).
-    """
-    from ghidra.program.model.listing import Function
-    from ghidra.program.model.symbol import SourceType
-    from java.util import ArrayList
-
-    problems = list(snap.get("capture_errors", []))
-    if nf is None:
-        return problems + ["function was not recreated"], None
-
-    try:
-        if snap["namespace"] is not None:
-            nf.setParentNamespace(snap["namespace"])
-    except java_error() as e:
-        problems.append("namespace: %s" % e)
-
-    renamed_to = None
-    try:
-        if _DEFAULT_FUN_NAME.match(snap["name"]):
-            # Ghidra's own default name; it already re-derived one at the new
-            # entry. Restoring the stale address-name would be actively wrong.
-            pass
-        else:
-            new_name, changed = retarget_name(snap["name"], nf.getEntryPoint())
-            nf.setName(new_name, SourceType.USER_DEFINED)
-            if changed:
-                renamed_to = new_name
-    except java_error() as e:
-        problems.append("name: %s" % e)
-
-    try:
-        plist = ArrayList()
-        for p in snap["params"]:
-            plist.add(p)
-        update_type = (Function.FunctionUpdateType.CUSTOM_STORAGE
-                       if snap["custom_storage"]
-                       else Function.FunctionUpdateType.DYNAMIC_STORAGE_FORMAL_PARAMS)
-        nf.updateFunction(snap["convention"], snap["ret"], plist,
-                          update_type, True, SourceType.USER_DEFINED)
-    except java_error() as e:
-        problems.append("signature: %s" % e)
-
-    for flag, setter in (("varargs", "setVarArgs"), ("noreturn", "setNoReturn")):
-        try:
-            if snap[flag]:
-                getattr(nf, setter)(True)
-        except java_error() as e:
-            problems.append("%s: %s" % (flag, e))
-
-    for lv in snap["locals"]:
-        try:
-            nf.addLocalVariable(lv, SourceType.USER_DEFINED)
-        except java_error() as e:
-            problems.append("local %s: %s" % (lv.getName(), e))
-
-    for key, setter in (("comment", "setComment"),
-                        ("repeatable_comment", "setRepeatableComment")):
-        try:
-            if snap[key]:
-                getattr(nf, setter)(snap[key])
-        except java_error() as e:
-            problems.append("%s: %s" % (key, e))
-
-    return problems, renamed_to
-
-
-def clear_vacated_symbol(program, addr, old_name):
-    """Delete the label `removeFunction()` leaves behind at a vacated entry.
-
-    Ghidra demotes a removed function's symbol to a plain global label rather
-    than deleting it, so a boundary fix would otherwise leave a phantom symbol
-    named for the old address sitting in (usually) alignment padding - it shows
-    up in exported symbols_label buckets marked importable.
-
-    Matches by exact name so genuine `LAB_*` / jump-target labels at the same
-    address are untouched. Returns the number of symbols deleted.
-    """
-    from ghidra.program.model.symbol import SymbolType
-
-    deleted = 0
-    try:
-        for sym in program.getSymbolTable().getSymbols(addr):
-            if sym.getName() != old_name:
-                continue
-            if sym.getSymbolType() == SymbolType.FUNCTION:
-                continue  # a live function still owns this - leave it alone
-            if sym.delete():
-                deleted += 1
-    except java_error() as e:
-        print("      WARN: could not clear stale symbol at %s: %s" % (addr, e))
-    return deleted
 
 
 def apply(program, findings, preserve):
@@ -1003,8 +857,8 @@ def run(program, args, kinds, out_path):
     print("Guards: %d code-cave range(s), %d byte-patch address(es)%s" % (
         len(cave_ranges), len(patch_addrs),
         " (ignored: --allow-patched)" if args.allow_patched else ""))
-    annotate_skips(findings, args.only_fun, args.exclude, args.allow_patched,
-                   kinds, cave_ranges, patch_addrs, args.split_strong_only)
+    rules = SkipRules(kinds, args.only_fun, args.exclude or (), args.allow_patched, args.split_strong_only)
+    annotate_skips(findings, rules, cave_ranges, patch_addrs)
     report(findings)
 
     actionable = [f for f in findings if not f.get("skip")]

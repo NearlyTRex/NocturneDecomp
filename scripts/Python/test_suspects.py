@@ -24,6 +24,7 @@ import re
 import subprocess
 import sys
 import types
+from typing import NamedTuple
 
 from module_loading import load_module
 
@@ -159,20 +160,28 @@ def _regenerated_cpp(path):
     return ''
 
 
-def run_detectors(susp, code, struct_layout_map=None,
-                  global_interval_map=None, struct_size_map=None,
-                  asm_code=None, enum_value_map=None, cpp_code=None):
+class ProgramMaps(NamedTuple):
+    """What the detectors look up of one program's types and globals."""
+    struct_layout: dict | None = None
+    struct_size: dict | None = None
+    enum_value: dict | None = None
+    # (start, end, name, type) of each global
+    global_intervals: list | None = None
+
+
+def run_detectors(susp, code, maps=ProgramMaps(), asm_code=None, cpp_code=None):
     """Run the source-text-only content detectors on `code`.
 
     Mirrors detect_content_suspects() (a test keeps the two lists in step) but
     with no func_globals / func_calls —
     those require Ghidra-extracted state that isn't available outside the
-    export pipeline. `global_interval_map`, when supplied (built from the
-    committed globals headers by build_global_ptr_intervals), gives the
+    export pipeline. The maps' `global_intervals` (built from the
+    committed globals headers by build_global_ptr_intervals) gives the
     pointer_truncation detector the global pointer types it needs to flag
     `(int)g_SomePtr` truncations; the address-based detectors still run
     map-free and skip the rules that need real addresses.
     """
+    struct_layout_map, struct_size_map, enum_value_map, global_interval_map = maps
     found = []
     found.extend(susp.identify_suspect_lines(code))
     found.extend(susp.identify_wrong_global_suspects(code))
@@ -366,7 +375,7 @@ def _data_types_path(program):
 
 
 def program_maps(susp, program):
-    """(struct layout, struct size, enum value, global interval) maps for one program.
+    """The ProgramMaps for one program.
 
     These must NOT be shared across binaries. The siblings reuse struct and
     global names with different layouts and types, and tridx7 doesn't define
@@ -379,9 +388,9 @@ def program_maps(susp, program):
     """
     data_types = _data_types_path(program)
     if not os.path.isfile(data_types):
-        return {}, {}, {}, build_global_ptr_intervals(program)
-    return (susp.build_struct_layout_map(data_types), susp.build_struct_size_map(data_types),
-            susp.build_enum_value_map(data_types), build_global_ptr_intervals(program))
+        return ProgramMaps(global_intervals=build_global_ptr_intervals(program))
+    return ProgramMaps(susp.build_struct_layout_map(data_types), susp.build_struct_size_map(data_types),
+                       susp.build_enum_value_map(data_types), build_global_ptr_intervals(program))
 
 
 def main(argv=None):
@@ -416,11 +425,7 @@ def main(argv=None):
             continue
         with open(path, 'r', encoding='utf-8') as f:
             code = f.read()
-        struct_layout_map, struct_size_map, enum_value_map, global_interval_map = maps_for(path)
-        suspects = run_detectors(susp, code, struct_layout_map,
-                                 global_interval_map, struct_size_map,
-                                 _sibling_asm(path), enum_value_map,
-                                 _regenerated_cpp(path))
+        suspects = run_detectors(susp, code, maps_for(path), _sibling_asm(path), _regenerated_cpp(path))
 
         cppcheck_diags = []
         if not args.no_cppcheck:

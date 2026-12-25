@@ -537,6 +537,16 @@ def run_apply_or_dry(prog, patches, dry_run, cave_comments=None,
     return 0
 
 
+def print_mode(args):
+    if args.test:
+        print("TEST MODE - patches will be applied and rolled back")
+    elif not args.apply:
+        print("DRY RUN MODE - no changes will be made")
+    if args.group:
+        print("Group filter: %s" % args.group)
+    print("=" * 70)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Generic byte patcher for Ghidra programs",
@@ -581,13 +591,7 @@ def main(argv=None):
         print("Snapshot failed - refusing to mutate.", flush=True)
         sys.exit(1)
 
-    if args.test:
-        print("TEST MODE - patches will be applied and rolled back")
-    elif not args.apply:
-        print("DRY RUN MODE - no changes will be made")
-    if args.group:
-        print("Group filter: %s" % args.group)
-    print("=" * 70)
+    print_mode(args)
     print("%d patch(es) loaded\n" % len(patches))
 
     cave_comments = load_cave_comments(json_path)

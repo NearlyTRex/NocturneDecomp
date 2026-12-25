@@ -131,6 +131,26 @@ def _walk_resources(data, sections, res_base, node_off, ids, out):
                 out.append((ids[0], ids[1], data[off:off + size]))
 
 
+def _group_sizes(leaves, icons):
+    """{(pixels, bit count): the first icon that size}, from the group directories."""
+    sizes = {}
+    for typ, _name, blob in leaves:
+        if typ != RT_GROUP_ICON or len(blob) < 6:
+            continue
+        count = struct.unpack_from("<H", blob, 4)[0]
+        for i in range(count):
+            off = 6 + _GRP_ENTRY_SIZE * i
+            if off + _GRP_ENTRY_SIZE > len(blob):
+                break
+            # 0 means 256 in the byte-wide group directory.
+            width, height = blob[off] or 256, blob[off + 1] or 256
+            bit_count = struct.unpack_from("<H", blob, off + 6)[0]
+            icon_id = struct.unpack_from("<H", blob, off + 12)[0]
+            if icon_id in icons:
+                sizes.setdefault((width * height, bit_count), icon_id)
+    return sizes
+
+
 def pe_icon(path):
     """Best icon in a PE's resources, as (dib_blob, description)."""
     with open(path, "rb") as f:
@@ -153,28 +173,8 @@ def pe_icon(path):
 
     # The group directory is what Windows itself consults to pick a size, so
     # honour it when present; a lone RT_ICON without a group is still usable.
-    best_id = None
-    for typ, _name, blob in leaves:
-        if typ != RT_GROUP_ICON or len(blob) < 6:
-            continue
-        count = struct.unpack_from("<H", blob, 4)[0]
-        for i in range(count):
-            off = 6 + _GRP_ENTRY_SIZE * i
-            if off + _GRP_ENTRY_SIZE > len(blob):
-                break
-            width, height = blob[off], blob[off + 1]
-            bit_count = struct.unpack_from("<H", blob, off + 6)[0]
-            icon_id = struct.unpack_from("<H", blob, off + 12)[0]
-            # 0 means 256 in the byte-wide group directory.
-            width = width or 256
-            height = height or 256
-            if icon_id not in icons:
-                continue
-            key = (width * height, bit_count)
-            if best_id is None or key > best_id[0]:
-                best_id = (key, icon_id)
-
-    icon_id = best_id[1] if best_id else sorted(icons)[0]
+    sizes = _group_sizes(leaves, icons)
+    icon_id = sizes[max(sizes)] if sizes else sorted(icons)[0]
     return icons[icon_id], "%s RT_ICON #%d" % (os.path.basename(path), icon_id)
 
 
@@ -279,7 +279,8 @@ def ico_icon(path):
         log("%s is not an .ico file" % path)
         return None
     count = struct.unpack_from("<H", data, 4)[0]
-    best = None
+    # (pixels, bit count) -> the first image that size
+    images = {}
     for i in range(count):
         off = 6 + 16 * i
         if off + 16 > len(data):
@@ -291,12 +292,11 @@ def ico_icon(path):
             continue
         width = width or 256
         height = height or 256
-        key = (width * height, bit_count)
-        if best is None or key > best[0]:
-            best = (key, data[image_off:image_off + size], i)
-    if best is None:
+        images.setdefault((width * height, bit_count), (data[image_off:image_off + size], i))
+    if not images:
         return None
-    return best[1], "%s image #%d" % (os.path.basename(path), best[2])
+    image, index = images[max(images)]
+    return image, "%s image #%d" % (os.path.basename(path), index)
 
 
 def bmp_image(path):

@@ -28,14 +28,6 @@ def mapping_of(pairs):
 
 # -- the confidence model -----------------------------------------------------------
 
-@pytest.mark.parametrize("a, b, verdict", [
-    (None, shape("s"), "unshaped"), (shape("s"), shape("s"), "identical"),
-    (shape("s", "r"), shape("t", "r"), "same_mnemonics"), (shape("s", "r", 20), shape("t", "q", 24), "similar_size"),
-    (shape("s", "r", 20), shape("t", "q", 40), "size_mismatch")])
-def test_two_bodies_agree_by_how_much_of_their_shape_they_share(a, b, verdict):
-    assert msf.shape_agreement(a, b) == verdict
-
-
 def test_each_further_distinct_signal_halves_the_remaining_doubt():
     assert msf.fuse([]) == 0.0
     assert msf.fuse([("caller", ""), ("manual", "")]) == 1.0
@@ -118,14 +110,14 @@ def test_hand_pairs_are_seeded_and_stale_or_duplicate_ones_reported(tmp_path):
     a = FakeImage("a.exe", {"00001000": "x", "00001010": "y"})
     b = FakeImage("b.exe", {"00002000": "x", "00002010": "y"})
     notes = []
-    assert msf.seed_manual(msf.Evidence(), a, b, None, "a.exe", "b.exe", notes.append) == 0
-    assert msf.seed_manual(msf.Evidence(), a, b, str(tmp_path / "none.json"), "a.exe", "b.exe") == 0
+    assert msf.seed_manual(msf.Evidence(), a, b, None, notes.append) == 0
+    assert msf.seed_manual(msf.Evidence(), a, b, str(tmp_path / "none.json")) == 0
     ledger = tmp_path / "pairs.json"
     ledger.write_text(json.dumps({"from": "a.exe", "to": "b.exe", "pairs": [
         {"a": "00001000", "b": "00002000", "note": "read both"}, {"a": "00001000", "b": "00002010"},
         {"a": "00009999", "b": "00002000"}, {"a": "00001010", "b": "00009999"}, {"a": "00001010", "b": None}]}))
     ev = msf.Evidence()
-    assert msf.seed_manual(ev, a, b, str(ledger), "a.exe", "b.exe", notes.append) == 1
+    assert msf.seed_manual(ev, a, b, str(ledger), notes.append) == 1
     assert dict(ev.votes) == {("00001000", "00002000"): [("manual", "read both")]}
     assert "  manual       : DUPLICATE 00001000->00002010 -- an address may appear once" in notes
     assert "  manual       : STALE 00009999->00002000 -- not a function entry in a.exe" in notes
@@ -133,11 +125,11 @@ def test_hand_pairs_are_seeded_and_stale_or_duplicate_ones_reported(tmp_path):
     assert notes[-1] == "  manual       : 4 entries rejected"
     ledger.write_text(json.dumps({"pairs": [{"a": "00001000", "b": "00002000"}, {"a": "00001000", "b": "x"}]}))
     notes.clear()
-    msf.seed_manual(msf.Evidence(), a, b, str(ledger), "a.exe", "b.exe", notes.append)
+    msf.seed_manual(msf.Evidence(), a, b, str(ledger), notes.append)
     assert notes[-1] == "  manual       : 1 entry rejected"
     ledger.write_text(json.dumps({"pairs": [{"a": "00001000", "b": "00002000"}]}))
     notes.clear()
-    assert msf.seed_manual(msf.Evidence(), a, b, str(ledger), "a.exe", "b.exe", notes.append) == 1
+    assert msf.seed_manual(msf.Evidence(), a, b, str(ledger), notes.append) == 1
     assert notes == []
 
 
@@ -145,8 +137,7 @@ def test_a_ledger_for_other_programs_is_skipped(tmp_path):
     ledger = tmp_path / "pairs.json"
     ledger.write_text(json.dumps({"from": "a.exe", "to": "c.exe", "pairs": [{"a": "1", "b": "2"}]}))
     notes = []
-    assert msf.seed_manual(msf.Evidence(), FakeImage("a", {}), FakeImage("b", {}), str(ledger), "a.exe", "b.exe",
-                           notes.append) == 0
+    assert msf.seed_manual(msf.Evidence(), FakeImage("a.exe", {}), FakeImage("b.exe", {}), str(ledger), notes.append) == 0
     assert notes == ["  manual       : SKIPPED -- ledger is to=c.exe, this run is b.exe"]
 
 
@@ -191,15 +182,14 @@ def test_a_gap_fills_by_unique_strict_shape_then_by_forced_order():
     a, b = FakeImage("a", names_a), FakeImage("b", names_b)
     ev = msf.Evidence()
     # 1 pairs by shape; 2's shape twin is in another unit; 4 has no shape; 3 and 5 are left to order.
-    assert msf._fill_vtable_gap(ev, a, b, shapes_a, shapes_b, ["1", "2", "4", "3", "5"], ["6", "7", "8", "9"],
-                                "t") == 1
+    assert msf._fill_vtable_gap(ev, (a, b), (shapes_a, shapes_b), (["1", "2", "4", "3", "5"], ["6", "7", "8", "9"]), "t") == 1
     assert dict(ev.votes) == {("1", "6"): [("vtable", "t strict")]}
     ev = msf.Evidence()
-    assert msf._fill_vtable_gap(ev, a, b, shapes_a, shapes_b, ["3", "5"], ["8", "9"], "t") == 2
+    assert msf._fill_vtable_gap(ev, (a, b), (shapes_a, shapes_b), (["3", "5"], ["8", "9"]), "t") == 2
     assert sorted(ev.votes) == [("3", "8"), ("5", "9")]
     # Forced by order, but 7 sits in another unit, so only 3 -> 8 is taken.
     ev = msf.Evidence()
-    assert msf._fill_vtable_gap(ev, a, b, shapes_a, shapes_b, ["3", "5"], ["8", "7"], "t") == 1
+    assert msf._fill_vtable_gap(ev, (a, b), (shapes_a, shapes_b), (["3", "5"], ["8", "7"]), "t") == 1
     assert list(ev.votes) == [("3", "8")]
 
 
@@ -207,20 +197,20 @@ def test_order_never_fills_a_wide_gap_or_one_whose_shapes_disagree():
     a = FakeImage("a", {k: "core_a.cpp_f_FUN_" + k for k in "1234"})
     b = FakeImage("b", {k: "core_a.cpp_f_FUN_" + k for k in "5678"})
     wide = msf.Evidence()
-    assert msf._fill_vtable_gap(wide, a, b, {}, {}, list("1234"), list("5678"), "t") == 0
+    assert msf._fill_vtable_gap(wide, (a, b), ({}, {}), (list("1234"), list("5678")), "t") == 0
     shapes_a = {"1": shape("a", "a", 10), "2": shape("b", "b", 10)}
     shapes_b = {"5": shape("c", "c", 60), "6": shape("d", "d", 60)}
-    assert msf._fill_vtable_gap(msf.Evidence(), a, b, shapes_a, shapes_b, ["1", "2"], ["5", "6"], "t") == 0
+    assert msf._fill_vtable_gap(msf.Evidence(), (a, b), (shapes_a, shapes_b), (["1", "2"], ["5", "6"]), "t") == 0
 
 
 def test_strict_shape_twins_in_one_window_decide_nothing_and_a_taken_target_is_skipped():
     a = FakeImage("a", {"1": "FUN_1", "2": "FUN_2"})
     b = FakeImage("b", {"5": "FUN_5", "6": "FUN_6"})
     twins = msf.Evidence()
-    msf._fill_vtable_gap(twins, a, b, {"1": shape("s")}, {"5": shape("s"), "6": shape("s")}, ["1"], ["5", "6"], "t")
+    msf._fill_vtable_gap(twins, (a, b), ({"1": shape("s")}, {"5": shape("s"), "6": shape("s")}), (["1"], ["5", "6"]), "t")
     assert not twins.votes
     taken = msf.Evidence()
-    msf._fill_vtable_gap(taken, a, b, {"1": shape("s"), "2": shape("s")}, {"5": shape("s")}, ["1", "2"], ["5"], "t")
+    msf._fill_vtable_gap(taken, (a, b), ({"1": shape("s"), "2": shape("s")}, {"5": shape("s")}), (["1", "2"], ["5"]), "t")
     assert list(taken.votes) == [("1", "5")]
 
 
@@ -266,19 +256,6 @@ def test_an_anchored_pairs_call_sequence_pairs_its_unmatched_callees():
     ev = msf.Evidence()
     assert msf.prop_callsites(ev, a, b, m) == 1
     assert dict(ev.votes) == {("x1", "y1"): [("callsite", "via a1")]}
-
-
-def test_longest_increasing_subsequence_indices():
-    assert msf.longest_increasing([]) == []
-    assert msf.longest_increasing([5, 1, 6, 2, 7, 3, 8]) == [1, 3, 5, 6]
-
-
-def test_a_bracket_aligns_when_most_of_its_measurable_pairs_agree():
-    assert msf.bracket_aligns({}, {}, ["1"], ["2"])
-    assert not msf.bracket_aligns({}, {}, ["1", "3"], ["2", "4"])
-    good = {"1": shape("s"), "3": shape("t", "t", 10)}
-    assert msf.bracket_aligns(good, {"2": shape("s"), "4": shape("u", "u", 60)}, ["1", "3"], ["2", "4"])
-    assert not msf.bracket_aligns({"1": shape("s", "s", 10)}, {"2": shape("t", "t", 60)}, ["1", "3"], ["2", "4"])
 
 
 def order_images():
@@ -355,7 +332,8 @@ def test_a_mapping_is_seeded_then_propagated_then_corroborated(monkeypatch, caps
     assert editor_only == []
     assert "== corroboration ==" in log and "== corroboration ==" in capsys.readouterr().err
     monkeypatch.setattr(msf, "default_ledger", lambda program: None)
-    mapping, log, editor_only = msf.build_mapping(a, b, verbose = False, use_order = False, max_rounds = 1)
+    monkeypatch.setattr(msf, "MAX_ROUNDS", 1)
+    mapping, log, editor_only = msf.build_mapping(a, b, verbose = False, use_order = False)
     assert not any("order (final)" in line for line in log)
 
 

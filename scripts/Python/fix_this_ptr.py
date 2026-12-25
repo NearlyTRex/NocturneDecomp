@@ -176,6 +176,12 @@ def vtable_owners(program):
     return owners
 
 
+def known_return(f, inferred):
+    """The function's own return type if it has one, else the inferred."""
+    have = f.getReturnType()
+    return inferred if have is None or type_text(have).startswith("undefined") else have
+
+
 def derive(f, cls, inferred, resolve, in_vtable=False):
     """(params, return type) for a parameterless member from the decompiler's
     inferred prototype, or (None, why) when it does not show `this` arriving
@@ -200,10 +206,7 @@ def derive(f, cls, inferred, resolve, in_vtable=False):
     if None in offsets or offsets[0] != THIS_STACK_OFFSET or offsets != sorted(set(offsets)):
         return None, ("inferred parameters are not consecutive stack arguments from "
                       "Stack[%#x]: %s" % (THIS_STACK_OFFSET, offsets))
-    have_ret = f.getReturnType()
-    if have_ret is not None and not type_text(have_ret).startswith("undefined"):
-        ret = have_ret
-    return [(RECEIVER, receiver)] + [(n, t) for n, t, _o in params[1:]], ret
+    return [(RECEIVER, receiver)] + [(n, t) for n, t, _o in params[1:]], known_return(f, ret)
 
 
 def plan_locals(program, prog_name, local_renames):

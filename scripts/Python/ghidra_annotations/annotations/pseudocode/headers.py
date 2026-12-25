@@ -22,7 +22,7 @@ from ghidra_annotations.util.data_type import (
 from ghidra_annotations.annotations.pseudocode.basetypes import get_all_basetypes, get_libc_provided_types, strip_type_prefix
 from ghidra_annotations.annotations.pseudocode.intrinsics import write_intrinsics_header
 from ghidra_annotations.util.string import sanitize_c_identifier
-from ghidra_annotations.annotations.pseudocode.strings import sanitize_string
+from ghidra_annotations.annotations.pseudocode.strings import resolve_pointer_to_symbol, sanitize_string
 
 
 # Default path to the cspec file (relative to project root)
@@ -233,6 +233,37 @@ def is_function_definition_type(data_type):
     return simple_class_name in function_definition_classes
 
 
+# Where each category of game types goes, one file per type
+GAME_TYPE_PATHS = {
+    "Class": "types/classes",
+    "Struct": "types/structs",
+    "Union": "types/unions",
+    "Enum": "types/enums",
+    "Typedef": "types/typedefs",
+    "FunctionDefinition": "types/funcdefs"
+}
+
+# Ghidra's built-in Windows categories — route each to a dedicated
+# system/<name>.h so consumers can include a single file per subsystem.
+BUILTIN_CATEGORY_HEADERS = {
+    "/PE":    "system/pe",
+    "/DOS":   "system/dos",
+    "/VxD":   "system/vxd",
+    "/WinNT": "system/winnt",
+}
+
+
+def _root_type_header(data_type):
+    """The header for one of the few built-in composite types Ghidra parks at root "/",
+    where the UI cannot reassign them: by name prefix, to its logical header."""
+    name = data_type.getName() if data_type is not None else ""
+    if name.startswith("IMAGE_DOS_"):
+        return "system/dos"
+    if name.startswith("IMAGE_"):
+        return "system/pe"
+    return "system/misc"
+
+
 def get_new_export_path(original_path, data_type):
     """Map Ghidra category path to new flat export structure.
 
@@ -245,22 +276,12 @@ def get_new_export_path(original_path, data_type):
         - export_path: The new target directory path
         - is_individual_file: True if this type should have its own .h file
     """
-    # Category mapping for game types (individual files)
-    category_map = {
-        "Class": "types/classes",
-        "Struct": "types/structs",
-        "Union": "types/unions",
-        "Enum": "types/enums",
-        "Typedef": "types/typedefs",
-        "FunctionDefinition": "types/funcdefs"
-    }
-
     # Game types -> types/{category} (individual files)
     if original_path.endswith("/Game"):
         parts = original_path.split("/")
         if len(parts) >= 3:
             type_category = parts[2]  # Class, Struct, etc.
-            new_path = category_map.get(type_category, "types/misc")
+            new_path = GAME_TYPE_PATHS.get(type_category, "types/misc")
             return (new_path, True)
 
     # System types with header source -> system/{header} (grouped files)
@@ -278,26 +299,11 @@ def get_new_export_path(original_path, data_type):
     if original_path.endswith("/System"):
         return ("system/misc", False)
 
-    # Ghidra's built-in Windows categories — route each to a dedicated
-    # system/<name>.h so consumers can include a single file per subsystem.
-    builtin_path_to_header = {
-        "/PE":    "system/pe",
-        "/DOS":   "system/dos",
-        "/VxD":   "system/vxd",
-        "/WinNT": "system/winnt",
-    }
-    if original_path in builtin_path_to_header:
-        return (builtin_path_to_header[original_path], False)
+    if original_path in BUILTIN_CATEGORY_HEADERS:
+        return (BUILTIN_CATEGORY_HEADERS[original_path], False)
 
-    # Ghidra parks a few built-in composite types at root "/" that we can't
-    # reassign in the UI. Route them by name prefix to their logical header.
     if original_path == "/":
-        dt_name = data_type.getName() if data_type is not None else ""
-        if dt_name.startswith("IMAGE_DOS_"):
-            return ("system/dos", False)
-        if dt_name.startswith("IMAGE_"):
-            return ("system/pe", False)
-        return ("system/misc", False)
+        return (_root_type_header(data_type), False)
 
     # Non-Nocturne paths - route to system/misc
     if not original_path.startswith("/Nocturne"):
@@ -675,9 +681,6 @@ def _lp64_aggregate_layout(dt, memo):
 
 
 def _find_misaligned_pointer_structs(program):
-    # globals.py imports this module.
-    from ghidra_annotations.annotations.pseudocode.globals import resolve_pointer_to_symbol
-
     memo = {}
     # Packed struct -> 32-bit offsets of its own pointer fields that sit at a
     # misaligned 64-bit offset.
@@ -887,6 +890,18 @@ def _containing_component(dt, offset):
     return None
 
 
+def _designator_into(prefix, dt, within):
+    """The designator `prefix` of an element or field of type `dt`, continued `within` bytes into it."""
+    if within == 0:
+        return (prefix, 0)  # its start: the prefix is enough, no deeper recursion
+    dt = _unwrap_typedef(dt)
+    if isinstance(dt, (Structure, Union, Array)):
+        sub = build_member_designator(dt, within)
+        return None if sub is None else (prefix + sub[0], sub[1])
+    # Interior of one primitive: the residual is arch-invariant.
+    return (prefix, within)
+
+
 def build_member_designator(dt, offset):
     """Build an offsetof() member designator reaching `offset` inside `dt`.
 
@@ -914,18 +929,7 @@ def build_member_designator(dt, offset):
         num = dt.getNumElements()
         if num is not None and 0 <= num <= idx:
             return None
-        within = offset - idx * stride
-        if within == 0:
-            return ("[%d]" % idx, 0)  # element start: index is enough
-        elem = _unwrap_typedef(dt.getDataType())
-        if isinstance(elem, (Structure, Union, Array)):
-            sub = build_member_designator(elem, within)
-            if sub is None:
-                return None
-            sub_d, sub_r = sub
-            return ("[%d]%s" % (idx, sub_d), sub_r)
-        # Interior of one primitive element: residual is arch-invariant.
-        return ("[%d]" % idx, within)
+        return _designator_into("[%d]" % idx, dt.getDataType(), offset - idx * stride)
 
     if isinstance(dt, (Structure, Union)):
         comp = _containing_component(dt, offset)
@@ -933,18 +937,7 @@ def build_member_designator(dt, offset):
             return None
         # The name the header declares the field by (struct_field_rows)
         fname = sanitize_c_identifier(comp.getFieldName())
-        within = offset - comp.getOffset()
-        if within == 0:
-            return (".%s" % fname, 0)  # field start: name is enough, no deeper recursion
-        child = _unwrap_typedef(comp.getDataType())
-        if isinstance(child, (Structure, Union, Array)):
-            sub = build_member_designator(child, within)
-            if sub is None:
-                return None
-            sub_d, sub_r = sub
-            return (".%s%s" % (fname, sub_d), sub_r)
-        # Interior of one primitive field: residual is arch-invariant.
-        return (".%s" % fname, within)
+        return _designator_into(".%s" % fname, comp.getDataType(), offset - comp.getOffset())
 
     return None
 
@@ -1638,6 +1631,14 @@ def _aggregate_lines(kind, dt, dt_name, rows):
     return lines
 
 
+def _type_heading(kind, name, description):
+    """The blank line and comments above a type's definition."""
+    lines = ["", "// %s: %s" % (kind, name)]
+    if description:
+        lines.append("// %s" % description)
+    return lines
+
+
 def generate_type_definition(current_program, dt):
     """Generate the definition for a single data type.
 
@@ -1652,10 +1653,7 @@ def generate_type_definition(current_program, dt):
     dt_name = dt.getName()
 
     if isinstance(dt, Enum):
-        lines.append("")
-        lines.append("// Enum: %s" % dt_name)
-        if dt.getDescription():
-            lines.append("// %s" % dt.getDescription())
+        lines += _type_heading("Enum", dt_name, dt.getDescription())
         lines.append("enum {")
         enum_values = []
         for name in dt.getNames():
@@ -1666,25 +1664,16 @@ def generate_type_definition(current_program, dt):
         lines.append("typedef %s %s;" % (_enum_typedef_type(dt), dt_name))
 
     elif isinstance(dt, TypeDef):
-        lines.append("")
-        lines.append("// Typedef: %s" % dt_name)
-        if dt.getDescription():
-            lines.append("// %s" % dt.getDescription())
+        lines += _type_heading("Typedef", dt_name, dt.getDescription())
         base_type = resolve_data_type_name_for_headers(current_program, dt.getDataType())
         lines.append("typedef %s %s;" % (base_type, dt_name))
 
     elif isinstance(dt, Union):
-        lines.append("")
-        lines.append("// Union: %s" % dt_name)
-        if dt.getDescription():
-            lines.append("// %s" % dt.getDescription())
+        lines += _type_heading("Union", dt_name, dt.getDescription())
         lines += _aggregate_lines("union", dt, dt_name, union_field_rows(current_program, dt))
 
     elif isinstance(dt, Structure):
-        lines.append("")
-        lines.append("// Structure: %s" % dt_name)
-        if dt.getDescription():
-            lines.append("// %s" % dt.getDescription())
+        lines += _type_heading("Structure", dt_name, dt.getDescription())
         if dt_name == "va_list_t":
             # va_list_t stores a full __builtin_va_list. Ghidra models it as a
             # single `char* value[1]` -- correct at 32-bit, where SysV va_list is
@@ -1702,10 +1691,7 @@ def generate_type_definition(current_program, dt):
         lines += _aggregate_lines("struct", dt, dt_name, [(t, n, c) for t, n, _, c in struct_field_rows(current_program, dt)])
 
     elif is_function_definition_type(dt):
-        lines.append("")
-        lines.append("// Function Definition: %s" % dt_name)
-        if hasattr(dt, 'getComment') and dt.getComment():
-            lines.append("// %s" % dt.getComment())
+        lines += _type_heading("Function Definition", dt_name, dt.getComment() if hasattr(dt, 'getComment') else None)
         lines.append(_function_typedef(current_program, dt, dt_name))
 
     return lines

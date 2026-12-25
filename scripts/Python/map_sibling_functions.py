@@ -51,8 +51,9 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-
 import sibling_match as sm
+import watcom_type_info as wti
+from order_alignment import bracket_aligns, longest_increasing, shape_agreement
 
 
 # --------------------------------------------------------------------------
@@ -98,24 +99,6 @@ AMBIGUITY_PENALTY = 0.7
 
 # Self-identifying error strings: "CDemonSet::setCameraView - invalid index".
 CLASS_METHOD_RE = re.compile(r"\b([A-Za-z_]\w*)::([A-Za-z_]\w*)\b")
-
-
-def shape_agreement(sha, shb):
-    """How well a committed pair's two bodies actually resemble each other.
-
-    Independent of *why* they were matched, so it is the natural gate for
-    apply: a pair propagated through the call graph whose bodies differ wildly
-    in size is the one worth a human look, whatever its confidence says.
-    """
-    if not sha or not shb:
-        return "unshaped"
-    if sha.strict == shb.strict:
-        return "identical"
-    if sha.relaxed == shb.relaxed:
-        return "same_mnemonics"
-    if abs(sha.ninsn - shb.ninsn) <= max(4, 0.25 * sha.ninsn):
-        return "similar_size"
-    return "size_mismatch"
 
 
 def fuse(signals):
@@ -298,7 +281,7 @@ def default_ledger(b_prog):
     return os.path.join(_REPO, "annotations", b_prog, "sibling_manual_pairs.json")
 
 
-def seed_manual(ev, a_img, b_img, path, a_prog, b_prog, note=print):
+def seed_manual(ev, a_img, b_img, path, note=print):
     """Seed pairs a human established by hand.
 
     The matcher is deliberately blind to names -- every signal it has is
@@ -323,7 +306,7 @@ def seed_manual(ev, a_img, b_img, path, a_prog, b_prog, note=print):
         return 0
     with open(path, encoding="utf-8") as fh:
         doc = json.load(fh)
-    for key, want in (("from", a_prog), ("to", b_prog)):
+    for key, want in (("from", a_img.program), ("to", b_img.program)):
         got = doc.get(key)
         if got and got != want:
             note(f"  manual       : SKIPPED -- ledger is {key}={got}, this run is {want}")
@@ -336,7 +319,7 @@ def seed_manual(ev, a_img, b_img, path, a_prog, b_prog, note=print):
         why = rec.get("note", "")
         if a not in a_img.by_addr or b not in b_img.by_addr:
             note(f"  manual       : STALE {a}->{b} -- not a function entry in "
-                 f"{a_prog if a not in a_img.by_addr else b_prog}")
+                 f"{(a_img if a not in a_img.by_addr else b_img).program}")
             bad += 1
             continue
         if a in seen_a or b in seen_b:
@@ -354,7 +337,6 @@ def seed_manual(ev, a_img, b_img, path, a_prog, b_prog, note=print):
 
 def seed_rtti(ev, a_img, b_img):
     """Pair constructors and destructors through each class's WatcomTypeInfo."""
-    import watcom_type_info as wti
     pairs = wti.slot_pairs(wti.scan_type_info(a_img), wti.scan_type_info(b_img),
                            a_img.by_addr, b_img.by_addr)
     for a, b, why in pairs:
@@ -458,8 +440,27 @@ def _tu_verdict(a_img, b_img, x, y):
     return tu_a == tu_b
 
 
-def _fill_vtable_gap(ev, a_img, b_img, shapes_a, shapes_b, ca, cb, detail):
+def _strict_matches(shapes, gap):
+    """(source, target) for each unmatched slot whose strict shape a single target slot has."""
+    (shapes_a, shapes_b), (ca, cb) = shapes, gap
+    idx = defaultdict(set)
+    for y in cb:
+        sh = shapes_b.get(y)
+        if sh is not None:
+            idx[sh.strict].add(y)
+    for x in ca:
+        sh = shapes_a.get(x)
+        hit = idx.get(sh.strict, ()) if sh is not None else ()
+        if len(hit) == 1:
+            y, = hit
+            yield x, y
+
+
+def _fill_vtable_gap(ev, images, shapes, gap, detail):
     """Pair the unmatched slots between two anchors, only where forced.
+
+    `images`, `shapes` and `gap` (the unmatched slots' functions) are each a
+    (source, target) pair.
 
     Positional filling on its own is not safe: doing it proposed
     CCharacter::setWalkTimeout -> 00428bb0 against an existing byte-identical
@@ -500,22 +501,11 @@ def _fill_vtable_gap(ev, a_img, b_img, shapes_a, shapes_b, ca, cb, detail):
     Relaxed shape still contributes, but as corroboration over a whole bracket
     (via bracket_aligns) rather than as a per-slot decision.
     """
+    (a_img, b_img), (shapes_a, shapes_b), (ca, cb) = images, shapes, gap
     n = 0
     taken_a, taken_b = set(), set()
 
-    idx = defaultdict(set)
-    for y in cb:
-        sh = shapes_b.get(y)
-        if sh is not None:
-            idx[sh.strict].add(y)
-    for x in ca:
-        sh = shapes_a.get(x)
-        if sh is None:
-            continue
-        hit = idx.get(sh.strict)
-        if not hit or len(hit) != 1:
-            continue
-        y = next(iter(hit))
+    for x, y in _strict_matches(shapes, gap):
         if y in taken_b or _tu_verdict(a_img, b_img, x, y) is False:
             continue
         ev.add(x, y, "vtable", f"{detail} strict")
@@ -610,9 +600,18 @@ def prop_vtables(ev, a_img, b_img, mapping, use_lcs=True):
                          if sb[k] and not mapping.has_b(sb[k])])
             if not ca or not cb:
                 continue
-            n += _fill_vtable_gap(ev, a_img, b_img, shapes_a, shapes_b,
-                                  ca, cb, detail)
+            n += _fill_vtable_gap(ev, (a_img, b_img), (shapes_a, shapes_b), (ca, cb), detail)
     return n
+
+
+def _most_anchored(slots, tables, mapping):
+    """(anchors, table) for the table with the most slots already mapped from the same place in `slots`."""
+    best_hits, best = 0, {}
+    for table in tables:
+        hits = sum(1 for x, y in zip(slots, slot_addresses(table)) if mapping.a2b.get(x) == y and y)
+        if hits > best_hits:
+            best_hits, best = hits, table
+    return best_hits, best
 
 
 def _prop_vtables_by_count(ev, a_img, b_img, mapping):
@@ -630,15 +629,10 @@ def _prop_vtables_by_count(ev, a_img, b_img, mapping):
         if count < 2:
             continue
         fa = slot_addresses(ta)
-        best, best_tb, best_hits = [], {}, 0
-        for tb in by_count_b.get(count, []):
-            fb = slot_addresses(tb)
-            hits = sum(1 for x, y in zip(fa, fb) if mapping.a2b.get(x) == y and y)
-            if hits > best_hits:
-                best, best_tb, best_hits = fb, tb, hits
-        if best_hits < 2:
+        hits, tb = _most_anchored(fa, by_count_b.get(count, []), mapping)
+        if hits < 2:
             continue
-        for x, y in zip(fa, best):
+        for x, y in zip(fa, slot_addresses(tb)):
             if not x or not y:
                 continue
             if mapping.has_a(x) or mapping.has_b(y):
@@ -646,7 +640,7 @@ def _prop_vtables_by_count(ev, a_img, b_img, mapping):
                     break
                 continue
             ev.add(x, y, "vtable",
-                   f"{ta.get('addr', '')}<->{best_tb.get('addr', '')}")
+                   f"{ta.get('addr', '')}<->{tb.get('addr', '')}")
             n += 1
     return n
 
@@ -673,62 +667,6 @@ def prop_callsites(ev, a_img, b_img, mapping):
                 ev.add(x, y, "callsite", f"via {a}")
                 n += 1
     return n
-
-
-def longest_increasing(values):
-    """Indices of a longest strictly-increasing subsequence of `values`."""
-    tails, tail_idx, prev = [], [], [None] * len(values)
-    for i, v in enumerate(values):
-        j = bisect.bisect_left(tails, v)
-        if j == len(tails):
-            tails.append(v)
-            tail_idx.append(i)
-        else:
-            tails[j] = v
-            tail_idx[j] = i
-        prev[i] = tail_idx[j - 1] if j else None
-    out, k = [], (tail_idx[-1] if tail_idx else None)
-    while k is not None:
-        out.append(k)
-        k = prev[k]
-    out.reverse()
-    return out
-
-
-# A multi-slot bracket's identity alignment is accepted only if at least this
-# fraction of its measurable pairs corroborate on shape.
-BRACKET_MIN_AGREEMENT = 0.5
-
-
-def bracket_aligns(shapes_a, shapes_b, gap_a, gap_b):
-    """Does a multi-slot bracket's identity alignment hold up on shape?
-
-    Equal counts do not by themselves force the alignment: a function added
-    and another removed inside the same bracket keeps the count equal while
-    shifting every slot, which produces a run of confident, uniformly wrong
-    matches -- the worst possible failure, because it looks orderly.
-
-    Checking the bracket *as a whole* catches that without giving up what the
-    signal is for. A single edited function inside an otherwise-corroborating
-    bracket is still matched, because it is outvoted by its neighbours; only
-    when the bracket as a whole fails to corroborate is the alignment itself
-    rejected.
-
-    `unshaped` pairs carry no information either way and are excluded rather
-    than counted as agreement.
-    """
-    if len(gap_a) < 2:
-        return True
-    good = bad = 0
-    for x, y in zip(gap_a, gap_b):
-        verdict = shape_agreement(shapes_a.get(x), shapes_b.get(y))
-        if verdict == "size_mismatch":
-            bad += 1
-        elif verdict != "unshaped":
-            good += 1
-    if good + bad == 0:
-        return False
-    return good >= BRACKET_MIN_AGREEMENT * (good + bad)
 
 
 def prop_order(ev, a_img, b_img, mapping, editor_only=None):
@@ -816,7 +754,11 @@ def prop_callers(ev, a_img, b_img, mapping):
 # Driver
 # --------------------------------------------------------------------------
 
-def build_mapping(a_img, b_img, max_rounds=12, verbose=True, use_order=True,
+# Propagation stops here even if every round still adds pairs
+MAX_ROUNDS = 12
+
+
+def build_mapping(a_img, b_img, verbose=True, use_order=True,
                   use_vtable_lcs=True, ledger: str | None = "<default>"):
     if ledger == "<default>":
         ledger = default_ledger(b_img.program)
@@ -830,7 +772,7 @@ def build_mapping(a_img, b_img, max_rounds=12, verbose=True, use_order=True,
             print(msg, file=sys.stderr)
 
     note("== seeding ==")
-    note(f"  manual       : {seed_manual(ev, a_img, b_img, ledger, a_img.program, b_img.program, note)} candidate pairs")
+    note(f"  manual       : {seed_manual(ev, a_img, b_img, ledger, note)} candidate pairs")
     note(f"  shape_strict : {seed_shapes(ev, a_img, b_img, 'strict', 'shape_strict')} candidate pairs")
     note(f"  string       : {seed_strings(ev, a_img, b_img)} candidate pairs")
     note(f"  rtti         : {seed_rtti(ev, a_img, b_img)} candidate pairs")
@@ -838,7 +780,7 @@ def build_mapping(a_img, b_img, max_rounds=12, verbose=True, use_order=True,
     note(f"  -> {added} matched ({len(mapping)} total)")
 
     note("== propagating ==")
-    for rnd in range(1, max_rounds + 1):
+    for rnd in range(1, MAX_ROUNDS + 1):
         v = prop_vtables(ev, a_img, b_img, mapping, use_lcs=use_vtable_lcs)
         c = prop_callsites(ev, a_img, b_img, mapping)
         k = prop_callers(ev, a_img, b_img, mapping)

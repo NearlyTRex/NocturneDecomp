@@ -22,6 +22,7 @@ it, or whose labels a goto outside it targets, stays inline.
 import os
 import re
 from collections import Counter
+from dataclasses import dataclass
 
 from ghidra_annotations.util.log import log_info
 from ghidra_annotations.annotations.pseudocode.json_cache import read_json
@@ -127,25 +128,22 @@ class VarInfo:
         return '    %s &%s = *%s->%s;' % (self.type_name, self.name, ctx_name, self.name)
 
 
+@dataclass
 class ChunkBlock:
     """A branch block extracted from the function body.
 
     start_line and end_line bound the whole statement in the function body
     (end exclusive); body_start is where body_lines begin in it.
     """
-    __slots__ = ('condition', 'body_lines', 'start_line', 'end_line',
-                 'is_else', 'label', 'body_start', 'is_group')
-
-    def __init__(self, condition, body_lines, start_line, end_line,
-                 is_else=False, label=None, body_start=None, is_group=False):
-        self.condition = condition
-        self.body_lines = body_lines
-        self.start_line = start_line
-        self.end_line = end_line
-        self.is_else = is_else
-        self.label = label
-        self.body_start = start_line + 1 if body_start is None else body_start
-        self.is_group = is_group
+    condition: str
+    body_lines: list[str]
+    start_line: int
+    end_line: int
+    body_start: int
+    label: str
+    is_else: bool = False
+    # Several sequential ifs taken as one block
+    is_group: bool = False
 
 
 def parse_signature_params(signature_line):
@@ -426,6 +424,20 @@ def _find_inner_branches(parent, min_lines):
     return []
 
 
+def _ifs_at_depth(body_lines, line_depths, depth):
+    """The (start, end) lines of each independent if-block at a brace depth."""
+    boundaries = []
+    i = 0
+    while i < len(body_lines):
+        if line_depths[i] == depth and _branch_kind(body_lines[i].strip()) == 'if':
+            end = _block_extent(body_lines, i)[1]
+            boundaries.append((i, end))
+            i = end
+        else:
+            i += 1
+    return boundaries
+
+
 def _split_sequential_ifs(parent, min_lines):
     """Split a large block of consecutive independent if statements into groups.
 
@@ -454,21 +466,10 @@ def _split_sequential_ifs(parent, min_lines):
                                                         line.strip()):
             return []
 
-    # Find boundaries of each independent if-block at target_depth
-    if_boundaries = []
-    i = 0
-    while i < len(body_lines):
-        if line_depths[i] == target_depth and _branch_kind(body_lines[i].strip()) == 'if':
-            end = _block_extent(body_lines, i)[1]
-            if_boundaries.append((i, end))
-            i = end
-        else:
-            i += 1
-
     # Group consecutive if-blocks into chunks of at least min_lines each
     chunks = []
     group_first = None
-    for start, end in if_boundaries:
+    for start, end in _ifs_at_depth(body_lines, line_depths, target_depth):
         if group_first is None:
             group_first = start
         if end - group_first >= min_lines:
@@ -591,6 +592,11 @@ def _rewrite_returns(line, returns_value):
     return ''.join(out)
 
 
+def _leave_through_codes(line, crossing):
+    """A line with the gotos to the `crossing` labels, outside its chunk, turned into return codes."""
+    return GOTO_RE.sub(lambda m: 'return GOTO_%s;' % m.group(1) if m.group(1) in crossing else m.group(0), line)
+
+
 def generate_chunked_code(decompiled_code, func_name, min_chunk_lines=MIN_CHUNK_LINES):
     """Transform a decompiled function into chunked form with context struct.
 
@@ -671,9 +677,7 @@ def generate_chunked_code(decompiled_code, func_name, min_chunk_lines=MIN_CHUNK_
         # Body lines, with returns and cross-boundary gotos turned into codes
         for bline in block.body_lines:
             bline = _rewrite_returns(bline, returns_value)
-            helper_lines.append(GOTO_RE.sub(
-                lambda m: 'return GOTO_%s;' % m.group(1) if m.group(1) in cross_gotos else m.group(0),
-                bline))
+            helper_lines.append(_leave_through_codes(bline, cross_gotos))
 
         helper_lines += ['    return 0;', '}', '']
 

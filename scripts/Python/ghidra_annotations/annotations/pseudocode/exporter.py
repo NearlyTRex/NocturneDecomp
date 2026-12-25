@@ -4,6 +4,8 @@
 # Architecture: Workers do Java-heavy decompilation in parallel (GIL released),
 # main thread does Python-heavy processing sequentially (no GIL contention).
 
+import contextlib
+import functools
 import os
 import json
 import re
@@ -19,7 +21,7 @@ from ghidra_annotations.annotations.functions import is_function_external
 
 from ghidra_annotations.annotations.pseudocode.json_cache import read_json
 from ghidra_annotations.annotations.pseudocode.parallel import (
-    DecompilerThreadLocal, DecompileWorker, DEFAULT_NUM_THREADS, PROCESS_BATCH_SIZE,
+    DecompileContext, DecompilerThreadLocal, DecompileWorker, DEFAULT_NUM_THREADS, PROCESS_BATCH_SIZE,
     dispose_decompilers
 )
 from ghidra_annotations.annotations.pseudocode.strings import build_string_map
@@ -39,9 +41,14 @@ from ghidra_annotations.annotations.pseudocode.headers import (
     export_header_files, write_header_file, generate_system_aggregate
 )
 from ghidra_annotations.annotations.pseudocode.output import (
-    export_function_prototypes, generate_function_file_contents, write_batched_files
+    FunctionMetadata, export_function_prototypes, generate_function_file_contents, write_batched_files
 )
 from ghidra_annotations.annotations.pseudocode.actor_cast_report import generate_actor_cast_report
+from ghidra_annotations.annotations.pseudocode.adjacency_sentinel_transform import (
+    init_context as init_adjacency_context, write_rewrite_report as write_adjacency_report
+)
+from ghidra_annotations.annotations.pseudocode.asm_transform import generate_byval_asm_cpp, generate_mmx_asm_cpp
+from ghidra_annotations.annotations.pseudocode.chunk_transform import generate_chunked_code, is_chunked, preload_chunked_flags
 from ghidra_annotations.annotations.pseudocode.adj_report import generate_adj_pointer_report
 from ghidra_annotations.annotations.pseudocode.keep_drift_report import generate_keep_drift_report
 from ghidra_annotations.annotations.pseudocode.keep_sync_report import generate_keep_sync_report
@@ -107,6 +114,7 @@ from ghidra_annotations.annotations.pseudocode.decompiler_fixes import (
     register_decompiler_fixes, clear_decompiler_fixes,
     preload_per_function_decompiler_fixes, per_function_fixes_cache
 )
+from ghidra_session import on_failure
 
 # Suspect types to omit from output
 OMIT_SUSPECT_TYPES = {
@@ -333,14 +341,19 @@ def build_prototypes_from_decompile_results(decompile_results, functions_to_proc
     return functions_list
 
 
+@contextlib.contextmanager
+def recorded(errors, what):
+    """Run a block whose failure is added to `errors`, so it costs the other functions nothing."""
+    with on_failure(lambda error: errors.append("%s: %s" % (what, error))):
+        yield
+
+
 def chunked_version(json_path, code, func_name, problems):
     """(whether the function's JSON asks for chunks, its chunked code); a failure is added to problems."""
-    from ghidra_annotations.annotations.pseudocode.chunk_transform import is_chunked, generate_chunked_code
-    try:
-        return (True, generate_chunked_code(code, func_name)) if is_chunked(json_path) else (False, None)
-    except Exception as e:
-        problems.append("Chunk transform failed: %s" % e)
-        return False, None
+    with recorded(problems, "Chunk transform failed"):
+        if is_chunked(json_path):
+            return True, generate_chunked_code(code, func_name)
+    return False, None
 
 
 # `for (...; i != 0; i = i + -1)`, and the same countdown as `while (true) { if (i == 0) break; ... }`
@@ -423,7 +436,6 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
     decompiled_code = apply_all_transforms(decompiled_code, func_name=func_name)
 
     # Generate MMX inline assembly version (kept separate from original pseudocode)
-    from ghidra_annotations.annotations.pseudocode.asm_transform import generate_mmx_asm_cpp, generate_byval_asm_cpp
     mmx_decompiled_code = generate_mmx_asm_cpp(result, decompiled_code)
     # Only keep mmx version if the transform actually changed the code
     if mmx_decompiled_code == decompiled_code:
@@ -448,7 +460,7 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
         decompiled_code = apply_custom_replacements(decompiled_code, custom_replacements)
 
     # Generate chunked version if opt-in via JSON config (uses preloaded cache)
-    is_chunked, chunked_decompiled_code = chunked_version(existing_json_path, decompiled_code, func_name, problems)
+    chunked, chunked_decompiled_code = chunked_version(existing_json_path, decompiled_code, func_name, problems)
 
     # Load pcode overrides to preserve them in output
     pcode_overrides = pcode_overrides_cache.load_for_function(existing_json_path)
@@ -604,7 +616,7 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
         compile_source = 'cpp' if source_filename.endswith('.cpp') else 'c'
 
     if keep_path:
-        try:
+        with recorded(problems, "keep-resolution failed"):
             with open(keep_path, 'r', encoding='utf-8') as kf:
                 keep_source = kf.read()
             content_suspects_keep = detect_content_suspects(
@@ -895,8 +907,6 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
 
             suspects = still
             resolved_suspects.extend(resolved_by_keep)
-        except Exception as e:
-            problems.append("keep-resolution failed: %s" % e)
 
         # The OMIT_SUSPECT_TYPES filter above runs *before* this keep block,
         # but the block appends keep-introduced / re-added entries afterward.
@@ -925,17 +935,15 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
 
     # === PYTHON-ONLY: Output generation ===
     output_start = time.time()
+    metadata = FunctionMetadata(
+        suspects=suspects, complexity=complexity, resolved_suspects=resolved_suspects,
+        stack_patterns=stack_patterns, replacements=custom_replacements,
+        pcode_overrides=pcode_overrides, proto_overrides=proto_overrides,
+        decompiler_fixes=decompiler_fixes, chunked=chunked, compile_source=compile_source)
     contents = generate_function_file_contents(
-        pseudocode_src_dir, source_filename, func_name, func_addr,
-        result.func_addr_range, result.func_convention, result.func_signature,
-        decompiled_code, result.assembly_code, result.func_xrefs, result.func_globals,
-        result.func_calls, result.stack_frame, suspects, complexity, custom_replacements,
-        stack_patterns, result.param_estimates, result.vtable_info, result.pcode_data,
-        pcode_overrides, resolved_suspects, result.is_ebp_frame, proto_overrides,
-        decompiler_fixes, mmx_decompiled_code=mmx_decompiled_code,
-        byval_decompiled_code=byval_decompiled_code,
-        chunked_decompiled_code=chunked_decompiled_code,
-        chunked=is_chunked, compile_source=compile_source)
+        pseudocode_src_dir, source_filename, result, decompiled_code,
+        {'mmx': mmx_decompiled_code, 'byval': byval_decompiled_code, 'chunked': chunked_decompiled_code},
+        metadata)
     output_time = time.time() - output_start
 
     total_process_time = time.time() - process_start
@@ -988,8 +996,15 @@ def write_error_report(reports_dir, sections):
     return len(errors)
 
 
-def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
-                      header_compile=True, function_compile=True, static_analysis=True):
+# What an export checks once its files are written, and whether it does by default:
+#   header_compile    compile the generated headers, globals and shims
+#   function_compile  compile each function's .cpp on its own
+#   static_analysis   run clang-analyzer, cppcheck and clang-tidy on the
+#                     functions, and promote their findings to suspects
+DEFAULT_CHECKS = {'header_compile': True, 'function_compile': True, 'static_analysis': True}
+
+
+def export_pseudocode(current_program, path, strict=False, deep_analysis=False, checks=None):
     """Export pseudocode for all functions in the program.
 
     Args:
@@ -998,11 +1013,10 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
         strict: If True, raise RuntimeError when compilation fails.
                 If False (default), errors are logged to reports but export continues.
         deep_analysis: If True, use deep static analysis mode (longer timeouts).
-        header_compile: Compile the generated headers, globals and shims.
-        function_compile: Compile each function's .cpp on its own.
-        static_analysis: Run clang-analyzer, cppcheck and clang-tidy on the
-            functions, and promote their findings to suspects.
+        checks: {check: whether to run it}, over DEFAULT_CHECKS.
     """
+    checks = dict(DEFAULT_CHECKS, **(checks or {}))
+
     # Initialize profiling timer
     timer = PhaseTimer()
     timer.start_total()
@@ -1057,7 +1071,6 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
     # Pre-load chunked flags BEFORE cleanup to preserve user opt-in
     timer.start_phase("Preload chunked flags")
     log_info("Pre-loading chunked flags from existing JSON files...")
-    from ghidra_annotations.annotations.pseudocode.chunk_transform import preload_chunked_flags
     preload_chunked_flags(pseudocode_src_dir)
     timer.end_phase()
 
@@ -1124,7 +1137,6 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
 
     # Get program managers
     function_manager = current_program.getFunctionManager()
-    reference_manager = current_program.getReferenceManager()
     symbol_table = current_program.getSymbolTable()
 
     # Build global symbols map once (expensive operation - don't do per-function)
@@ -1138,9 +1150,6 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
     # globals_list (for pool array counts) and global_symbols (for the
     # next-global-after-pool lookup that gates each rewrite).
     timer.start_phase("Init adjacency-sentinel context")
-    from ghidra_annotations.annotations.pseudocode.adjacency_sentinel_transform import (
-        init_context as init_adjacency_context,
-    )
     init_adjacency_context(globals_list, global_symbols)
     timer.end_phase()
 
@@ -1242,16 +1251,14 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
     # Each task's place in the submission order, which the results are put back in once all finish,
     # so the files' batches, the log and the report don't hang on which thread finished first
     futures = {}
+    context = DecompileContext(
+        current_program, decompiler_tls, string_map, global_symbols, vtable_data=vtable_data,
+        switch_targets=switch_targets, noreturn_addrs=noreturn_addrs, func_conventions=func_conventions)
+    process = functools.partial(
+        process_python_only, pseudocode_src_dir=pseudocode_src_dir, constants_map=constants_map,
+        global_interval_map=global_interval_map, address_interval_map=address_interval_map)
     for func in functions_to_process:
-        worker = DecompileWorker(
-            func, current_program, decompiler_tls,
-            symbol_table, reference_manager, program_listing,
-            string_map, global_symbols, vtable_data, switch_targets, noreturn_addrs,
-            func_conventions,
-            pseudocode_src_dir=pseudocode_src_dir,
-            constants_map=constants_map,
-            global_interval_map=global_interval_map,
-            address_interval_map=address_interval_map)
+        worker = DecompileWorker(func, context, process)
         futures[executor.submit(worker)] = len(futures)
 
     # Collect raw decompilation results, each beside its task's place
@@ -1265,7 +1272,8 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
     total_pcode_time = 0.0
 
     for future in as_completed(futures):
-        try:
+        with on_failure(lambda error, place=futures[future]: ordered_errors.append(
+                (place, "Decompile exception: %s" % error))):
             result = future.result()
             decompiled_count += 1
             total_decompile_time += result.decompile_time
@@ -1285,8 +1293,6 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
                 eta = remaining / rate if rate > 0 else 0
                 log_info("Decompiled: %d/%d (%.1f/sec, ETA: %.0fs)" % (
                     decompiled_count, total_tasks, rate, eta))
-        except Exception as e:
-            ordered_errors.append((futures[future], "Decompile exception: %s" % str(e)))
 
     executor.shutdown(wait=True)
     decompile_results = [result for _, result in sorted(ordered_results, key=lambda pair: pair[0])]
@@ -1451,7 +1457,7 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
             log_info("Created globals cpp file: %s with %d globals" % (range_filename, len(global_ranges[range_key])))
     timer.end_phase()
 
-    if header_compile:
+    if checks['header_compile']:
         # Verify generated headers compile
         timer.start_phase("Verify headers compile")
         make_dirs(reports_dir)  # Ensure reports dir exists for compilation reports
@@ -1516,7 +1522,7 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
         if processed is None:
             process_errors.append("Process missing for %s" % result.func_name)
             continue
-        try:
+        with recorded(process_errors, "Process exception %s" % result.func_name):
             # Collect timing data
             function_timings.append((
                 processed['func_name'],
@@ -1579,9 +1585,6 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
                 eta = remaining / rate if rate > 0 else 0
                 log_info("Collected: %d/%d (%.1f/sec, ETA: %.0fs)" % (
                     i + 1, len(decompile_results), rate, eta))
-
-        except Exception as e:
-            process_errors.append("Process exception %s: %s" % (result.func_name, str(e)))
 
     # Write any remaining batched files
     if pending_writes:
@@ -1652,7 +1655,7 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
     timer.end_phase()
 
     # Compile functions and verify syntax
-    if function_compile:
+    if checks['function_compile']:
         timer.start_phase("Function compilation verification")
         compile_result = compile_functions_after_export(
             pseudocode_dir,
@@ -1672,7 +1675,7 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
         log_info("Skipping function compilation (--no-function-compile)")
 
     # Run static analysis (after compilation, before report generation)
-    if static_analysis:
+    if checks['static_analysis']:
         timer.start_phase("Static analysis")
         log_info("Running static analysis...")
         # Far more memory-hungry than decompilation: each worker runs clang-tidy,
@@ -1739,9 +1742,6 @@ def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
     # Log every adjacency-sentinel rewrite applied during this export.
     # Grepping this file is the fastest way to audit the transform's output.
     timer.start_phase("Write adjacency-sentinel rewrites report")
-    from ghidra_annotations.annotations.pseudocode.adjacency_sentinel_transform import (
-        write_rewrite_report as write_adjacency_report,
-    )
     write_adjacency_report(reports_dir)
     timer.end_phase()
 

@@ -99,7 +99,7 @@ def test_apply_dry_run_checks_every_row_live(monkeypatch):
                           candidate(BSS + 0xf0, "CMissing[2]", count = 2, size = 8),
                           candidate(BSS + 0x100, "wchar_t", count = 4, size = 8),
                           candidate(DATA + 1, "string", size = 5, name = None)]}
-    rows = ig.apply_plan("projects", "P", "dst.exe", doc, replace_strings = True)
+    rows = ig.apply_plan(("projects", "P", "dst.exe"), doc, replace = ["strings"])
     outcome = {r[0]: r[2] for r in rows}
     assert outcome["00402000"] == "would clear"
     assert {outcome[hexa(DATA + k)] for k in (0x10, 0x20, 0x30)} == {"changed since export, left alone"}
@@ -126,7 +126,7 @@ def test_apply_defines_and_labels(monkeypatch):
     doc = {"replaced_definitions": [{"start": hexa(DATA), "size": 6, "type": "TerminatedCString"}],
            "candidates": [candidate(BSS, "int"), candidate(BSS + 4, "int", keeps = True),
                           candidate(DATA + 1, "string", size = 5)]}
-    rows = ig.apply_plan("projects", "P", "dst.exe", doc, apply = True, replace_strings = True)
+    rows = ig.apply_plan(("projects", "P", "dst.exe"), doc, apply = True, replace = ["strings"])
     assert [r[2] for r in rows] == ["cleared", "defined, labelled", "defined", "defined, labelled"]
     # labels come from create_label_for_data (named after the fake's placeholder types here)
     names = [s.getName() for s in symbols.getAllSymbols(True)]
@@ -153,13 +153,13 @@ def test_apply_replaces_auto_labelled_globals(monkeypatch):
         {"start": hexa(BSS + 0x80), "size": 4, "type": "int", "label": "g_INT_00403080"},
         {"start": hexa(DATA), "size": 6, "type": "TerminatedCString"}],
         "candidates": [candidate(BSS + 0x40, "int", count = 16, size = 64)]}
-    rows = ig.apply_plan("projects", "P", "dst.exe", doc, apply = True, replace_auto = True)
+    rows = ig.apply_plan(("projects", "P", "dst.exe"), doc, apply = True, replace = ["auto"])
     # the chosen name at the address stays, so the new array is not labelled again
     assert [r[2] for r in rows] == ["cleared", "changed since export, left alone", "defined"]
     names = [s.getName() for s in symbols.getAllSymbols(True)]
     assert "g_INT_ARRAY_00403040" not in names and "g_Note" in names and "g_Renamed" in names
     # without the flag an auto-labelled global is not touched
-    rows = ig.apply_plan("projects", "P", "dst.exe", {**doc, "candidates": []})
+    rows = ig.apply_plan(("projects", "P", "dst.exe"), {**doc, "candidates": []})
     assert not rows
 
 
@@ -181,7 +181,7 @@ def test_apply_clears_placeholders_and_reports_refusals(monkeypatch):
     monkeypatch.setattr(utilities, "createData", staticmethod(create))
     doc = {"replaced_definitions": [],
            "candidates": [candidate(BSS, "int", count = 2, size = 8), candidate(BSS + 0x10, "int")]}
-    rows = ig.apply_plan("projects", "P", "dst.exe", doc, apply = True)
+    rows = ig.apply_plan(("projects", "P", "dst.exe"), doc, apply = True)
     assert [r[2] for r in rows] == ["defined, labelled", "refused: Could not create Data"]
     assert [c[0].getOffset() for c in listing.cleared] == [BSS + 4]
 

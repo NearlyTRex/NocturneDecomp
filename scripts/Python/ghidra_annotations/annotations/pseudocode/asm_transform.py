@@ -300,6 +300,13 @@ def _prologue_length(instrs):
     return i, None
 
 
+def _tears_down_frame(mnemonic, key, reserved):
+    """Whether an instruction undoes part of the prologue; `reserved` is what it subtracted from ESP."""
+    return ((mnemonic == 'POP' and key in _FRAME_REGS) or mnemonic == 'LEAVE'
+            or (mnemonic == 'MOV' and key == 'ESP,EBP')
+            or (mnemonic == 'ADD' and reserved is not None and key == 'ESP,' + reserved))
+
+
 def _epilogue_indices(instrs, reserved):
     """Indices of the trailing frame teardown, matching what the prologue set up.
 
@@ -315,11 +322,8 @@ def _epilogue_indices(instrs, reserved):
         i -= 1
     while i >= 0:
         mnemonic, operands = _split_instruction(instrs[i]['instruction'])
-        key = _operands_key(operands)
         if mnemonic != 'EMMS':
-            if not ((mnemonic == 'POP' and key in _FRAME_REGS) or mnemonic == 'LEAVE'
-                    or (mnemonic == 'MOV' and key == 'ESP,EBP')
-                    or (mnemonic == 'ADD' and reserved is not None and key == 'ESP,' + reserved)):
+            if not _tears_down_frame(mnemonic, _operands_key(operands), reserved):
                 break
             dropped.add(i)
         i -= 1

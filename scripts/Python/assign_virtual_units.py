@@ -61,7 +61,9 @@ import json
 import os
 import re
 from collections import Counter, defaultdict
-from collections.abc import Set
+from collections.abc import Mapping, Set
+from types import MappingProxyType
+from typing import NamedTuple
 
 import sibling_match as sm
 import watcom_static_init as wsi
@@ -118,7 +120,17 @@ def crt_outliers(ordered, labels, line):
     return [a for a in ordered[line:] if labels.get(a) and not is_crt(labels[a])]
 
 
-def run_unit(start, members, classes, files, bounds, actors):
+class ClassEvidence(NamedTuple):
+    """What the type info says of the classes, to name the units that hold them."""
+    # constructor/destructor address -> class
+    slots: Mapping = MappingProxyType({})
+    # class -> unit
+    files: Mapping = MappingProxyType({})
+    # The CDemonActor kinds
+    actors: Set = frozenset()
+
+
+def run_unit(start, members, classes, bounds):
     """(folder, stem) or a real unit, for the run an unnamed init-table entry begins.
 
     When the constructors and destructors found in it are all one class's, as
@@ -128,13 +140,13 @@ def run_unit(start, members, classes, files, bounds, actors):
     since every one of nocedit's 112 is there, and under unkclass/ for any
     other. Otherwise the entry's address, under unkaddr/.
     """
-    found = {classes[a] for a in members if a in classes}
+    found = {classes.slots[a] for a in members if a in classes.slots}
     if len(found) == 1:
         cls = found.pop()
-        unit = files.get(cls)
+        unit = classes.files.get(cls)
         if unit and fits(unit, *bounds):
             return unit
-        return ("core" if cls in actors else "unkclass", era_stem(cls))
+        return ("core" if cls in classes.actors else "unkclass", era_stem(cls))
     return ("unkaddr", start)
 
 
@@ -196,18 +208,9 @@ def is_tail(prev, nxt, nxt_addr, unit_starts, known):
     return lo < hi and not any(lo < k < hi for k in known)
 
 
-def plan(ordered, labels, placeholders, starts: Set = frozenset(), classes=None, files=None,
-         actors: Set = frozenset(), unit_starts: Set = frozenset(), known: Set = frozenset()):
-    """(addr, unit, why) for every placeholder, in address order.
-
-    `labels` is addr -> unit for every function carrying evidence, and
-    `placeholders` the functions that may be given a unit. `starts` are
-    init-table entries whose unit is not known: each still begins a unit, so a
-    gap is split there, nothing brackets across one, and the run it begins is
-    named by run_unit from `classes` (constructor/destructor address ->
-    class), `files` (class -> unit) and `actors` (CDemonActor kinds).
-    """
-    line = crt_line(ordered, labels)
+def state_before(ordered, labels, starts):
+    """For each function, (the last unit named before it, the last one that is not the CRT's, the
+    last unit start and the first function since that name)."""
     before, prev_game, prev, start, first = [], None, None, None, None
     for a in ordered:
         if a in labels:
@@ -221,6 +224,23 @@ def plan(ordered, labels, placeholders, starts: Set = frozenset(), classes=None,
             prev = labels[a]
             if not is_crt(prev):
                 prev_game = prev
+    return before
+
+
+def plan(ordered, labels, placeholders, unit_starts: Set = frozenset(), classes=ClassEvidence(),
+         known: Set = frozenset()):
+    """(addr, unit, why) for every placeholder, in address order.
+
+    `labels` is addr -> unit for every function carrying evidence, and
+    `placeholders` the functions that may be given a unit. `unit_starts` are
+    the init-table entries. One without a label still begins a unit, so a gap
+    is split there, nothing brackets across one, and the run it begins is
+    named by run_unit from `classes`. `known` are the basenames of the units
+    known to exist.
+    """
+    starts = {a for a in unit_starts if a not in labels}
+    line = crt_line(ordered, labels)
+    before = state_before(ordered, labels, starts)
     out, nxt, nxt_addr, runs, bounds = [], None, None, defaultdict(list), {}
     for i in range(len(ordered) - 1, -1, -1):
         a = ordered[i]
@@ -246,7 +266,7 @@ def plan(ordered, labels, placeholders, starts: Set = frozenset(), classes=None,
             out.append((a, unit, why))
         if a in labels:
             nxt, nxt_addr = labels[a], a
-    names = settle_names({s: run_unit(s, members, classes or {}, files or {}, bounds[s], actors)
+    names = settle_names({s: run_unit(s, members, classes, bounds[s])
                           for s, members in runs.items()}, set(labels.values()), bounds)
     return [(a, names.get(u, u) if why == "unit start" else u, why) for a, u, why in out[::-1]], line
 
@@ -456,13 +476,12 @@ def analyse(program, pins_path=None, mapping_paths=()):
             mappings.append(json.load(fh))
     hints = merged_hints(mappings)
     labels, grown = grow_labels(ordered, labels, placeholders, string_reads(image), hints)
-    starts = {a for a in table_starts(image) if a not in labels}
     records = wti.scan_type_info(image)
     known = {wsi.basename(u) for u in labels.values() if not is_crt(u)}
     known |= {wsi.basename(u) for m in mappings for u in mapping_hints(m).values() if not is_crt(u)}
-    rows, line = plan(ordered, labels, placeholders, starts, class_slots(image, records),
-                      class_files(program), actor_classes(image, records),
-                      table_starts(image), known)
+    rows, line = plan(ordered, labels, placeholders, table_starts(image),
+                      ClassEvidence(class_slots(image, records), class_files(program), actor_classes(image, records)),
+                      known)
     rows = [(a, u, grown.get(a, why)) for a, u, why in rows]
     names = {a: image.by_addr[a].get("name") for a in ordered}
     renames = [(a, names[a], "%s_FUN_%s" % (unit, a), why) for a, unit, why in rows

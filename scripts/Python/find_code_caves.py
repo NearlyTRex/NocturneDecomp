@@ -197,14 +197,11 @@ def validate_cave(cave, pe_data, pointer_ranges, switch_ranges, xref_targets):
             result['status'] = 'likely_clean'
             result['reasons'].append('%.0f%% padding' % (info['padding_ratio'] * 100))
     else:
-        if info['has_pointers']:
-            if result['status'] == 'unknown':
-                result['status'] = 'data'
-            result['reasons'].append('contains pointer-like values')
-        if info['has_ascii']:
-            if result['status'] == 'unknown':
-                result['status'] = 'data'
-            result['reasons'].append('contains ASCII strings')
+        held = [text for key, text in (('has_pointers', 'contains pointer-like values'),
+                                       ('has_ascii', 'contains ASCII strings')) if info[key]]
+        result['reasons'] += held
+        if held and result['status'] == 'unknown':
+            result['status'] = 'data'
         if result['status'] == 'unknown':
             result['status'] = 'suspicious'
             result['reasons'].append(
@@ -271,6 +268,43 @@ def find_caves(ranges, sections=None):
 # Pass-by-value analysis
 # ---------------------------------------------------------------------------
 
+def _parse_caller_fix(line):
+    """A line of the report's caller frame size fixes, or None for any other."""
+    m = re.match(
+        r'\s+(\S+)\s+current:\s+(0x[0-9a-f]+)\s+required:\s+(0x[0-9a-f]+)\s+'
+        r'\(\+?(0x[0-9a-f]+)\s+for by-value args\)',
+        line
+    )
+    if not m:
+        return None
+    return {
+        'name': m.group(1),
+        'current_frame': int(m.group(2), 16),
+        'required_frame': int(m.group(3), 16),
+        'extra_bytes': int(m.group(4), 16),
+    }
+
+
+def _add_target_detail(target, line):
+    """Add what a line under a target function's name says of its parameters or call sites."""
+    param_match = re.match(r'\s+Params:\s+(.*)', line)
+    if param_match:
+        for pm in re.finditer(r'arg\d+=(\S+)\s+\((0x[0-9a-f]+)\)', param_match.group(1)):
+            size = int(pm.group(2), 16)
+            target['params'].append({'type': pm.group(1), 'size': size})
+            target['total_by_value_bytes'] += size
+        return
+
+    site_match = re.match(r'\s+(\S+)\s+@\s+(0x[0-9a-f]+)\s+(\d+)x\s+(\S+)', line)
+    if site_match:
+        target['call_sites'].append({
+            'caller': site_match.group(1),
+            'addr': int(site_match.group(2), 16),
+            'count': int(site_match.group(3)),
+            'type': site_match.group(4),
+        })
+
+
 def parse_pass_by_value_report(reports_dir):
     """Parse the pass-by-value report to get function info and call sites."""
     report_path = os.path.join(reports_dir, 'pass_by_value_report.txt')
@@ -293,18 +327,9 @@ def parse_pass_by_value_report(reports_dir):
             continue
 
         if in_fixes:
-            m = re.match(
-                r'\s+(\S+)\s+current:\s+(0x[0-9a-f]+)\s+required:\s+(0x[0-9a-f]+)\s+'
-                r'\(\+?(0x[0-9a-f]+)\s+for by-value args\)',
-                line
-            )
-            if m:
-                caller_fixes.append({
-                    'name': m.group(1),
-                    'current_frame': int(m.group(2), 16),
-                    'required_frame': int(m.group(3), 16),
-                    'extra_bytes': int(m.group(4), 16),
-                })
+            fix = _parse_caller_fix(line)
+            if fix:
+                caller_fixes.append(fix)
             continue
 
         # Parse target function lines
@@ -321,27 +346,11 @@ def parse_pass_by_value_report(reports_dir):
             continue
 
         if current_target:
-            param_match = re.match(r'\s+Params:\s+(.*)', line)
-            if param_match:
-                for pm in re.finditer(r'arg\d+=(\S+)\s+\((0x[0-9a-f]+)\)', param_match.group(1)):
-                    size = int(pm.group(2), 16)
-                    current_target['params'].append({'type': pm.group(1), 'size': size})
-                    current_target['total_by_value_bytes'] += size
-                continue
-
-            site_match = re.match(r'\s+(\S+)\s+@\s+(0x[0-9a-f]+)\s+(\d+)x\s+(\S+)', line)
-            if site_match:
-                current_target['call_sites'].append({
-                    'caller': site_match.group(1),
-                    'addr': int(site_match.group(2), 16),
-                    'count': int(site_match.group(3)),
-                    'type': site_match.group(4),
-                })
-                continue
-
             if line.startswith('---'):
                 targets.append(current_target)
                 current_target = None
+            else:
+                _add_target_detail(current_target, line)
 
     if current_target:
         targets.append(current_target)
@@ -466,7 +475,7 @@ def _thunk_lines(targets, usable_caves, func_info):
         # Find suitable usable caves
         suitable = [c for c in usable_caves if c['size'] >= thunk_size]
         nearby = [c for c in suitable if abs(c['start'] - func_addr) < 0x10000]
-        anywhere = sorted(suitable, key=lambda c: abs(c['start'] - func_addr))
+        anywhere = sorted(suitable, key=lambda c, near=func_addr: abs(c['start'] - near))
 
         if nearby:
             lines.append("  NEARBY usable caves (within 64KB, size >= %d):" % thunk_size)

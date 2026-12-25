@@ -70,15 +70,15 @@ def test_a_compile_reports_success_its_errors_a_timeout_or_a_missing_compiler(tm
 
 
 def test_no_files_is_nothing_to_verify(tmp_path, capsys):
-    assert vg.verify_globals(str(tmp_path), str(tmp_path)) == (0, 0, [])
+    assert vg.verify_globals([], str(tmp_path)) == (0, 0, [])
     assert "No cpp files found" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("jobs", [1, 4])
 def test_failures_are_reported_in_path_order_with_their_issues(tmp_path, compiler, capsys, jobs):
     root = pseudocode(tmp_path, {"c.cpp": "BAD", "a.cpp": "", "b.cpp": "BAD"})
-    passed, failed, failed_files = vg.verify_globals(str(root / "src" / "globals"), str(root / "include"),
-                                                     verbose = True, compiler = compiler, max_workers = jobs)
+    passed, failed, failed_files = vg.verify_globals(vg.find_cpp_files(vg.globals_dir(root)), str(root), compiler,
+                                                     verbose = True, max_workers = jobs)
     assert (passed, failed, [f for f, _ in failed_files]) == (1, 2, ["b.cpp", "c.cpp"])
     out = capsys.readouterr().out
     assert out.index("  OK: a.cpp") < out.index("FAIL: b.cpp") < out.index("FAIL: c.cpp")
@@ -87,8 +87,8 @@ def test_failures_are_reported_in_path_order_with_their_issues(tmp_path, compile
 
 def test_stop_on_error_stops_at_the_first_failure(tmp_path, compiler, capsys):
     root = pseudocode(tmp_path, {"a.cpp": "BAD", "b.cpp": "BAD"})
-    passed, failed, _ = vg.verify_globals(str(root / "src" / "globals"), str(root / "include"),
-                                          stop_on_error = True, compiler = compiler)
+    passed, failed, _ = vg.verify_globals(vg.find_cpp_files(vg.globals_dir(root)), str(root), compiler,
+                                          stop_on_error = True)
     assert (passed, failed) == (0, 1)
     out = capsys.readouterr().out
     assert "Stopping on first error." in out and "OK:" not in out and "      " not in out

@@ -144,7 +144,7 @@ def test_the_report_counts_lists_and_explains_each_row(tmp_path):
             {"addr": "00403000", "current": "FUN_00403000", "files": ["a/a.c", "b/b.c"],
              "sites": ["00403004", "00403008"], "name": None, "action": "AMBIGUOUS"}]
     out = tmp_path / "report.txt"
-    counts = nf.write_report(str(out), "game.exe", rows, {"1": "core/game.cpp", "2": "a/a.c"}, ["..\\x y.c"],
+    counts = nf.write_report(str(out), "game.exe", rows, ({"1": "core/game.cpp", "2": "a/a.c"}, ["..\\x y.c"]),
                              ["engine/special.c"], applied = True)
     text = out.read_text()
     assert counts == {"RENAME": 1, "FAILED": 1, "AMBIGUOUS": 1} and "mode: APPLY" in text
@@ -154,7 +154,7 @@ def test_the_report_counts_lists_and_explains_each_row(tmp_path):
     assert "== renames per source file (1) ==\n  core/game.cpp                1" in text
     assert "files: core/game.cpp  err: name taken" in text
     assert "        ref sites: 00403004, 00403008" in text
-    nf.write_report(str(out), "game.exe", [], {}, [], [], applied = False)
+    nf.write_report(str(out), "game.exe", [], ({}, []), [], applied = False)
     text = out.read_text()
     assert "mode: report" in text and "excluded files: (none)" in text and "rejected" not in text
 

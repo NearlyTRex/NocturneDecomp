@@ -184,7 +184,7 @@ def test_aligned_evidence_only_settles_an_unobserved_struct_as_unchanged():
     drift = {"CC": {"segments": [segment(4, 3)]}}
     aligned = {"CA": {"segments": [segment(0, 3)]}, "CB": {"segments": [segment(4, 3)]},
                "CC": {"segments": [segment(0, 3)]}}
-    order, refused = pst.plan(ref, dst, drift, aligned = aligned)
+    order, refused = pst.plan(ref, dst, drift, unchanged = pst.unchanged_when_aligned(aligned))
     assert order == ["CA"]
     assert refused == {"CB": "no code observes it", "CC": "code shows it shifted"}
 
@@ -235,13 +235,13 @@ def test_a_known_change_places_a_laid_out_class_with_its_added_field(tmp_path):
                    struct("SHand", 8, [("bone", "int", 0), ("other", "int", 4)], "/Nocturne/Struct/Game")])
     dst = by_name([struct("CActor", 16, [("a", "int", 0)]), struct("SHand", 1)])
     known = pst.load_known(write_json(tmp_path / "known.json", KNOWN), "bw.exe")
-    plan = pst.shift_plan(ref, dst, {}, known = known)
+    plan = pst.shift_plan(ref, dst, {}, relayout = known)
     # c's slot went to the added field; d moved 4 and runs past 16, so it stays out
     assert plan["CActor"] == {"size": 16, "place": {"0": 0, "4": 4}, "fields": 4, "added": known["CActor"]["added"]}
     assert plan["SHand"] == {"size": 12, "place": {"0": 0, "4": 4}, "fields": 2}
     known["CActor"]["added"][0]["offset"] = 4
     with pytest.raises(ValueError, match = "count at 0x4 overlaps a placed field"):
-        pst.shift_plan(ref, dst, {}, known = known)
+        pst.shift_plan(ref, dst, {}, relayout = known)
 
 
 def test_a_known_change_can_reorder_fields_offset_0_included(tmp_path):
@@ -254,12 +254,12 @@ def test_a_known_change_can_reorder_fields_offset_0_included(tmp_path):
         {"program": "bw.exe", "struct": "CFlame", "basis": "-",
          "shifts": [{"from": "0x0", "to": "0x0", "delta": 12}, {"from": "0x4", "to": "0x4", "delta": -4},
                     {"from": "0x10", "to": "0x14", "delta": 4}]}]), "bw.exe")
-    plan = pst.shift_plan(ref, dst, {}, known = known)
+    plan = pst.shift_plan(ref, dst, {}, relayout = known)
     assert plan["CFlame"]["place"] == {"0": 12, "4": 0, "16": 20, "20": 24}
     # A stated move onto a field already placed, or before the struct, is left out
     known["CFlame"]["segments"][1]["delta"] = 8
     known["CFlame"]["segments"][2]["delta"] = -24
-    assert pst.shift_plan(ref, dst, {}, known = known)["CFlame"]["place"] == {"0": 12}
+    assert pst.shift_plan(ref, dst, {}, relayout = known)["CFlame"]["place"] == {"0": 12}
 
 
 def test_an_array_its_container_does_not_grow_across_settles_its_element():
@@ -284,7 +284,7 @@ def test_a_known_size_alone_keeps_the_measured_shifts(tmp_path):
     known = pst.load_known(write_json(tmp_path / "known.json", [
         {"program": "bw.exe", "struct": "CInventory", "size": 20, "basis": "ctor and container bounds"}]), "bw.exe")
     drift = {"CInventory": {"segments": [span(0, 0, 0), span(8, 8, 4)]}}
-    plan = pst.shift_plan(ref, dst, drift, known = known)
+    plan = pst.shift_plan(ref, dst, drift, relayout = known)
     assert plan["CInventory"] == {"size": 20, "place": {"0": 0, "8": 12}, "fields": 2}
 
 
@@ -316,7 +316,7 @@ def test_a_laid_out_class_the_code_contradicts_is_placed_anew_when_named():
     dst = by_name([struct("CSlot", 32, [("a", "int", 0), ("b", "int", 16)])])
     drift = {"CSlot": {"segments": [span(0, 4, 0), span(16, 20, -8)]}}
     assert pst.shift_plan(ref, dst, drift) == {}
-    assert pst.shift_plan(ref, dst, drift, relayout = {"CSlot"}) == {
+    assert pst.shift_plan(ref, dst, drift, relayout = {"CSlot": None}) == {
         "CSlot": {"size": 32, "place": {"0": 0, "16": 8}, "fields": 2}}
 
 
