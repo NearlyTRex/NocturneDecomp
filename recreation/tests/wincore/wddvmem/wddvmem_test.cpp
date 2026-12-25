@@ -18,6 +18,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -347,6 +348,29 @@ TEST_F(CWddVMemTest, ARendererThatRefusesTheModeTurnsDirect3DOff) {
     wddvmem_.resetGraphicsSystem();
     EXPECT_FALSE(special_.getUseExternalRenderer());
     EXPECT_FALSE(special_.getUseDirect3D());
+}
+
+TEST_F(CWddVMemTest, ReinitializingWithoutDirect3DLeavesTheModeAlone) {
+    ASSERT_TRUE(wddvmem_.setScreenResolution(4, 2, 32));
+    EXPECT_CALL(display_, setDisplayMode).Times(0);
+    wddvmem_.reinitializeGraphicsSystem();
+}
+
+// What is drawn after it is what the display shows, though the renderer had the rows.
+TEST_F(CWddVMemTest, ReinitializingGoesBackToDrawingTheSameModeInSoftware) {
+    ASSERT_TRUE(wddvmem_.setScreenResolution(4, 2, 32));
+    startRenderer();
+    std::array<std::uint32_t, 4> renderers_row{};
+    wddvmem_.getScreenRows()[0] = renderers_row.data();
+    EXPECT_CALL(display_, setDisplayMode(4, 2, 32)).WillOnce(Return(true));
+    wddvmem_.reinitializeGraphicsSystem();
+    EXPECT_FALSE(special_.getUseExternalRenderer());
+    EXPECT_TRUE(special_.getUseDirect3D());
+    special_.clearScreen();
+    *static_cast<std::byte *>(wddvmem_.getScreenRows()[0]) = std::byte{0x7f};
+    wddvmem_.swapBuffers();
+    ASSERT_FALSE(presented_.empty());
+    EXPECT_EQ(presented_.front(), std::byte{0x7f});
 }
 
 // An 8-bit mode is switched to 16 bits, with a warning that waits for a key.

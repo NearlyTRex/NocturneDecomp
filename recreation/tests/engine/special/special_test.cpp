@@ -464,6 +464,19 @@ TEST_F(CSpecialTest, KillingTheRendererLetsGoOfItUntilTheNextLoad) {
     EXPECT_EQ(special_.selectCard(0), 0);
 }
 
+// The renderer stays loaded, so the next mode set starts it again without another load.
+TEST_F(CSpecialTest, RestoringTheVideoModeTurnsTheRendererOffUntilTheNextModeSet) {
+    EXPECT_CALL(renderer_, restoreVideoMode()).Times(0);
+    EXPECT_EQ(special_.restoreVideoMode(), 0);
+    startRenderer();
+    EXPECT_CALL(renderer_, restoreVideoMode()).WillOnce(Return(1));
+    EXPECT_EQ(special_.restoreVideoMode(), 1);
+    EXPECT_FALSE(special_.getUseExternalRenderer());
+    EXPECT_CALL(renderer_, init(_)).Times(0);
+    startRenderer();
+    EXPECT_TRUE(special_.getUseExternalRenderer());
+}
+
 TEST_F(CSpecialTest, TheCardsAreTheRenderersOnceItIsLoaded) {
     special_.setUseDirect3D(true);
     EXPECT_CALL(renderer_, init(_)).WillOnce(Return(1));

@@ -116,15 +116,15 @@ void CGame::setGameRes(const SGameSessionOwners &session) {
 // editor tools take the menu's font, the player's Large or Small pick (the decomp's
 // NOCTURNE_AUTHENTIC_MENU_FONT), as the main menu does, where the original gave them the theme
 // font outside the editor, and BW3 another of its own. The picture is the startup's, at its
-// return alpha: Nocturne's fangs, BW2's test_logo.
-// dropped: reinitializeGraphicsSystem, which the original called first: with Direct3D on it made
-//   DirectDraw again and set the mode it had, which the platform layer's display needs no redo of
+// return alpha: Nocturne's fangs, BW2's test_logo. The front end draws in software, so the
+// hardware renderer is turned off first, whether or not the mode changes.
 // nocedit 0x004daed0
 // nocturne 0x0049d960
 // bw1 0x004cf530
 // bw2 0x004b60c0
 // bw3 0x004b7ee0
 void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session) const {
+    owners_.two_d.reinitializeGraphicsSystem();
     engine::IScreenDevice &screen = owners_.screen;
     const common::SExtent mode =
         getFrontEndMode(game_pixx, game_pixy, owners_.special.getUseDirect3D());

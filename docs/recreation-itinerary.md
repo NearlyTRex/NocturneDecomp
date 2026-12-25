@@ -35,11 +35,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 41 | 12 | 73.2% | 28 | 14 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 34 | 7 | 80.9% | 24 | 17 |
 | 11 | `CScript::loadScript` | 63 | 579 | 67400 | 340 | 86 | 58.7% | 268 | 141 |
-| 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 21 | 5 | 80.7% | 14 | 8 |
+| 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 22 | 4 | 84.6% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 18 | 3 | 66.6% | 7 | 2 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 34 | 10 | 66.6% | 19 | 15 |
 | 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 72 | 34 | 38.0% | 69 | 29 |
-| 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 12 | 6 | 48.0% | 14 | 4 |
+| 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 14 | 6 | 56.0% | 14 | 4 |
 | 17 | `CGame::finishAct`, `CDemonMission::run`, `CGame::loadGame`, `CGame::showChapterSelect`, `showDeveloperToolsMenu` | 12 | 26 | 3707 | 12 | 3 | 46.1% | 13 | 5 |
 | 18 | `enterMainGameMenu`, `finalizeGameSystems` | 11 | 13 | 539 | 3 | 0 | 23.0% | 5 | 0 |
 | 19 | Not reached from startup: `engine/` | 23 | 198 | 14227 | 36 | 2 | 18.1% | 37 | 5 |
@@ -55,8 +55,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 103 | 20 | 34.7% | 161 | 63 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 61 | 29 | 20.3% | 162 | 35 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 93 | 17 | 83.7% | 68 | 46 |
-| 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4407** | **397152** | **1865** | **385** | **42.3%** | **2019** | **719** |
+| 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 5 | 0 | 41.6% | 3 | 3 |
+| | **All** | | **4407** | **397152** | **1869** | **384** | **42.4%** | **2019** | **719** |
 
 ## Step 0: Math value types
 
@@ -2689,10 +2689,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CEditorTools`
   - [x] `displayMemoryDiagnostics` 0x004a2590 (80)
 
-### `wincore/wddvmem.cpp` (1 functions, 160 instructions, 0 done, 1 partial)
+### `wincore/wddvmem.cpp` (1 functions, 160 instructions, 1 done, 0 partial)
 - free functions
-  - [~] `resetGraphicsSystem` 0x005ed2a0 (160)
-    - deferred: marking the graphics as reset, with reinitializeGraphicsSystem and videoRestore
+  - [x] `resetGraphicsSystem` 0x005ed2a0 (160)
 
 ### `engine/2d.c` (1 functions, 1 instructions, 1 done, 0 partial)
 - free functions
@@ -3500,13 +3499,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 16: `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats`
 
-### `engine/2d.c` (1 functions, 1 instructions, 0 done, 0 partial)
+### `engine/2d.c` (1 functions, 1 instructions, 1 done, 0 partial)
 - free functions
-  - [ ] `reinitializeGraphicsSystem` 0x00402a80 (1)
+  - [x] `reinitializeGraphicsSystem` 0x00402a80 (1)
 
-### `engine/special.cpp` (4 functions, 65 instructions, 2 done, 0 partial)
+### `engine/special.cpp` (4 functions, 65 instructions, 3 done, 0 partial)
 - free functions
-  - [ ] `restoreVideoMode` 0x005b75b0 (14)
+  - [x] `restoreVideoMode` 0x005b75b0 (14)
   - [x] `kill` 0x005b71e0 (8)
   - [ ] `getVideoMemory` 0x005b7d60 (17)
   - [x] `buildCardList` 0x005b7db0 (26)
@@ -9063,7 +9062,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 32: Not reached from startup: `wincore/`
 
-### `wincore/wddvmem.cpp` (8 functions, 399 instructions, 3 done, 0 partial)
+### `wincore/wddvmem.cpp` (8 functions, 399 instructions, 4 done, 0 partial)
 - free functions
   - [ ] `initializeColorMasks` 0x004f3ff0 (90)
   - [ ] `populateColorTable` 0x004f4140 (42)
@@ -9073,7 +9072,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `freeRenderBuffers` 0x005ecba0 (36)
     - BW: [x] bw1 0x005abff0 = bw2 0x00588740 = bw3 0x005798a0 (logic-change)
   - [x] `initializeScanlinePointers` 0x005ece60 (44)
-  - [ ] `reinitializeGraphicsSystem` 0x005ed4b0 (74)
+  - [x] `reinitializeGraphicsSystem` 0x005ed4b0 (74)
   - [ ] `findMostSignificantBit` 0x005ed710 (13)
 
 ### `wincore/winrun.cpp` (4 functions, 122 instructions, 1 done, 0 partial)

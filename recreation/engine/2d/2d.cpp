@@ -54,6 +54,12 @@ void C2d::resetGraphicsSystem() {
     screen_.resetGraphicsSystem();
 }
 
+// The original jumps straight to wddvmem's.
+// nocedit 0x00402a80
+void C2d::reinitializeGraphicsSystem() {
+    screen_.reinitializeGraphicsSystem();
+}
+
 // A short file replaces only the entries it has.
 // nocedit 0x004015a0
 // bw1 0x00401590
