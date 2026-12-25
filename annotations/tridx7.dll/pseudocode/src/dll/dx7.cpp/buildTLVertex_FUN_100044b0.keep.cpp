@@ -6,7 +6,7 @@
 // Signature: void __cdecl dll_dx7_cpp_buildTLVertex_FUN_100044b0(SRenderVertex *src,SScreenVertex *out,uint render_flags,int rhw_scale)
 
 #include "nocturne.h"
-#include "fastmath.h"
+#include "system/intrinsics.h"
 
 void __cdecl dll_dx7_cpp_buildTLVertex_FUN_100044b0(SRenderVertex *src,SScreenVertex *out,uint render_flags,int rhw_scale)
 
@@ -105,7 +105,9 @@ void __cdecl dll_dx7_cpp_buildTLVertex_FUN_100044b0(SRenderVertex *src,SScreenVe
     }
   }
   else {
-    out->z = fastSqrtBiased(local_8,g_FlyModeDepthBias) * g_TextureLodScale;
+    // Fast square root: halves the float's bits, then adds the bias from fly.ini.
+    out->z = __BITCAST_FLOAT((uint32_t)(((int)__BITCAST_UINT32(local_8) >> 1) +
+                                        g_FlyModeDepthBias)) * g_TextureLodScale;
     if (1.0 < out->z) {
       out->z = 1.0;
     }
