@@ -118,7 +118,7 @@ def test_equates_are_grouped_by_prefix_with_the_other_base_beside_them():
         {"name": "GAME_C", "value": 5, "formatted_value": "5"},
         {"name": "LONE", "value": 12, "formatted_value": "12"},
     ]
-    lines = hd.generate_equates_header(None, equates).split("\n")
+    lines = hd.generate_equates_header(equates).split("\n")
     def pad(name):
         return f"#define {name}".ljust(50)
     assert lines == [
@@ -144,13 +144,13 @@ def test_program_equates_are_read_with_their_references_and_overrides():
 
 
 def test_defines_h_is_written_even_without_equates(tmp_path):
-    hd.export_equates_file(None, str(tmp_path), {"defines/game": [
+    hd.export_equates_file(str(tmp_path), {"defines/game": [
         {"name": "GAME_A", "value": 1, "formatted_value": "1"}]})
     assert "#define GAME_A" in (tmp_path / "defines.h").read_text()
-    hd.export_equates_file(None, str(tmp_path), {})
+    hd.export_equates_file(str(tmp_path), {})
     assert "// No equates defined in Ghidra" in (tmp_path / "defines.h").read_text()
     with pytest.raises(KeyError, match = "formatted_value"):
-        hd.export_equates_file(None, str(tmp_path), {"defines/game": [{"name": "X"}]})
+        hd.export_equates_file(str(tmp_path), {"defines/game": [{"name": "X"}]})
 
 
 # --- game type files --------------------------------------------------------------------

@@ -190,7 +190,7 @@ class Settings:
 
 
 def test_detect_string_charset_asks_the_type_with_the_items_own_settings():
-    assert string.detect_string_charset(Program(), Settings("UTF-16"), CharsetType()) == "UTF-16"
+    assert string.detect_string_charset(Settings("UTF-16"), CharsetType()) == "UTF-16"
 
 
 class RecordingCharset:
@@ -208,5 +208,5 @@ def test_apply_string_charset_sets_the_items_charset(monkeypatch):
     charset = RecordingCharset()
     monkeypatch.setattr(string.CharsetSettingsDefinition, "CHARSET", charset)
     item = Item("text")
-    assert string.apply_string_charset(item, TerminatedStringDataType(), "UTF-8") is True
+    assert string.apply_string_charset(item, "UTF-8") is True
     assert charset.calls == [(item, "UTF-8")]

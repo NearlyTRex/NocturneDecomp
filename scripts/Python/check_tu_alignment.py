@@ -60,7 +60,6 @@ import sys
 from collections import Counter
 from typing import Any
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
 
 DEFAULT_PROGRAMS = ("nocedit.exe", "nocturne.exe")
@@ -449,7 +448,7 @@ def report(program, runs, spans_count, contiguity, order, dos83, show, folders=(
     return len(high) + len(dos83) + len(folders)
 
 
-def gate(program, functions, skip_path=SKIP_PATH):
+def gate(functions, skip_path=SKIP_PATH):
     """The TU-name rules an export enforces, as one message per violation.
 
     Folder and DOS 8.3: each says a name cannot be the original file's. Link

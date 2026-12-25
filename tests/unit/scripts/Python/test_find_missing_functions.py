@@ -85,7 +85,7 @@ def at(offset):
 
 
 def gaps(program):
-    found = fmf.find_gap_and_prologue(program, fmf.get_executable_set(program), program.getFunctionManager())
+    found = fmf.find_gap_and_prologue(program, program.getFunctionManager())
     return {off: (method, desc) for off, (_, method, desc) in found.items()}
 
 

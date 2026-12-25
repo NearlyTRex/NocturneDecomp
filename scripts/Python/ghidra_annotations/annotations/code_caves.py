@@ -4,7 +4,8 @@ import re
 
 from ghidra.program.model.listing import CodeUnit
 
-from ghidra_annotations.util import create_address_set, log_info, parallel_scan_ranges
+from ghidra_annotations.util.log import log_info
+from ghidra_annotations.util.parallel import create_address_set, parallel_scan_ranges
 
 
 # The marker CreateCodeCave.java sets: CODE_CAVE <name> <total_size> [<free_offset>]
@@ -31,7 +32,7 @@ def scan_code_caves_worker(start_addr, end_addr, listing):
     return caves
 
 
-def export_code_caves(currentProgram, path):
+def export_code_caves(current_program, path):
     """Export code cave markers to code_caves.json.
 
     The markers are authoritative for each cave's name, start, size and free
@@ -50,7 +51,7 @@ def export_code_caves(currentProgram, path):
 
     log_info("Scanning for CODE_CAVE markers")
     caves = parallel_scan_ranges(
-        currentProgram, scan_code_caves_worker, extra_args=(currentProgram.getListing(),))
+        current_program, scan_code_caves_worker, extra_args=(current_program.getListing(),))
     log_info("Found %d code cave markers" % len(caves))
 
     if not caves:

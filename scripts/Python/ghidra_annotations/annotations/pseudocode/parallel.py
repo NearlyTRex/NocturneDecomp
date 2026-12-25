@@ -98,8 +98,8 @@ class DecompilerThreadLocal:
     thread-safety issues with the Ghidra decompiler.
     """
 
-    def __init__(self, currentProgram):
-        self.currentProgram = currentProgram
+    def __init__(self, current_program):
+        self.current_program = current_program
         self._local = threading.local()
         self._init_lock = threading.Lock()
 
@@ -111,7 +111,7 @@ class DecompilerThreadLocal:
             if not hasattr(self._local, 'interface'):
                 interface = DecompInterface()
                 interface.setOptions(DecompileOptions())
-                interface.openProgram(self.currentProgram)
+                interface.openProgram(self.current_program)
                 self._local.interface = interface
                 with _open_interfaces_lock:
                     _open_interfaces.append(interface)
@@ -198,14 +198,14 @@ class DecompileWorker:
     The main thread only consumes `result.processed` and writes files.
     """
 
-    def __init__(self, func, currentProgram, decompiler_tls,
+    def __init__(self, func, current_program, decompiler_tls,
                  symbol_table, reference_manager, program_listing,
                  string_map, global_symbols, vtable_data=None, switch_targets=None,
                  noreturn_addrs=None, func_conventions=None,
                  pseudocode_src_dir=None, constants_map=None,
                  global_interval_map=None, address_interval_map=None):
         self.func = func
-        self.currentProgram = currentProgram
+        self.current_program = current_program
         self.decompiler_tls = decompiler_tls
         self.symbol_table = symbol_table
         self.reference_manager = reference_manager
@@ -240,7 +240,7 @@ class DecompileWorker:
             # === JAVA-HEAVY: Decompilation (GIL released during JVM call) ===
             decompile_start = time.time()
             result.raw_decompiled_code = decompile_function_raw(
-                interface, func, self.symbol_table, self.string_map, timeout=60)
+                interface, func, self.string_map, timeout=60)
             result.decompile_time = time.time() - decompile_start
 
             # Extract actual signature from decompiled code (more accurate than getPrototypeString)
@@ -252,16 +252,16 @@ class DecompileWorker:
             # === JAVA-HEAVY: Assembly generation (GIL released during JVM calls) ===
             assembly_start = time.time()
             result.assembly_code = generate_assembly_code_rich(
-                self.currentProgram, func, self.symbol_table, self.reference_manager,
+                self.current_program, func, self.symbol_table, self.reference_manager,
                 self.program_listing, self.string_map, self.global_symbols)
             result.assembly_time = time.time() - assembly_start
 
             # === JAVA-HEAVY: Get globals early (needed for ESP tracking) ===
-            result.func_globals = get_function_globals(self.currentProgram, func)
+            result.func_globals = get_function_globals(self.current_program, func)
 
             # === JAVA-HEAVY: P-code extraction (GIL released during JVM calls) ===
             pcode_start = time.time()
-            result.pcode_data = extract_function_pcode(self.currentProgram, func)
+            result.pcode_data = extract_function_pcode(self.current_program, func)
             # Apply CFG-aware ESP tracking to resolve ESP values across branches
             # Pass func_conventions and func_globals for CALLIND stdcall handling
             apply_cfg_esp_tracking(result.pcode_data, self.switch_targets, self.noreturn_addrs,
@@ -270,14 +270,14 @@ class DecompileWorker:
 
             # === JAVA-HEAVY: Function metadata (xrefs, calls) ===
             metadata_start = time.time()
-            result.func_xrefs = get_function_xrefs(self.currentProgram, func)
-            result.func_calls = get_function_calls(self.currentProgram, func)
+            result.func_xrefs = get_function_xrefs(self.current_program, func)
+            result.func_calls = get_function_calls(self.current_program, func)
             result.stack_frame = export_stack_frame(func)
             result.is_ebp_frame = detect_ebp_frame(self.program_listing, func)
             result.stack_patterns_raw = detect_stack_patterns_from_listing(
                 self.program_listing, func)
             param_result = estimate_call_site_params(
-                self.currentProgram, func, self.vtable_data)
+                self.current_program, func, self.vtable_data)
             # Extract vtable_info to top level (it's function metadata, not param-specific)
             if param_result and 'vtable_info' in param_result:
                 result.vtable_info = param_result.pop('vtable_info')

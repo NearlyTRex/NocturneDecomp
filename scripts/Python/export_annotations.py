@@ -63,10 +63,14 @@
 #@author NearlyTRex
 #@category Annotations
 
-import os
-import sys
 import argparse
+import os
 import subprocess
+import sys
+import traceback
+
+from ghidra_annotations.util.log import log_info, setup_logging
+from ghidra_session import start_pyghidra
 
 # Every category, in the order a full export runs them: recreation reads the
 # exported vtables, and pseudocode goes last. Known before PyGhidra starts, so a
@@ -163,7 +167,7 @@ def category_arguments(category, options):
         return {"strict": options["strict"], "deep_analysis": options["deep_analysis"],
                 **options["pseudocode_options"]}
     if category == "type_info":
-        return {name: options[name] for name in ("strict", "allow_size_mismatch")}
+        return {name: options[name] for name in ("allow_size_mismatch",)}
     if category == "functions":
         return {name: options[name] for name in (
             "allow_name_address_mismatch", "allow_this_ptr_mismatch", "allow_tu_name_violations")}
@@ -265,7 +269,7 @@ def maybe_refresh_research(all_programs, categories, exit_code, enabled):
             print("[research] WARNING: %s exited %d" % (name, rc))
 
 
-def run_export(currentProgram, output_folder, categories, options=None):
+def run_export(current_program, output_folder, categories, options=None):
     """Export the categories (from parse_categories) of one program to output_folder.
 
     options overrides DEFAULT_OPTIONS:
@@ -282,10 +286,9 @@ def run_export(currentProgram, output_folder, categories, options=None):
         pseudocode_options: export_pseudocode's header_compile, function_compile
             and static_analysis switches (all on if absent)
     """
-    from ghidra_annotations.util.log import setup_logging, log_info
     options = dict(DEFAULT_OPTIONS, **(options or {}))
 
-    setup_logging(name="ghidra_export", filename="ghidra_export.log")
+    setup_logging(name="ghidra_export")
     export_categories = get_export_categories()
 
     if not os.path.exists(output_folder):
@@ -296,7 +299,7 @@ def run_export(currentProgram, output_folder, categories, options=None):
     log_info("EXPORT ANNOTATIONS")
     log_info("=" * 60)
     log_info("Output folder: %s" % output_folder)
-    log_info("Program: %s" % currentProgram.getName())
+    log_info("Program: %s" % current_program.getName())
     log_info("Categories: %s" % ("all" if categories == CATEGORY_NAMES else ", ".join(categories)))
     log_info("Strict mode: %s" % options["strict"])
     log_info("Allow struct size mismatch: %s" % options["allow_size_mismatch"])
@@ -310,7 +313,7 @@ def run_export(currentProgram, output_folder, categories, options=None):
 
     for category in categories:
         log_info("Exporting category: %s" % category)
-        export_categories[category](currentProgram, output_folder,
+        export_categories[category](current_program, output_folder,
                                     **category_arguments(category, options))
 
     log_info("=" * 60)
@@ -489,8 +492,8 @@ def export_programs(pyghidra, args, categories):
 
             print("Opening program: %s -> %s" % (pathname, out_folder))
             try:
-                with pyghidra.program_context(project, pathname) as currentProgram:
-                    run_export(currentProgram, out_folder, categories, export_options(args, name))
+                with pyghidra.program_context(project, pathname) as current_program:
+                    run_export(current_program, out_folder, categories, export_options(args, name))
             except SystemExit as e:
                 # A library deep in the export (e.g. data-type dependency resolution)
                 # may call sys.exit() on a per-program problem. SystemExit is a
@@ -502,7 +505,6 @@ def export_programs(pyghidra, args, categories):
                 ok = False
             except Exception as e:  # one bad program must not abort the batch
                 print("ERROR exporting '%s': %s" % (name, str(e)))
-                import traceback
                 traceback.print_exc()
                 exit_code = 1
                 ok = False
@@ -517,7 +519,6 @@ def export_programs(pyghidra, args, categories):
                 exported_ok.append(name)
     except Exception as e:
         print("ERROR: %s" % str(e))
-        import traceback
         traceback.print_exc()
         exit_code = 1
     finally:
@@ -536,14 +537,10 @@ def main():
         parser.error(str(error))
 
     try:
-        import pyghidra
-    except ImportError:
-        print("ERROR: pyghidra is not installed.")
-        print("Install the PyGhidra package from your Ghidra installation.")
+        pyghidra = start_pyghidra()
+    except RuntimeError as error:
+        print("ERROR: %s" % error)
         sys.exit(1)
-
-    print("Starting PyGhidra...")
-    pyghidra.start()
     exit_code, exported_ok = export_programs(pyghidra, args, categories)
 
     # Derived artifacts, after the JVM is done with the project.

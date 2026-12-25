@@ -5,25 +5,26 @@ import os
 import re
 import json
 import glob
-from ghidra_annotations.util import resolve_data_type_name
+from collections import Counter
+from ghidra_annotations.util.data_type import resolve_data_type_name
 
 
-def get_function_xrefs(currentProgram, function):
+def get_function_xrefs(current_program, function):
     """Get cross-references to a function's entry point.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         function: The function to analyze
 
     Returns:
         A list of dictionaries with xref info (name, addr, from_addr, type)
     """
     xrefs = []
-    refs_to = currentProgram.getReferenceManager().getReferencesTo(function.getEntryPoint())
+    refs_to = current_program.getReferenceManager().getReferencesTo(function.getEntryPoint())
     referencing_functions = set()
     for ref in refs_to:
         from_addr = ref.getFromAddress()
-        ref_function = currentProgram.getFunctionManager().getFunctionContaining(from_addr)
+        ref_function = current_program.getFunctionManager().getFunctionContaining(from_addr)
         if ref_function and ref_function != function:
             func_name = ref_function.getName()
             func_addr = str(ref_function.getEntryPoint())
@@ -40,11 +41,11 @@ def get_function_xrefs(currentProgram, function):
     return xrefs
 
 
-def get_function_globals(currentProgram, function):
+def get_function_globals(current_program, function):
     """Get global variables referenced by a function.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         function: The function to analyze
 
     Returns:
@@ -53,10 +54,10 @@ def get_function_globals(currentProgram, function):
     globals_refs = []
     seen_globals = set()
     function_body = function.getBody()
-    listing = currentProgram.getListing()
-    ref_manager = currentProgram.getReferenceManager()
-    func_manager = currentProgram.getFunctionManager()
-    symbol_table = currentProgram.getSymbolTable()
+    listing = current_program.getListing()
+    ref_manager = current_program.getReferenceManager()
+    func_manager = current_program.getFunctionManager()
+    symbol_table = current_program.getSymbolTable()
 
     # Iterate through instructions instead of every byte - MUCH faster
     for instr in listing.getInstructions(function_body, True):
@@ -83,7 +84,7 @@ def get_function_globals(currentProgram, function):
             if data:
                 data_type = data.getDataType()
                 if data_type:
-                    type_name = resolve_data_type_name(currentProgram, data_type)
+                    type_name = resolve_data_type_name(current_program, data_type)
                     symbol = symbol_table.getPrimarySymbol(to_addr)
                     if symbol:
                         global_name = symbol.getName()
@@ -127,11 +128,11 @@ def get_function_globals(currentProgram, function):
     return globals_refs
 
 
-def get_function_calls(currentProgram, function):
+def get_function_calls(current_program, function):
     """Get functions called by this function.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         function: The function to analyze
 
     Returns:
@@ -140,10 +141,10 @@ def get_function_calls(currentProgram, function):
     function_calls = []
     seen_functions = set()
     function_name = function.getName()
-    listing = currentProgram.getListing()
-    ref_manager = currentProgram.getReferenceManager()
-    func_manager = currentProgram.getFunctionManager()
-    symbol_table = currentProgram.getSymbolTable()
+    listing = current_program.getListing()
+    ref_manager = current_program.getReferenceManager()
+    func_manager = current_program.getFunctionManager()
+    symbol_table = current_program.getSymbolTable()
 
     # Iterate through instructions instead of every byte - MUCH faster
     for instr in listing.getInstructions(function.getBody(), True):
@@ -586,6 +587,38 @@ def _ends_prologue(instr, mnemonic):
     return False
 
 
+# FPU register conventions don't use stack for params
+FPU_REG_CONVENTIONS = {'__fpustack', '__fpustack_safe', '__fpureg', '__fpureg_safe',
+                       '__fpu_thunk'}
+NO_PARAM_CONVENTIONS = {'__mathinternal', '__stk_probe'}
+# Default Watcom register-param order: EAX, EDX, EBX, ECX.
+WATCOM_REG_PARAMS = {'EAX', 'EDX', 'EBX', 'ECX', 'eax', 'edx', 'ebx', 'ecx'}
+# Per-convention register set. Conventions not listed here use
+# WATCOM_REG_PARAMS when register-params are enabled. Each entry maps a
+# convention to the registers it loads parameters into BEFORE the CALL.
+# Without this mapping, call-site analysis for these conventions misses
+# the register loads and reports spurious param-count mismatches.
+CONVENTION_REG_PARAMS = {
+    '__esi': {'ESI'},
+    '__edx': {'EDX'},
+    '__edi_esi_ebx': {'EDI', 'ESI', 'EBX'},
+    '__stack_esi': {'ESI'},
+    '__stack2_esi': {'ESI'},
+    '__stack3_esi': {'ESI'},
+    '__stack4_esi': {'ESI'},
+    '__stack5_esi': {'ESI'},
+    '__stackdbl_esi': {'ESI'},
+    '__stack_esi_edi': {'ESI', 'EDI'},
+    '__stack2_esi_edi': {'ESI', 'EDI'},
+}
+# Conventions where the CALLER cleans up with ADD ESP (extrapop="unknown")
+CALLER_CLEANUP_CONVENTIONS = {'__cdecl', '__crtmath', '__fastcall',
+                              '__stack_esi', '__stackdbl_esi', '__stack2_esi', '__stack3_esi',
+                              '__stack4_esi', '__stack5_esi',
+                              '__stack_esi_edi', '__stack2_esi_edi',
+                              None, 'unknown', ''}
+
+
 def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True,
                       calling_convention=None):
     """Analyze a single call site to estimate parameter count.
@@ -607,38 +640,12 @@ def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True
     Returns:
         Dictionary with analysis results or None on failure
     """
-    # FPU register conventions don't use stack for params
-    FPU_REG_CONVENTIONS = {'__fpustack', '__fpustack_safe', '__fpureg', '__fpureg_safe',
-                           '__fpu_thunk'}
-    NO_PARAM_CONVENTIONS = {'__mathinternal', '__stk_probe'}
 
     if calling_convention in FPU_REG_CONVENTIONS:
         return _call_site_estimate('fpu_register')
 
     if calling_convention in NO_PARAM_CONVENTIONS:
         return _call_site_estimate('no_params')
-
-    # Default Watcom register-param order: EAX, EDX, EBX, ECX.
-    WATCOM_REG_PARAMS = {'EAX', 'EDX', 'EBX', 'ECX', 'eax', 'edx', 'ebx', 'ecx'}
-
-    # Per-convention register set. Conventions not listed here use
-    # WATCOM_REG_PARAMS when register-params are enabled. Each entry maps a
-    # convention to the registers it loads parameters into BEFORE the CALL.
-    # Without this mapping, call-site analysis for these conventions misses
-    # the register loads and reports spurious param-count mismatches.
-    CONVENTION_REG_PARAMS = {
-        '__esi': {'ESI'},
-        '__edx': {'EDX'},
-        '__edi_esi_ebx': {'EDI', 'ESI', 'EBX'},
-        '__stack_esi': {'ESI'},
-        '__stack2_esi': {'ESI'},
-        '__stack3_esi': {'ESI'},
-        '__stack4_esi': {'ESI'},
-        '__stack5_esi': {'ESI'},
-        '__stackdbl_esi': {'ESI'},
-        '__stack_esi_edi': {'ESI', 'EDI'},
-        '__stack2_esi_edi': {'ESI', 'EDI'},
-    }
 
     # Pick the register set to scan for. Explicit mapping wins over the
     # coarse WATCOM_REG_PARAMS default.
@@ -648,13 +655,6 @@ def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True
         reg_set = WATCOM_REG_PARAMS
     else:
         reg_set = set()
-
-    # Conventions where the CALLER cleans up with ADD ESP (extrapop="unknown")
-    CALLER_CLEANUP_CONVENTIONS = {'__cdecl', '__crtmath', '__fastcall',
-                                  '__stack_esi', '__stackdbl_esi', '__stack2_esi', '__stack3_esi',
-                                  '__stack4_esi', '__stack5_esi',
-                                  '__stack_esi_edi', '__stack2_esi_edi',
-                                  None, 'unknown', ''}
 
     # === Primary method: forward scan for ADD ESP ===
     # This is the most reliable method for caller-cleanup conventions because it
@@ -912,7 +912,16 @@ def load_vtable_data(vtables_dir):
     return result
 
 
-def estimate_call_site_params(currentProgram, function, vtable_data=None):
+# Determine parameter passing style
+REGISTER_PARAM_CONVENTIONS = {'__watcallRegister', '__softfp_double',
+                               '__esi', '__edx', '__edi_esi_ebx',
+                               '__stack_esi', '__stackdbl_esi', '__stack2_esi',
+                               '__stack3_esi', '__stack4_esi', '__stack5_esi',
+                               '__stack_esi_edi', '__stack2_esi_edi'}
+STACK_ONLY_CONVENTIONS = {'__watcallStack', '__stdcall', '__cdecl', '__syscall', '__crtmath', '__thiscall'}
+
+
+def estimate_call_site_params(current_program, function, vtable_data=None):
     """Estimate parameter counts by analyzing call sites to this function.
 
     For Watcom register calling convention, parameters are passed in:
@@ -925,16 +934,16 @@ def estimate_call_site_params(currentProgram, function, vtable_data=None):
     Note: Indirect caller detection is done in a second pass by vtable_calls.py.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         function: The function to analyze
         vtable_data: Optional vtable lookup data from load_vtable_data()
 
     Returns:
         Dictionary with parameter estimation results, optionally including vtable info
     """
-    listing = currentProgram.getListing()
-    ref_manager = currentProgram.getReferenceManager()
-    func_manager = currentProgram.getFunctionManager()
+    listing = current_program.getListing()
+    ref_manager = current_program.getReferenceManager()
+    func_manager = current_program.getFunctionManager()
 
     # Get declared parameter count from function signature
     params = function.getParameters()
@@ -943,18 +952,9 @@ def estimate_call_site_params(currentProgram, function, vtable_data=None):
     # Get calling convention
     calling_convention = function.getCallingConventionName()
 
-    # Determine parameter passing style
-    REGISTER_PARAM_CONVENTIONS = {'__watcallRegister', '__softfp_double',
-                                   '__esi', '__edx', '__edi_esi_ebx',
-                                   '__stack_esi', '__stackdbl_esi', '__stack2_esi',
-                                   '__stack3_esi', '__stack4_esi', '__stack5_esi',
-                                   '__stack_esi_edi', '__stack2_esi_edi'}
-    STACK_ONLY_CONVENTIONS = {'__watcallStack', '__stdcall', '__cdecl', '__syscall', '__crtmath', '__thiscall'}
-    FPU_REGISTER_CONVENTIONS = {'__fpustack', '__fpustack_safe', '__fpureg', '__fpureg_safe', '__fpu_thunk'}
-    NO_PARAM_CONVENTIONS = {'__mathinternal', '__stk_probe'}
 
     # Skip conventions where params aren't visible in assembly
-    if calling_convention in NO_PARAM_CONVENTIONS or calling_convention in FPU_REGISTER_CONVENTIONS:
+    if calling_convention in NO_PARAM_CONVENTIONS or calling_convention in FPU_REG_CONVENTIONS:
         result = {
             'declared_params': declared_params,
             'estimated_params': declared_params,
@@ -1048,7 +1048,6 @@ def estimate_call_site_params(currentProgram, function, vtable_data=None):
     # positives.
     matches_declared = True
     if param_counts:
-        from collections import Counter
         count_freq = Counter(param_counts)
         most_common = count_freq.most_common(1)[0]
         estimated_params = most_common[0]

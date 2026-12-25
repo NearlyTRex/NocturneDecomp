@@ -4,7 +4,7 @@ import sys
 # Local imports
 from plugin_script import run_plugin
 from repo_paths import SCRIPTS_DIR
-from ghidra_annotations import util
+from ghidra_annotations.util import log, string
 
 
 class Selection:
@@ -14,8 +14,8 @@ class Selection:
 
 def run_with(monkeypatch, selection):
     made = []
-    monkeypatch.setattr(util, "setup_logging", lambda **kw: made.append(kw["name"]))
-    monkeypatch.setattr(util, "create_or_replace_string", lambda p, a: made.append((p, a)))
+    monkeypatch.setattr(log, "setup_logging", lambda **kw: made.append(kw["name"]))
+    monkeypatch.setattr(string, "create_or_replace_string", lambda p, a: made.append((p, a)))
     run_plugin("create_terminated_string.py", currentProgram = "prog", currentSelection = selection,
                currentAddress = "cursor")
     return made

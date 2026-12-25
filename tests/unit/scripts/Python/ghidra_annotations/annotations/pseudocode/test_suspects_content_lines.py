@@ -57,10 +57,7 @@ INTERVALS = [(0x600000, 0x600004, "g_Count", "int"), (0x600004, 0x600104, "g_Tab
 ])
 def test_a_scalar_indexed_like_an_array_names_the_global_after_it(detector, line, kind):
     code = "// (&g_Count)[i] *(int *)(&g_Count + 4)\n# x\n/* y */\n" + line
-    if kind == "wrong_global":
-        suspects = detector(code, None, INTERVALS)
-    else:
-        suspects = detector(code, INTERVALS)
+    suspects = detector(code, INTERVALS)
     # One per global per line, comments skipped
     assert len(suspects) == 1
     assert suspects[0]["type"] == kind and suspects[0]["line"] == 4 and suspects[0]["match"] == "g_Count"

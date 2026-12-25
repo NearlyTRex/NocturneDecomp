@@ -65,14 +65,8 @@ def test_a_compile_reports_success_its_errors_a_timeout_or_a_missing_compiler(tm
 
     def time_out(*_args, **_kwargs):
         raise subprocess.TimeoutExpired("cc", 60)
-    monkeypatch.setattr(vg.subprocess, "run", time_out)
+    monkeypatch.setattr("subprocess.run", time_out)
     assert vg.compile_cpp_file(str(good), str(tmp_path), compiler) == (False, "Compilation timed out")
-
-
-def test_the_error_lines_are_kept_with_a_missing_type_shortened():
-    assert vg.parse_error_message("a: warning: x\nb: error: unknown type name 'CBat'\nc: Error: expected ';'") == [
-        "Missing type: CBat", "c: Error: expected ';'"]
-    assert vg.parse_error_message("x" * 300) == ["x" * 200]
 
 
 def test_no_files_is_nothing_to_verify(tmp_path, capsys):

@@ -4,7 +4,7 @@ import json
 # Local imports
 from ghidra_program import Program
 from ghidra_annotations.annotations.comments import delete_comments, export_comments, import_comments
-from ghidra_annotations.util import load_json_files
+from ghidra_annotations.util.annotations import load_json_files
 
 
 def program_with_code_units(*addresses):

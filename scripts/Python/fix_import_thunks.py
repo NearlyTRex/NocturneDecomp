@@ -117,13 +117,9 @@ import contextlib
 import argparse
 import os
 import struct
-import subprocess
-import sys
 
 import sibling_match
-from ghidra_session import exit_with, reported_transaction, start_pyghidra
-
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+from ghidra_session import exit_with, reported_transaction, save, snapshot_or_exit, start_pyghidra
 
 # --------------------------------------------------------------------------
 # Ordinal maps. See ORDINAL IMPORTS above for how these were corroborated.
@@ -633,20 +629,12 @@ def fix_program(program, prog_name, stubs, args, archive):
         wrote = wrote_something(stats) or wrote
         failed = stats["failed"]
     if wrote:
-        from ghidra.util.task import ConsoleTaskMonitor
         print("  saving %s ..." % prog_name)
-        program.getDomainFile().save(ConsoleTaskMonitor())
+        save(program)
         print("  saved.")
     else:
         print("  nothing written for %s" % prog_name)
     return 1 if stats.get("error") or failed else 0
-
-
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-import-thunks"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
 
 
 def pe_for(args, prog_name):
@@ -722,9 +710,8 @@ def main(argv=None):
     ap.add_argument("--no-snapshot", action="store_true")
     args = ap.parse_args(argv)
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-import-thunks")
 
     exit_with(lambda: run(args))
 

@@ -252,7 +252,7 @@ def test_main_reports_without_writing(monkeypatch, tmp_path, capsys):
 
 def test_main_snapshots_then_closes_and_saves(monkeypatch, tmp_path):
     calls = []
-    monkeypatch.setattr(ssf.subprocess, "call", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
     bat = sub("CBat", 8, 20)
     prog = program(bat)
     assert run_main(monkeypatch, tmp_path, prog, "--apply")[0] == 0
@@ -269,7 +269,7 @@ def test_a_failed_apply_exits_nonzero_and_still_closes_the_project(monkeypatch, 
 
 
 def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(ssf.subprocess, "call", lambda cmd: 1)
+    monkeypatch.setattr("subprocess.call", lambda cmd: 1)
     code, fake = run_main(monkeypatch, tmp_path, None, "--apply")
     assert code == 1 and fake.opened == []
     assert "Snapshot failed - refusing to mutate." in capsys.readouterr().out

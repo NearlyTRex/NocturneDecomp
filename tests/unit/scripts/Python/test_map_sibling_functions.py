@@ -170,7 +170,7 @@ def test_a_class_method_string_one_function_reads_on_each_side_pairs_them():
 # -- vtables --------------------------------------------------------------------------
 
 def test_slots_and_folded_duplicates():
-    assert msf._vtable_slots({"functions": [{"func_addr": "AB"}, {}]}) == ["ab", ""]
+    assert msf.slot_addresses({"functions": [{"func_addr": "AB"}, {}]}) == ["ab", ""]
     assert msf._dedup(["x", "y", "x"]) == ["x", "y"]
 
 

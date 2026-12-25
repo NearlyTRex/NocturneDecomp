@@ -27,21 +27,17 @@ Usage:
     watcom_static_objects.py bw1.exe --apply --project projects NocturneEdit
 """
 
-import argparse
 import bisect
 import itertools
-import os
 import re
 import struct
-import sys
 from collections import Counter, defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import actor_classes as ac
 import sibling_match as sm
 import watcom_type_info as wti
 from thunk_names import name_thunks
-from ghidra_session import transaction
+from ghidra_session import analyse_and_apply, transaction
 
 CALL_TYPE = "WatcomDestructorCall"
 NODE_TYPE = "WatcomStaticDestructorNode"
@@ -53,10 +49,11 @@ NODE_WORDS = 4
 # Ghidra's default labels and anything else tied to one binary's addresses
 ADDRESS_BOUND = re.compile(r"^DAT_|_[0-9a-f]{8}$")
 DTOR_NAME = re.compile(r"^(\w+)_dtor$")
-IMMEDIATE = re.compile(r"^(0x[0-9a-f]+|\d+)$")
 PUSH_IMM32 = b"\x68"
 CALL_REL32 = b"\xe8"
-ARRAY_DTOR_SHAPE = 5
+ARRAY_DTOR_SIZE = 5
+ARRAY_DTOR = re.compile(r"push (0x[0-9a-f]+|\d+); push (0x[0-9a-f]+|\d+); "
+                        r"mov edx, dword ptr \[esp \+ 0xc\]; push edx; call .*")
 
 
 def data_words(image):
@@ -113,14 +110,10 @@ def array_extent(image, addr):
     off = image.va2off(int(addr, 16))
     if off is None:
         return None
-    shape = [(i.mnemonic, i.op_str) for i in
-             itertools.islice(sm._MD.disasm(image.data[off:off + 32], int(addr, 16)), ARRAY_DTOR_SHAPE)]
-    if (len(shape) == ARRAY_DTOR_SHAPE and shape[0][0] == shape[1][0] == "push"
-            and IMMEDIATE.match(shape[0][1]) and IMMEDIATE.match(shape[1][1])
-            and shape[2] == ("mov", "edx, dword ptr [esp + 0xc]") and shape[3] == ("push", "edx")
-            and shape[4][0] == "call"):
-        return "%08x" % int(shape[0][1], 0), int(shape[1][1], 0)
-    return None
+    code = sm.DISASSEMBLER.disasm(image.data[off:off + 32], int(addr, 16))
+    text = "; ".join(f"{i.mnemonic} {i.op_str}" for i in itertools.islice(code, ARRAY_DTOR_SIZE))
+    found = ARRAY_DTOR.fullmatch(text)
+    return ("%08x" % int(found[1], 0), int(found[2], 0)) if found else None
 
 
 def object_class(image, dtor, slot_classes, records):
@@ -257,7 +250,7 @@ def plan_functions(image, objs, conflicts):
 
 
 def labels_of(program):
-    return {s["addr"]: s["name"] for s in sm._load_buckets(program, "symbols_label") if s.get("addr")}
+    return {s["addr"]: s["name"] for s in sm.load_buckets(program, "symbols_label") if s.get("addr")}
 
 
 def analyse(program, sibling="nocedit.exe"):
@@ -339,34 +332,8 @@ def apply_to_program(program, report):
     return dict(done)
 
 
-def apply(report, project_dir, project_name):
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(project_dir), project_name)
-    with pyghidra.program_context(project, "/" + report["program"]) as program:
-        from ghidra.util.task import ConsoleTaskMonitor
-        done = apply_to_program(program, report)
-        print("  " + "  ".join("%s=%d" % kv for kv in sorted(done.items())))
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
-    project.close()
-
-
 def main():
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("program")
-    ap.add_argument("--sibling", default="nocedit.exe")
-    ap.add_argument("--show", type=int, default=20)
-    ap.add_argument("--apply", action="store_true")
-    ap.add_argument("--project", nargs=2, metavar=("DIR", "NAME"))
-    args = ap.parse_args()
-    if args.apply and not args.project:
-        ap.error("--apply needs --project DIR NAME")
-    report = analyse(args.program, args.sibling)
-    print_report(report, args.show)
-    if args.apply:
-        apply(report, *args.project)
+    analyse_and_apply(__doc__, 20, analyse, print_report, apply_to_program)
 
 
 if __name__ == "__main__":

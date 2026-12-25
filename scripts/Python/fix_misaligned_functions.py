@@ -71,14 +71,10 @@ import argparse
 import bisect
 import os
 import re
-import subprocess
-import sys
 from collections import Counter
 
 import delete_function as df
-from ghidra_session import java_error, run_on_program
-
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+from ghidra_session import java_error, run_on_program, save, snapshot_or_exit
 
 # First instructions that cannot begin a function. Each entry is (regex, why).
 # Derived empirically from nocturne.exe: every one of these was verified to sit
@@ -442,14 +438,6 @@ def report(rows, args):
             print(f"    ... and {len(sel) - args.show} more (raise --show)")
 
 
-def snapshot(args):
-    """Take a .gar before mutating; True when it was written."""
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           args.project_dir, args.project_name, "--tag", "pre-misaligned-fix"]
-    print(f"Snapshot: {' '.join(cmd)}")
-    return subprocess.call(cmd) == 0
-
-
 def apply_rows(program, rows):
     """Remove the bogus function AND clear its mis-decoded bytes.
 
@@ -631,7 +619,6 @@ def apply_passes(program, rows, args):
     """Fix, rescan and fix again until nothing is actionable. A pass that fails
     is rolled back and ends the run; the passes before it stand. Returns the
     exit code."""
-    from ghidra.util.task import ConsoleTaskMonitor
 
     # Iterate: rebasing a switch owner turns it into a real function, which lets
     # the NEXT pass resolve the case bodies that were ORPHAN only because their
@@ -650,11 +637,12 @@ def apply_passes(program, rows, args):
             for r in todo[:args.show]:
                 print(f"    {r['action']:7} {r['entry']}  {r['name']}")
         tx = program.startTransaction(f"misaligned entries pass {npass}")
-        fail = None                     # stays None if apply_rows raises: roll back too
+        keep = False                    # stays False if apply_rows raises: roll back too
         try:
             reb, rem, cle, own, fail = apply_rows(program, rows)
+            keep = not fail
         finally:
-            program.endTransaction(tx, fail == [])
+            program.endTransaction(tx, keep)
         if fail:
             failed = fail
             print(f"  pass {npass}: failed {len(fail)}; rolled back, not iterating further")
@@ -668,8 +656,7 @@ def apply_passes(program, rows, args):
     for n, e in failed:
         print(f"  FAILED {n}: {e}")
     if kept:
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
+        save(program)
         print("\nQA gate: validate_function_ranges.py, "
               "fix_function_boundaries.py, then re-export.")
     return 1 if failed else 0
@@ -715,9 +702,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     args.project_dir = os.path.abspath(args.project_dir)
 
-    if (args.apply or args.repair_jumptables) and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if (args.apply or args.repair_jumptables) and not args.no_snapshot:
+        snapshot_or_exit(args.project_dir, args.project_name, "pre-misaligned-fix")
 
     run_on_program(args.project_dir, args.project_name, args.program, lambda program: run(program, args))
 

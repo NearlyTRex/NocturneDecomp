@@ -5,7 +5,7 @@ import json
 from ghidra_program import Address, Program
 from ghidra_annotations.annotations.external_imports import (
     delete_external_imports, export_external_imports, import_external_imports)
-from ghidra_annotations.util import load_json_file
+from ghidra_annotations.util.annotations import load_json_file
 
 WSOCK = "WSOCK32.DLL"
 

@@ -138,12 +138,12 @@ def test_without_string_data_a_string_pointer_reads_memory_up_to_its_nul(data, t
 def test_a_char_pointer_array_is_strings_when_enough_of_them_resolve():
     strings = {"00630000": "a", "00630010": "b"}
     raw = le(0x630000, 0, 0x630010, 0x640000)
-    assert gl.format_char_pointer_array(program(), raw, "char*[4]", strings) == \
+    assert gl.format_char_pointer_array(program(), raw, strings) == \
         '{"a", nullptr, "b", (char*)0x00640000}'
     # Under 30% of the pointers resolve, or none is set, or there is not one pointer
-    assert gl.format_char_pointer_array(program(), le(0x630000, 1, 2, 3, 4), "char*[5]", strings) is None
-    assert gl.format_char_pointer_array(program(), le(0, 0), "char*[2]", strings) is None
-    assert gl.format_char_pointer_array(program(), [1, 2], "char*[1]", strings) is None
+    assert gl.format_char_pointer_array(program(), le(0x630000, 1, 2, 3, 4), strings) is None
+    assert gl.format_char_pointer_array(program(), le(0, 0), strings) is None
+    assert gl.format_char_pointer_array(program(), [1, 2], strings) is None
 
 
 # --- arrays ---------------------------------------------------------------------------
@@ -182,11 +182,11 @@ def test_a_nested_double_array_spells_each_double_as_c_does():
 def test_a_nested_pointer_array_resolves_char_pointers_to_their_strings():
     raw = le(0x630000, 0, 0x640000, 0x650000)
     prog = program()
-    assert gl.format_multidim_array(raw, "char*[2][2]", 4, "pointer", currentProgram = prog,
+    assert gl.format_multidim_array(raw, "char*[2][2]", 4, "pointer", current_program = prog,
                                     string_map = {"00630000": "hi"}) == \
         '{\n    {"hi", nullptr},\n    {(char*)0x00640000, (char*)0x00650000}\n}'
     # A pointer that is not to char is its address, a program or not
-    assert gl.format_multidim_array(le(0x630000, 0), "void*[1][2]", 4, "pointer", currentProgram = prog) == \
+    assert gl.format_multidim_array(le(0x630000, 0), "void*[1][2]", 4, "pointer", current_program = prog) == \
         "{{(void*)0x00630000, nullptr}}"
     assert gl.format_multidim_array(le(0x630000), "char*[1][1]", 4, "pointer") == "{{(char*)0x00630000}}"
 

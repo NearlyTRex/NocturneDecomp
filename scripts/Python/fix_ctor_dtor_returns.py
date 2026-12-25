@@ -71,13 +71,9 @@ Usage:
 """
 
 import argparse
-import os
 import re
-import subprocess
-import sys
-from ghidra_session import reported_transaction, run_on_program, save
 
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+from ghidra_session import reported_transaction, run_on_program, save, snapshot_or_exit
 
 NAME_RE = re.compile(r"_(arrdtor\d*|ctor|dtor)$")
 STACK_RE = re.compile(r"^(E[A-D]X|E[SD]I|EBP),dword ptr \[ESP \+ (0x[0-9a-f]+)\]$", re.I)
@@ -146,10 +142,9 @@ def find_receiver_reg(insns):
             depth += 4
             continue
         if mn == "SUB" and op.upper().startswith("ESP,"):
-            try:
-                depth += int(op.split(",")[1], 0)
-            except ValueError:
-                pass            # SUB ESP,<register>: a run-time size, not a frame
+            size = op.split(",")[1].strip()
+            if size[:1].isdigit():      # SUB ESP,<register> is a run-time size, not a frame
+                depth += int(size, 0)
             continue
         m = STACK_RE.match(op)
         if mn == "MOV" and m and int(m.group(2), 16) == depth + 4:
@@ -375,13 +370,6 @@ def run(program, args, addr_filter, out_path):
     return 0 if ok else 1
 
 
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-ctor-dtor-returns"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
-
-
 def main(argv=None):
     p = argparse.ArgumentParser(
         description="Make ctor/dtor return types agree with their receiver.")
@@ -404,9 +392,8 @@ def main(argv=None):
     out_path = args.out or ("%s_ctor_dtor_returns.txt" % args.program_name)
     addr_filter = {"%08x" % int(a, 16) for a in args.addr} or None
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-ctor-dtor-returns")
 
     run_on_program(args.project_path, args.project_name, args.program_name,
                    lambda program: run(program, args, addr_filter, out_path))

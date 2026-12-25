@@ -39,15 +39,10 @@ Usage:
 """
 
 import argparse
-import os
-import subprocess
-import sys
 
 # fix_misaligned_functions reaches it through this module
 from fix_function_boundaries import clear_vacated_symbol  # noqa: F401
-from ghidra_session import reported_transaction, run_on_program, save
-
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+from ghidra_session import reported_transaction, run_on_program, save, snapshot_or_exit
 
 
 def parse_addr(program, hexstr):
@@ -206,13 +201,6 @@ def run(program, args, out_path):
     return 0 if ok else 1
 
 
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-delete-function"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
-
-
 def main(argv=None):
     p = argparse.ArgumentParser(description="Delete mis-defined (bogus) functions from a Ghidra program.")
     p.add_argument("project_path")
@@ -232,9 +220,8 @@ def main(argv=None):
 
     out_path = args.out or ("%s_deleted_functions.txt" % args.program_name)
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-delete-function")
 
     run_on_program(args.project_path, args.project_name, args.program_name,
                    lambda program: run(program, args, out_path))

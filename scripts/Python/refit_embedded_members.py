@@ -28,7 +28,7 @@ import os
 import sys
 
 import sibling_match as sm
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 
 def stale(structure):
@@ -126,30 +126,22 @@ def main(argv=None):
     args = ap.parse_args(argv)
     bases = reference_bases(args.bases_from) if args.bases_from else {}
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program) as program:
-            rows = plan(program)
-            print(f"{args.program}: {len(rows)} stale embedded fields, "
-                  f"{sum(why is None for *_, why in rows)} with room")
-            for dt, c, want, why in rows:
-                print(f"  {dt.getName()}.{c.getFieldName()} ({c.getDataType().getName()}) "
-                      f"{c.getLength()} -> {want}" + (f": left, {why}" if why else ""))
-            lost = missing_bases(program, bases)
-            for dt, base in lost:
-                print(f"  {dt.getName()}: base {base.getName()} ({base.getLength()} bytes) is missing")
-            if args.apply:
-                print(f"refitted {refit(program, rows)}")
-                print(f"placed {place_bases(program, lost)} bases")
-                from ghidra.util.task import ConsoleTaskMonitor
-                program.getDomainFile().save(ConsoleTaskMonitor())
-                print("Saved.")
-            else:
-                print("[dry-run] re-run with --apply")
-    finally:
-        project.close()
+    with open_program(args.project, args.project_name, args.program) as program:
+        rows = plan(program)
+        print(f"{args.program}: {len(rows)} stale embedded fields, "
+              f"{sum(why is None for *_, why in rows)} with room")
+        for dt, c, want, why in rows:
+            print(f"  {dt.getName()}.{c.getFieldName()} ({c.getDataType().getName()}) "
+                  f"{c.getLength()} -> {want}" + (f": left, {why}" if why else ""))
+        lost = missing_bases(program, bases)
+        for dt, base in lost:
+            print(f"  {dt.getName()}: base {base.getName()} ({base.getLength()} bytes) is missing")
+        if args.apply:
+            print(f"refitted {refit(program, rows)}")
+            print(f"placed {place_bases(program, lost)} bases")
+            save(program)
+        else:
+            print("[dry-run] re-run with --apply")
     return 0
 
 

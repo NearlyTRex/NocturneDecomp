@@ -54,14 +54,12 @@ before the structs are laid out, so refit_embedded_members.py can grow the membe
 # Imports
 import argparse
 import json
-import os
 import sys
 
 import command_line
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import function_prototypes as prototypes  # noqa: E402  (after the path it needs)
-from ghidra_session import java_error, transaction
+from ghidra_session import java_error, open_program, save, transaction
 
 
 # The data types of the class and name
@@ -468,8 +466,7 @@ def run(program, spec, program_name, apply):
                 + check_fields(dtm, fields, False)[0] + check_globals(program, global_rows, False, cache)[0])
     report("DIFFERS", problems)
     if changes:
-        from ghidra.util.task import ConsoleTaskMonitor
-        program.getDomainFile().save(ConsoleTaskMonitor())
+        save(program)
         print(f"saved {len(changes)} change(s) to {program_name}")
     print(f"{len(problems)} difference(s) left in {program_name}")
     return problems
@@ -486,10 +483,7 @@ def main():
     with open(args.spec, encoding = "utf-8") as handle:
         spec = json.load(handle)
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project_dir), args.project_name)
-    with pyghidra.program_context(project, "/" + args.program) as program:
+    with open_program(args.project_dir, args.project_name, args.program) as program:
         problems = run(program, spec, args.program, args.apply)
     return 1 if problems else 0
 

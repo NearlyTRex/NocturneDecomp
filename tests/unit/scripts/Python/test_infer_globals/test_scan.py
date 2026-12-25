@@ -45,7 +45,7 @@ def test_access_types_from_the_instruction():
 
 
 def test_void_pointers_are_plain_pointers():
-    assert ig.Evidence(0, "argument", type = "void*").type == "pointer"
+    assert ig.Evidence(0, "argument", type_name = "void*").type == "pointer"
 
 
 def test_aligned_addresses_skip_instructions_whose_operands_differ():

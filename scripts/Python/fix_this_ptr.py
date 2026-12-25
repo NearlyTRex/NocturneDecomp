@@ -61,9 +61,9 @@ import argparse
 import json
 import os
 import re
-import subprocess
-import sys
-from ghidra_session import exit_with, java_error, save, start_pyghidra, transaction
+
+from function_prototypes import type_resolver
+from ghidra_session import exit_with, java_error, save, snapshot_or_exit, start_pyghidra, transaction
 
 RECEIVER = "this_ptr"
 
@@ -123,35 +123,6 @@ def load_skip(path):
                 if line:
                     skip.add(line)
     return skip
-
-
-def make_resolver(program):
-    """Name -> DataType, honouring any depth of pointer."""
-    from ghidra.program.model.data import PointerDataType
-    from java.util import ArrayList
-    dtm = program.getDataTypeManager()
-    cache = {}
-
-    def resolve(type_name):
-        key = (type_name or "").strip()
-        if key in cache:
-            return cache[key]
-        base, depth = key, 0
-        while base.endswith("*"):
-            base = base[:-1].strip()
-            depth += 1
-        found = dtm.getDataType("/" + base)
-        if found is None:
-            matches = ArrayList()
-            dtm.findDataTypes(base, matches)
-            found = matches.get(0) if not matches.isEmpty() else None
-        if found is not None:
-            for _ in range(depth):
-                found = PointerDataType(found, dtm)
-        cache[key] = found
-        return found
-
-    return resolve
 
 
 def norm(t):
@@ -314,7 +285,7 @@ def plan(program, prog_name, skip, infer=None, fixes=None):
     the decompiler's prototype for a parameterless member (see derive); `fixes`
     is load_fixes'."""
     fixes = fixes or NO_FIXES
-    resolve = make_resolver(program)
+    resolve = type_resolver(program)
     rows = {k: [] for k in ROW_KINDS}
     rows["local_rename"] = plan_locals(program, prog_name, fixes["local_renames"])
     curated = {(f["program"], f["addr"].lower()): f for f in fixes["prototypes"]}
@@ -394,7 +365,7 @@ def apply_plan(program, rows):
     # bad row. Failures are printed and counted, and the run is idempotent, so
     # a re-run picks up whatever did not land.
     with transaction(program, "Fix class-method receivers"):
-        _apply_rows(program, rows, make_resolver(program), SourceType.USER_DEFINED, stats)
+        _apply_rows(program, rows, type_resolver(program), SourceType.USER_DEFINED, stats)
 
     print("\n  applied: %s" % ", ".join("%s=%d" % kv for kv in sorted(stats.items())))
     return any(v for k, v in stats.items() if k != "failed"), stats["failed"]
@@ -495,15 +466,6 @@ def decompiler_inference(program):
     return infer, ifc.dispose
 
 
-def snapshot(args):
-    here = os.path.dirname(os.path.abspath(__file__))
-    tool = os.path.join(here, "snapshot_project.py")
-    cmd = [sys.executable, tool, os.path.abspath(args.project_path),
-           args.project_name, "--tag", "pre-this-ptr"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
-
-
 def run_program(program, prog_name, args, skip, fixes=None):
     """Report one program, and with --apply fix and save it. Returns the exit code."""
     failed = 0
@@ -555,9 +517,8 @@ def main():
         print("%s: %d exemption(s)\n" % (os.path.basename(args.skip_file), len(skip)))
     fixes = load_fixes(args.fixes)
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-this-ptr")
 
     exit_with(lambda: run(args, skip, fixes))
 

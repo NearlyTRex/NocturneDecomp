@@ -19,8 +19,7 @@ Available fixes:
 GLOBAL DECOMPILER_FIXES FILE
 ================================================================================
 
-Location:
-    annotations/<program>/pseudocode/decompiler_fixes.json
+In annotations/<program>/pseudocode/decompiler_fixes.json.
 
 This file contains decompiler fixes that apply to specific functions.
 The file is regenerated during export, but user modifications are preserved.
@@ -57,11 +56,8 @@ Example (global decompiler_fixes.json):
     }
 
 ================================================================================
-PER-FUNCTION DECOMPILER_FIXES (in function JSON files)
+PER-FUNCTION DECOMPILER_FIXES (in annotations/<program>/pseudocode/src/<function_name>.json)
 ================================================================================
-
-Location:
-    annotations/<program>/pseudocode/src/<function_name>.json
 
 Per-function decompiler fixes allow specifying which fixes should be enabled
 for a specific function. These are stored in the function's JSON file and are
@@ -166,9 +162,7 @@ spacebase_propagation (DFIX_SPACEBASE_PROPAGATION = 1 << 4)
 
     Location: ruleaction.cc/hh (RuleSpacebaseCopy), coreaction.cc (rule registration)
 
-================================================================================
-USAGE
-================================================================================
+Usage:
 
     from ghidra_annotations.annotations.pseudocode.decompiler_fixes import (
         preload_decompiler_fixes, register_decompiler_fixes,

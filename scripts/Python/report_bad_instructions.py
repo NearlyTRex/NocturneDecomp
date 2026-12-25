@@ -32,12 +32,9 @@ import bisect
 import glob
 import os
 import re
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm  # noqa: E402
 
-DEFAULT_PROGRAMS = ("nocedit.exe", "nocturne.exe", "bw1.exe", "blairwitch2.exe", "bw3.exe")
 CATEGORY = "Bad Instruction"
 REPORT = "bad_instructions.txt"
 CONFLICT_RE = re.compile(r"conflicting (instruction|data) (?:at ([0-9a-fA-F]+)|\(flow from ([0-9a-fA-F]+)\))")
@@ -170,26 +167,18 @@ def render(program, rows):
 
 def write_report(program):
     """Write the program's report; returns (path, its first line)."""
-    load = sm._load_buckets  # pylint: disable=protected-access
+    load = sm.load_buckets
     root = os.path.join(sm.ANNOTATIONS, program)
     rows = analyse(load(program, "bookmarks"), load(program, "functions"), load(program, "cross_references"),
                    listings(os.path.join(root, "pseudocode", "src")))
     lines = render(program, rows)
-    path = os.path.join(root, "reports", REPORT)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
-    return path, lines[0]
+    return sm.write_report(program, REPORT, lines)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("programs", nargs="*", default=list(DEFAULT_PROGRAMS))
-    args = ap.parse_args(argv)
-    for program in args.programs:
-        path, summary = write_report(program)
-        print("%s\n  -> %s" % (summary, os.path.relpath(path)))
+    sm.report_programs(ap, argv, lambda program, _args: write_report(program))
 
 
 if __name__ == "__main__":

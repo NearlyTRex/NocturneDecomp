@@ -88,7 +88,7 @@ def test_main_reports_without_touching_the_program(monkeypatch, capsys):
 
 def test_main_fixes_after_a_snapshot_and_saves(monkeypatch, capsys):
     calls = []
-    monkeypatch.setattr(rbs.subprocess, "call", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
     program = program_with("setReturnType", "never")
     code, _ = run_main(monkeypatch, program, "--fix")
     assert code == 1 and calls[0][-2:] == ["--tag", "pre-repair-signatures"]
@@ -103,7 +103,7 @@ def test_main_with_nothing_broken_saves_nothing(monkeypatch, capsys):
 
 
 def test_main_refuses_to_fix_without_a_snapshot(monkeypatch, capsys):
-    monkeypatch.setattr(rbs.subprocess, "call", lambda cmd: 1)
+    monkeypatch.setattr("subprocess.call", lambda cmd: 1)
     code, fake = run_main(monkeypatch, None, "--fix")
     assert code == 1 and fake.opened == []
     assert "Snapshot failed - refusing to mutate." in capsys.readouterr().out

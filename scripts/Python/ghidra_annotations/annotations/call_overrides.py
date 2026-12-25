@@ -8,7 +8,9 @@ from ghidra.util.exception import InvalidInputException
 
 from ghidra_annotations.annotations.tracked import (
     TrackedKind, delete_tracked, export_tracked, import_tracked, known_type)
-from ghidra_annotations.util import get_addr_obj, log_info, resolve_data_type_name
+from ghidra_annotations.util.data_type import resolve_data_type_name
+from ghidra_annotations.util.log import log_info
+from ghidra_annotations.util.memory import get_addr_obj
 
 
 def is_function_definition_type(data_type):
@@ -16,10 +18,10 @@ def is_function_definition_type(data_type):
     return isinstance(data_type, FunctionDefinition)
 
 
-def serialize_function_definition(currentProgram, func_def):
+def serialize_function_definition(current_program, func_def):
     """A FunctionDefinition as its return type, calling convention, parameters and varargs."""
-    result = {"return_type": resolve_data_type_name(currentProgram, func_def.getReturnType()),
-              "params": [{"name": arg.getName(), "type": resolve_data_type_name(currentProgram, arg.getDataType())}
+    result = {"return_type": resolve_data_type_name(current_program, func_def.getReturnType()),
+              "params": [{"name": arg.getName(), "type": resolve_data_type_name(current_program, arg.getDataType())}
                          for arg in func_def.getArguments()]}
     convention = func_def.getCallingConventionName()
     if convention and convention != "unknown":
@@ -112,13 +114,13 @@ KIND = TrackedKind("call_overrides", "call overrides", items, record, key, apply
                    bucket = lambda entry: entry["func_addr"])
 
 
-def export_call_overrides(currentProgram, path):
-    export_tracked(KIND, currentProgram, path)
+def export_call_overrides(current_program, path):
+    export_tracked(KIND, current_program, path)
 
 
-def import_call_overrides(currentProgram, path):
-    import_tracked(KIND, currentProgram, path)
+def import_call_overrides(current_program, path):
+    import_tracked(KIND, current_program, path)
 
 
-def delete_call_overrides(currentProgram, path):
-    delete_tracked(KIND, currentProgram, path)
+def delete_call_overrides(current_program, path):
+    delete_tracked(KIND, current_program, path)

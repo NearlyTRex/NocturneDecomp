@@ -42,10 +42,10 @@ import contextlib
 import argparse
 import json
 import os
-import subprocess
 import sys
 from collections import Counter
-from ghidra_session import run_on_program, transaction
+
+from ghidra_session import run_on_program, save, snapshot_or_exit, transaction
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(THIS_DIR))
@@ -278,21 +278,12 @@ def run(program, args, rtti, out_path):
     print("Report written to: %s" % out_path)
 
     if args.apply and applied_total:
-        from ghidra.util.task import ConsoleTaskMonitor
         print("Applied %d hole(s). Saving..." % applied_total)
         # project.save() alone silently discards program mutations.
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
+        save(program)
     elif not args.apply:
         print("\n[dry-run] re-run with --apply to execute.")
     return counts
-
-
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-struct-shift"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
 
 
 def main(argv=None):
@@ -324,9 +315,8 @@ def main(argv=None):
 
     out_path = args.out or ("%s_struct_shift.txt" % args.program_name)
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-struct-shift")
 
     def work(program):
         run(program, args, rtti, out_path)

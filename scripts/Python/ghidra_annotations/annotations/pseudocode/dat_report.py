@@ -825,7 +825,7 @@ def analyze_cluster_stride(cluster):
     return result
 
 
-def classify_cluster(cluster, stride_info, type_hints, all_globals):
+def classify_cluster(cluster, stride_info, type_hints):
     """Classify what a cluster likely represents.
 
     Returns (classification, details) tuple.
@@ -984,7 +984,7 @@ def generate_struct_detection_report(pseudocode_src_dir, reports_dir):
     classified = []
     for cluster in clusters:
         stride_info = analyze_cluster_stride(cluster)
-        classification, details = classify_cluster(cluster, stride_info, type_hints, all_globals)
+        classification, details = classify_cluster(cluster, stride_info, type_hints)
         classified.append((cluster, stride_info, classification, details))
 
     # Sort by confidence then size

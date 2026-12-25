@@ -14,29 +14,17 @@ Usage:
     order_holdout_test.py mapping.json
     order_holdout_test.py mapping.json --from nocedit.exe --to bw1.exe
 """
-import argparse
-import json
-import os
-import random
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import sibling_match as sm
 import map_sibling_functions as msf
+import holdout_pairs
 
-FRACTIONS = (0.10, 0.20, 0.40)
 SEED = 20260727
 
 
 def holdout(doc, a_img, b_img, frac):
     """(held, hit, miss, unscored) when `frac` of the exact pairs are hidden from the order pass."""
     truth = {p["a"]: p["b"] for p in doc["pairs"]
-             if any(e.startswith("shape_strict") for e in p["evidence"])}
-    held = set(random.Random(SEED).sample(sorted(truth), int(len(truth) * frac)))
-    mapping = msf.Mapping()
-    for p in doc["pairs"]:
-        if p["a"] not in held:
-            mapping.add(p["a"], p["b"], p["confidence"], p["evidence"])
+             if holdout_pairs.is_exact(p)}
+    held, mapping = holdout_pairs.hide(doc, truth, frac, SEED)
     ev = msf.Evidence()
     msf.prop_order(ev, a_img, b_img, mapping)
     proposed = dict(ev.votes)
@@ -48,17 +36,8 @@ def holdout(doc, a_img, b_img, frac):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mapping", help="map_sibling_functions.py output")
-    ap.add_argument("--from", dest="a_prog", default="nocedit.exe")
-    ap.add_argument("--to", dest="b_prog", default="nocturne.exe")
-    args = ap.parse_args(argv)
-    with open(args.mapping, encoding="utf-8") as fh:
-        doc = json.load(fh)
-    exact = sum(1 for p in doc["pairs"] if any(e.startswith("shape_strict") for e in p["evidence"]))
-    print(f"exact (shape_strict) pairs available as ground truth: {exact}")
-    a_img, b_img = sm.Image(args.a_prog), sm.Image(args.b_prog)
-    for frac in FRACTIONS:
+    doc, a_img, b_img = holdout_pairs.load(__doc__, argv)
+    for frac in holdout_pairs.FRACTIONS:
         held, hit, miss, unscored = holdout(doc, a_img, b_img, frac)
         total = hit + miss
         print(f"\nheld out {frac:.0%} ({held} pairs)")

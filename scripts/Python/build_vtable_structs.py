@@ -30,7 +30,6 @@ Usage:
 
 import argparse
 import json
-import os
 import sys
 from collections import Counter
 
@@ -41,7 +40,7 @@ import sibling_match as sm
 import watcom_type_info as wti
 from derive_vtable_contract import data_types, slots_of, struct_slot_names, tables_by_class
 from map_vtable_slots import load_labels
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 PTR = 4
 STRUCT_CATEGORY = "/Nocturne/Class/Game"
@@ -299,18 +298,10 @@ def main(argv=None):
         print("ERROR: applying needs --project")
         return 2
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program) as program:
-            for outcome, n in sorted(apply_structs(program, built).items()):
-                print(f"  {outcome:42s} {n}")
-            from ghidra.util.task import ConsoleTaskMonitor
-            program.getDomainFile().save(ConsoleTaskMonitor())
-            print("Saved.")
-    finally:
-        project.close()
+    with open_program(args.project, args.project_name, args.program) as program:
+        for outcome, n in sorted(apply_structs(program, built).items()):
+            print(f"  {outcome:42s} {n}")
+        save(program)
     return 0
 
 

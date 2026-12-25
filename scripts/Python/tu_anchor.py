@@ -87,7 +87,7 @@ def program_of(pseudocode_root):
     return os.path.basename(os.path.dirname(os.path.abspath(pseudocode_root)))
 
 
-def resolve_run(A, B, ia, ja, ib, jb, sz_a, sz_b):
+def resolve_run(funcs_a, funcs_b, ia, ja, ib, jb, sz_a, sz_b):
     """Pair the open runs A(ia..ja) and B(ib..jb). Yields (idx_a, idx_b, method)."""
     run_a = list(range(ia + 1, ja))
     run_b = list(range(ib + 1, jb))
@@ -98,15 +98,15 @@ def resolve_run(A, B, ia, ja, ib, jb, sz_a, sz_b):
             yield ka, kb, "positional"
         return
     # Lengths disagree -- fall back to sizes that are unique within the run.
-    ca = Counter(sz_a.get("%08x" % A[k][0], -1) for k in run_a)
-    cb = Counter(sz_b.get("%08x" % B[k][0], -2) for k in run_b)
+    ca = Counter(sz_a.get("%08x" % funcs_a[k][0], -1) for k in run_a)
+    cb = Counter(sz_b.get("%08x" % funcs_b[k][0], -2) for k in run_b)
     for ka in run_a:
-        s = sz_a.get("%08x" % A[ka][0], -1)
+        s = sz_a.get("%08x" % funcs_a[ka][0], -1)
         if s <= 0 or ca[s] != 1 or cb.get(s) != 1:
             continue
         # The one of that size, which cb counted
         for kb in run_b:
-            if sz_b.get("%08x" % B[kb][0]) == s:
+            if sz_b.get("%08x" % funcs_b[kb][0]) == s:
                 yield ka, kb, "size"
 
 
@@ -147,17 +147,17 @@ def main(argv=None):
     for tu in (args.tu or sorted(set(a) & set(b))):
         if tu not in a or tu not in b:
             continue
-        A, B = a[tu], b[tu]
-        bidx = {addr: i for i, (addr, _) in enumerate(B)}
-        fixed = sorted((i, bidx[known[addr]]) for i, (addr, _) in enumerate(A)
+        funcs_a, funcs_b = a[tu], b[tu]
+        bidx = {addr: i for i, (addr, _) in enumerate(funcs_b)}
+        fixed = sorted((i, bidx[known[addr]]) for i, (addr, _) in enumerate(funcs_a)
                        if addr in known and known[addr] in bidx)
-        bounds = [(-1, -1)] + fixed + [(len(A), len(B))]
+        bounds = [(-1, -1)] + fixed + [(len(funcs_a), len(funcs_b))]
         for (ia, ib), (ja, jb) in zip(bounds, bounds[1:]):
-            got = list(resolve_run(A, B, ia, ja, ib, jb, sz_a, sz_b))
+            got = list(resolve_run(funcs_a, funcs_b, ia, ja, ib, jb, sz_a, sz_b))
             dropped += (ja - ia - 1) - len(got)
             for ka, kb, how in got:
-                cands.append({"a": "%08x" % A[ka][0], "b": "%08x" % B[kb][0],
-                              "name": A[ka][1], "tu": tu, "method": how})
+                cands.append({"a": "%08x" % funcs_a[ka][0], "b": "%08x" % funcs_b[kb][0],
+                              "name": funcs_a[ka][1], "tu": tu, "method": how})
 
     os.makedirs(args.out_dir, exist_ok=True)
     # diff_functions.py wants [{"nocedit": "0x..", "nocturne": "0x.."}]

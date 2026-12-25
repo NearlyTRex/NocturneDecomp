@@ -5,6 +5,7 @@ import io
 import struct
 
 from installer_formats.errors import FormatError
+from installer_formats.random_access import RandomAccessFile
 
 SECTOR_SIZE = 2048
 RAW_SECTOR_SIZE = 2352
@@ -49,41 +50,20 @@ class _Sectors:
         return self.handle.read(length)
 
 
-class _ExtentFile(io.RawIOBase):
+class _ExtentFile(RandomAccessFile):
     """One file's bytes: its extent, from its first sector to its size."""
 
     def __init__(self, sectors, lba, size):
-        super().__init__()
+        super().__init__(size)
         self.sectors = sectors
         self.lba = lba
-        self.size = size
-        self.position = 0
 
-    def readable(self):
-        return True
-
-    def seekable(self):
-        return True
-
-    def seek(self, offset, whence = io.SEEK_SET):
-        base = {io.SEEK_SET: 0, io.SEEK_CUR: self.position, io.SEEK_END: self.size}[whence]
-        self.position = max(0, base + offset)
-        return self.position
-
-    def tell(self):
-        return self.position
-
-    def readinto(self, buffer):
-        wanted = min(len(buffer), self.size - self.position)
-        if wanted <= 0:
-            return 0
-        sector, offset = divmod(self.position, SECTOR_SIZE)
+    def read_at(self, position, wanted):
+        sector, offset = divmod(position, SECTOR_SIZE)
         data = self.sectors.read(self.lba + sector, offset, wanted)
         if not data:
             raise FormatError("the image ends inside a file")
-        buffer[:len(data)] = data
-        self.position += len(data)
-        return len(data)
+        return data
 
 
 def _detect_sectors(handle):

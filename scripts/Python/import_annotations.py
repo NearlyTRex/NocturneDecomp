@@ -21,6 +21,10 @@
 import argparse
 import os
 import sys
+import traceback
+
+from ghidra_annotations.util.log import log_info, setup_logging
+from ghidra_session import open_program, save
 
 # The categories an import can apply, in the order it applies them: memory and
 # types before the functions and data that use them, references last
@@ -47,17 +51,16 @@ def parse_categories(text):
     return [c for c in IMPORT_CATEGORIES if c in named]
 
 
-def run_import(currentProgram, input_folder, categories):
+def run_import(current_program, input_folder, categories):
     """Delete, then import, each category, in import order."""
     from ghidra_annotations import annotations
-    from ghidra_annotations.util.log import log_info
-    log_info("Importing %s from %s into %s" % (", ".join(categories), input_folder, currentProgram.getName()))
+    log_info("Importing %s from %s into %s" % (", ".join(categories), input_folder, current_program.getName()))
     for category in reversed(categories):
         log_info("Deleting what the importable %s records describe" % category)
-        getattr(annotations, "delete_" + category)(currentProgram, input_folder)
+        getattr(annotations, "delete_" + category)(current_program, input_folder)
     for category in categories:
         log_info("Importing category: %s" % category)
-        getattr(annotations, "import_" + category)(currentProgram, input_folder)
+        getattr(annotations, "import_" + category)(current_program, input_folder)
     log_info("IMPORT COMPLETE")
 
 
@@ -74,26 +77,16 @@ def build_parser(description, folder_help):
 
 def with_program(args, work):
     """Open the program, run work(program), save it. Returns the exit code."""
-    import pyghidra
-    pyghidra.start()
-    # Only importable once the JVM is up
-    from ghidra.util.task import ConsoleTaskMonitor
-    print("Opening %s in %s/%s" % (args.program_name, args.project_path, args.project_name))
-    project = pyghidra.open_project(args.project_path, args.project_name)
     try:
-        with pyghidra.program_context(project, "/" + args.program_name) as currentProgram:
-            from ghidra_annotations.util.log import setup_logging
+        with open_program(args.project_path, args.project_name, args.program_name) as program:
             setup_logging(name = "ghidra_import")
-            work(currentProgram)
-            currentProgram.getDomainFile().save(ConsoleTaskMonitor())
+            work(program)
+            save(program)
         return 0
     except Exception as error:  # reported, and the exit code says so
-        import traceback
         traceback.print_exc()
         print("ERROR: %s" % error)
         return 1
-    finally:
-        project.close()
 
 
 def main():

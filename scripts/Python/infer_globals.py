@@ -69,12 +69,11 @@ import struct
 import sys
 from collections import Counter, defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm  # noqa: E402
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs  # noqa: E402
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG  # noqa: E402
 import command_line
-from ghidra_session import java_error
+from ghidra_session import java_error, open_program, save
 
 # Blocks that hold no program globals: the PE header, the import table, the
 # relocations themselves and the resources.
@@ -183,7 +182,7 @@ def load_defined(program):
     not a definition and is left out, so a candidate may replace it."""
     out = []
     for kind in DEFINED_KINDS:
-        for r in sm._load_buckets(program, kind):
+        for r in sm.load_buckets(program, kind):
             kind_type = r.get("type") or r.get("name") or "?"
             if "addr" not in r or is_undefined_type(kind_type):
                 continue
@@ -195,7 +194,7 @@ def load_defined(program):
 def load_labels(program):
     """addr -> name of every label a person or the pipeline chose (not DAT_/s_/PTR_)."""
     out = {}
-    for r in sm._load_buckets(program, "symbols_label"):
+    for r in sm.load_buckets(program, "symbols_label"):
         name = r.get("name", "")
         if "addr" in r and not re.match(r"^(DAT|PTR|s|u|LAB|switchD|caseD|FLOAT|DOUBLE)_", name):
             out.setdefault(int(r["addr"], 16), name)
@@ -324,12 +323,12 @@ class Evidence:
 
     __slots__ = ("addr", "source", "type", "size", "scale", "count", "end", "func", "at", "note", "ref")
 
-    def __init__(self, addr, source, type=None, size=None, scale=None, count=None, end=None,
+    def __init__(self, addr, source, type_name=None, size=None, scale=None, count=None, end=None,
                  func=None, at=None, note=None, ref=None):
         self.ref = ref            # sibling: (reference object's start, offset the operand hit)
-        if type in ("void*", "undefined*"):
-            type = "pointer"
-        self.addr, self.source, self.type, self.size = addr, source, type, size
+        if type_name in ("void*", "undefined*"):
+            type_name = "pointer"
+        self.addr, self.source, self.type, self.size = addr, source, type_name, size
         self.scale, self.count, self.end = scale, count, end
         self.func, self.at, self.note = func, at, note
 
@@ -424,23 +423,23 @@ class Scanner:
             for o in mem:
                 base = ins.reg_name(o.mem.base) if o.mem.base else None
                 if m != "lea" and base in regs and regs[base][0] == "load":
-                    self.add(regs[base][1], "pointer", type="pointer", func=name, at=ins.address,
+                    self.add(regs[base][1], "pointer", type_name="pointer", func=name, at=ins.address,
                              note="dereferenced")
                 g = self.data_addr(ins, ins.disp_offset, o.mem.disp & 0xFFFFFFFF, count=True)
                 if g is None or m == "lea":
                     continue
                 rw = "write" if o.access & WRITE else "read"
                 if o.mem.index and not o.mem.base:
-                    self.add(g, "indexed", type=access_type(m, o.size), size=o.size, scale=o.mem.scale,
+                    self.add(g, "indexed", type_name=access_type(m, o.size), size=o.size, scale=o.mem.scale,
                              func=name, at=ins.address, note=rw)
                 elif o.mem.base or o.mem.index:
-                    self.add(g, "based", type=access_type(m, o.size), size=o.size, func=name,
+                    self.add(g, "based", type_name=access_type(m, o.size), size=o.size, func=name,
                              at=ins.address, note=rw)
                 else:
                     t = access_type(m, o.size)
                     if m in ("call", "jmp"):
                         t = "code*"
-                    self.add(g, "access", type=t, size=o.size, func=name, at=ins.address,
+                    self.add(g, "access", type_name=t, size=o.size, func=name, at=ins.address,
                              note="write" if o.access & WRITE else "read")
                     self.store_source(ins, o, g, regs, name)
             # relocated immediates: address-taken data, end markers, pointer stores
@@ -451,7 +450,7 @@ class Scanner:
                             and self.p.is_code(o.imm & 0xFFFFFFFF)):
                         g = self.direct_mem(ins, mem[0])
                         if g is not None:
-                            self.add(g, "pointer", type="code*", func=name, at=ins.address,
+                            self.add(g, "pointer", type_name="code*", func=name, at=ins.address,
                                      note="stores a code address")
                     continue
                 if m == "cmp":
@@ -459,14 +458,14 @@ class Scanner:
                 elif m == "mov" and mem:
                     g = self.direct_mem(ins, mem[0])
                     if g is not None:
-                        self.add(g, "pointer", type=self.pointer_to(a), func=name, at=ins.address,
+                        self.add(g, "pointer", type_name=self.pointer_to(a), func=name, at=ins.address,
                                  note="stores %08x" % a)
                 self.add(a, "taken", func=name, at=ins.address, note=m)
             if m == "lea" and mem and not mem[0].mem.base and not mem[0].mem.index:
                 a = self.data_addr(ins, ins.disp_offset, mem[0].mem.disp & 0xFFFFFFFF)
                 if a is not None:
                     self.add(a, "taken", func=name, at=ins.address, note="lea")
-            self.track(ins, mem, imms, regs, pushes, name)
+            self.track(ins, mem, regs, pushes, name)
 
     def direct_mem(self, ins, o):
         if o.mem.base or o.mem.index:
@@ -485,9 +484,9 @@ class Scanner:
             return
         held = regs.get(ins.reg_name(src.reg))
         if held and held[0] == "ret":
-            self.add(g, "argument", type=held[1], func=name, at=ins.address, note="stores a returned value")
+            self.add(g, "argument", type_name=held[1], func=name, at=ins.address, note="stores a returned value")
         elif held and held[0] == "imm":
-            self.add(g, "pointer", type=self.pointer_to(held[1]), func=name, at=ins.address,
+            self.add(g, "pointer", type_name=self.pointer_to(held[1]), func=name, at=ins.address,
                      note="stores %08x" % held[1])
 
     def operand_source(self, ins, o, regs):
@@ -502,7 +501,7 @@ class Scanner:
             return ("load", g) if g is not None else None
         return None
 
-    def track(self, ins, mem, imms, regs, pushes, name):
+    def track(self, ins, mem, regs, pushes, name):
         """Advance the register/push model past `ins`."""
         m = ins.mnemonic
         written = [ins.reg_name(r) for r in ins.regs_access()[1]]
@@ -545,13 +544,13 @@ class Scanner:
                 if src[0] == "imm":
                     inner = pointee(ptype)
                     if inner:
-                        self.add(src[1], "argument", type=inner, func=name, at=ins.address,
+                        self.add(src[1], "argument", type_name=inner, func=name, at=ins.address,
                                  note="%s %s" % (target.get("name"), param.get("name")))
                     if (param.get("name") or "").lower() in DEST_NAMES and inner in BYTE_POINTEES:
                         self.add(src[1], "dest", func=name, at=ins.address,
                                  note="%s %s" % (target.get("name"), param.get("name")))
                 elif not is_undefined_type(ptype):
-                    self.add(src[1], "argument", type=ptype, func=name, at=ins.address,
+                    self.add(src[1], "argument", type_name=ptype, func=name, at=ins.address,
                              note="value of %s %s" % (target.get("name"), param.get("name")))
         pushes.clear()
         for r in CALL_CLOBBERS:
@@ -580,9 +579,9 @@ def pointer_tables(program):
             if run and (a is None or a != run[-1][0] + 4):
                 kinds = {k for _, k in run}
                 if len(run) > 1 and len(kinds) == 1 and None not in kinds:
-                    out.append(Evidence(run[0][0], "table", type=run[0][1], count=len(run), size=4))
+                    out.append(Evidence(run[0][0], "table", type_name=run[0][1], count=len(run), size=4))
                 else:
-                    out += [Evidence(x, "table", type=k, count=1, size=4) for x, k in run if k]
+                    out += [Evidence(x, "table", type_name=k, count=1, size=4) for x, k in run if k]
                 run = []
             if a is not None:
                 raw = program.read_bytes(a, 4)
@@ -686,7 +685,7 @@ def sibling_evidence(target, reference, mapping_path, min_confidence=0.9):
             off = ra - start
             if off and target.size_of(elem, borrow=False) not in (None, reference.size_of(elem)):
                 continue
-            out.append(Evidence(tb - off, "sibling", type=elem, size=length,
+            out.append(Evidence(tb - off, "sibling", type_name=elem, size=length,
                                 count=count, func=fb.get("name"), at=tb,
                                 note=ref_name or "%s@%08x" % (t, start), ref=(start, off)))
     return out, shapes
@@ -702,8 +701,8 @@ def element_type(t):
 # --------------------------------------------------------------------------
 
 class Candidate:
-    def __init__(self, start, type, count, size, confidence, sources, note=None):
-        self.start, self.type, self.count, self.size = start, type, count, size
+    def __init__(self, start, type_name, count, size, confidence, sources, note=None):
+        self.start, self.type, self.count, self.size = start, type_name, count, size
         self.confidence, self.sources, self.note = confidence, sources, note
         self.bounded: str | None = None
         self.text = None          # a string's text, for its label
@@ -813,6 +812,7 @@ class Inferrer:
         self.by_addr = defaultdict(list)
         for e in evidence:
             self.by_addr[e.addr].append(e)
+        self.sorted_keys = sorted(self.by_addr)
         self.max_array = max_array
         self.placed = []          # sorted [(start, end)]
         self.candidates = []
@@ -881,7 +881,6 @@ class Inferrer:
 
     # passes -------------------------------------------------------------
     def run(self):
-        self.sorted_keys = sorted(self.by_addr)
         self.place_siblings()
         self.place_strings()
         self.place_tables()
@@ -1408,118 +1407,110 @@ def apply_plan(project_dir, project_name, program_name, doc, min_confidence="med
     Returns [(start, shape, outcome)]. Without `apply` nothing is written: each
     row says what would happen -- "would define", "would clear", or the live
     datum that blocks it (the export may be older than the program)."""
-    import pyghidra
-    pyghidra.start()
-    from ghidra.program.model.data import (ArrayDataType, ByteDataType, CharDataType, DoubleDataType,
-                                           Float10DataType, FloatDataType, IntegerDataType,
-                                           LongLongDataType, PointerDataType, QWordDataType, ShortDataType,
-                                           TerminatedStringDataType, UnsignedCharDataType,
-                                           UnsignedIntegerDataType, UnsignedLongLongDataType,
-                                           UnsignedShortDataType, WideCharDataType)
-    from ghidra.program.model.address import AddressSet
-    from ghidra.program.model.data import DataUtilities, Undefined
-    from ghidra.util.task import ConsoleTaskMonitor
-    from ghidra_annotations.util.label import create_label_for_data
-    from ghidra_annotations.util.log import setup_logging
-    # the label tools log through this; warnings only, not one line per label
-    setup_logging(name="infer_globals", level=logging.WARNING)
-
-    builtins = {"byte": ByteDataType.dataType, "char": CharDataType.dataType,
-                "uchar": UnsignedCharDataType.dataType, "short": ShortDataType.dataType,
-                "ushort": UnsignedShortDataType.dataType, "int": IntegerDataType.dataType,
-                "uint": UnsignedIntegerDataType.dataType, "float": FloatDataType.dataType,
-                "double": DoubleDataType.dataType, "float10": Float10DataType.dataType,
-                "longlong": LongLongDataType.dataType, "ulonglong": UnsignedLongLongDataType.dataType,
-                "qword": QWordDataType.dataType, "wchar_t": WideCharDataType.dataType}
-    types = {"builtins": builtins, "string": TerminatedStringDataType.dataType,
-             "pointer": PointerDataType, "array": ArrayDataType}
-    rank = CONFIDENCE.index(min_confidence)
-    rows = []
-    project = pyghidra.open_project(os.path.abspath(project_dir), project_name)
-    try:
-        with pyghidra.program_context(project, "/" + program_name) as p:
-            dtm = p.getDataTypeManager()
-            by_name = {}
-            for dt in dtm.getAllDataTypes():
-                by_name.setdefault(dt.getName(), dt)
-            space = p.getAddressFactory().getDefaultAddressSpace()
-            listing = p.getListing()
-            symbols = p.getSymbolTable()
-            global_ns = p.getGlobalNamespace()
-            tx = p.startTransaction("infer_globals")
-            ok = False
-            try:
-                clearing = set()
-                for r in doc["replaced_definitions"]:
-                    is_string = r["type"] in STRING_TYPES
-                    if not (replace_strings if is_string else replace_auto):
-                        continue
-                    shape = "string" if is_string else r["type"]
-                    addr = space.getAddress(int(r["start"], 16))
-                    d = listing.getDefinedDataAt(addr)
-                    names = [s.getName() for s in symbols.getSymbols(addr) if not s.isDynamic()]
-                    if d is None or d.getLength() != r["size"] or (
-                            "string" not in d.getDataType().getName().lower() if is_string
-                            else r.get("label") not in names):
-                        rows.append((r["start"], shape, "changed since export, left alone"))
-                        continue
-                    clearing.add(addr.getOffset())
-                    if apply:
-                        listing.clearCodeUnits(addr, addr.add(r["size"] - 1), False)
-                        # as Create or Replace String does: the old label goes with the data
-                        for sym in list(symbols.getSymbols(addr)):
-                            if not sym.isDynamic() and (sym.getName().startswith("s_") if is_string
-                                                        else sym.getName() == r.get("label")):
-                                symbols.removeSymbolSpecial(sym)
-                    rows.append((r["start"], shape, "cleared" if apply else "would clear"))
-                for c in doc["candidates"]:
-                    shape = "%s[%d]" % (c["type"], c["count"]) if c["count"] else c["type"]
-                    if CONFIDENCE.index(c["confidence"]) > rank:
-                        rows.append((c["start"], shape, "below --min-confidence"))
-                        continue
-                    dt = resolve_type(c["type"], dtm, by_name, types)
-                    if dt is None:
-                        rows.append((c["start"], shape, "type not in the program"))
-                        continue
-                    if c["count"]:
-                        dt = ArrayDataType(dt, c["count"], dt.getLength())
-                    addr = space.getAddress(int(c["start"], 16))
-                    size = dt.getLength() if c["type"] != "string" else c["size"]
-                    d = live_blocker(listing, addr, addr.add(size - 1), clearing,
-                                     lambda t: Undefined.isUndefined(t) or is_undefined_type(t.getName()),
-                                     AddressSet)
-                    if d is not None:
-                        rows.append((c["start"], shape, "blocked by %s at %s" % (
-                            d.getDataType().getName(), d.getMinAddress())))
-                        continue
-                    if not apply:
-                        rows.append((c["start"], shape, "would define"))
-                        continue
-                    end = addr.add(size - 1)
-                    # Auto-analysis placeholders (undefinedN, and `undefined1 *` pointers it
-                    # makes at relocations) are all that live_blocker let through; createData
-                    # clears only the former, so clear each placeholder in the range here.
-                    held = [d for d in listing.getDefinedData(AddressSet(addr, end), True)
-                            if d.getMinAddress().getOffset() <= end.getOffset()
-                            and d.getMinAddress().getOffset() + d.getLength() > addr.getOffset()]
-                    for d in held:
-                        listing.clearCodeUnits(d.getMinAddress(), d.getMaxAddress(), False)
-                    try:
-                        data = DataUtilities.createData(p, addr, dt, size, False,
-                                                        DataUtilities.ClearDataMode.CLEAR_ALL_UNDEFINED_CONFLICT_DATA)
-                    except java_error() as exc:  # anything Ghidra still refuses is reported, not fatal
-                        rows.append((c["start"], shape, "refused: %s" % str(exc).rsplit(":", maxsplit=1)[-1].strip()))
-                        continue
-                    # Shift+L / Shift+K naming; an existing user label is kept
-                    labelled = create_label_for_data(p, data, global_ns)
-                    rows.append((c["start"], shape, "defined, labelled" if labelled else "defined"))
-                ok = True
-            finally:
-                p.endTransaction(tx, ok and apply)   # a dry run always rolls back
-            if apply:
-                p.getDomainFile().save(ConsoleTaskMonitor())
-    finally:
-        project.close()
+    with open_program(project_dir, project_name, program_name) as p:
+        from ghidra.program.model.data import (ArrayDataType, ByteDataType, CharDataType, DoubleDataType,
+                                               Float10DataType, FloatDataType, IntegerDataType,
+                                               LongLongDataType, PointerDataType, QWordDataType, ShortDataType,
+                                               TerminatedStringDataType, UnsignedCharDataType,
+                                               UnsignedIntegerDataType, UnsignedLongLongDataType,
+                                               UnsignedShortDataType, WideCharDataType)
+        from ghidra.program.model.address import AddressSet
+        from ghidra.program.model.data import DataUtilities, Undefined
+        from ghidra_annotations.util.label import create_label_for_data
+        from ghidra_annotations.util.log import setup_logging
+        # the label tools log through this; warnings only, not one line per label
+        setup_logging(name="infer_globals", level=logging.WARNING)
+        builtins = {"byte": ByteDataType.dataType, "char": CharDataType.dataType,
+                    "uchar": UnsignedCharDataType.dataType, "short": ShortDataType.dataType,
+                    "ushort": UnsignedShortDataType.dataType, "int": IntegerDataType.dataType,
+                    "uint": UnsignedIntegerDataType.dataType, "float": FloatDataType.dataType,
+                    "double": DoubleDataType.dataType, "float10": Float10DataType.dataType,
+                    "longlong": LongLongDataType.dataType, "ulonglong": UnsignedLongLongDataType.dataType,
+                    "qword": QWordDataType.dataType, "wchar_t": WideCharDataType.dataType}
+        types = {"builtins": builtins, "string": TerminatedStringDataType.dataType,
+                 "pointer": PointerDataType, "array": ArrayDataType}
+        rank = CONFIDENCE.index(min_confidence)
+        rows = []
+        dtm = p.getDataTypeManager()
+        by_name = {}
+        for dt in dtm.getAllDataTypes():
+            by_name.setdefault(dt.getName(), dt)
+        space = p.getAddressFactory().getDefaultAddressSpace()
+        listing = p.getListing()
+        symbols = p.getSymbolTable()
+        global_ns = p.getGlobalNamespace()
+        tx = p.startTransaction("infer_globals")
+        ok = False
+        try:
+            clearing = set()
+            for r in doc["replaced_definitions"]:
+                is_string = r["type"] in STRING_TYPES
+                if not (replace_strings if is_string else replace_auto):
+                    continue
+                shape = "string" if is_string else r["type"]
+                addr = space.getAddress(int(r["start"], 16))
+                d = listing.getDefinedDataAt(addr)
+                names = [s.getName() for s in symbols.getSymbols(addr) if not s.isDynamic()]
+                if d is None or d.getLength() != r["size"] or (
+                        "string" not in d.getDataType().getName().lower() if is_string
+                        else r.get("label") not in names):
+                    rows.append((r["start"], shape, "changed since export, left alone"))
+                    continue
+                clearing.add(addr.getOffset())
+                if apply:
+                    listing.clearCodeUnits(addr, addr.add(r["size"] - 1), False)
+                    # as Create or Replace String does: the old label goes with the data
+                    for sym in list(symbols.getSymbols(addr)):
+                        if not sym.isDynamic() and (sym.getName().startswith("s_") if is_string
+                                                    else sym.getName() == r.get("label")):
+                            symbols.removeSymbolSpecial(sym)
+                rows.append((r["start"], shape, "cleared" if apply else "would clear"))
+            for c in doc["candidates"]:
+                shape = "%s[%d]" % (c["type"], c["count"]) if c["count"] else c["type"]
+                if CONFIDENCE.index(c["confidence"]) > rank:
+                    rows.append((c["start"], shape, "below --min-confidence"))
+                    continue
+                dt = resolve_type(c["type"], dtm, by_name, types)
+                if dt is None:
+                    rows.append((c["start"], shape, "type not in the program"))
+                    continue
+                if c["count"]:
+                    dt = ArrayDataType(dt, c["count"], dt.getLength())
+                addr = space.getAddress(int(c["start"], 16))
+                size = dt.getLength() if c["type"] != "string" else c["size"]
+                d = live_blocker(listing, addr, addr.add(size - 1), clearing,
+                                 lambda t: Undefined.isUndefined(t) or is_undefined_type(t.getName()),
+                                 AddressSet)
+                if d is not None:
+                    rows.append((c["start"], shape, "blocked by %s at %s" % (
+                        d.getDataType().getName(), d.getMinAddress())))
+                    continue
+                if not apply:
+                    rows.append((c["start"], shape, "would define"))
+                    continue
+                end = addr.add(size - 1)
+                # Auto-analysis placeholders (undefinedN, and `undefined1 *` pointers it
+                # makes at relocations) are all that live_blocker let through; createData
+                # clears only the former, so clear each placeholder in the range here.
+                held = [d for d in listing.getDefinedData(AddressSet(addr, end), True)
+                        if d.getMinAddress().getOffset() <= end.getOffset()
+                        and d.getMinAddress().getOffset() + d.getLength() > addr.getOffset()]
+                for d in held:
+                    listing.clearCodeUnits(d.getMinAddress(), d.getMaxAddress(), False)
+                try:
+                    data = DataUtilities.createData(p, addr, dt, size, False,
+                                                    DataUtilities.ClearDataMode.CLEAR_ALL_UNDEFINED_CONFLICT_DATA)
+                except java_error() as exc:  # anything Ghidra still refuses is reported, not fatal
+                    rows.append((c["start"], shape, "refused: %s" % str(exc).rsplit(":", maxsplit=1)[-1].strip()))
+                    continue
+                # Shift+L / Shift+K naming; an existing user label is kept
+                labelled = create_label_for_data(p, data, global_ns)
+                rows.append((c["start"], shape, "defined, labelled" if labelled else "defined"))
+            ok = True
+        finally:
+            p.endTransaction(tx, ok and apply)   # a dry run always rolls back
+        if apply:
+            save(p)
     return rows
 
 

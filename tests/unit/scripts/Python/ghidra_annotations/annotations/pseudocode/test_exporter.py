@@ -523,7 +523,7 @@ class Export:
         monkeypatch.setattr(e, "HighFunction", self.high)
         monkeypatch.setattr(e, "DEFAULT_NUM_THREADS", 1)
         monkeypatch.setattr(e, "PROCESS_BATCH_SIZE", 1)
-        monkeypatch.setattr(e, "is_function_external", lambda program, func: func == "external")
+        monkeypatch.setattr(e, "is_function_external", lambda func: func == "external")
         monkeypatch.setattr(e, "DecompilerThreadLocal", lambda program: SimpleNamespace(get = lambda: "interface"))
         monkeypatch.setattr(e, "DecompileWorker", self.worker)
         for cache in (e.callfixups_cache, e.proto_cache):
@@ -607,7 +607,7 @@ def test_a_full_export_writes_every_file_and_report(export, logs):
     assert export.called("clear_decompiler_fixes") and export.called("update_vtable_indirect_callers")
     assert export.called("run_static_analysis_suspects_pass") and export.called("generate_system_aggregate")
     assert "WARN Decompiler refused f0: // too big" in logs
-    assert export.called("export_function_prototypes")[0][1][2] == {"core/a.cpp": [{"name": "f5"}, {"name": "f6"}]}
+    assert export.called("export_function_prototypes")[0][1][1] == {"core/a.cpp": [{"name": "f5"}, {"name": "f6"}]}
     # Files go out in batches of 4 or more; f5's 7 fill one alone, and 2 are left for the end
     batches = [c[1][0] for c in export.called("write_batched_files")]
     assert sum(len(b) for b in batches) == 7 + 86 and [len(b) for b in batches].count(7) == 1

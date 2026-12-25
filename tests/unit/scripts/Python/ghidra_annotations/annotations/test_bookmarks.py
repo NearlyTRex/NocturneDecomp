@@ -4,7 +4,7 @@ import json
 # Local imports
 from ghidra_program import Address, Program
 from ghidra_annotations.annotations.bookmarks import delete_bookmarks, export_bookmarks, import_bookmarks
-from ghidra_annotations.util import load_json_files
+from ghidra_annotations.util.annotations import load_json_files
 
 
 def program_with_bookmarks():

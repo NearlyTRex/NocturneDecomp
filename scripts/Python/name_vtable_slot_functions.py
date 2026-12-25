@@ -62,7 +62,7 @@ import sibling_match as sm
 import watcom_type_info as wti
 from derive_vtable_contract import slot_method, slots_of, struct_slot_names, tables_by_class
 from map_vtable_slots import load_labels
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -304,7 +304,7 @@ def build_plan(program, contract_path, require_tu=False, reference="nocedit.exe"
         owner = common_ancestor(parent, classes) if len(classes) > 1 else next(iter(classes))
         if len({m for _, m, *_ in cands}) > 1 or owner is None:
             stats["skip: ambiguous across tables"] += 1
-            ambiguous.append((f, sorted({(c, m) for c, m, *_ in cands})))
+            ambiguous.append((f, sorted({cand[:2] for cand in cands})))
             continue
         if len(classes) > 1:
             stats["shared by subclasses, named for their ancestor"] += 1
@@ -433,21 +433,12 @@ def main(argv=None):
         print("ERROR: applying needs --project")
         return 2
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program) as program:
-            outcomes = apply_plan(program, r["plan"])
-            for outcome, n in sorted(outcomes.items()):
-                print("  %-40s %d" % (outcome, n))
-            if any(k.startswith("name") for k in outcomes):
-                from ghidra.util.task import ConsoleTaskMonitor
-                # project.save() alone silently discards program mutations.
-                program.getDomainFile().save(ConsoleTaskMonitor())
-                print("Saved.")
-    finally:
-        project.close()
+    with open_program(args.project, args.project_name, args.program) as program:
+        outcomes = apply_plan(program, r["plan"])
+        for outcome, n in sorted(outcomes.items()):
+            print("  %-40s %d" % (outcome, n))
+        if any(k.startswith("name") for k in outcomes):
+            save(program)
     return 0
 
 
@@ -478,7 +469,7 @@ def apply_plan(program, plan):
             row = {"action": "NAME_SIG", "want": p["new_name"], "current": fn.getName(),
                    "sig": sig, "conv": (sig or {}).get("conv"),
                    "receiver_from_signature": True}
-            outcomes[asa.apply_row(program, fn, row, True, dtm, cache)] += 1
+            outcomes[asa.apply_row(fn, row, True, dtm, cache)] += 1
     return outcomes
 
 

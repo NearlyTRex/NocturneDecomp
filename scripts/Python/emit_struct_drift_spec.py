@@ -166,67 +166,67 @@ def main(argv=None):
     for cls, s in specs.items():
         groups[s["total_shift"]].append(cls)
 
-    L = []
-    L.append(f"# {drift['to']} struct layout corrections")
-    L.append("")
-    L.append(f"Derived from {drift['from']} -> {drift['to']} matched method pairs. "
+    lines = []
+    lines.append(f"# {drift['to']} struct layout corrections")
+    lines.append("")
+    lines.append(f"Derived from {drift['from']} -> {drift['to']} matched method pairs. "
              f"Offsets below are **{drift['from']}'s**; the edit makes {drift['to']}'s copy.")
-    L.append("")
-    L.append("Boundaries are bracketed, not exact: an offset is only observed "
+    lines.append("")
+    lines.append("Boundaries are bracketed, not exact: an offset is only observed "
              "where matched code touched it, so each edit says *between* two "
              "known fields. Confirm against the `.asm` before cutting.")
-    L.append("")
-    L.append(f"{len(specs)} classes need correction, in "
+    lines.append("")
+    lines.append(f"{len(specs)} classes need correction, in "
              f"{len(groups)} shift-groups.")
-    L.append("")
+    lines.append("")
 
-    L.append("## Summary — group by total shift")
-    L.append("")
-    L.append("| total shift | classes | likely root |")
-    L.append("|---|---|---|")
+    lines.append("## Summary — group by total shift")
+    lines.append("")
+    lines.append("| total shift | classes | likely root |")
+    lines.append("|---|---|---|")
     for shift, members in sorted(groups.items(), key=lambda kv: -len(kv[1])):
         root = min(members, key=lambda c: specs[c]["nocedit_size"] or 1 << 30)
-        L.append(f"| `{shift:+#x}` ({shift:+d} bytes) | {len(members)} | "
+        lines.append(f"| `{shift:+#x}` ({shift:+d} bytes) | {len(members)} | "
                  f"`{root}` (smallest in group) |")
-    L.append("")
+    lines.append("")
 
-    L.append("## Per-group detail")
+    lines.append("## Per-group detail")
     for shift, members in sorted(groups.items(), key=lambda kv: -len(kv[1])):
-        L.append("")
-        L.append(f"### shift `{shift:+#x}` ({shift:+d} bytes) — {len(members)} class(es)")
-        L.append("")
+        lines.append("")
+        lines.append(f"### shift `{shift:+#x}` ({shift:+d} bytes) — {len(members)} class(es)")
+        lines.append("")
         root = min(members, key=lambda c: specs[c]["nocedit_size"] or 1 << 30)
         s = specs[root]
-        L.append(f"Representative: **{root}** "
+        lines.append(f"Representative: **{root}** "
                  f"({drift['from']} {s['nocedit_size']} bytes -> {drift['to']} "
                  f"{(s['nocedit_size'] or 0) + shift} bytes), "
                  f"{s['observations']} observations over {s['methods']} methods, "
                  f"purity {s['purity']:.2f}.")
-        L.append("")
+        lines.append("")
         if s["edits"]:
-            L.append("| change | between | and | support |")
-            L.append("|---|---|---|---|")
+            lines.append("| change | between | and | support |")
+            lines.append("|---|---|---|---|")
             for e in s["edits"]:
                 verb = f"remove {-e['bytes']}" if e["bytes"] < 0 else f"add {e['bytes']}"
-                L.append(f"| {verb} bytes | `{fmt_field(e['after_field'])}` | "
+                lines.append(f"| {verb} bytes | `{fmt_field(e['after_field'])}` | "
                          f"`{fmt_field(e['before_field'])}` | {e['support']} |")
         else:
-            L.append("_No confidently-bracketed boundary; shift is known but its "
+            lines.append("_No confidently-bracketed boundary; shift is known but its "
                      "location is not._")
-        L.append("")
+        lines.append("")
         if len(members) > 1:
-            L.append("Same shift, so almost certainly the same underlying member — "
+            lines.append("Same shift, so almost certainly the same underlying member — "
                      "fix the root and re-derive before touching the rest:")
-            L.append("")
+            lines.append("")
             for c in sorted(members):
                 sz = specs[c]["nocedit_size"]
-                L.append(f"- `{c}` ({drift['from']} {sz} bytes, "
+                lines.append(f"- `{c}` ({drift['from']} {sz} bytes, "
                          f"{specs[c]['observations']} obs)")
-            L.append("")
+            lines.append("")
 
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
-            fh.write("\n".join(L) + "\n")
+            fh.write("\n".join(lines) + "\n")
         print(f"wrote {args.out}")
 
     print(f"\n{len(specs)} classes, {len(groups)} distinct shifts:")

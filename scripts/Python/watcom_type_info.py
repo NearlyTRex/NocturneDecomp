@@ -49,12 +49,10 @@ import json
 import os
 import re
 import struct
-import sys
 from collections.abc import Collection
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 RECORD = struct.Struct("<6I")
 EXECUTE = 0x20000000
@@ -235,7 +233,7 @@ def sibling_labels(program, records):
     """
     by_addr = {r["addr"]: r["class"] for r in records}
     out = {}
-    for sym in sm._load_buckets(program, "symbols_label"):
+    for sym in sm.load_buckets(program, "symbols_label"):
         cls = by_addr.get((sym.get("addr") or "").lower())
         if cls and (sym.get("name") or "").endswith("TypeInfo"):
             out[cls] = sym["name"]
@@ -342,11 +340,7 @@ def apply_to_program(program, report):
 
 
 def apply(report, project_dir, project_name):
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(project_dir), project_name)
-    with pyghidra.program_context(project, "/" + report["program"]) as program:
-        from ghidra.util.task import ConsoleTaskMonitor
+    with open_program(project_dir, project_name, report["program"]) as program:
         done = apply_to_program(program, report)
         print("typed %d records, labelled %d, created %d class stubs, renamed %d"
               % (done["typed"], done["labelled"], done["stubbed"], done["renamed"]))
@@ -355,9 +349,7 @@ def apply(report, project_dir, project_name):
         if done["deferred"]:
             print("  library classes left for import_sibling_types.py: " + " ".join(
                 "--type %s" % t for t in done["deferred"]))
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
-    project.close()
+        save(program)
 
 
 def main():

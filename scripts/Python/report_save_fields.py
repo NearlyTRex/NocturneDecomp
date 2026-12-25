@@ -368,7 +368,7 @@ def find_registrations(source_dir):
     """
     registrations = {}
     for path in _asm_files(source_dir):
-        pushes = []
+        pushes: list[tuple[str, str]] = []
         for _, mnemonic, operands, comment in parse_asm(path):
             if mnemonic == "PUSH":
                 pushes.append((operands, comment))

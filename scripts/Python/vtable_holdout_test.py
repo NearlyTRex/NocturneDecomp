@@ -28,17 +28,10 @@ Usage:
     vtable_holdout_test.py mapping.json
     vtable_holdout_test.py mapping.json --from nocedit.exe --to bw1.exe
 """
-import argparse
-import json
-import os
-import random
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
 import map_sibling_functions as msf
+import holdout_pairs
 
-FRACTIONS = (0.10, 0.20, 0.40)
 SEED = 20260728
 
 
@@ -47,10 +40,10 @@ def slot_truth(doc, a_img, b_img):
 
     The rest are unreachable for this pass and would only deflate recall.
     """
-    in_slot_a = {f for t in a_img.vtables for f in msf._vtable_slots(t) if f}
-    in_slot_b = {f for t in b_img.vtables for f in msf._vtable_slots(t) if f}
+    in_slot_a = {f for t in a_img.vtables for f in msf.slot_addresses(t) if f}
+    in_slot_b = {f for t in b_img.vtables for f in msf.slot_addresses(t) if f}
     return {p["a"]: p["b"] for p in doc["pairs"]
-            if any(e.startswith("shape_strict") for e in p["evidence"])
+            if holdout_pairs.is_exact(p)
             and p["a"] in in_slot_a and p["b"] in in_slot_b}
 
 
@@ -69,11 +62,7 @@ def without_strict(a_img):
 
 def holdout(doc, a_img, b_img, truth, frac):
     """(held, proposals) with `frac` of the slot truth hidden; proposals are (a, b, {signals})."""
-    held = set(random.Random(SEED).sample(sorted(truth), int(len(truth) * frac)))
-    mapping = msf.Mapping()
-    for p in doc["pairs"]:
-        if p["a"] not in held:
-            mapping.add(p["a"], p["b"], p["confidence"], p["evidence"])
+    held, mapping = holdout_pairs.hide(doc, truth, frac, SEED)
     ev = msf.Evidence()
     real = sm.shapes_for
     sm.shapes_for = without_strict(a_img)
@@ -107,19 +96,10 @@ def report(frac, held, proposals, truth):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mapping", help="map_sibling_functions.py output")
-    ap.add_argument("--from", dest="a_prog", default="nocedit.exe")
-    ap.add_argument("--to", dest="b_prog", default="nocturne.exe")
-    args = ap.parse_args(argv)
-    with open(args.mapping, encoding="utf-8") as fh:
-        doc = json.load(fh)
-    exact = sum(1 for p in doc["pairs"] if any(e.startswith("shape_strict") for e in p["evidence"]))
-    print(f"exact (shape_strict) pairs available as ground truth: {exact}")
-    a_img, b_img = sm.Image(args.a_prog), sm.Image(args.b_prog)
+    doc, a_img, b_img = holdout_pairs.load(__doc__, argv)
     truth = slot_truth(doc, a_img, b_img)
     print(f"  of which sit in a vtable slot on both sides: {len(truth)}")
-    for frac in FRACTIONS:
+    for frac in holdout_pairs.FRACTIONS:
         held, proposals = holdout(doc, a_img, b_img, truth, frac)
         report(frac, held, proposals, truth)
 

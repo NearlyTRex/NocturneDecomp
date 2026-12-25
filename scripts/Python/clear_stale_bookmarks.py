@@ -17,9 +17,9 @@ Report-first; --apply removes and saves.
 """
 
 import argparse
-import os
 import sys
-from ghidra_session import transaction
+
+from ghidra_session import open_project, save, transaction
 
 TYPE = "Error"
 CATEGORY = "Bad Instruction"
@@ -64,17 +64,11 @@ def main(argv=None):
     ap.add_argument("programs", nargs="+")
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args(argv)
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)
-    try:
+    with open_project(args.project_path, args.project_name) as program_in:
         for name in args.programs:
-            with pyghidra.program_context(project, "/" + name) as program:
+            with program_in(name) as program:
                 if run(program, args.apply):
-                    from ghidra.util.task import ConsoleTaskMonitor
-                    program.getDomainFile().save(ConsoleTaskMonitor())
-    finally:
-        project.close()
+                    save(program)
     if not args.apply:
         print("(dry run -- --apply removes the stale ones)")
     return 0

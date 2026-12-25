@@ -7,7 +7,7 @@ from ghidra_fake import StringDataType
 from ghidra_program import Address, Program
 from ghidra_annotations.annotations.symbols_label import (
     delete_symbols_label, export_symbols_label, import_symbols_label)
-from ghidra_annotations.util import load_json_files
+from ghidra_annotations.util.annotations import load_json_files
 
 SourceType = importlib.import_module("ghidra.program.model.symbol").SourceType
 

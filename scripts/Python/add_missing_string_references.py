@@ -29,16 +29,11 @@
 #@author NearlyTRex
 #@category Annotations
 
-import os
-import subprocess
-import sys
 import argparse
 from collections import Counter, defaultdict
 
 from audit_ghidra_fixups import collect_strings, unreferenced_string_immediates
-from ghidra_session import reported_transaction, run_on_program
-
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+from ghidra_session import reported_transaction, run_on_program, save, snapshot_or_exit
 
 # Only these mnemonics take an address as an immediate in normal compiler output
 # (load-address / push-address). Anything else scoring a hit is far more likely
@@ -169,18 +164,9 @@ def run(program, args, out_path):
     if added is None:
         print("Rolled back; nothing saved.")
         return 1
-    from ghidra.util.task import ConsoleTaskMonitor
     print("Added %d. Saving program database..." % added)
-    program.getDomainFile().save(ConsoleTaskMonitor())
-    print("Saved.")
+    save(program)
     return 0
-
-
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-string-refs"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
 
 
 def main(argv=None):
@@ -200,9 +186,8 @@ def main(argv=None):
 
     out_path = args.out or ("%s_string_references.txt" % args.program_name)
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-string-refs")
 
     run_on_program(args.project_path, args.project_name, args.program_name,
                    lambda program: run(program, args, out_path))

@@ -5,7 +5,7 @@ from typing import NoReturn
 logger_instance = None
 
 
-def setup_logging(name="ghidra_script", filename=None, level=logging.DEBUG, timestamp_filename=True):
+def setup_logging(name="ghidra_script", level=logging.DEBUG):
     """
     Set up simple logging to stdout.
 
@@ -15,9 +15,7 @@ def setup_logging(name="ghidra_script", filename=None, level=logging.DEBUG, time
 
     Args:
         name: Logger name
-        filename: Ignored (kept for compatibility - JoyBox handles file logging)
         level: Logging level
-        timestamp_filename: Ignored (kept for compatibility)
     """
     global logger_instance
     if logger_instance:

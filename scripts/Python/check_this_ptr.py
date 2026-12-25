@@ -40,7 +40,6 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
 
 DEFAULT_PROGRAMS = ("nocedit.exe", "nocturne.exe")

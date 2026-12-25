@@ -81,7 +81,7 @@ def test_a_short_or_repeated_body_pairs_nothing(found):
 
 
 def test_compute_reads_the_exports_and_the_pes_by_default(monkeypatch):
-    monkeypatch.setattr(si.sm, "_load_buckets", lambda program, kind: load(program))
+    monkeypatch.setattr(si.sm, "load_buckets", lambda program, kind: load(program))
     monkeypatch.setattr(si.sm, "find_program_exe", lambda program: program)
     monkeypatch.setattr(si.df, "Image", image_of)
     assert si.compute(("a.exe", "b.exe"))["a.exe"]["00001010"]["b.exe"]["by"] == "body"

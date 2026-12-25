@@ -44,12 +44,11 @@ import argparse
 import glob
 import json
 import os
-import subprocess
 import sys
 from collections import Counter, defaultdict
 
 import sibling_match as sm
-from ghidra_session import java_error, reported_transaction, run_on_program
+from ghidra_session import java_error, reported_transaction, run_on_program, save, snapshot
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(THIS_DIR))
@@ -106,14 +105,14 @@ def analyse(mapping_path, min_anchors, source_program, target_program):
     a2b = {p["a"].lower(): p["b"].lower() for p in mapping["pairs"]}
     b2a = {v: k for k, v in a2b.items()}
 
-    A = sm.Image(source_program)
-    B = sm.Image(target_program)
-    SA, SB = sm.shapes_for(A), sm.shapes_for(B)
+    image_a = sm.Image(source_program)
+    image_b = sm.Image(target_program)
+    shapes_a, shapes_b = sm.shapes_for(image_a), sm.shapes_for(image_b)
     labels_a, labels_b = load_labels(source_program), load_labels(target_program)
     applied_a = load_applied_structs(source_program)
     applied_b = load_applied_structs(target_program)
 
-    b_tables = {t["addr"].lower(): slots_of(t) for t in B.vtables}
+    b_tables = {t["addr"].lower(): slots_of(t) for t in image_b.vtables}
     b_member = defaultdict(set)
     for addr, fs in b_tables.items():
         for f in fs:
@@ -128,7 +127,7 @@ def analyse(mapping_path, min_anchors, source_program, target_program):
     rejected = Counter()
     table_pairs = []
 
-    for ta in A.vtables:
+    for ta in image_a.vtables:
         sa = slots_of(ta)
         if len(sa) < 2:
             continue
@@ -176,11 +175,11 @@ def analyse(mapping_path, min_anchors, source_program, target_program):
             for tier in ("strict", "relaxed"):
                 idx = defaultdict(list)
                 for y in cb:
-                    s = SB.get(y)
+                    s = shapes_b.get(y)
                     if s is not None:
                         idx[getattr(s, tier)].append(y)
                 for x in ca:
-                    s = SA.get(x)
+                    s = shapes_a.get(x)
                     if s is None:
                         continue
                     hit = idx.get(getattr(s, tier), [])
@@ -199,7 +198,7 @@ def analyse(mapping_path, min_anchors, source_program, target_program):
             continue
         tier = "strict" if "strict" in tiers[(x, y)] else "relaxed"
         # A vote needs both functions' shapes, and only exported functions have one
-        fa, fb = A.by_addr[x], B.by_addr[y]
+        fa, fb = image_a.by_addr[x], image_b.by_addr[y]
         tu_a, tu_b = sm.tu_of(fa["name"]), sm.tu_of(fb["name"])
         if not tu_a or not tu_b:
             rejected["slot: no translation unit to check"] += 1
@@ -274,7 +273,7 @@ def analyse(mapping_path, min_anchors, source_program, target_program):
     return {"pairs": pairs, "labels": label_plan, "tables": table_pairs,
             "types": type_plan,
             "shapes": shapes_seen, "rejected": rejected,
-            "unmatched_b": len(set(B.by_addr) - set(a2b.values()))}
+            "unmatched_b": len(set(image_b.by_addr) - set(a2b.values()))}
 
 
 def print_summary(r):
@@ -387,17 +386,8 @@ def run(program, r, args):
     """Apply, and save what took. Returns the exit code."""
     ok, changed = apply(program, r, args.apply_labels, args.apply_types)
     if ok and changed:
-        from ghidra.util.task import ConsoleTaskMonitor
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
+        save(program)
     return 0 if ok else 1
-
-
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project), args.project_name, "--tag", "pre-vtable-slots"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
 
 
 def main(argv=None):
@@ -435,11 +425,11 @@ def main(argv=None):
     if not args.project:
         print("ERROR: applying needs --project")
         return 2
-    if not args.no_snapshot and not snapshot(args):
+    if not args.no_snapshot and not snapshot(args.project, args.project_name, "pre-vtable-slots"):
         print("Snapshot failed - refusing to mutate.")
         return 1
 
-    run_on_program(args.project, args.project_name, args.program, lambda program: run(program, r, args))
+    return run_on_program(args.project, args.project_name, args.program, lambda program: run(program, r, args))
 
 
 if __name__ == "__main__":

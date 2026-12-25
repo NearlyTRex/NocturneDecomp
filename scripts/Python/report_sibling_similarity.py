@@ -13,7 +13,7 @@ labels, lets a changed source line number read as no change.
 
 Each program's report answers two questions:
 
-  CHANGED FROM nocedit   which of its functions differ from the nocedit body
+  DIFFERS FROM nocedit   which of its functions differ from the nocedit body
                          the decompilation started from, least alike first.
                          An identical one needs no update.
   GAMES DIFFER           which functions differ between the games (nocturne
@@ -34,13 +34,11 @@ Reads the exported functions and the raw PEs. No Ghidra.
 import argparse
 import json
 import os
-import sys
 from collections import Counter, defaultdict
 from itertools import combinations
 
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import diff_functions as df  # noqa: E402
 import sibling_match as sm  # noqa: E402
 
@@ -89,7 +87,7 @@ def match_keys(cores_by_program):
 
 def line_number_global(program):
     """The address of the program's line-number global, from its exported labels, or None."""
-    for label in sm._load_buckets(program, "symbols_label"):  # pylint: disable=protected-access
+    for label in sm.load_buckets(program, "symbols_label"):
         if label.get("name") == LINE_NUMBER_GLOBAL and label.get("addr"):
             return int(label["addr"], 16)
     return None
@@ -169,7 +167,7 @@ def render(program, programs, keys_by_program, pairs, unreadable=()):
         changed = sorted((pair(pairs[k], program, REFERENCE)[1], name[k], k) for k in keys
                          if pair(pairs[k], program, REFERENCE)
                          and pair(pairs[k], program, REFERENCE)[0] != "identical")
-        lines += ["", "-- CHANGED FROM %s --  %d (identical ones need no update)"
+        lines += ["", "-- DIFFERS FROM %s --  %d (identical ones need no update)"
                   % (short(REFERENCE), len(changed))]
         lines += [line(n, pairs[k], program, others) for _r, n, k in changed]
         absent = sorted((name[k], k) for k in keys if k not in keys_by_program[REFERENCE])
@@ -213,7 +211,7 @@ def load(programs):
     """(keys_by_program, tokens_by_program) for the programs' exports and PEs."""
     md = Cs(CS_ARCH_X86, CS_MODE_32)
     md.detail = True
-    cores = {p: keyed(sm._load_buckets(p, "functions"))  # pylint: disable=protected-access
+    cores = {p: keyed(sm.load_buckets(p, "functions"))
              for p in programs}
     keys_by_program = match_keys(cores)
     tokens_by_program = {}

@@ -1,4 +1,3 @@
-import os
 import re
 
 from ghidra.program.model.address import AddressSet
@@ -8,9 +7,10 @@ from ghidra.util.exception import DuplicateNameException, InvalidInputException
 
 from ghidra_annotations.annotations.tracked import known_type
 
-from ghidra_annotations.util import (
-    clean_data, disassemble_at_addr, get_addr_obj, is_addr_disassembled, load_json_files, log_info, log_warning,
-    resolve_data_type_name, save_json_files)
+from ghidra_annotations.util.annotations import clean_data, load_json_files, save_json_files
+from ghidra_annotations.util.data_type import resolve_data_type_name
+from ghidra_annotations.util.log import log_info, log_warning
+from ghidra_annotations.util.memory import disassemble_at_addr, get_addr_obj, is_addr_disassembled
 from ghidra_session import transaction
 
 
@@ -110,14 +110,14 @@ CLASS_METHOD_RE = re.compile(
 RECEIVER_NAME = "this_ptr"
 
 
-def known_class_names(currentProgram):
+def known_class_names(current_program):
     """Class names that exist as real types, read from the LIVE type manager.
 
     Deliberately not read from include/types/classes/: that directory is
     written by the data_types export, so depending on it here would make this
     gate's verdict depend on whether another exporter had already run.
     """
-    return {data_type.getName() for data_type in currentProgram.getDataTypeManager().getAllDataTypes()}
+    return {data_type.getName() for data_type in current_program.getDataTypeManager().getAllDataTypes()}
 
 
 def find_this_ptr_defects(functions, class_names):
@@ -171,7 +171,7 @@ def find_this_ptr_defects(functions, class_names):
     return defects
 
 
-def is_function_external(currentProgram, function):
+def is_function_external(function):
     """An external function, or a thunk to one.
 
     An external function's entry point is in the external space and its symbol
@@ -216,11 +216,11 @@ def without_conflicting_storage(locals_data, names):
         fixed.append(local_data)
     return fixed, removed
 
-def delete_functions(currentProgram, path):
+def delete_functions(_current_program, _path):
     """Removes nothing: the import creates or updates each function in place."""
     log_info("Functions are updated in place by the import, never deleted")
 
-def export_variable_storage(currentProgram, variable):
+def export_variable_storage(variable):
 
     # Get storage info
     storage_info = {}
@@ -256,7 +256,7 @@ def export_variable_storage(currentProgram, variable):
         storage_info["varnodes"] = varnodes
     return storage_info
 
-def export_function_variables(currentProgram, function):
+def export_function_variables(current_program, function):
 
     # Get variable info
     variable_info = {
@@ -270,8 +270,8 @@ def export_function_variables(currentProgram, function):
     for param in function.getParameters():
         param_info = {
             "name": param.getName(),
-            "type": resolve_data_type_name(currentProgram, param.getDataType()),
-            "storage": export_variable_storage(currentProgram, param)
+            "type": resolve_data_type_name(current_program, param.getDataType()),
+            "storage": export_variable_storage(param)
         }
 
         # Only include ordinal if not sequential (assumed 0, 1, 2, ...)
@@ -292,8 +292,8 @@ def export_function_variables(currentProgram, function):
     for local_var in function.getLocalVariables():
         local_info = {
             "name": local_var.getName(),
-            "type": resolve_data_type_name(currentProgram, local_var.getDataType()),
-            "storage": export_variable_storage(currentProgram, local_var)
+            "type": resolve_data_type_name(current_program, local_var.getDataType()),
+            "storage": export_variable_storage(local_var)
         }
 
         # Only include first use offset if non-zero
@@ -318,16 +318,16 @@ def export_function_variables(currentProgram, function):
 
     # Export return storage information
     return_var = function.getReturn()
-    ret_storage = export_variable_storage(currentProgram, return_var) if return_var else None
+    ret_storage = export_variable_storage(return_var) if return_var else None
     if ret_storage:
         variable_info["ret_storage"] = ret_storage
     return variable_info
 
-def export_function_body(currentProgram, function):
+def export_function_body(function):
     return [{"start": str(r.getMinAddress()), "end": str(r.getMaxAddress()), "size": r.getLength()}
             for r in function.getBody()]
 
-def import_variable_storage(currentProgram, storage_info, data_type):
+def import_variable_storage(current_program, storage_info, data_type):
     """The VariableStorage a recorded storage stands for, or None to leave the storage to Ghidra.
 
     A stack slot must fit its type and the frame; a hash-addressed varnode is a
@@ -342,22 +342,22 @@ def import_variable_storage(currentProgram, storage_info, data_type):
             log_info("Stack storage at %d of size %s does not fit a %d-byte type" % (
                 offset, storage_info.get("size"), size))
             return None
-        storage = VariableStorage(currentProgram, offset, size)
+        storage = VariableStorage(current_program, offset, size)
     elif storage_info.get("reg"):
-        register = currentProgram.getRegister(storage_info["reg"])
-        storage = VariableStorage(currentProgram, register) if register else None
+        register = current_program.getRegister(storage_info["reg"])
+        storage = VariableStorage(current_program, register) if register else None
     elif storage_info.get("mem"):
-        address = get_addr_obj(currentProgram, storage_info["mem"])
-        storage = VariableStorage(currentProgram, address, data_type.getLength()) if address else None
+        address = get_addr_obj(current_program, storage_info["mem"])
+        storage = VariableStorage(current_program, address, data_type.getLength()) if address else None
     elif len(storage_info.get("varnodes", [])) == 1 and storage_info["varnodes"][0].get("addr", "").startswith("HASH:"):
         varnode = storage_info["varnodes"][0]
-        hash_space = currentProgram.getAddressFactory().getAddressSpace("HASH")
+        hash_space = current_program.getAddressFactory().getAddressSpace("HASH")
         if hash_space is not None:
             address = hash_space.getAddress(int(varnode["addr"][len("HASH:"):], 16))
-            storage = VariableStorage(currentProgram, address, varnode.get("size", data_type.getLength()))
+            storage = VariableStorage(current_program, address, varnode.get("size", data_type.getLength()))
     return storage if storage is not None and storage.isValid() else None
 
-def import_parameters(currentProgram, function, params_data, custom_storage):
+def import_parameters(current_program, function, params_data, custom_storage):
     """Replace the function's parameters with the recorded ones.
 
     The recorded storage is used only when the function has custom storage;
@@ -367,15 +367,15 @@ def import_parameters(currentProgram, function, params_data, custom_storage):
     """
     params = []
     for param_data in params_data:
-        param_type = known_type(currentProgram, param_data.get("type"))
+        param_type = known_type(current_program, param_data.get("type"))
         if param_type is None:
             log_info("%s: parameter %s has a type the program lacks (%s); parameters left as they are" % (
                 function.getName(), param_data.get("name"), param_data.get("type")))
             return
-        storage = import_variable_storage(currentProgram, param_data.get("storage"), param_type) \
+        storage = import_variable_storage(current_program, param_data.get("storage"), param_type) \
             if custom_storage else None
-        param = ParameterImpl(param_data.get("name", "param"), param_type, storage, currentProgram) \
-            if storage is not None else ParameterImpl(param_data.get("name", "param"), param_type, currentProgram)
+        param = ParameterImpl(param_data.get("name", "param"), param_type, storage, current_program) \
+            if storage is not None else ParameterImpl(param_data.get("name", "param"), param_type, current_program)
         if param_data.get("cmt"):
             param.setComment(param_data["cmt"])
         params.append(param)
@@ -385,16 +385,16 @@ def import_parameters(currentProgram, function, params_data, custom_storage):
         function.replaceParameters(update, True, SourceType.USER_DEFINED, params)
 
 
-def local_unchanged(currentProgram, existing, local_data):
+def local_unchanged(current_program, existing, local_data):
     """Whether a local already has the recorded type, stack slot, comment and first use."""
-    storage, recorded = export_variable_storage(currentProgram, existing), local_data.get("storage", {})
-    return (resolve_data_type_name(currentProgram, existing.getDataType()) == local_data.get("type")
+    storage, recorded = export_variable_storage(existing), local_data.get("storage", {})
+    return (resolve_data_type_name(current_program, existing.getDataType()) == local_data.get("type")
             and (storage.get("offset"), storage.get("size")) == (recorded.get("offset"), recorded.get("size"))
             and existing.getComment() == local_data.get("cmt")
             and existing.getFirstUseOffset() == local_data.get("use", 0))
 
 
-def import_locals(currentProgram, function, locals_data):
+def import_locals(current_program, function, locals_data):
     """Make the function's locals the recorded ones: others removed, changed ones remade."""
     existing = {var.getName(): var for var in function.getLocalVariables()}
     recorded_names = {local_data.get("name") for local_data in locals_data}
@@ -403,19 +403,19 @@ def import_locals(currentProgram, function, locals_data):
             function.removeVariable(variable)
     for local_data in locals_data:
         name = local_data.get("name", "local")
-        if name in existing and local_unchanged(currentProgram, existing[name], local_data):
+        if name in existing and local_unchanged(current_program, existing[name], local_data):
             continue
-        local_type = known_type(currentProgram, local_data.get("type"))
+        local_type = known_type(current_program, local_data.get("type"))
         if local_type is None:
             log_info("%s: local %s has a type the program lacks (%s)" % (function.getName(), name,
                                                                         local_data.get("type")))
             continue
         if name in existing:
             function.removeVariable(existing[name])
-        storage = import_variable_storage(currentProgram, local_data.get("storage"), local_type)
+        storage = import_variable_storage(current_program, local_data.get("storage"), local_type)
         local = LocalVariableImpl(name, local_data.get("use", 0), local_type,
                                   storage if storage is not None else VariableStorage.UNASSIGNED_STORAGE,
-                                  currentProgram)
+                                  current_program)
         try:
             added = function.addLocalVariable(local, SourceType.USER_DEFINED)
         except (DuplicateNameException, InvalidInputException) as error:
@@ -426,16 +426,16 @@ def import_locals(currentProgram, function, locals_data):
             added.setComment(local_data["cmt"])
 
 
-def import_function_variables(currentProgram, function, variables_data, custom_storage = False):
-    import_parameters(currentProgram, function, variables_data.get("params", []), custom_storage)
-    import_locals(currentProgram, function, variables_data.get("locals", []))
+def import_function_variables(current_program, function, variables_data, custom_storage = False):
+    import_parameters(current_program, function, variables_data.get("params", []), custom_storage)
+    import_locals(current_program, function, variables_data.get("locals", []))
     # Only a custom-storage function keeps a return storage of its own; otherwise the convention places it
-    return_storage = import_variable_storage(currentProgram, variables_data.get("ret_storage"),
+    return_storage = import_variable_storage(current_program, variables_data.get("ret_storage"),
                                              function.getReturnType()) if custom_storage else None
     if return_storage is not None:
         function.setReturn(function.getReturnType(), return_storage, SourceType.USER_DEFINED)
 
-def import_function_body(currentProgram, fn_addr, body_ranges):
+def import_function_body(current_program, fn_addr, body_ranges):
 
     # Fallback to single address if no body information
     if not body_ranges:
@@ -444,8 +444,8 @@ def import_function_body(currentProgram, fn_addr, body_ranges):
     # Add function body range
     address_set = AddressSet()
     for range_info in body_ranges:
-        start_addr = get_addr_obj(currentProgram, range_info["start"])
-        end_addr = get_addr_obj(currentProgram, range_info["end"])
+        start_addr = get_addr_obj(current_program, range_info["start"])
+        end_addr = get_addr_obj(current_program, range_info["end"])
         if start_addr and end_addr:
             address_set.add(start_addr, end_addr)
             log_info("Added function body range: %s to %s" % (start_addr, end_addr))
@@ -475,16 +475,16 @@ def should_import_return_type(fn_return, fn_variables):
     # Otherwise, it's safe to set the return type
     return True
 
-def place_function(currentProgram, fn, fn_addr):
+def place_function(current_program, fn, fn_addr):
     """The function the record describes, made or moved to its body; overlapping functions are removed."""
-    fm = currentProgram.getFunctionManager()
+    fm = current_program.getFunctionManager()
     body_ranges = fn.get("body", [])
     for range_info in body_ranges:
-        start_addr = get_addr_obj(currentProgram, range_info["start"])
-        end_addr = get_addr_obj(currentProgram, range_info["end"])
-        if start_addr and end_addr and not is_addr_disassembled(currentProgram, start_addr):
-            disassemble_at_addr(currentProgram, start_addr, end_addr)
-    body = import_function_body(currentProgram, fn_addr, body_ranges)
+        start_addr = get_addr_obj(current_program, range_info["start"])
+        end_addr = get_addr_obj(current_program, range_info["end"])
+        if start_addr and end_addr and not is_addr_disassembled(current_program, start_addr):
+            disassemble_at_addr(current_program, start_addr, end_addr)
+    body = import_function_body(current_program, fn_addr, body_ranges)
     for other in list(fm.getFunctionsOverlapping(body)):
         if other.getEntryPoint() != fn_addr:
             log_info("Removing %s at %s, which overlaps %s" % (other.getName(), other.getEntryPoint(), fn["name"]))
@@ -498,10 +498,10 @@ def place_function(currentProgram, fn, fn_addr):
     return function
 
 
-def apply_function(currentProgram, function, fn):
+def apply_function(current_program, function, fn):
     """Set the record's signature, flags, variables, thunk target, tags and comment on the function."""
     if should_import_return_type(fn.get("ret"), fn.get("vars")):
-        return_type = known_type(currentProgram, fn["ret"])
+        return_type = known_type(current_program, fn["ret"])
         if return_type is not None:
             function.setReturnType(return_type, SourceType.USER_DEFINED)
     if fn.get("conv"):
@@ -512,9 +512,9 @@ def apply_function(currentProgram, function, fn):
     function.setNoReturn(bool(fn.get("noreturn")))
     function.setCustomVariableStorage(bool(fn.get("custom_storage")))
     if fn.get("vars"):
-        import_function_variables(currentProgram, function, fn["vars"], bool(fn.get("custom_storage")))
-    target_addr = get_addr_obj(currentProgram, fn.get("thtarget")) if fn.get("thunk") else None
-    target = currentProgram.getFunctionManager().getFunctionAt(target_addr) if target_addr else None
+        import_function_variables(current_program, function, fn["vars"], bool(fn.get("custom_storage")))
+    target_addr = get_addr_obj(current_program, fn.get("thtarget")) if fn.get("thunk") else None
+    target = current_program.getFunctionManager().getFunctionAt(target_addr) if target_addr else None
     if target is not None:
         function.setThunkedFunction(target)
     for tag_name in fn.get("tags", []):
@@ -523,17 +523,17 @@ def apply_function(currentProgram, function, fn):
         function.setComment(fn["cmt"])
 
 
-def import_functions(currentProgram, path):
+def import_functions(current_program, path):
     log_info("Importing functions")
-    with transaction(currentProgram, "Import Functions"):
+    with transaction(current_program, "Import Functions"):
         for fn in load_json_files(path, "functions"):
-            fn_addr = get_addr_obj(currentProgram, fn.get("addr"))
+            fn_addr = get_addr_obj(current_program, fn.get("addr"))
             if not fn.get("name") or not fn_addr or not fn.get("importable", False):
                 continue
-            apply_function(currentProgram, place_function(currentProgram, fn, fn_addr), fn)
+            apply_function(current_program, place_function(current_program, fn, fn_addr), fn)
     log_info("Import complete")
 
-def export_functions(currentProgram, path, allow_name_address_mismatch=False,
+def export_functions(current_program, path, allow_name_address_mismatch=False,
                      allow_this_ptr_mismatch=False, allow_tu_name_violations=False):
 
     # The importable flags are the user's, kept from the previous export; everything else is Ghidra's
@@ -542,10 +542,10 @@ def export_functions(currentProgram, path, allow_name_address_mismatch=False,
 
     # Gather functions
     functions = []
-    for f in currentProgram.getFunctionManager().getFunctions(True):
+    for f in current_program.getFunctionManager().getFunctions(True):
         func_name = f.getName()
         func_entry = str(f.getEntryPoint())
-        func_ret = resolve_data_type_name(currentProgram, f.getReturnType())
+        func_ret = resolve_data_type_name(current_program, f.getReturnType())
         func_tags = [tag.getName() for tag in f.getTags()]
         func_conv = f.getCallingConventionName()
         func_inline = f.isInline()
@@ -555,8 +555,8 @@ def export_functions(currentProgram, path, allow_name_address_mismatch=False,
         func_thunked = f.isThunk()
         func_thunk_target = str(f.getThunkedFunction(True).getEntryPoint()) if f.isThunk() and f.getThunkedFunction(True) else None
         func_cmt = f.getComment()
-        func_variables = export_function_variables(currentProgram, f)
-        func_body_ranges = export_function_body(currentProgram, f)
+        func_variables = export_function_variables(current_program, f)
+        func_body_ranges = export_function_body(f)
         func_importable = existing_importable.get(func_entry, True)
 
         # Build function data with only non-default values
@@ -640,7 +640,7 @@ def export_functions(currentProgram, path, allow_name_address_mismatch=False,
     # degrades the decompilation of every caller, so it must not reach the
     # pseudocode tree.
     this_ptr_defects = find_this_ptr_defects(functions,
-                                             known_class_names(currentProgram))
+                                             known_class_names(current_program))
     if this_ptr_defects:
         log_warning("CLASS METHOD RECEIVER DEFECTS (%d):" % len(this_ptr_defects))
         for msg in this_ptr_defects:
@@ -660,7 +660,7 @@ def export_functions(currentProgram, path, allow_name_address_mismatch=False,
     # The folder of `path` is the program's own name: the Blair Witch builds all
     # call themselves nocturne.exe.
     import check_tu_alignment
-    tu_violations = check_tu_alignment.gate(os.path.basename(os.path.normpath(path)), functions)
+    tu_violations = check_tu_alignment.gate(functions)
     if tu_violations:
         log_warning("TU NAME VIOLATIONS (%d):" % len(tu_violations))
         for msg in tu_violations:

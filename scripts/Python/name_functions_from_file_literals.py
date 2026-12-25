@@ -26,15 +26,11 @@
 #@author NearlyTRex
 #@category Annotations
 
-import os
 import re
-import subprocess
-import sys
 import argparse
 from collections import Counter, defaultdict
-from ghidra_session import run_on_program, transaction
 
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+from ghidra_session import run_on_program, save, snapshot_or_exit, transaction
 
 # A __FILE__ literal as MSVC/Watcom emitted it: "..\<dir>\<file>.c" / ".cpp".
 FILE_LITERAL_RE = re.compile(r'^\.\.[\\/](.+\.(?:c|cpp))$', re.IGNORECASE)
@@ -275,17 +271,8 @@ def run(program, args, excluded, out_path):
     elif not n_rename:
         print("\nNothing to rename.")
     elif renamed:
-        from ghidra.util.task import ConsoleTaskMonitor
         print("Renamed %d. Saving program database..." % renamed)
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
-
-
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-file-literal-names"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
+        save(program)
 
 
 def main(argv=None):
@@ -311,9 +298,8 @@ def main(argv=None):
 
     out_path = args.out or ("%s_file_literal_naming.txt" % args.program_name)
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-file-literal-names")
 
     run_on_program(args.project_path, args.project_name, args.program_name,
                    lambda program: run(program, args, excluded, out_path))

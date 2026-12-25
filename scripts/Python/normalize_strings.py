@@ -30,15 +30,12 @@
 #@author NearlyTRex
 #@category Annotations
 
-import os
 import re
-import subprocess
 import sys
 import argparse
 from collections import Counter
-from ghidra_session import run_on_program, transaction
 
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+from ghidra_session import run_on_program, save, snapshot_or_exit, transaction
 
 # Ghidra's auto-generated string labels: s_<text>_<addr> for ASCII, u_<text>_<addr>
 # for unicode. Only these are throwaway and safe to replace. Every other name --
@@ -77,7 +74,7 @@ def scan_c_string_length(memory, addr):
             if memory.getByte(addr.add(i)) == 0:
                 return i + 1
     except MemoryAccessException:
-        pass
+        return None
     return None
 
 
@@ -293,19 +290,10 @@ def run(program, args, out_path):
     elif not n_todo:
         print("\nNothing to normalize.")
     else:
-        from ghidra.util.task import ConsoleTaskMonitor
         print("\n[apply] normalizing %d string(s)..." % n_todo)
         retyped, relabeled = apply_rows(program, rows)
         print("Retyped %d, relabeled %d. Saving program database..." % (retyped, relabeled))
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
-
-
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-normalize-strings"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
+        save(program)
 
 
 def main(argv=None):
@@ -328,9 +316,8 @@ def main(argv=None):
 
     out_path = args.out or ("%s_string_normalization.txt" % args.program_name)
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-normalize-strings")
 
     run_on_program(args.project_path, args.project_name, args.program_name,
                    lambda program: run(program, args, out_path))

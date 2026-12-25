@@ -29,14 +29,10 @@ Reads exported annotations only. No Ghidra.
 """
 
 import argparse
-import os
-import sys
 from collections import Counter, defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm  # noqa: E402
 
-DEFAULT_PROGRAMS = ("nocedit.exe", "nocturne.exe", "bw1.exe", "blairwitch2.exe", "bw3.exe")
 NO_UNIT = "(no unit)"
 REPORT = "uncommitted_signatures.txt"
 
@@ -99,24 +95,16 @@ def render(program, total, units, crt):
 
 def write_report(program, crt=False):
     """Write the program's report; returns (path, its first line)."""
-    functions = sm._load_buckets(program, "functions")  # pylint: disable=protected-access
+    functions = sm.load_buckets(program, "functions")
     lines = render(program, len(functions), collect(functions), crt)
-    path = os.path.join(sm.ANNOTATIONS, program, "reports", REPORT)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
-    return path, lines[0]
+    return sm.write_report(program, REPORT, lines)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("programs", nargs="*", default=list(DEFAULT_PROGRAMS))
     ap.add_argument("--crt", action="store_true", help="list the CRT's functions too")
-    args = ap.parse_args(argv)
-    for program in args.programs:
-        path, summary = write_report(program, args.crt)
-        print("%s\n  -> %s" % (summary, os.path.relpath(path)))
+    sm.report_programs(ap, argv, lambda program, args: write_report(program, args.crt))
 
 
 if __name__ == "__main__":

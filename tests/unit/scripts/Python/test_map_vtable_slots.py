@@ -281,7 +281,7 @@ def test_main_will_not_apply_without_a_project(world, capsys):
 
 
 def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, world, capsys):
-    monkeypatch.setattr(mvs.subprocess, "call", lambda cmd: 1)
+    monkeypatch.setattr("subprocess.call", lambda cmd: 1)
     monkeypatch.setitem(sys.modules, "pyghidra", None)
     assert mvs.main(["--mapping", world["mapping"], "--from-program", "src.exe", "--program", "dst.exe",
                      "--project", str(world["tmp"]), "--apply-types"]) == 1
@@ -290,7 +290,7 @@ def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, world, capsys):
 
 def test_main_snapshots_then_labels_and_saves(monkeypatch, world, capsys):
     calls = []
-    monkeypatch.setattr(mvs.subprocess, "call", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
     prog = Program()
     code, fake = run_main(monkeypatch, world, prog, "--project", str(world["tmp"]), "--apply-labels")
     assert code == 0 and calls[0][-2:] == ["--tag", "pre-vtable-slots"] and fake.closed == 1

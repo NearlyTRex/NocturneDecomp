@@ -23,11 +23,8 @@ overrides file because overrides are specific to instruction addresses within
 a particular function.
 
 ================================================================================
-PER-FUNCTION PCODE_OVERRIDES (in function JSON files)
+PER-FUNCTION PCODE_OVERRIDES (in annotations/<program>/pseudocode/src/<function_name>.json)
 ================================================================================
-
-Location:
-    annotations/<program>/pseudocode/src/<function_name>.json
 
 P-code overrides are stored in the function's JSON file and specify replacement
 P-code for specific instruction addresses within that function.

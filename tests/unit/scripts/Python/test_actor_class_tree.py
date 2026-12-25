@@ -137,20 +137,23 @@ def test_main_compares_against_the_research_doc(tree, capsys):
 
 def test_main_writes_json_with_the_docs_abstract_marks(tree, capsys):
     out_json = tree / "tree.json"
-    act.main(["--program", "x.exe", "--json", str(out_json)])
-    data = json.loads(out_json.read_text())
-    assert data["root"] == "CDemonActor"
-    assert data["abstract"] == []
-    assert data["parent"]["CHero"] == "CCharacter"
-    assert "(8 classes, 0 marked abstract)" in capsys.readouterr().out
+    # Without the document the marks would be lost, so nothing is written
+    with pytest.raises(FileNotFoundError):
+        act.main(["--program", "x.exe", "--json", str(out_json)])
+    assert not out_json.exists()
 
     write_doc(tree)
     act.main(["--program", "x.exe", "--json", str(out_json)])
-    assert json.loads(out_json.read_text())["abstract"] == ["CCharacter", "CDemonActor"]
+    data = json.loads(out_json.read_text())
+    assert data["root"] == "CDemonActor"
+    assert data["abstract"] == ["CCharacter", "CDemonActor"]
+    assert data["parent"]["CHero"] == "CCharacter"
+    assert "(8 classes, 2 marked abstract)" in capsys.readouterr().out
 
 
 def test_main_lists_every_root_when_there_are_several(tree, capsys):
     (tree / "annotations" / "y.exe" / "pseudocode" / "src").mkdir(parents = True)
+    write_doc(tree)
     out_json = tree / "empty.json"
     act.main(["--program", "y.exe", "--json", str(out_json)])
     assert "y.exe: 0 registered actor classes, 0 root(s)\n" in capsys.readouterr().out

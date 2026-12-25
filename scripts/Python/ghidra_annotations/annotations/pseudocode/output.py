@@ -4,7 +4,7 @@
 import os
 import re
 import json
-from ghidra_annotations.util import make_dirs, write_if_changed, with_generated_notice
+from ghidra_annotations.util.annotations import make_dirs, with_generated_notice, write_if_changed
 from ghidra_annotations.util.log import log_info
 from ghidra_annotations.annotations.pseudocode.strings import sanitize_string
 from ghidra_annotations.annotations.pseudocode.functions import (
@@ -441,11 +441,10 @@ def write_batched_files(file_list):
     return failures
 
 
-def export_function_prototypes(currentProgram, pseudocode_dir, function_groups):
+def export_function_prototypes(pseudocode_dir, function_groups):
     """Export function prototype header files.
 
     Args:
-        currentProgram: The Ghidra program
         pseudocode_dir: Base directory for prototypes
         function_groups: Dictionary mapping virtual filenames to function lists
     """

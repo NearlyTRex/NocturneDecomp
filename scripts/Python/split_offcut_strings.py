@@ -38,16 +38,12 @@
 
 import argparse
 import bisect
-import os
 import re
-import subprocess
-import sys
 from collections import Counter, defaultdict
 
 from audit_ghidra_fixups import MIN_PLAUSIBLE_ADDR
-from ghidra_session import reported_transaction, run_on_program
+from ghidra_session import reported_transaction, run_on_program, save, snapshot_or_exit
 
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 IDENTIFIER = re.compile(r"[A-Za-z0-9_]+")
 # The widest constant a string can swallow the end of: a double.
 MAX_CONSTANT = 8
@@ -190,18 +186,9 @@ def run(program, args, out_path):
     if split is None:
         print("Rolled back; nothing saved.")
         return 1
-    from ghidra.util.task import ConsoleTaskMonitor
     print("Split %d. Saving program database..." % split)
-    program.getDomainFile().save(ConsoleTaskMonitor())
-    print("Saved.")
+    save(program)
     return 0
-
-
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-offcut-strings"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
 
 
 def main(argv=None):
@@ -216,9 +203,8 @@ def main(argv=None):
 
     out_path = args.out or ("%s_offcut_strings.txt" % args.program_name)
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-offcut-strings")
 
     run_on_program(args.project_path, args.project_name, args.program_name,
                    lambda program: run(program, args, out_path))

@@ -4,14 +4,14 @@ import sys
 # Local imports
 from plugin_script import run_plugin
 from repo_paths import SCRIPTS_DIR
-from ghidra_annotations import util
+from ghidra_annotations.util import label, log
 
 
 def stub_util(monkeypatch):
     calls = []
-    monkeypatch.setattr(util, "setup_logging", lambda **kw: calls.append(("log", kw["name"])))
-    monkeypatch.setattr(util, "create_labels_in_range", lambda p, s: calls.append(("range", p, s)) or 3)
-    monkeypatch.setattr(util, "create_label_at_address", lambda p, a: calls.append(("at", p, a)) or 1)
+    monkeypatch.setattr(log, "setup_logging", lambda **kw: calls.append(("log", kw["name"])))
+    monkeypatch.setattr(label, "create_labels_in_range", lambda p, s: calls.append(("range", p, s)) or 3)
+    monkeypatch.setattr(label, "create_label_at_address", lambda p, a: calls.append(("at", p, a)) or 1)
     return calls
 
 

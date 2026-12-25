@@ -18,11 +18,10 @@ def _is_exporter_output(file_path):
         return False
 
 
-def delete_pseudocode(currentProgram, path):
+def delete_pseudocode(path):
     """Delete all pseudocode files in the output directory.
 
     Args:
-        currentProgram: The Ghidra program (unused but kept for API consistency)
         path: Base directory containing the pseudocode folder
     """
     # Get pseudocode dir
@@ -85,6 +84,6 @@ def delete_pseudocode(currentProgram, path):
                 if not os.listdir(dir_path):
                     os.rmdir(dir_path)
                     log_info("Removed empty directory: %s" % rel_dir)
-            except OSError:
-                pass
+            except OSError as error:
+                log_info("Could not remove directory %s: %s" % (rel_dir, error))
     log_info("Deleted %d files" % deleted_count)

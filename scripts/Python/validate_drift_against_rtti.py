@@ -20,13 +20,10 @@ Usage:
 
 import argparse
 import json
-import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-from compare_sibling_struct_sizes import (DeltaModel, load_layouts,
-                                          load_type_info_sizes, resolve_layout_alias)
+from compare_sibling_struct_sizes import measured_model
 from emit_struct_drift_spec import backbone
 
 
@@ -43,19 +40,8 @@ def main(argv=None):
     with open(args.drift, encoding="utf-8") as handle:
         drift = json.load(handle)
 
-    from_sizes = load_type_info_sizes(args.from_program)
-    to_sizes = load_type_info_sizes(args.to_program)
-    layouts, typedefs = load_layouts(args.from_program)
-
-    truth = {}
-    for name, to_size in to_sizes.items():
-        layout_name = resolve_layout_alias(name, layouts, from_sizes.get(name))
-        if name in from_sizes:
-            truth[layout_name or name] = from_sizes[name] - to_size
-
-    model = DeltaModel(truth, layouts, typedefs)
-    for name in list(layouts) + list(truth):
-        model.compute(name)
+    model = measured_model(args.from_program, args.to_program)
+    layouts, truth = model.layouts, model.truth
 
     # The drift's total shift is negative (offsets move down); the size delta is
     # positive (nocedit is bigger). Compare magnitudes.

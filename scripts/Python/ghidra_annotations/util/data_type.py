@@ -88,7 +88,7 @@ def find_by_name(dtm, name):
     return next((dt for dt in matches if not isinstance(dt, BuiltInDataType)), matches[0] if matches else None)
 
 
-def resolve_data_type_obj(currentProgram, type_name, type_category = None):
+def resolve_data_type_obj(current_program, type_name, type_category = None):
 
     # Check type name
     if not type_name:
@@ -120,13 +120,13 @@ def resolve_data_type_obj(currentProgram, type_name, type_category = None):
         is_function_pointer = True
 
     # Try exact matches
-    dtm = currentProgram.getDataTypeManager()
+    dtm = current_program.getDataTypeManager()
     data_type = None
 
     # If this is an array, recursively resolve the base type first; resolving
     # never fails, an unknown name comes back as DefaultDataType
     if base_type is not None:
-        base_data_type = resolve_data_type_obj(currentProgram, base_type, type_category)
+        base_data_type = resolve_data_type_obj(current_program, base_type, type_category)
         return ArrayDataType(base_data_type, array_length, base_data_type.getLength())
 
     # Continue with normal resolution for non-array types
@@ -182,7 +182,7 @@ def enter_data_type(type_obj, seen, preserve_typedefs):
         return type_name, True
     return type_name, type_name in get_primitive_data_types()
 
-def resolve_data_type_name(currentProgram, type_obj, seen = None, preserve_typedefs = True):
+def resolve_data_type_name(current_program, type_obj, seen = None, preserve_typedefs = True):
 
     # Check type object
     if type_obj is None:
@@ -204,7 +204,7 @@ def resolve_data_type_name(currentProgram, type_obj, seen = None, preserve_typed
 
     # Check pointers
     if isinstance(type_obj, Pointer):
-        base_name = resolve_data_type_name(currentProgram, type_obj.getDataType(), seen, preserve_typedefs)
+        base_name = resolve_data_type_name(current_program, type_obj.getDataType(), seen, preserve_typedefs)
         return base_name + "*"
 
     # Check arrays
@@ -218,7 +218,7 @@ def resolve_data_type_name(currentProgram, type_obj, seen = None, preserve_typed
             current_type = current_type.getDataType()
 
         # Get the base type name
-        base_name = resolve_data_type_name(currentProgram, current_type, seen, preserve_typedefs)
+        base_name = resolve_data_type_name(current_program, current_type, seen, preserve_typedefs)
 
         # Build the array declaration with all dimensions
         dimension_str = "".join("[{}]".format(dim) for dim in dimensions)
@@ -242,7 +242,7 @@ def get_dependency_walk_key(type_obj):
 
 # The typedef base types reachable from a type. Each type is walked once, which
 # also ends any cycle, a structure reaching itself through a pointer among them.
-def collect_typedef_deps(currentProgram, type_obj, seen = None, visited_ids = None):
+def collect_typedef_deps(current_program, type_obj, seen = None, visited_ids = None):
 
     # Sentinel check
     if seen is None:
@@ -262,14 +262,14 @@ def collect_typedef_deps(currentProgram, type_obj, seen = None, visited_ids = No
     # Typedefs
     if isinstance(type_obj, TypeDef):
         base_dt = type_obj.getDataType()
-        base_name = normalize_data_type_name(resolve_data_type_name(currentProgram, base_dt))
+        base_name = normalize_data_type_name(resolve_data_type_name(current_program, base_dt))
         if should_track_as_dependency(base_name) and base_name != type_name:
             seen.add(base_name)
-            collect_typedef_deps(currentProgram, base_dt, seen, visited_ids)
+            collect_typedef_deps(current_program, base_dt, seen, visited_ids)
 
     # Pointers and arrays lead to what they hold
     elif isinstance(type_obj, (Pointer, Array)):
-        collect_typedef_deps(currentProgram, type_obj.getDataType(), seen, visited_ids)
+        collect_typedef_deps(current_program, type_obj.getDataType(), seen, visited_ids)
 
     # Structures / Unions
     elif isinstance(type_obj, (Structure, Union)):
@@ -277,11 +277,11 @@ def collect_typedef_deps(currentProgram, type_obj, seen = None, visited_ids = No
         for comp in type_obj.getDefinedComponents():
             comp_dt = comp.getDataType()
             if isinstance(comp_dt, Pointer):
-                collect_typedef_deps(currentProgram, comp_dt.getDataType(), seen, visited_ids)
+                collect_typedef_deps(current_program, comp_dt.getDataType(), seen, visited_ids)
             elif comp_dt:
-                comp_name = normalize_data_type_name(resolve_data_type_name(currentProgram, comp_dt))
+                comp_name = normalize_data_type_name(resolve_data_type_name(current_program, comp_dt))
                 if comp_name != type_name and should_track_as_dependency(comp_name):
-                    collect_typedef_deps(currentProgram, comp_dt, seen, visited_ids)
+                    collect_typedef_deps(current_program, comp_dt, seen, visited_ids)
     return seen
 
 def get_ghidra_primitive_types():
@@ -435,7 +435,7 @@ def resolve_circular_dependencies(type_deps, type_defs, depth=0, max_depth=100):
 # structures and unions it only points to, which a forward declaration covers.
 # Each type is walked once, which also ends any cycle. root_name is the type the
 # walk started from, so a pointer back to it is not reported as a dependency.
-def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct=None, seen_pointer=None, visited_ids=None, root_name=None):
+def collect_type_dependencies_with_context(current_program, type_obj, seen_direct=None, seen_pointer=None, visited_ids=None, root_name=None):
     if seen_direct is None:
         seen_direct = set()
     if seen_pointer is None:
@@ -459,11 +459,11 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
     # Typedefs
     if isinstance(type_obj, TypeDef):
         base_dt = type_obj.getDataType()
-        base_name = normalize_data_type_name(resolve_data_type_name(currentProgram, base_dt))
+        base_name = normalize_data_type_name(resolve_data_type_name(current_program, base_dt))
         if should_track_as_dependency(base_name) and base_name != type_name:
             # Typedef base types need direct includes
             seen_direct.add(base_name)
-            collect_type_dependencies_with_context(currentProgram, base_dt, seen_direct, seen_pointer, visited_ids, root_name)
+            collect_type_dependencies_with_context(current_program, base_dt, seen_direct, seen_pointer, visited_ids, root_name)
 
     # Pointers
     elif isinstance(type_obj, Pointer):
@@ -473,7 +473,7 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
         while pointed_dt and isinstance(pointed_dt, Pointer):
             pointed_dt = pointed_dt.getDataType()
         if pointed_dt:
-            pointed_name = normalize_data_type_name(resolve_data_type_name(currentProgram, pointed_dt))
+            pointed_name = normalize_data_type_name(resolve_data_type_name(current_program, pointed_dt))
             if should_track_as_dependency(pointed_name) and pointed_name != root_name:
                 # Only struct/union pointers can be forward declared in C
                 if isinstance(pointed_dt, (Structure, Union)):
@@ -482,14 +482,14 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
                 else:
                     seen_direct.add(pointed_name)
                     # Recurse for non-struct/union (typedefs, func ptrs) to get their deps
-                    collect_type_dependencies_with_context(currentProgram, pointed_dt, seen_direct, seen_pointer, visited_ids, root_name)
+                    collect_type_dependencies_with_context(current_program, pointed_dt, seen_direct, seen_pointer, visited_ids, root_name)
 
     # Arrays
     elif isinstance(type_obj, Array):
         # Array element types need direct includes (for sizing). An array is
         # named after its element ("CHero[4]"), so whoever reached the array
         # already recorded the element under that name.
-        collect_type_dependencies_with_context(currentProgram, type_obj.getDataType(), seen_direct, seen_pointer, visited_ids, root_name)
+        collect_type_dependencies_with_context(current_program, type_obj.getDataType(), seen_direct, seen_pointer, visited_ids, root_name)
 
     # Structures / Unions
     elif isinstance(type_obj, (Structure, Union)):
@@ -497,7 +497,7 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
         for comp in type_obj.getDefinedComponents():
             comp_dt = comp.getDataType()
             if comp_dt:
-                comp_name = normalize_data_type_name(resolve_data_type_name(currentProgram, comp_dt))
+                comp_name = normalize_data_type_name(resolve_data_type_name(current_program, comp_dt))
 
                 if isinstance(comp_dt, Pointer):
                     # Pointer field - only struct/union pointers can be forward declared
@@ -507,7 +507,7 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
                     while pointed_dt and isinstance(pointed_dt, Pointer):
                         pointed_dt = pointed_dt.getDataType()
                     if pointed_dt:
-                        pointed_name = normalize_data_type_name(resolve_data_type_name(currentProgram, pointed_dt))
+                        pointed_name = normalize_data_type_name(resolve_data_type_name(current_program, pointed_dt))
                         if should_track_as_dependency(pointed_name) and pointed_name != type_name:
                             # Only struct/union can be forward declared in C
                             # Typedefs, function types, etc. must be defined first
@@ -517,7 +517,7 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
                             else:
                                 seen_direct.add(pointed_name)
                                 # Recurse for non-struct/union (typedefs, func ptrs) to get their deps
-                                collect_type_dependencies_with_context(currentProgram, pointed_dt, seen_direct, seen_pointer, visited_ids, root_name)
+                                collect_type_dependencies_with_context(current_program, pointed_dt, seen_direct, seen_pointer, visited_ids, root_name)
                 else:
                     # Non-pointer field - needs direct include for sizing
                     if comp_name != type_name and should_track_as_dependency(comp_name):
@@ -525,7 +525,7 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
                         # Only recurse into non-struct/union types (typedefs, arrays, etc.)
                         # For struct/union fields, that type's header will include its own deps
                         if not isinstance(comp_dt, (Structure, Union)):
-                            collect_type_dependencies_with_context(currentProgram, comp_dt, seen_direct, seen_pointer, visited_ids, root_name)
+                            collect_type_dependencies_with_context(current_program, comp_dt, seen_direct, seen_pointer, visited_ids, root_name)
 
     # Function definitions (check by class name since there are multiple classes)
     else:
@@ -533,7 +533,7 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
         if class_name in ['FunctionDefinitionDataType', 'FunctionDefinitionDB', 'FunctionDefinition', 'FunctionDefDataType']:
             # Ghidra gives the return and every parameter a type, DataType.DEFAULT at least
             for signature_dt in [type_obj.getReturnType()] + [p.getDataType() for p in type_obj.getArguments()]:
-                signature_name = normalize_data_type_name(resolve_data_type_name(currentProgram, signature_dt))
+                signature_name = normalize_data_type_name(resolve_data_type_name(current_program, signature_dt))
                 if not should_track_as_dependency(signature_name) or signature_name == type_name:
                     continue
                 # Walk a pointer chain (X*, X**, ...) to its target. A pointer is
@@ -547,7 +547,7 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
                     seen_pointer.add(signature_name)
                 else:
                     seen_direct.add(signature_name)
-                    collect_type_dependencies_with_context(currentProgram, pointed_dt, seen_direct, seen_pointer, visited_ids, root_name)
+                    collect_type_dependencies_with_context(current_program, pointed_dt, seen_direct, seen_pointer, visited_ids, root_name)
 
     return (seen_direct, seen_pointer)
 
