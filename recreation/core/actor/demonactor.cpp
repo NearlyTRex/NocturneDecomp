@@ -593,6 +593,23 @@ CDemonActor *CDemonActor::getCarrier() {
     return nullptr;
 }
 
+// Most actors don't answer the action button.
+// nocedit 0x00409f40
+// nocturne 0x0040b110
+// bw2 0x00409e30
+float CDemonActor::evaluateTriggerCondition(CDemonActor * /*querying_actor*/,
+                                            common::CVector3f * /*query_position*/) {
+    return -1.0F;
+}
+
+// nocedit 0x00409f60
+// nocturne 0x0040b120
+// bw2 0x00409e40
+int CDemonActor::processActionButton() {
+    common::displayErrorAndQuit(
+        "CDemonActor::processActionButton - should never be called for this base class!");
+}
+
 // The editor build also checked the actor for corruption; retail doesn't.
 // dropped: doCheckForInvalidPointers, that check
 // nocedit 0x00409e70

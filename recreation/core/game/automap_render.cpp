@@ -159,7 +159,7 @@ private:
                                                        std::to_underlying(EDoorOpenSides::kBoth));
         if (sides == EDoorOpenSides::kNeither ||
             view_.hero->getInventory().checkHasMatchingKey(
-                static_cast<std::uint32_t>(door.getKeyMask()), 0) == 0) {
+                static_cast<std::uint32_t>(door.getKeyMask())) == 0) {
             return doors.locked_colour;
         }
         return sides == EDoorOpenSides::kBoth ? doors.free_colour : doors.one_way_colour;

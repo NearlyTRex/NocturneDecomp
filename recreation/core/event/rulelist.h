@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/fwd.h"
+
 #include <span>
 #include <string>
 #include <vector>
@@ -18,7 +20,8 @@ struct SRule {
 class CRuleList {
 public:
     void clear();
-    int evaluateAndRun();
+    // The event of the first rule whose condition holds, run; 0 when none does.
+    int evaluateAndRun(IEventConditions &events) const;
     // The original held five.
     void setRules(std::vector<SRule> rules);
 

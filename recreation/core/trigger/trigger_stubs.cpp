@@ -19,15 +19,6 @@ int CTrigger::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }
 
-float CTrigger::evaluateTriggerCondition(CDemonActor * /*querying_actor*/,
-                                         common::CVector3f * /*query_position*/) {
-    notPorted("evaluateTriggerCondition");
-}
-
-int CTrigger::processActionButton() {
-    notPorted("processActionButton");
-}
-
 void CTrigger::onLaserHit(SLaserInfo * /*laser_info*/) {
     notPorted("onLaserHit");
 }

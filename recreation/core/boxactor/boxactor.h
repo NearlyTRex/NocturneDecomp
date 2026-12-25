@@ -49,6 +49,8 @@ public:
     [[nodiscard]] const CDemonActorType &getActorType() const override;
     void archive(CActorArchive &actor_archive) override;
 
+    // Pushed by the actor from now, sounding of it.
+    void startPush(CDemonActor &pusher);
     void resolveRayPush(common::CVector3f *ray_origin, common::CVector3f *ray_direction);
 
     [[nodiscard]] const CKeyFramedModelInstance &getModel() const;
@@ -105,6 +107,7 @@ private:
     CDemonActor *carrier_ = nullptr;
     bool can_be_pushed_ = false;
     CDemonActor *pushed_by_ = nullptr;
+    std::uint32_t push_sfx_handle_ = 0;
     EGroundType ground_type_ = EGroundType::kDefault;
     CBox physics_box_;
     bool plot_in_shadow_ = true;

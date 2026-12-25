@@ -4,9 +4,14 @@
 #include "core/charactr/damageinfo.h"
 #include "core/cloth/clothlist.h"
 #include "core/dmodel/keyframedmodel.h"
+#include "core/door/door.h"
+#include "core/door/doortype.h"
+#include "core/lever/lever.h"
 #include "core/stranger/stranger.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/oneframemodel.h"
+#include "tests/mocks/core/reachableactors.h"
 #include "tests/mocks/core/strangermotions.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testenemy.h"
@@ -139,6 +144,10 @@ protected:
         object_.setActorName("Object");
         ON_CALL(keyframed_models_, loadModel(::testing::StrEq("stranger-hat.kfm")))
             .WillByDefault(::testing::ReturnRef(hat_model_));
+        givenFile("models\\one.kfm", oneFrameModel());
+        one_model_.load("one.kfm");
+        ON_CALL(keyframed_models_, loadModel(::testing::StrEq("one.kfm")))
+            .WillByDefault(::testing::ReturnRef(one_model_));
     }
 
     // The ladders and object each named or "(none)", as a version 4 record gives them.
@@ -178,6 +187,7 @@ protected:
     }
 
     CKeyFramedModel hat_model_{dosio_};
+    CKeyFramedModel one_model_{dosio_};
     CListenedStranger stranger_{classes_};
     CRungs rungs_{kTestBaseType};
     CObject object_{kTestBaseType};
@@ -351,19 +361,44 @@ TEST_F(CStrangerMotionTest, AnObjectThatCantBePickedUpIsForgotten) {
     EXPECT_EQ(stranger_.getObjectToPickUp(), nullptr);
 }
 
+// With no door to open he stands. The open waiting on the signal is done with; any other action
+// waits on.
+TEST_F(CStrangerMotionTest, ReachingADoorHeOpensIt) {
+    CDoor door{classes_};
+    placeDoor(door, {.position = {.x = 5.0F, .z = 2.0F}});
+    actor_set_.setActors({&door});
+    begin({{"walk", 22}});
+    givenActionPending(5);
+    place();
+    EXPECT_EQ(stranger_.tryOpenNearbyDoor(), EDoorMove::kRaise);
+    EXPECT_CALL(actor_events_, executeCommands(std::string_view("Open")));
+    play(kWalk);
+    EXPECT_EQ(stranger_.getActionPending(), 0);
+    EXPECT_EQ(stranger_.getModel().getStateIndex(), -1);
+    givenActionPending(4);
+    place();
+    play(kWalk);
+    EXPECT_EQ(stranger_.getActionPending(), 4);
+    EXPECT_EQ(stranger_.getModel().getStateIndex(), kStand);
+}
+
+TEST_F(CStrangerMotionTest, ReachingALeverHeThrowsIt) {
+    CLever lever{classes_};
+    placeLever(lever, {.position = {.x = 5.0F, .z = 2.0F}});
+    actor_set_.setActors({&lever});
+    begin({{"stand", 23}});
+    EXPECT_TRUE(stranger_.tryPullLever());
+    play(kStand);
+    EXPECT_TRUE(lever.isMoving());
+    EXPECT_EQ(stranger_.getLeverToPull(), nullptr);
+}
+
 TEST_F(CStrangerMotionTest, SignalsWhoseWorkIsntPortedQuit) {
     object_.answer = 1;
     given("\"Object\"", "\"(none)\"", "\"(none)\"");
-    begin({{"stand", 2},
-           {"walk", 21},
-           {"backup", 22},
-           {"run", 23},
-           {"pickup", 3},
-           {"turnlstart", 19}});
+    begin({{"stand", 2}, {"walk", 21}, {"pickup", 3}, {"turnlstart", 19}});
     expectEachQuitsNotPorted("CHero", {{"executeObjectPickup", [&] { play(kStand); }},
-                                       {"addCarriedItemToInventory", [&] { play(kWalk); }},
-                                       {"tryOpenDoor", [&] { play(kBackUp); }},
-                                       {"executeLeverPull", [&] { play(kRun); }}});
+                                       {"addCarriedItemToInventory", [&] { play(kWalk); }}});
     expectEachQuitsNotPorted("CStranger",
                              {{"dropRightHandObject", [&] { play(kPickup); }},
                               {"processPickupComplete", [&] { play(kTurnLeftStart); }}});

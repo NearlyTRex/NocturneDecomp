@@ -272,13 +272,12 @@ float CInventory::calculateTotalBatteryCharge(float charge_time) const {
 // A door with no key opens to anyone.
 // deferred: a key among the items whose mask meets the door's opening it, with CKeyActor's
 //   constructor and archive; any key quits until then
-// deferred: "You used a key." and the owner's key-unlock.wav, or "You need the right key"
-//   (bw2's "This door will not open"), when show_message is set, with CHero::tryOpenDoor
+// The original also said so when asked to, as CHero::tryOpenDoor does here.
 // nocedit 0x005013d0
 // bw1 0x004fc240
 // bw2 0x004dee70
 // bw3 0x004de610
-int CInventory::checkHasMatchingKey(std::uint32_t key_mask, int show_message) {
+int CInventory::checkHasMatchingKey(std::uint32_t key_mask) const {
     if (key_mask == 0) {
         return 1;
     }
@@ -286,9 +285,6 @@ int CInventory::checkHasMatchingKey(std::uint32_t key_mask, int show_message) {
         if (isOfClass(item.get(), "CKeyActor")) {
             quitNotPorted("CInventory", "checkHasMatchingKey's keys");
         }
-    }
-    if (show_message != 0) {
-        quitNotPorted("CInventory", "checkHasMatchingKey's messages");
     }
     return 0;
 }

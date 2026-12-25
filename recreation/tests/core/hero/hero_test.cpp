@@ -12,6 +12,7 @@
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/dmodel/keyframedmodel.h"
+#include "core/door/doortype.h"
 #include "core/enemy/enemy.h"
 #include "core/game/game.h"
 #include "core/gun/gun.h"
@@ -95,13 +96,14 @@ TEST(CHero, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CHero::drawWeapon), void (CHero::*)(int)>);
     static_assert(std::is_same_v<decltype(&CHero::isWeaponDrawn), int (CHero::*)()>);
     static_assert(std::is_same_v<decltype(&CHero::reset), void (CHero::*)()>);
-    static_assert(std::is_same_v<decltype(&CHero::tryInteract), int (CHero::*)()>);
-    static_assert(std::is_same_v<decltype(&CHero::tryTalkToNearbyCharacter), int (CHero::*)()>);
-    static_assert(std::is_same_v<decltype(&CHero::tryOpenNearbyDoor), int (CHero::*)()>);
-    static_assert(std::is_same_v<decltype(&CHero::tryOpenDoor), int (CHero::*)()>);
-    static_assert(std::is_same_v<decltype(&CHero::tryPullLever), int (CHero::*)()>);
-    static_assert(std::is_same_v<decltype(&CHero::executeLeverPull), int (CHero::*)()>);
-    static_assert(std::is_same_v<decltype(&CHero::tryPushNearbyBox), int (CHero::*)()>);
+    static_assert(std::is_same_v<decltype(&CHero::tryInteract), bool (CHero::*)()>);
+    static_assert(std::is_same_v<decltype(&CHero::tryTalkToNearbyCharacter), bool (CHero::*)()>);
+    static_assert(std::is_same_v<decltype(&CHero::tryOpenNearbyDoor), EDoorMove (CHero::*)()>);
+    static_assert(std::is_same_v<decltype(&CHero::tryOpenDoor), bool (CHero::*)()>);
+    static_assert(std::is_same_v<decltype(&CHero::tryPullLever), bool (CHero::*)()>);
+    static_assert(std::is_same_v<decltype(&CHero::executeLeverPull), bool (CHero::*)()>);
+    static_assert(std::is_same_v<decltype(&CHero::tryPushNearbyBox), bool (CHero::*)()>);
+    static_assert(std::is_same_v<decltype(&CHero::interactWithWorld), bool (CHero::*)()>);
     static_assert(std::is_same_v<decltype(&CHero::stopPushingBox), void (CHero::*)()>);
     static_assert(std::is_same_v<decltype(&CHero::tryApproachNearbyActor), int (CHero::*)()>);
     static_assert(std::is_same_v<decltype(&CHero::stopNearbyInteraction), void (CHero::*)()>);

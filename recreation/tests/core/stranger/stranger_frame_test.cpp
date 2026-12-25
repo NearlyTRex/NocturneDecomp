@@ -16,6 +16,7 @@
 #include "core/hero/hero.h"
 #include "core/hero/herobones.h"
 #include "core/inv/inventory.h"
+#include "core/lever/lever.h"
 #include "core/melee/melee.h"
 #include "core/platfrm/platform.h"
 #include "core/playerinput.h"
@@ -33,6 +34,8 @@
 #include "tests/mocks/core/clothfixture.h"
 #include "tests/mocks/core/kindweapon.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/oneframemodel.h"
+#include "tests/mocks/core/reachableactors.h"
 #include "tests/mocks/core/strangermotions.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testenemy.h"
@@ -50,6 +53,7 @@
 #include <limits>
 #include <list>
 #include <memory>
+#include <numbers>
 #include <span>
 #include <string>
 #include <string_view>
@@ -212,6 +216,8 @@ protected:
                          {"Bip01 L ForeArm", kTurnedForearm}};
         turned_motions_.insert(kStrangerLayerMotions.begin(), kStrangerLayerMotions.end());
         turned_motions_.insert("state46");
+        // His pull of a lever, long enough to let go of it.
+        motion_lengths_ = {{"state31", 20}};
         ON_CALL(keyframed_models_, loadModel(::testing::StrEq("stranger-hat.kfm")))
             .WillByDefault(::testing::ReturnRef(hat_model_));
         actor_set_.setGround(0.0F, nullptr, {.y = 1.0F});
@@ -1115,8 +1121,8 @@ TEST_F(CStrangerArmsTest, AtHisStandAnAttackHandToHandIsDone) {
 TEST_F(CStrangerArmsTest, FireWithNoActionUnderWayActs) {
     standIn(kStand);
     input().action_state.fire = true;
-    expectEachQuitsNotPorted("CStranger", {{"his action button with his guns away",
-                                            [&] { stranger_.runFrame(kStep); }}});
+    frame();
+    EXPECT_FALSE(input().action_state.fire);
 }
 
 // With dynamite drawn, or an actor in his right hand he holds out, fire readies a throw.
@@ -1809,6 +1815,7 @@ TEST_F(CStrangerFireTest, HisTommyGunsRecoilPlaysTheFrameAfterItFires) {
 }
 
 constexpr float kRootHalf = 0.70710678F;
+constexpr float kQuarterTurn = std::numbers::pi_v<float> / 2.0F;
 
 class CStrangerPoseTest : public CStrangerFrameTest {
 protected:
@@ -1886,7 +1893,7 @@ TEST_F(CStrangerPoseTest, ReachingHisHolstersHisHandsTurnWithHisForearms) {
 // Sitting, his arms don't play on, so each is reached as it was given.
 TEST_F(CStrangerPoseTest, WhatIsntPortedOfHisPoseQuits) {
     for (const int state : {kPickUp, kPickUpWaist, kPutDownWaist, kPickUpCrate, kPickUpCrateShelf,
-                            kPutDownCrate, kPutDownCrateShelf, kPullLever}) {
+                            kPutDownCrate, kPutDownCrateShelf}) {
         standIn(state);
         frameQuittingAt("turning toward what he reaches for");
     }
@@ -1899,6 +1906,73 @@ TEST_F(CStrangerPoseTest, WhatIsntPortedOfHisPoseQuits) {
     given(SFields{.weapon = "\"Gun\""});
     standIn(kSitting);
     frameQuittingAt("processWeaponTick");
+}
+
+class CStrangerLeverTest : public CStrangerPoseTest {
+protected:
+    CStrangerLeverTest() {
+        givenFile("models\\one.kfm", oneFrameModel());
+        lever_model_.load("one.kfm");
+        ON_CALL(keyframed_models_, loadModel(::testing::StrEq("one.kfm")))
+            .WillByDefault(::testing::ReturnRef(lever_model_));
+        placeLever(lever_, {.position = {.z = 2.0F}});
+        actor_set_.setActors({&lever_});
+        standIn(kPullLever);
+        EXPECT_TRUE(stranger_.tryPullLever());
+    }
+
+    // At the frame of his pull, the handle at the place from his shoulder, which is at his feet.
+    void pullAt(float pull_frame, const common::CVector3f &handle) {
+        // The handle is a unit along x from the lever.
+        lever_.setLocation({.position = {.x = handle.x - 1.0F, .y = handle.y, .z = handle.z}});
+        stranger_.setLocation({});
+        stranger_.getModel().jumpToMotion(kPullLever, pull_frame);
+        frame(0.0F);
+    }
+
+    void expectTurned(int bone, const common::CQuaternion4f &turned) {
+        const common::CQuaternion4f is = rotation(bone);
+        EXPECT_NEAR(is.w, turned.w, 1e-5F);
+        EXPECT_NEAR(is.x, turned.x, 1e-5F);
+        EXPECT_NEAR(is.y, turned.y, 1e-5F);
+        EXPECT_NEAR(is.z, turned.z, 1e-5F);
+    }
+
+    const SHeroBones &bones_ = stranger_.getBones().bones;
+    CKeyFramedModel lever_model_{dosio_};
+    CLever lever_{classes_};
+};
+
+// Reached over ten frames, held for five and let go of over fifteen.
+TEST_F(CStrangerLeverTest, PullingALeverHisArmTurnsToItsHandle) {
+    for (const auto &[pull_frame, reach] :
+         {std::pair{0.0F, 0.0F}, std::pair{5.0F, 0.5F}, std::pair{10.0F, 1.0F},
+          std::pair{14.0F, 1.0F}, std::pair{18.0F, 0.8F}}) {
+        SCOPED_TRACE(pull_frame);
+        pullAt(pull_frame, {.x = 5.0F});
+        expectTurned(bones_.right_upper_arm, quaternionFromAngleY(reach * kQuarterTurn));
+        EXPECT_EQ(rotation(bones_.right_forearm), kUnturned);
+        pullAt(pull_frame, {.y = 5.0F, .z = 5.0F});
+        expectTurned(bones_.right_upper_arm, quaternionFromAngleX(-reach * kQuarterTurn / 2.0F));
+    }
+}
+
+// Half his arm's length away, both halves of it make a third of a half turn.
+TEST_F(CStrangerLeverTest, AHandleNearerThanHisArmIsLongBendsHisElbow) {
+    pullAt(12.0F, {.z = 1.35F});
+    expectTurned(bones_.right_upper_arm, quaternionFromAngleY(kQuarterTurn * 2.0F / 3.0F));
+    expectTurned(bones_.right_forearm, quaternionFromAngleY(-kQuarterTurn * 2.0F / 3.0F));
+}
+
+// Once thrown it is no longer the one to pull; one gone from the set is let be.
+TEST_F(CStrangerLeverTest, HisArmFollowsTheLeverHeThrewWhileItIsInTheSet) {
+    pullAt(5.0F, {.x = 5.0F});
+    EXPECT_TRUE(stranger_.executeLeverPull());
+    pullAt(12.0F, {.x = 5.0F});
+    expectTurned(bones_.right_upper_arm, quaternionFromAngleY(kQuarterTurn));
+    actor_set_.setActors({});
+    pullAt(12.0F, {.x = 5.0F});
+    EXPECT_EQ(rotation(bones_.right_upper_arm), kUnturned);
 }
 
 // Blended by no more than a ten thousandth, or a NaN share, his layer action is left off, his

@@ -28,6 +28,7 @@ public:
     int renderOpaque(const SActorRenderOwners &owners) override;
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
     ECollisionType getCollisionType(SCollisionInfo *collision_info) override;
+    // Into the inventory, for a hero only.
     int canPickup(CDemonActor *picker) override;
     void pickup(CDemonActor *carrier) override;
     void onDropped(common::CVector3f *drop_position) override;
@@ -46,6 +47,7 @@ private:
     CKeyFramedModelInstance model_;
     float recharge_time_ = 30.0F;
     float discharge_time_ = 30.0F;
+    CDemonActor *carrier_ = nullptr;
 };
 
 } // namespace nocturne::core

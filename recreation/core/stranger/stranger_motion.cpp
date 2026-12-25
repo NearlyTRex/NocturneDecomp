@@ -21,6 +21,7 @@ namespace {
 
 using stranger::EStrangerState;
 using stranger::kNoAction;
+using stranger::kOpenDoorAction;
 using stranger::kPickUpAction;
 
 // The signals his motions give.
@@ -73,10 +74,9 @@ constexpr std::string_view kFallSound = "fall-1.wav";
 // deferred: an object picked up into the inventory taking the action waiting, and one carried
 //   in hand its layer action, with CHero::executeObjectPickup
 // deferred: the signals that quit until their callees come: putting down what his right hand
-//   holds (dropRightHandObject), a pick-up finishing (processPickupComplete), stowing what he
-//   carries, his weapon let go if it was that (CHero::addCarriedItemToInventory), the door he
-//   reaches for opened, or standing if it won't (CHero::tryOpenDoor), and the lever pulled
-//   (CHero::executeLeverPull), each ending the action waiting, with those functions
+//   holds (dropRightHandObject), a pick-up finishing (processPickupComplete) and stowing what he
+//   carries, his weapon let go if it was that (CHero::addCarriedItemToInventory), each ending the
+//   action waiting, with those functions
 // nocedit 0x005bdd20
 // nocturne 0x00537cd0
 // bw1 0x005881d0
@@ -120,9 +120,16 @@ void CStranger::handleMotionSignal(int signal) {
     case kStowSignal:
         quitNotPorted("CHero", "addCarriedItemToInventory");
     case kOpenDoorSignal:
-        quitNotPorted("CHero", "tryOpenDoor");
+        if (action_pending_ == kOpenDoorAction) {
+            action_pending_ = kNoAction;
+        }
+        if (!tryOpenDoor()) {
+            setDesiredState(EStrangerState::kStand, true);
+        }
+        return;
     case kPullLeverSignal:
-        quitNotPorted("CHero", "executeLeverPull");
+        static_cast<void>(executeLeverPull());
+        return;
     case kRunJumpSignal:
         jump(kRunJumpSpeed);
         return;

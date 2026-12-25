@@ -192,7 +192,8 @@ protected:
                  .gamepad = gamepad_.input,
                  .content = content_,
                  .display = display_,
-                 .local_time = [] { return std::tm{}; }}};
+                 .local_time = [] { return std::tm{}; },
+                 .messages = messages_}};
 };
 
 // The act's play time and body count go to the game's, and the act's time starts again.

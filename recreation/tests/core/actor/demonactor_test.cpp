@@ -834,6 +834,17 @@ TEST(CDemonActor, ABlowWithAnActorCutsForFive) {
     EXPECT_EQ(blow.wielder, nullptr);
 }
 
+// So the action button is never given to one.
+TEST(CDemonActor, AnActorDoesntAnswerTheActionButton) {
+    CTestActor actor(kTestLeafType);
+    common::CVector3f at;
+    EXPECT_EQ(actor.evaluateTriggerCondition(&actor, &at), -1.0F);
+    EXPECT_THAT([&] { static_cast<void>(actor.processActionButton()); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("CDemonActor::processActionButton - should never be called for this base "
+                          "class!")));
+}
+
 // Each quits, naming itself, until its function is ported.
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
@@ -841,9 +852,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"getBlockVirtualDirectorFlag",
          [&] { static_cast<void>(actor.getBlockVirtualDirectorFlag()); }},
         {"renderTargetPoints", [&] { actor.renderTargetPoints(); }},
-        {"evaluateTriggerCondition",
-         [&] { static_cast<void>(actor.evaluateTriggerCondition(nullptr, nullptr)); }},
-        {"processActionButton", [&] { static_cast<void>(actor.processActionButton()); }},
         {"processMeleeHit", [&] { static_cast<void>(actor.processMeleeHit(0)); }},
         {"playAttackHitEffects", [&] { actor.playAttackHitEffects(0, nullptr, nullptr); }},
         {"drop", [&] { actor.drop(nullptr, nullptr); }},
@@ -858,7 +866,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 15U);
+    EXPECT_EQ(calls.size(), 13U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

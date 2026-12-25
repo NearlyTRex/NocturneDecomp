@@ -1,10 +1,14 @@
+#include "common/math/vector3f.h"
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/battery/battery.h"
+#include "core/boxactor/boxpickuptype.h"
 #include "core/dmodel/keyframedmodel.h"
+#include "core/hero/hero.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
+#include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
@@ -12,6 +16,7 @@
 
 #include <memory>
 #include <type_traits>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -99,12 +104,30 @@ TEST(CBattery, TheFunctionsNotPortedYetQuit) {
         {"process", [&] { battery.process(0.0F); }},
         {"renderOpaque", [&] { static_cast<void>(battery.renderOpaque(owners.get())); }},
         {"getBoundingBox", [&] { static_cast<void>(battery.getBoundingBox(nullptr)); }},
-        {"canPickup", [&] { static_cast<void>(battery.canPickup(nullptr)); }},
-        {"pickup", [&] { battery.pickup(nullptr); }},
-        {"onDropped", [&] { battery.onDropped(nullptr); }},
-        {"getCarrier", [&] { static_cast<void>(battery.getCarrier()); }},
     };
     expectEachQuitsNotPorted("CBattery", calls);
+}
+
+TEST(CBattery, OnlyAHeroTakesABatteryIntoItsInventory) {
+    CTestClasses classes;
+    CBattery battery{classes.get()};
+    CTestActor hero{CHero::kType};
+    CTestActor other{kTestBaseType};
+    EXPECT_EQ(battery.canPickup(&hero), std::to_underlying(EBoxPickupType::kInventory));
+    EXPECT_EQ(battery.canPickup(&other), std::to_underlying(EBoxPickupType::kCant));
+    EXPECT_EQ(battery.canPickup(nullptr), std::to_underlying(EBoxPickupType::kCant));
+}
+
+TEST(CBattery, ABatteryIsCarriedFromPickingUpUntilDropped) {
+    CTestClasses classes;
+    CBattery battery{classes.get()};
+    CTestActor hero{CHero::kType};
+    EXPECT_EQ(battery.getCarrier(), nullptr);
+    battery.pickup(&hero);
+    EXPECT_EQ(battery.getCarrier(), &hero);
+    common::CVector3f thrown;
+    battery.onDropped(&thrown);
+    EXPECT_EQ(battery.getCarrier(), nullptr);
 }
 
 } // namespace

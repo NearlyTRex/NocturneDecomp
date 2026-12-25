@@ -38,6 +38,14 @@ constexpr float kHalf = 0.5F;
 // A light trigger's levels are fractions of full light, 0x10000 in the spatial lights' level.
 constexpr double kFullLight = 65536.0;
 constexpr float kDamageCooldownSeconds = 1.0F;
+// What evaluateTriggerCondition answers where the action button does nothing.
+constexpr float kNotUsable = -1.0F;
+
+// Its edges count.
+bool isInBox(const CBoundingBox3D &box, const common::CVector3f &point) {
+    return box.min.x <= point.x && box.min.y <= point.y && box.min.z <= point.z &&
+           point.x <= box.max.x && point.y <= box.max.y && point.z <= box.max.z;
+}
 
 // The first of the actors the test holds for, or null.
 template <typename Actor, typename Test>
@@ -222,6 +230,37 @@ bool CTrigger::containsActor(CDemonActor &actor) {
     return containsLocalPoint(local);
 }
 
+// An action button trigger answers at no distance from anywhere in its box, whatever its shape.
+// deferred: the actor BW lights up while the trigger can be used, with BW's hilite
+// nocedit 0x005e0980
+// nocturne 0x00548460
+// bw1 0x0059bc70
+// bw2 0x005783f0
+// bw3 0x0056ec60
+float CTrigger::evaluateTriggerCondition(CDemonActor * /*querying_actor*/,
+                                         common::CVector3f *query_position) {
+    if (trigger_cause_ != ETriggerCause::kActionButton) {
+        return kNotUsable;
+    }
+    CBoundingBox3D box;
+    getBoundingBox(&box);
+    common::CVector3f local;
+    worldToLocalPoint(&local, query_position);
+    return isInBox(box, local) ? 0.0F : kNotUsable;
+}
+
+// nocedit 0x005e0a20
+// nocturne 0x00548500
+// bw1 0x0059bd50
+// bw2 0x005784d0
+// bw3 0x0056ed40
+int CTrigger::processActionButton() {
+    if (trigger_cause_ == ETriggerCause::kActionButton) {
+        event_flag_ = true;
+    }
+    return 1;
+}
+
 // nocedit 0x005e0aa0
 // nocturne 0x00548580
 // bw1 0x0059bdd0
@@ -268,8 +307,7 @@ bool CTrigger::containsLocalPoint(const common::CVector3f &point) {
     getBoundingBox(&box);
     switch (trigger_shape_) {
     case ETriggerShape::kBox:
-        return box.min.x <= point.x && box.min.y <= point.y && box.min.z <= point.z &&
-               point.x <= box.max.x && point.y <= box.max.y && point.z <= box.max.z;
+        return isInBox(box, point);
     case ETriggerShape::kCylinder: {
         if (point.y < box.min.y || box.max.y < point.y) {
             return false;

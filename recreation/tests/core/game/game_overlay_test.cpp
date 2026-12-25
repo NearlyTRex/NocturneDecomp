@@ -391,6 +391,17 @@ TEST_F(COverlay480Test, NoMessageOrAnEmptyOneDrawsNothing) {
     render();
 }
 
+// A key the message table lacks is its own text.
+TEST_F(COverlay480Test, ALocalizedMessageIsUpForItsTime) {
+    EXPECT_EQ(game_.getMessage(), "");
+    game_.displayLocalizedMessage("Hello", 0.25F);
+    EXPECT_EQ(game_.getMessage(), "Hello");
+    step(kEighthSecond);
+    EXPECT_EQ(game_.getMessage(), "Hello");
+    step(kEighthSecond);
+    EXPECT_EQ(game_.getMessage(), "");
+}
+
 TEST_F(COverlay480Test, AMessageFadesInItsLastSecond) {
     game_.displayMessage("Hello", 0.5F);
     render();

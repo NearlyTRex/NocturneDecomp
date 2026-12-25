@@ -1,12 +1,15 @@
 #include "core/battery/battery.h"
 
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
+#include "core/boxactor/boxpickuptype.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 
 #include <memory>
+#include <utility>
 
 namespace nocturne::core {
 
@@ -59,6 +62,31 @@ void CBattery::archive(CActorArchive &actor_archive) {
 // bw3 0x0040f680
 ECollisionType CBattery::getCollisionType(SCollisionInfo * /*collision_info*/) {
     return ECollisionType::kNone;
+}
+
+// nocedit 0x00417f20
+// nocturne 0x00414e10
+// bw2 0x004147b0
+int CBattery::canPickup(CDemonActor *picker) {
+    return std::to_underlying(isOfClass(picker, "CHero") ? EBoxPickupType::kInventory
+                                                         : EBoxPickupType::kCant);
+}
+
+// nocedit 0x00417f40
+void CBattery::pickup(CDemonActor *carrier) {
+    carrier_ = carrier;
+}
+
+// nocedit 0x00417f50
+void CBattery::onDropped(common::CVector3f * /*drop_position*/) {
+    carrier_ = nullptr;
+}
+
+// nocedit 0x00417f60
+// nocturne 0x00414e50
+// bw2 0x004147f0
+CDemonActor *CBattery::getCarrier() {
+    return carrier_;
 }
 
 const CKeyFramedModelInstance &CBattery::getModel() const {

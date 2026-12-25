@@ -1,6 +1,7 @@
 #include "common/math/quaternion4f.h"
 #include "common/math/vector3f.h"
 #include "core/actor/demonactor.h"
+#include "core/charactr/character.h"
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herosteering.h"
 #include "core/hero/herotask.h"
@@ -15,8 +16,10 @@
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/svetlanafixture.h"
 #include "tests/mocks/core/testenemy.h"
+#include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/core/testhero.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -303,9 +306,16 @@ TEST_F(CSvetlanaControlTest, FireWithHerBladesDrawnAttacksWithHerRightHand) {
     EXPECT_FALSE(input().action_state.fire);
 }
 
-TEST_F(CSvetlanaControlTest, FireWithHerBladesAwayInteracts) {
+TEST_F(CSvetlanaControlTest, FireWithHerBladesAwayUsesWhatIsInFrontOfHer) {
+    CTestHero talker{classes_};
+    CTestFieldsArchive archive(talker, CCharacter::kType, 3, "100\n0\n\"Talk\"\n");
+    talker.CCharacter::archive(archive.get());
+    talker.setLocation({.position = {.z = 2.0F}});
+    actor_set_.setCharacters({&talker});
     input().action_state.fire = true;
-    expectEachQuitsNotPorted("CHero", {{"tryInteract", [&] { svetlana_.process(kStep); }}});
+    EXPECT_CALL(actor_events_, executeCommands(std::string_view("Talk")));
+    svetlana_.process(kStep);
+    EXPECT_EQ(wanted(), -1);
 }
 
 // Steered by the game.

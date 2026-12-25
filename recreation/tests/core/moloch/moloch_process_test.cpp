@@ -1,6 +1,7 @@
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
 #include "core/actor/demonactor.h"
+#include "core/charactr/character.h"
 #include "core/game/letterbox.h"
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herosteering.h"
@@ -13,6 +14,7 @@
 #include "core/vecdir/vecdir.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/core/testhero.h"
 #include "tests/mocks/core/testheroarchive.h"
 
@@ -280,9 +282,19 @@ TEST_F(CMolochControlTest, MorphingDrawIsSpentWithoutStartingOver) {
     EXPECT_FLOAT_EQ(moloch_.getMorphTimer(), 0.5F + kStep);
 }
 
-TEST_F(CMolochControlTest, FireInteracts) {
+// With nothing there fire is left.
+TEST_F(CMolochControlTest, FireUsesWhatIsInFrontOfHim) {
     input().action_state.fire = true;
-    expectEachQuitsNotPorted("CHero", {{"tryInteract", [&] { moloch_.process(kStep); }}});
+    moloch_.process(kStep);
+    EXPECT_TRUE(input().action_state.fire);
+    CTestHero talker{classes_};
+    CTestFieldsArchive archive(talker, CCharacter::kType, 3, "100\n0\n\"Talk\"\n");
+    talker.CCharacter::archive(archive.get());
+    talker.setLocation({.position = {.z = 2.0F}});
+    actor_set_.setCharacters({&talker});
+    EXPECT_CALL(actor_events_, executeCommands(Eq("Talk")));
+    moloch_.process(kStep);
+    EXPECT_FALSE(input().action_state.fire);
 }
 
 // His form's own condition starts a morph; the other form's is never asked.

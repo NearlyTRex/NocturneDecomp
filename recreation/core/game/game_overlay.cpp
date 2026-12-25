@@ -158,6 +158,14 @@ void CGame::displayMessage(std::string_view message, float duration) {
     message_text_ = message;
 }
 
+void CGame::displayLocalizedMessage(std::string_view key, float duration) {
+    displayMessage(owners_.messages.getLocalizedString(key), duration);
+}
+
+std::string_view CGame::getMessage() const {
+    return message_timer_ == 0.0F ? std::string_view() : message_text_;
+}
+
 // nocedit 0x004d7f80
 void CGame::clearOverlay() {
     status_lines_.clear();

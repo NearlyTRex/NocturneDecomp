@@ -203,7 +203,8 @@ protected:
                  .gamepad = gamepad_.input,
                  .content = content_,
                  .display = display_,
-                 .local_time = [] { return std::tm{}; }}};
+                 .local_time = [] { return std::tm{}; },
+                 .messages = messages_}};
     int now_ = 0;
     int step_ = kQuarterSecond;
     int ticks_ = 0;

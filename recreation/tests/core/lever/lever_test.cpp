@@ -1,3 +1,4 @@
+#include "common/math/vector3f.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
@@ -21,6 +22,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -357,6 +359,46 @@ TEST_F(CLeverStateTest, AnActorLinkedThatIsntALeverIsPassedOver) {
     EXPECT_EQ(a_.getParam(), 0.5F);
 }
 
+// Thrown less than halfway it goes on, and from there off.
+TEST_F(CLeverStateTest, AnActivatedLeverMovesToItsOtherEnd) {
+    for (const auto &[param, other_end] : {std::pair{0.0F, 1.0F}, std::pair{0.4F, 1.0F},
+                                           std::pair{0.5F, 0.0F}, std::pair{1.0F, 0.0F}}) {
+        given(a_, {.param = param});
+        a_.activate();
+        EXPECT_TRUE(a_.isMoving()) << param;
+        EXPECT_EQ(a_.getMoveToPct(), other_end) << param;
+    }
+}
+
+// Level with a lever pulled from one side is on neither.
+TEST(CLever, ALeverIsReachedFromTheSidesItIsPulledFrom) {
+    CTestClasses classes;
+    CLever lever{classes.get()};
+    lever.updateOrientationMatrix();
+    const auto reached = [&](float z) {
+        common::CVector3f at{.z = z};
+        return lever.isAccessibleFrom(&at);
+    };
+    EXPECT_EQ(reached(10.0F), 1);
+    const auto pulledFrom = [&](ELeverOpenSides sides) {
+        CTestFieldsArchive archive(
+            lever, CLever::kType, 8,
+            std::format(
+                "\"g.kfm\"\n0\n\"\"\n\"\"\n\"\"\n0\n1\n\"(none)\"\n1\n0\n0\n{{\n0\n}}\n{}\n1\n",
+                std::to_underlying(sides)));
+        lever.archive(archive.get());
+        lever.setLocation({.position = {.z = 10.0F}});
+    };
+    pulledFrom(ELeverOpenSides::kPositiveZ);
+    EXPECT_EQ(reached(11.0F), 1);
+    EXPECT_EQ(reached(10.0F), 0);
+    EXPECT_EQ(reached(9.0F), 0);
+    pulledFrom(ELeverOpenSides::kNegativeZ);
+    EXPECT_EQ(reached(11.0F), 0);
+    EXPECT_EQ(reached(10.0F), 0);
+    EXPECT_EQ(reached(9.0F), 1);
+}
+
 class CLeverBoundsTest : public engine::CPodFixture {};
 
 TEST_F(CLeverBoundsTest, ItsBoxIsItsModelsFirstFrames) {
@@ -406,6 +448,22 @@ TEST_F(CLeverDrawTest, ALeverIsDrawnAtTheFrameAsFarThroughAsItIsThrown) {
     throwTo("1");
     EXPECT_EQ(lever_.renderOpaque(render_owners_), 1);
     EXPECT_GT(firstCornersColumn(), unthrown);
+}
+
+// Its model's vertex in the frame nearest to how far it is thrown, halfway being the first.
+TEST_F(CLeverDrawTest, ItsHandleIsWhereItsEndVertexIsAsFarAsItIsThrown) {
+    for (const auto &[param, x] :
+         {std::pair{0.0F, 1.0F}, std::pair{0.5F, 1.0F}, std::pair{0.6F, 1.25F}}) {
+        CTestFieldsArchive archive(
+            lever_, CLever::kType, 4,
+            std::format("\"two.kfm\"\n0\n\"\"\n\"\"\n\"\"\n{}\n1\n\"(none)\"\n1\n", param));
+        lever_.archive(archive.get());
+        lever_.setup();
+        lever_.setLocation({.position = {.x = 10.0F, .y = 20.0F, .z = 30.0F}});
+        common::CVector3f handle;
+        EXPECT_EQ(lever_.getHandlePosition(&handle), &handle);
+        EXPECT_THAT(handle, ::testing::FieldsAre(10.0F + x, 20.0F, 30.0F)) << param;
+    }
 }
 
 TEST_F(CLeverDrawTest, AHiddenLeverIsNotDrawn) {
