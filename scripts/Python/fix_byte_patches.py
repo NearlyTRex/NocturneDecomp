@@ -40,9 +40,10 @@ import json
 import os
 import re
 import struct
-import subprocess
 import sys
-from ghidra_session import run_on_program
+from collections import OrderedDict
+
+from ghidra_session import run_on_program, save, snapshot
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -297,7 +298,6 @@ def run_test_mode(prog, patches, clear_thunks=None, body_extensions=None):
     The body extensions go in too, or the decompiler would not follow a patched
     site's JMP into its cave and the AFTER code would leave the cave out.
     """
-    from collections import OrderedDict
     fm = prog.getFunctionManager()
     space = prog.getAddressFactory().getDefaultAddressSpace()
 
@@ -532,17 +532,9 @@ def run_apply_or_dry(prog, patches, dry_run, cave_comments=None,
     if failed:
         print("\n%d patch(es) do not match the program - rolled back, nothing saved." % failed)
         return 1
-    from ghidra.util.task import ConsoleTaskMonitor
-    prog.getDomainFile().save(ConsoleTaskMonitor())
+    save(prog)
     print("\nChanges saved.")
     return 0
-
-
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-byte-patches"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
 
 
 def main(argv=None):
@@ -585,7 +577,7 @@ def main(argv=None):
         sys.exit(1)
 
     apply = args.apply and not args.test
-    if apply and not args.no_snapshot and not snapshot(args):
+    if apply and not args.no_snapshot and not snapshot(args.project_path, args.project_name, "pre-byte-patches"):
         print("Snapshot failed - refusing to mutate.", flush=True)
         sys.exit(1)
 

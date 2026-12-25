@@ -281,7 +281,7 @@ def test_main_reports_without_writing(monkeypatch, tmp_path, capsys, commands):
 
 def test_main_snapshots_converts_saves_and_records(monkeypatch, tmp_path, capsys, commands):
     calls = []
-    monkeypatch.setattr(dt.subprocess, "call", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
     (tmp_path / "patches.json").write_text(json.dumps({"groups": []}))
     prog = world()
     code, _ = run_main(monkeypatch, tmp_path, prog, "--addr", "1000", "--addr", "1020", "--apply")
@@ -325,7 +325,7 @@ def test_an_error_during_apply_rolls_back(monkeypatch, tmp_path, capsys, command
 
 
 def test_main_scans_without_a_snapshot(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(dt.subprocess, "call", lambda cmd: pytest.fail("snapshot for a scan"))
+    monkeypatch.setattr("subprocess.call", lambda cmd: pytest.fail("snapshot for a scan"))
     code, fake = run_main(monkeypatch, tmp_path, world(), "--scan", "--apply")
     assert code == 0 and fake.closed == 1 and "3 candidate(s)" in capsys.readouterr().out
 
@@ -336,7 +336,7 @@ def test_an_error_still_closes_the_project(monkeypatch, tmp_path, capsys):
 
 
 def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(dt.subprocess, "call", lambda cmd: 1)
+    monkeypatch.setattr("subprocess.call", lambda cmd: 1)
     code, fake = run_main(monkeypatch, tmp_path, None, "--addr", "1000", "--apply")
     assert code == 1 and fake.opened == []
     assert "Snapshot failed - refusing to mutate." in capsys.readouterr().out

@@ -49,13 +49,10 @@
 
 import argparse
 import json
-import os
 import re
-import sys
 from collections import Counter
 from types import SimpleNamespace
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import function_prototypes as prototypes
 import sibling_match as sm
 from thunk_names import derived_name_thunks, plan_thunk_names
@@ -473,7 +470,7 @@ def defer_unbuildable_receivers(rows, funcs, dtm, cache):
                        "but %s" % (claimed_class(r["want"]), why))
 
 
-def apply_row(program, func, row, want_signatures, dtm=None, cache=None):
+def apply_row(func, row, want_signatures, dtm=None, cache=None):
     """Set the name, and the full prototype where the signature is supported.
 
     Returns what was actually applied, so the report distinguishes a signature
@@ -748,7 +745,7 @@ def apply_rows(program, args, funcs, to_apply):
     failures = []
     for r in to_apply:
         try:
-            outcome = apply_row(program, funcs[r["b"]], r,
+            outcome = apply_row(funcs[r["b"]], r,
                                 args.signatures, dtm, type_cache)
             outcomes[outcome] += 1
         except java_error() as e:

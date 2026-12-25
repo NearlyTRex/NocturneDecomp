@@ -21,10 +21,10 @@ against the source; --types-file takes one per line for bulk imports.
 """
 
 import argparse
-import os
 import sys
 from collections import Counter
-from ghidra_session import transaction
+
+from ghidra_session import open_project, save, transaction
 
 ACTIONS = ("IMPORT", "ALREADY-IN-DST", "NOT-IN-SRC")
 
@@ -125,33 +125,25 @@ def main(argv=None):
     args = ap.parse_args(argv)
     want = wanted(args, ap.error)
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.src_program) as src:
-            with pyghidra.program_context(project, "/" + args.dst_program) as dst:
-                rows = plan(build_index(src.getDataTypeManager()), want,
-                            names_in(dst.getDataTypeManager()))
-                report(rows, args.src_program)
-                to_import = [dt for _, a, dt in rows if a == "IMPORT"]
-                if not args.apply:
-                    print("[dry-run] re-run with --apply to import.")
-                elif to_import:
-                    added = import_types(dst, to_import)
-                    print("Imported %d top-level type(s); the destination gained %d:"
-                          % (len(to_import), len(added)))
-                    for n in added:
-                        print("  + %s" % n)
-                    conflicts = [n for n in added if ".conflict" in n]
-                    if conflicts:
-                        print("WARNING: %d conflict type(s) created: %s"
-                              % (len(conflicts), ", ".join(conflicts)))
-                    from ghidra.util.task import ConsoleTaskMonitor
-                    dst.getDomainFile().save(ConsoleTaskMonitor())
-                    print("Saved.")
-    finally:
-        project.close()
+    with open_project(args.project_path, args.project_name) as program_in, \
+            program_in(args.src_program) as src, program_in(args.dst_program) as dst:
+        rows = plan(build_index(src.getDataTypeManager()), want,
+                    names_in(dst.getDataTypeManager()))
+        report(rows, args.src_program)
+        to_import = [dt for _, a, dt in rows if a == "IMPORT"]
+        if not args.apply:
+            print("[dry-run] re-run with --apply to import.")
+        elif to_import:
+            added = import_types(dst, to_import)
+            print("Imported %d top-level type(s); the destination gained %d:"
+                  % (len(to_import), len(added)))
+            for n in added:
+                print("  + %s" % n)
+            conflicts = [n for n in added if ".conflict" in n]
+            if conflicts:
+                print("WARNING: %d conflict type(s) created: %s"
+                      % (len(conflicts), ", ".join(conflicts)))
+            save(dst)
     return 0
 
 

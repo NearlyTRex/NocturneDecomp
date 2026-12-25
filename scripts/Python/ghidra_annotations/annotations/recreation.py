@@ -9,7 +9,8 @@ from ghidra.util.task import TaskMonitor
 from ghidra_annotations.annotations.functions import RECEIVER_NAME
 from ghidra_annotations.annotations.pseudocode.functions import generate_source_filename
 from ghidra_annotations.annotations.type_info import get_class_files, get_class_hierarchy
-from ghidra_annotations.util import clean_data, load_json_files, log_info, log_warning, save_json_files
+from ghidra_annotations.util.annotations import clean_data, load_json_files, save_json_files
+from ghidra_annotations.util.log import log_info, log_warning
 
 
 # Input for scaffolding the source recreation: the program's classes, their
@@ -91,7 +92,7 @@ def base_field_parent(structure):
     return field_type.getName() if isinstance(field_type, Structure) else None
 
 
-def export_recreation_types(currentProgram):
+def export_recreation_types(current_program):
     hierarchy_parent = {}
     for parent, children in get_class_hierarchy().items():
         for child in children:
@@ -99,7 +100,7 @@ def export_recreation_types(currentProgram):
     class_files = get_class_files()
 
     types = []
-    for dt in currentProgram.getDataTypeManager().getAllDataTypes():
+    for dt in current_program.getDataTypeManager().getAllDataTypes():
         # Pointer and array derivatives (`CFoo *`, `CFoo[16]`) share the
         # category of their target; only the type definitions themselves count.
         if isinstance(dt, (Pointer, Array)):
@@ -150,10 +151,10 @@ def split_function_name(name, type_names):
     return tu, None, rest
 
 
-def export_recreation_functions(currentProgram, type_names):
-    function_manager = currentProgram.getFunctionManager()
-    listing = currentProgram.getListing()
-    reference_manager = currentProgram.getReferenceManager()
+def export_recreation_functions(current_program, type_names):
+    function_manager = current_program.getFunctionManager()
+    listing = current_program.getListing()
+    reference_manager = current_program.getReferenceManager()
 
     functions = []
     for f in function_manager.getFunctions(True):
@@ -254,13 +255,13 @@ def export_recreation_vtables(path, functions, types):
     return vtables, descriptors
 
 
-def export_recreation(currentProgram, path):
+def export_recreation(current_program, path):
     log_info("Gathering recreation types")
-    types = export_recreation_types(currentProgram)
+    types = export_recreation_types(current_program)
     type_names = {t["name"] for t in types if t["kind"] in ("class", "struct", "union")}
 
     log_info("Gathering recreation functions")
-    functions = export_recreation_functions(currentProgram, type_names)
+    functions = export_recreation_functions(current_program, type_names)
 
     log_info("Assigning vtable owners")
     if not load_json_files(path, "vtables"):

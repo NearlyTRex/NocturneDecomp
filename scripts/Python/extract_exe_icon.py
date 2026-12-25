@@ -37,6 +37,7 @@ import os
 import shlex
 import struct
 import sys
+from collections import deque
 
 RT_ICON = 3
 RT_GROUP_ICON = 14
@@ -364,8 +365,6 @@ def key_background(rgba, width, height, threshold):
     filter downstream then averages the hard mask edge into a clean
     antialiased limb.
     """
-    from collections import deque
-
     out = bytearray(rgba)
     dark = bytearray(width * height)
     for i in range(width * height):

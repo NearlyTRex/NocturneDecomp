@@ -4,7 +4,7 @@ import struct
 # Local imports
 from ghidra_program import Address, Instruction, Program
 from ghidra_annotations.annotations.vtables import export_vtables
-from ghidra_annotations.util import load_json_file, load_json_files
+from ghidra_annotations.util.annotations import load_json_file, load_json_files
 
 METHODS = [0x401000, 0x401010, 0x401020, 0x401030]
 

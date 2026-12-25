@@ -1,7 +1,7 @@
 # Local imports
 from ghidra_program import Program
 from ghidra_annotations.annotations.entry_points import export_entry_points
-from ghidra_annotations.util import load_json_files
+from ghidra_annotations.util.annotations import load_json_files
 
 
 def test_exports_the_entry_points_ghidra_records_not_the_image_base(tmp_path):

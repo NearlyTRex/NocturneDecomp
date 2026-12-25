@@ -65,7 +65,7 @@ def test_asm_and_regenerated_source_gate_their_detectors():
     by_type = {s["type"]: s["args"] for s in full}
     assert by_type["identify_dropped_fyl2x"] == ("code", "asm")
     assert by_type["identify_stale_enum_name"] == ("code", "cpp", {"enum": 1})
-    assert by_type["identify_pointer_truncation_suspects"] == ("code", None, ["globals"], {"layout": 1})
+    assert by_type["identify_pointer_truncation_suspects"] == ("code", ["globals"], {"layout": 1})
 
 
 def test_the_suspects_package_loads_without_ghidra(monkeypatch):

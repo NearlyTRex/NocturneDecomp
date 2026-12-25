@@ -47,6 +47,7 @@ Examples:
 """
 
 import argparse
+
 from program_bytes import pseudo_disassembler, read_byte, step
 from ghidra_session import reported_transaction, run_on_program, save
 
@@ -170,28 +171,28 @@ def alignment_nop_length(program, addr):
 
 def save_run(program, addr):
     """The registers a Watcom save-order push run at addr pushes, as letters ("SVWU")."""
-    run, last = "", -1
+    saved, last = "", -1
     while True:
-        b = read_byte(program, addr.add(len(run)))
+        b = read_byte(program, addr.add(len(saved)))
         if b not in WATCOM_SAVE_ORDER or WATCOM_SAVE_ORDER.index(b) <= last:
-            return run
+            return saved
         last = WATCOM_SAVE_ORDER.index(b)
-        run += SAVE_LETTERS[b]
+        saved += SAVE_LETTERS[b]
 
 
 def match_prologue(program, addr):
     """Return the (pattern, desc) of the longest prologue matching at addr, or None.
     A Watcom save-order push run outranks the fixed patterns."""
-    run = save_run(program, addr)
-    if len(run) >= MIN_SAVE_RUN:
-        return [], "push run %s" % run
+    saved = save_run(program, addr)
+    if len(saved) >= MIN_SAVE_RUN:
+        return [], "push run %s" % saved
     for pattern, desc in PROLOGUE_PATTERNS:
         if matches(program, addr, pattern):
             return pattern, desc
     return None
 
 
-def find_gap_and_prologue(program, exec_set, fm):
+def find_gap_and_prologue(program, fm):
     """
     Tiers 2 & 3: walk each executable block CHUNK by chunk, not byte by byte.
     A chunk is a maximal run of undefined, non-padding bytes. Its start is the
@@ -331,7 +332,7 @@ def scan_candidates(program, exec_set, fm, pseudo, verbose=True):
     if verbose:
         print("  %d call-target candidates" % len(call_c))
         print("Scanning gaps / prologues...")
-    gap_c = find_gap_and_prologue(program, exec_set, fm)
+    gap_c = find_gap_and_prologue(program, fm)
     if verbose:
         print("  %d gap/prologue candidates" % len(gap_c))
 

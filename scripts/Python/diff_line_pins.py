@@ -89,19 +89,19 @@ def main(argv=None):
                     help="comma-separated verdicts to list in detail")
     args = ap.parse_args(argv)
 
-    a_name, A = load(args.a_json)
-    b_name, B = load(args.b_json)
+    a_name, pins_a = load(args.a_json)
+    b_name, pins_b = load(args.b_json)
     show = set(args.show.split(","))
 
     results = {}
-    for f in sorted(set(A) | set(B)):
-        verdict, detail = classify(A.get(f, set()), B.get(f, set()))
+    for f in sorted(set(pins_a) | set(pins_b)):
+        verdict, detail = classify(pins_a.get(f, set()), pins_b.get(f, set()))
         results[f] = {"verdict": verdict, "detail": detail,
-                      "a_pins": len(A.get(f, ())), "b_pins": len(B.get(f, ()))}
+                      "a_pins": len(pins_a.get(f, ())), "b_pins": len(pins_b.get(f, ()))}
 
     counts = Counter(r["verdict"] for r in results.values())
-    print(f"A = {a_name}   ({sum(len(v) for v in A.values())} pins, {len(A)} files)")
-    print(f"B = {b_name}   ({sum(len(v) for v in B.values())} pins, {len(B)} files)")
+    print(f"A = {a_name}   ({sum(len(v) for v in pins_a.values())} pins, {len(pins_a)} files)")
+    print(f"B = {b_name}   ({sum(len(v) for v in pins_b.values())} pins, {len(pins_b)} files)")
     print()
     for v in ORDER:
         if counts.get(v):
@@ -113,7 +113,7 @@ def main(argv=None):
             print(f"  [{r['verdict']:11s}] {f:34s} A={r['a_pins']:3d} B={r['b_pins']:3d}  {r['detail']}")
 
     shifted = counts.get("SHIFTED", 0) + counts.get("diverged", 0)
-    shared = len(set(A) & set(B))
+    shared = len(set(pins_a) & set(pins_b))
     print()
     if shared:
         print(f"VERDICT: {shifted}/{shared} shared TUs show real source drift "

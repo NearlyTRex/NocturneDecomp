@@ -133,7 +133,7 @@ class Run:
                 digest.update(preprocess(entry))
                 key = digest.hexdigest()
             except subprocess.CalledProcessError:
-                pass  # clang-tidy reports the same error below
+                key = None  # clang-tidy reports the same error below
         if key:
             marker = self.args.cache_dir / key
             with self.lock:

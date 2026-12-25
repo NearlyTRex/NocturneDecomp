@@ -40,12 +40,11 @@ Usage:
 
 import argparse
 import json
-import os
 import sys
 
 # A spec type -> a data type, arrays of any element (`T *[80]`) included
 from import_sibling_types import find_type, spec_type as resolve
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 
 def offset_of(field):
@@ -201,19 +200,11 @@ def main(argv=None):
         print("ERROR: applying needs --project")
         return 2
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program) as program:
-            report = apply(program, structs, args.replace) + delete(program, absent)
-            for name, outcome in report:
-                print(f"  {name:32s} {outcome}")
-            from ghidra.util.task import ConsoleTaskMonitor
-            program.getDomainFile().save(ConsoleTaskMonitor())
-            print("Saved.")
-    finally:
-        project.close()
+    with open_program(args.project, args.project_name, args.program) as program:
+        report = apply(program, structs, args.replace) + delete(program, absent)
+        for name, outcome in report:
+            print(f"  {name:32s} {outcome}")
+        save(program)
     return 0 if all(o.startswith(("added", "replaced", "deleted", "absent")) for _, o in report) else 1
 
 

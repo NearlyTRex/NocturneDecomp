@@ -256,7 +256,7 @@ def _first_defined_unit(program, start, span):
     return None
 
 
-def _clear_orphan_run(program, start, monitor, cap=512):
+def _clear_orphan_run(program, start, cap=512):
     """Clear the contiguous run of ORPHAN (no owning function) defined code units
     starting at/after `start`, tolerating undefined bytes in between, and stopping
     at the first function-owned unit (never clears code that belongs to a function)
@@ -372,7 +372,7 @@ def fixup_function(program, func, findings, monitor, fix_holes, recover_switch=N
             })
             continue  # misaligned/overlapping function -> delete_function, not here
         # orphan (or self) obstruction -> clear the stale run and retry
-        n, cmin, cmax = _clear_orphan_run(program, t, monitor)
+        n, cmin, cmax = _clear_orphan_run(program, t)
         if n:
             DisassembleCommand(t, None, True).applyTo(program, monitor)
             if listing.getInstructionAt(t) is not None:

@@ -5,7 +5,7 @@ import pytest
 from ghidra_fake import StringDataType, StructureDataType
 from ghidra_program import Address, DataField, Program, Scalar
 from ghidra_annotations.annotations import type_info as ti
-from ghidra_annotations.util import load_json_file
+from ghidra_annotations.util.annotations import load_json_file
 
 WATCOM = StructureDataType("WatcomTypeInfo", length = 24)
 

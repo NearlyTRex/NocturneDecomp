@@ -23,10 +23,8 @@ writes into every function's pseudocode JSON:
 import json
 import os
 import re
-import sys
 from collections import defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scaffold_recreation as scaffold  # noqa: E402
 import sibling_identity  # noqa: E402
 

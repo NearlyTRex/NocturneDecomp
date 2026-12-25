@@ -1,7 +1,8 @@
 from ghidra.program.model.listing import CodeUnit
 
 from ghidra_annotations.annotations.tracked import TrackedKind, delete_tracked, export_tracked, import_tracked
-from ghidra_annotations.util import create_address_set, get_addr_obj, parallel_scan_ranges
+from ghidra_annotations.util.memory import get_addr_obj
+from ghidra_annotations.util.parallel import create_address_set, parallel_scan_ranges
 
 # Each kind of comment a code unit holds, by its key in the record
 COMMENT_TYPES = {
@@ -24,7 +25,7 @@ def items(program):
     return sorted(code_units, key = lambda cu: cu.getMinAddress().getOffset())
 
 
-def record(program, code_unit):
+def record(_program, code_unit):
     return dict({name: code_unit.getComment(kind) for name, kind in COMMENT_TYPES.items()},
                 addr = str(code_unit.getMinAddress()))
 
@@ -40,7 +41,7 @@ def apply(program, entry):
     return True
 
 
-def remove(program, code_unit):
+def remove(_program, code_unit):
     for kind in COMMENT_TYPES.values():
         if code_unit.getComment(kind):
             code_unit.setComment(kind, None)
@@ -49,13 +50,13 @@ def remove(program, code_unit):
 KIND = TrackedKind("comments", "comments", items, record, lambda entry: entry.get("addr"), apply, remove)
 
 
-def delete_comments(currentProgram, path):
-    delete_tracked(KIND, currentProgram, path)
+def delete_comments(current_program, path):
+    delete_tracked(KIND, current_program, path)
 
 
-def import_comments(currentProgram, path):
-    import_tracked(KIND, currentProgram, path)
+def import_comments(current_program, path):
+    import_tracked(KIND, current_program, path)
 
 
-def export_comments(currentProgram, path):
-    export_tracked(KIND, currentProgram, path)
+def export_comments(current_program, path):
+    export_tracked(KIND, current_program, path)

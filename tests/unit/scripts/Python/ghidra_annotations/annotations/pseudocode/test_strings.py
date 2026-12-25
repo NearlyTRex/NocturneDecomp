@@ -89,7 +89,7 @@ def test_unreadable_memory_is_no_string(monkeypatch):
     ("0x1000", '"hello\\n"'), ("0x1010", None), ("0x1020", None), ("0x6000", None), ("s_x", None), (None, None),
 ])
 def test_a_char_pointer_is_the_string_it_points_at(value, out):
-    assert st.format_single_char_pointer(string_program(), value, "p") == out
+    assert st.format_single_char_pointer(string_program(), value) == out
 
 
 @pytest.mark.parametrize("raw, type_name, out", [

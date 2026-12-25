@@ -58,7 +58,7 @@ import sys
 import apply_sibling_annotations as asa
 import function_prototypes as prototypes
 import sibling_match as sm
-from ghidra_session import transaction
+from ghidra_session import open_project, transaction
 
 _ARRAY_RE = re.compile(r"^(.*?)\s*\[(\d+)\]$")
 KINDS = ("funcdef", "struct", "union", "enum", "typedef", "other")
@@ -461,15 +461,9 @@ def main(argv=None):
     print("%d distinct type name(s) asked for" % len(needed))
     rtti = load_rtti(args.program_name)
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.from_program) as src:
-            with pyghidra.program_context(project, "/" + args.program_name) as dst:
-                run(args, needed, named, rtti, src, dst)
-    finally:
-        project.close()
+    with open_project(args.project_path, args.project_name) as program_in, \
+            program_in(args.from_program) as src, program_in(args.program_name) as dst:
+        run(args, needed, named, rtti, src, dst)
     return 0
 
 

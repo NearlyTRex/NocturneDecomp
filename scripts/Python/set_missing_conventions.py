@@ -31,18 +31,16 @@ Report-first; --apply sets the conventions and saves.
 """
 
 import argparse
-import os
 import sys
 from collections import Counter
 
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 from capstone.x86 import X86_GRP_CALL, X86_GRP_JUMP, X86_GRP_RET, X86_OP_REG
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import commit_signatures as cs  # noqa: E402
 import sibling_match as sm  # noqa: E402
 import verify_sibling_signatures as vss  # noqa: E402
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 DEFAULT = "__cdecl"
 SET_VERDICTS = ("twin", "cdecl", "cdecl, unmeasured")
@@ -165,16 +163,9 @@ def set_conventions(program, chosen):
 
 
 def apply(project_dir, project_name, program_name, chosen):
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(project_dir), project_name)
-    try:
-        with pyghidra.program_context(project, "/" + program_name) as prog:
-            from ghidra.util.task import ConsoleTaskMonitor
-            done = set_conventions(prog, chosen)
-            prog.getDomainFile().save(ConsoleTaskMonitor())
-    finally:
-        project.close()
+    with open_program(project_dir, project_name, program_name) as prog:
+        done = set_conventions(prog, chosen)
+        save(prog)
     return done
 
 
@@ -187,7 +178,7 @@ def main(argv=None):
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args(argv)
     image = sm.Image(args.program_name)
-    rows = plan(image.functions, sm._load_buckets(args.reference, "functions"), image)  # pylint: disable=protected-access
+    rows = plan(image.functions, sm.load_buckets(args.reference, "functions"), image)
     print("\n".join(render(args.program_name, args.reference, rows)))
     chosen = to_set(rows)
     if not args.apply:

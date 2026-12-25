@@ -1,7 +1,8 @@
 import re
 
-from ghidra_annotations.util import (
-    clean_data, extract_string_value, is_string_data_type_obj, log_info, log_warning, save_json_file)
+from ghidra_annotations.util.annotations import clean_data, save_json_file
+from ghidra_annotations.util.log import log_info, log_warning
+from ghidra_annotations.util.string import extract_string_value, is_string_data_type_obj
 from watcom_type_info import LIBRARY_CLASSES, type_name as game_type_name
 
 class StructSizeMismatchError(Exception):
@@ -466,19 +467,19 @@ def is_likely_source_file(file_path):
         return False
     return True
 
-def get_functions_referencing_string(currentProgram, data_addr):
+def get_functions_referencing_string(current_program, data_addr):
     """The functions with a reference to the address, each once, in the order the references come."""
     functions = {}
-    for ref in currentProgram.getReferenceManager().getReferencesTo(data_addr):
-        function = currentProgram.getFunctionManager().getFunctionContaining(ref.getFromAddress())
+    for ref in current_program.getReferenceManager().getReferencesTo(data_addr):
+        function = current_program.getFunctionManager().getFunctionContaining(ref.getFromAddress())
         if function:
             functions.setdefault(str(function.getEntryPoint()), function)
     return list(functions.values())
 
-def collect_files_from_referencing_functions(currentProgram, referencing_functions):
+def collect_files_from_referencing_functions(current_program, referencing_functions):
     """The source file paths in the strings the functions refer to, in the order found."""
-    reference_manager = currentProgram.getReferenceManager()
-    listing = currentProgram.getListing()
+    reference_manager = current_program.getReferenceManager()
+    listing = current_program.getListing()
     files = []
     for function in referencing_functions:
         for source in reference_manager.getReferenceSourceIterator(function.getBody(), True):
@@ -499,11 +500,11 @@ def field_number(component):
     return value.getOffset() if hasattr(value, "getOffset") else value.getValue()
 
 
-def read_watcom_typeinfo(currentProgram):
+def read_watcom_typeinfo(current_program):
     """{class-name string address: {typeinfo_addr, size}} for each WatcomTypeInfo applied in the listing."""
     found = {}
-    space = currentProgram.getAddressFactory().getDefaultAddressSpace()
-    for data in currentProgram.getListing().getDefinedData(True):
+    space = current_program.getAddressFactory().getDefaultAddressSpace()
+    for data in current_program.getListing().getDefinedData(True):
         if data.getDataType() is None or data.getDataType().getName() != "WatcomTypeInfo":
             continue
         fields = {data.getComponent(i).getFieldName(): field_number(data.getComponent(i))
@@ -518,14 +519,12 @@ def read_watcom_typeinfo(currentProgram):
     return found
 
 
-def export_type_info(currentProgram, path, strict = False, allow_size_mismatch = False):
+def export_type_info(current_program, path, allow_size_mismatch = False):
     """Export RTTI-derived type info and validate struct sizes against it.
 
-    strict is accepted for call-site symmetry with the other exports but no
-    longer gates the size check: a Ghidra struct whose size disagrees with the
-    binary's WatcomTypeInfo.instance_size always fails the export now that the
-    struct layouts are settled. Pass allow_size_mismatch to downgrade the
-    failure to a report.
+    A Ghidra struct whose size disagrees with the binary's
+    WatcomTypeInfo.instance_size fails the export; pass allow_size_mismatch to
+    downgrade the failure to a report.
     """
 
     # Get class info
@@ -549,8 +548,8 @@ def export_type_info(currentProgram, path, strict = False, allow_size_mismatch =
     # Gather type info
     type_info_dict = {}
     methods_by_class = {}
-    listing = currentProgram.getListing()
-    watcom_typeinfo_map = read_watcom_typeinfo(currentProgram)
+    listing = current_program.getListing()
+    watcom_typeinfo_map = read_watcom_typeinfo(current_program)
 
     # Build a map of Ghidra struct/class names to their defined sizes.
     # Used to validate WatcomTypeInfo.instance_size against Ghidra definitions.
@@ -560,7 +559,7 @@ def export_type_info(currentProgram, path, strict = False, allow_size_mismatch =
     # accept the type if the binary's instance_size is any of them.
     ghidra_struct_sizes = {}
     defined_types = set()
-    dtm = currentProgram.getDataTypeManager()
+    dtm = current_program.getDataTypeManager()
     for dt in dtm.getAllDataTypes():
         dt_name = dt.getName()
         defined_types.add(dt_name)
@@ -627,7 +626,7 @@ def export_type_info(currentProgram, path, strict = False, allow_size_mismatch =
                 # Look for Class::method references
                 method_refs = find_class_method_references(string_value)
                 if method_refs:
-                    referencing_functions = get_functions_referencing_string(currentProgram, data_addr)
+                    referencing_functions = get_functions_referencing_string(current_program, data_addr)
                     for ref in method_refs:
                         class_name = ref['class']
                         method_name = ref['method']
@@ -653,7 +652,7 @@ def export_type_info(currentProgram, path, strict = False, allow_size_mismatch =
                         method_entry_refs["function"].update(
                             str(f.getEntryPoint()) for f in referencing_functions)
                         method_entry_refs["file"].update(
-                            collect_files_from_referencing_functions(currentProgram, referencing_functions))
+                            collect_files_from_referencing_functions(current_program, referencing_functions))
 
     # Convert to lists
     for methods in methods_by_class.values():

@@ -11,7 +11,7 @@ from ghidra_program import Program
 from ghidra_annotations.annotations import (
     applied_arrays, applied_basic_types, applied_enums, applied_pointers, applied_strings, applied_structs,
     applied_unions, symbols_class, symbols_namespace)
-from ghidra_annotations.util import load_json_files
+from ghidra_annotations.util.annotations import load_json_files
 
 POINT = StructureDataType("SPoint", [IntegerDataType("int", 4), IntegerDataType("int", 4)])
 NUMBER = UnionDataType("UNumber", [IntegerDataType("int", 4)])
@@ -153,10 +153,10 @@ def test_a_void_pointer_records_void(tmp_path):
 
 def test_strings_record_and_restore_their_charset(tmp_path, monkeypatch):
     charsets = []
-    monkeypatch.setattr(applied_strings, "detect_string_charset", lambda program, data, dt: "UTF-8")
+    monkeypatch.setattr(applied_strings, "detect_string_charset", lambda data, dt: "UTF-8")
     monkeypatch.setattr(applied_strings, "extract_string_value", lambda data: "hello")
     monkeypatch.setattr(applied_strings, "apply_string_charset",
-        lambda data, dt, charset: charsets.append((str(data.getMinAddress()), charset)))
+        lambda data, charset: charsets.append((str(data.getMinAddress()), charset)))
     string = StringDataType()
     program = program_with(string)
     program.getDataTypeManager().add(string)

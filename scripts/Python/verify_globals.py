@@ -16,25 +16,9 @@ Example:
 
 import argparse
 import os
-import re
-import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 
-from module_loading import load_module
-
-
-def _load_compiler_config():
-    # By file, not through the ghidra_annotations package, whose __init__
-    # imports the exporters and with them Ghidra's API.
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ghidra_annotations', 'annotations',
-                        'pseudocode', 'compiler_config.py')
-    return load_module('_compiler_config', path)
-
-
-_config = _load_compiler_config()
-DEFAULT_COMPILER = _config.DEFAULT_COMPILER
-DEFAULT_COMPILE_FLAGS = _config.DEFAULT_COMPILE_FLAGS
+from compile_check import DEFAULT_COMPILER, check_files, compile_file, under
 
 
 def find_cpp_files(src_dir, skip_dirs=None, skip_files=None):
@@ -44,7 +28,7 @@ def find_cpp_files(src_dir, skip_dirs=None, skip_files=None):
     cpp_files = []
     for root, _dirs, files in os.walk(src_dir):
         rel_root = os.path.relpath(root, src_dir)
-        if any(rel_root == d or rel_root.startswith(d + os.sep) for d in skip_dirs):
+        if under(rel_root, skip_dirs):
             continue
         cpp_files += [os.path.join(root, f) for f in files if f.endswith('.cpp') and f not in skip_files]
     return sorted(cpp_files)
@@ -56,27 +40,7 @@ def compile_cpp_file(cpp_path, include_dir, compiler=DEFAULT_COMPILER):
     Returns:
         Tuple of (success, error_message)
     """
-    cmd = [compiler] + DEFAULT_COMPILE_FLAGS + ['-I', include_dir, cpp_path]
-    try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
-    except subprocess.TimeoutExpired:
-        return (False, "Compilation timed out")
-    except OSError as e:
-        return (False, "Compiler '%s' could not run: %s" % (compiler, e))
-    if result.returncode == 0:
-        return (True, None)
-    return (False, result.stderr.strip())
-
-
-def parse_error_message(error_msg):
-    """The error lines of a compiler's output, a missing type shortened to its name."""
-    issues = []
-    for line in error_msg.split('\n'):
-        if 'error:' not in line.lower():
-            continue
-        match = re.search(r"unknown type name '(\w+)'", line)
-        issues.append("Missing type: %s" % match.group(1) if match else line.strip())
-    return issues or [error_msg[:200]]
+    return compile_file(cpp_path, include_dir, compiler, timeout=60)
 
 
 def verify_globals(src_dir, include_dir, verbose=False, stop_on_error=False, compiler=DEFAULT_COMPILER,
@@ -100,34 +64,8 @@ def verify_globals(src_dir, include_dir, verbose=False, stop_on_error=False, com
     print("Include dir: %s" % include_dir)
     print("-" * 60)
 
-    passed = 0
-    failed_files = []
-
-    def check(path):
-        return compile_cpp_file(path, include_dir, compiler)
-
-    with ThreadPoolExecutor(max_workers=max(1, max_workers)) as executor:
-        if stop_on_error:
-            results = map(check, cpp_files)
-        else:
-            results = executor.map(check, cpp_files)
-        for cpp_file, (success, error) in zip(cpp_files, results):
-            rel_path = os.path.relpath(cpp_file, src_dir)
-            if success:
-                passed += 1
-                if verbose:
-                    print("  OK: %s" % rel_path)
-                continue
-            failed_files.append((rel_path, error))
-            print("FAIL: %s" % rel_path)
-            if verbose:
-                for issue in parse_error_message(error)[:5]:
-                    print("      %s" % issue)
-            if stop_on_error:
-                print("\nStopping on first error.")
-                break
-
-    return (passed, len(failed_files), failed_files)
+    return check_files(cpp_files, src_dir, lambda path: compile_cpp_file(path, include_dir, compiler),
+                       verbose, stop_on_error, max_workers)
 
 
 def main(argv=None):

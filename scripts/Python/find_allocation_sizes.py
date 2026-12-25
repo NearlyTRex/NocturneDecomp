@@ -43,13 +43,13 @@ REACH = 16
 
 def labels(program):
     """{address: name} of the build's labels."""
-    return {int(r["addr"], 16): r.get("name") for r in sm._load_buckets(program, "symbols_label")
+    return {int(r["addr"], 16): r.get("name") for r in sm.load_buckets(program, "symbols_label")
             if r.get("addr")}
 
 
 def pointer_types(program):
     """{address: pointee type name} of the pointers applied to the build's data."""
-    return {int(r["addr"], 16): r.get("to") for r in sm._load_buckets(program, "applied_pointers")
+    return {int(r["addr"], 16): r.get("to") for r in sm.load_buckets(program, "applied_pointers")
             if r.get("addr")}
 
 
@@ -109,7 +109,7 @@ def ctor_class(img, address, names):
     if m:
         return m.group(1)
     found = None
-    for insn in dsd._insns_at(img, f"{address:08x}") or []:
+    for insn in dsd.insns_at(img, f"{address:08x}") or []:
         found = stored_vtable([insn], names) or found
     return found
 
@@ -119,7 +119,7 @@ def allocations(img, names, pointees, allocator=ALLOCATOR):
     targets = {int(a, 16) for a, f in img.by_addr.items() if allocator.search(f.get("name") or "")}
     out = []
     for addr in sorted(img.by_addr):
-        insns = dsd._insns_at(img, addr) or []
+        insns = dsd.insns_at(img, addr) or []
         for i, (va, m, o) in enumerate(insns):
             if m != "call" or not o.startswith("0x") or int(o, 16) not in targets:
                 continue

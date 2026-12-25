@@ -163,7 +163,7 @@ def fixture_world(monkeypatch, tmp_path):
               "00401300": [insn("ret")]}
     monkeypatch.setattr(vct.sm, "Image", lambda program: img)
     monkeypatch.setattr(vct.sm, "ANNOTATIONS", str(tmp_path))
-    monkeypatch.setattr(vct.vss, "_function_insns", lambda image, cache, addr: bodies[addr])
+    monkeypatch.setattr(vct.vss, "function_insns", lambda image, cache, addr: bodies[addr])
     monkeypatch.setattr(vct, "load_labels", lambda program: {"00500000": "g_CBaseVTable"})
     monkeypatch.setattr(vct.act, "load", lambda program: (
         {"CBase": None, "CDerived": "CBase", "CWrong": "CDerived"}, None))

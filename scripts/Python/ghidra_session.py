@@ -1,7 +1,9 @@
 """Running a script's work on a Ghidra program: open, change, save, and end the process."""
 
+import argparse
 import contextlib
 import os
+import subprocess
 import sys
 import traceback
 from types import SimpleNamespace
@@ -55,6 +57,21 @@ def save(program):
     print("Saved.")
 
 
+def snapshot(project_path, project_name, tag):
+    """Archive the project as a .gar, `tag` in its name; True when it was written."""
+    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
+           os.path.abspath(project_path), project_name, "--tag", tag]
+    print("Snapshot: %s" % " ".join(cmd))
+    return subprocess.call(cmd) == 0
+
+
+def snapshot_or_exit(project_path, project_name, tag):
+    """A snapshot, or the end of the process: nothing may change a project that has none."""
+    if not snapshot(project_path, project_name, tag):
+        print("Snapshot failed - refusing to mutate.", flush=True)
+        os._exit(1)
+
+
 def exit_with(work):
     """End the process with the exit code `work()` returns (None is 0), or 1 when it raises.
 
@@ -87,17 +104,58 @@ def start_pyghidra():
     return pyghidra
 
 
-def run_on_program(project_path, project_name, program_name, work):
-    """End the process with the exit code of `work(program)`, on a program of a Ghidra project.
+@contextlib.contextmanager
+def open_project(project_path, project_name):
+    """A Ghidra project, closed however the block ends, so a crash leaves no lock behind.
 
-    The project is closed however the work ends, so a crash leaves no lock behind.
+    Yields a function that opens one of its programs: `with program_in("nocturne.exe") as program`.
     """
+    pyghidra = start_pyghidra()
+    project_dir = os.path.abspath(project_path)
+    with contextlib.closing(pyghidra.open_project(project_dir, project_name)) as project:
+        def program_in(program_name):
+            print("Opening %s/%s :: %s" % (project_dir, project_name, program_name))
+            return pyghidra.program_context(project, "/" + program_name)
+
+        yield program_in
+
+
+@contextlib.contextmanager
+def open_program(project_path, project_name, program_name):
+    """One program of a Ghidra project; both are closed however the block ends."""
+    with open_project(project_path, project_name) as program_in, program_in(program_name) as program:
+        yield program
+
+
+def run_on_program(project_path, project_name, program_name, work):
+    """End the process with the exit code of `work(program)`, on a program of a Ghidra project."""
     def session():
-        pyghidra = start_pyghidra()
-        project_dir = os.path.abspath(project_path)
-        print("Opening %s/%s :: %s" % (project_dir, project_name, program_name))
-        with contextlib.closing(pyghidra.open_project(project_dir, project_name)) as project, \
-                pyghidra.program_context(project, "/" + program_name) as program:
+        with open_program(project_path, project_name, program_name) as program:
             return work(program)
 
     exit_with(session)
+
+
+def analyse_and_apply(description, show, analyse, print_report, apply_to_program):
+    """The command line of a script that works out a report offline and applies it on request.
+
+    `analyse(program, sibling)` -> report, `apply_to_program(program, report)` -> {what: count}.
+    """
+    ap = argparse.ArgumentParser(description=description,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("program")
+    ap.add_argument("--sibling", default="nocedit.exe")
+    ap.add_argument("--show", type=int, default=show)
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--project", nargs=2, metavar=("DIR", "NAME"))
+    args = ap.parse_args()
+    if args.apply and not args.project:
+        ap.error("--apply needs --project DIR NAME")
+    report = analyse(args.program, args.sibling)
+    print_report(report, args.show)
+    if args.apply:
+        project_dir, project_name = args.project
+        with open_program(project_dir, project_name, args.program) as program:
+            done = apply_to_program(program, report)
+            print("  " + "  ".join("%s=%d" % kv for kv in sorted(done.items())))
+            save(program)

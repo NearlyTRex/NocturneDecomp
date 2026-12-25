@@ -29,13 +29,11 @@ Report-first; --apply commits and saves.
 """
 
 import argparse
-import os
 import sys
 from collections import Counter, defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm  # noqa: E402
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 CANDIDATE_SOURCES = ("analysis", "imported")
 VERDICTS = ("commit", "differs", "no twin", "undefined")
@@ -150,16 +148,9 @@ def commit(program, records):
 
 
 def apply(project_dir, project_name, program_name, records):
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(project_dir), project_name)
-    try:
-        with pyghidra.program_context(project, "/" + program_name) as prog:
-            from ghidra.util.task import ConsoleTaskMonitor
-            done = commit(prog, records)
-            prog.getDomainFile().save(ConsoleTaskMonitor())
-    finally:
-        project.close()
+    with open_program(project_dir, project_name, program_name) as prog:
+        done = commit(prog, records)
+        save(prog)
     return done
 
 
@@ -173,7 +164,7 @@ def main(argv=None):
     ap.add_argument("--crt", action="store_true", help="also take CRT functions (crt_ names)")
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args(argv)
-    load = sm._load_buckets  # pylint: disable=protected-access
+    load = sm.load_buckets
     rows = plan(load(args.program_name, "functions"), load(args.reference, "functions"), args.crt)
     print("\n".join(render(args.program_name, args.reference, rows, args.allow_no_twin)))
     chosen = to_commit(rows, args.allow_no_twin)

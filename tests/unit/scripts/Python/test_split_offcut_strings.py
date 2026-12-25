@@ -12,6 +12,7 @@ from fake_pyghidra import FakePyghidra
 from ghidra_program import Address
 from repo_paths import SCRIPTS_DIR
 from string_immediates import put, string_program
+import ghidra_session
 import split_offcut_strings as sos
 from ghidra_annotations.util import log
 from ghidra_annotations.util import string as string_util
@@ -124,9 +125,9 @@ def test_main_reports_without_writing(monkeypatch, tmp_path, capsys):
 
 def test_the_scripts_folder_is_put_back_on_the_path_after_pyghidra_starts(monkeypatch, tmp_path):
     # pyghidra drops the working directory, which is the scripts folder when run from there
-    monkeypatch.setattr(sys, "path", [p for p in sys.path if p != sos.THIS_DIR])
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if p != ghidra_session.THIS_DIR])
     run_main(monkeypatch, tmp_path, string_program({}))
-    assert sys.path[0] == sos.THIS_DIR
+    assert sys.path[0] == ghidra_session.THIS_DIR
 
 
 def test_a_long_use_list_is_cut_short_in_the_report(tmp_path):
@@ -138,7 +139,7 @@ def test_a_long_use_list_is_cut_short_in_the_report(tmp_path):
 
 def test_main_snapshots_then_splits_and_saves(monkeypatch, tmp_path, capsys):
     calls = []
-    monkeypatch.setattr(sos.subprocess, "call", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
     prog = program()
     code, _ = run_main(monkeypatch, tmp_path, prog, "--apply")
     assert code == 0 and calls[0][-2:] == ["--tag", "pre-offcut-strings"]
@@ -167,7 +168,7 @@ def test_an_error_exits_1_and_still_closes_the_project(monkeypatch, tmp_path, ca
 
 
 def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(sos.subprocess, "call", lambda cmd: 1)
+    monkeypatch.setattr("subprocess.call", lambda cmd: 1)
     code, fake = run_main(monkeypatch, tmp_path, None, "--apply")
     assert code == 1 and fake.opened == []
     assert "Snapshot failed - refusing to mutate." in capsys.readouterr().out

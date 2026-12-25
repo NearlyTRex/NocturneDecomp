@@ -132,12 +132,12 @@ def test_measurements_without_a_majority_or_a_caller_say_nothing(image):
     assert vss.observed_arg_bytes(image, sites, cache) == (None, None, None)
     # Outside any function, and inside an instruction rather than at one.
     assert vss.observed_arg_bytes(image, [0x00300000, at(CALLER_PUSH_POP) + 3], cache) == (None, None, None)
-    assert vss._function_insns(image, cache, "00300000") == []
+    assert vss.function_insns(image, cache, "00300000") == []
 
 
 def test_an_unparseable_cleanup_counts_as_none(monkeypatch, image):
     insns = [(0x10, "push", "eax"), (0x11, "call", "x"), (0x16, "add", "esp, nonsense")]
-    monkeypatch.setattr(vss, "_function_insns", lambda image, cache, addr: insns)
+    monkeypatch.setattr(vss, "function_insns", lambda image, cache, addr: insns)
     monkeypatch.setattr(image, "func_containing", lambda va: "f")
     assert vss.observed_arg_bytes(image, [0x11], {}) == (4, None, None)
 
@@ -163,7 +163,7 @@ def test_a_later_cleanup_needs_a_majority_and_a_readable_call(image):
 def test_an_unparseable_later_cleanup_is_no_vote_and_a_scan_that_runs_out_is_none_found(monkeypatch, image):
     insns = {"bad": [(0x11, "call", "x"), (0x16, "mov", "eax, ebx"), (0x18, "add", "esp, nonsense")],
              "short": [(0x11, "call", "x"), (0x16, "mov", "eax, ebx")]}
-    monkeypatch.setattr(vss, "_function_insns", lambda image, cache, addr: insns[addr])
+    monkeypatch.setattr(vss, "function_insns", lambda image, cache, addr: insns[addr])
     monkeypatch.setattr(image, "func_containing", lambda va: "bad")
     assert vss.delayed_cleanup_bytes(image, [0x11], {}) is None
     monkeypatch.setattr(image, "func_containing", lambda va: "short")
@@ -172,7 +172,7 @@ def test_an_unparseable_later_cleanup_is_no_vote_and_a_scan_that_runs_out_is_non
 
 def test_an_unreadable_body_has_no_instructions(image):
     image.by_addr["00300000"] = {"body": [{"start": "00300000", "end": "00300004"}]}
-    assert vss._function_insns(image, {}, "00300000") == []
+    assert vss.function_insns(image, {}, "00300000") == []
 
 
 @pytest.fixture(name = "measured")

@@ -42,7 +42,6 @@ from itertools import combinations
 
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import diff_functions as df  # noqa: E402
 import report_sibling_similarity as rss  # noqa: E402
 import sibling_match as sm  # noqa: E402
@@ -104,7 +103,7 @@ def function_tokens(image, md, functions):
 
 def compute(programs=PROGRAMS, load=None, image_of=None):
     """{program: {addr: {other: entry}}} across `programs`."""
-    load = load or (lambda p: sm._load_buckets(p, "functions"))  # pylint: disable=protected-access
+    load = load or (lambda p: sm.load_buckets(p, "functions"))
     image_of = image_of or rss.program_image
     md = Cs(CS_ARCH_X86, CS_MODE_32)
     md.detail = True

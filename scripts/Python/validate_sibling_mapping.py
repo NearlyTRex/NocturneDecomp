@@ -31,11 +31,9 @@ Usage:
 
 import argparse
 import json
-import os
 import sys
 from collections import Counter, defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import sibling_match as sm
 from diff_line_pins import classify
@@ -71,19 +69,19 @@ def tu_shifts(pins_a, pins_b, min_support=2):
     accept a pair whose lines align under any of them. Requiring real support
     keeps this from degenerating into "any line matches any line".
     """
-    A, B = lines_by_file(pins_a), lines_by_file(pins_b)
+    lines_a, lines_b = lines_by_file(pins_a), lines_by_file(pins_b)
     out = {}
-    for f in set(A) & set(B):
-        hist = Counter(y - x for x in A[f] for y in B[f])
+    for f in set(lines_a) & set(lines_b):
+        hist = Counter(y - x for x in lines_a[f] for y in lines_b[f])
         out[f] = {d for d, n in hist.items() if n >= min_support} | {0}
     return out
 
 
 def tu_classes(pins_a, pins_b):
     """source file -> divergence verdict, via diff_line_pins.classify."""
-    A, B = lines_by_file(pins_a), lines_by_file(pins_b)
-    return {f: classify(A.get(f, set()), B.get(f, set()))[0]
-            for f in set(A) | set(B)}
+    lines_a, lines_b = lines_by_file(pins_a), lines_by_file(pins_b)
+    return {f: classify(lines_a.get(f, set()), lines_b.get(f, set()))[0]
+            for f in set(lines_a) | set(lines_b)}
 
 
 def main(argv=None):

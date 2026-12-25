@@ -69,7 +69,6 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import sibling_match as sm
 from audit_transferred_signatures import compare_pair

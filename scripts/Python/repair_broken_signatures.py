@@ -26,9 +26,9 @@ Usage:
 
 import argparse
 import os
-import subprocess
 import sys
-from ghidra_session import java_error, transaction
+
+from ghidra_session import java_error, open_program, save, snapshot_or_exit, transaction
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -106,13 +106,6 @@ def repair(program, broken):
     return fixed, still
 
 
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_dir), args.project_name, "--tag", "pre-repair-signatures"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
-
-
 def run(program, args):
     """Report, and with --fix repair and save. Returns the functions still broken."""
     broken = find_broken(program)
@@ -128,9 +121,8 @@ def run(program, args):
         print("\n(report only -- re-run with --fix to repair)")
         return []
 
-    from ghidra.util.task import ConsoleTaskMonitor
     fixed, still = repair(program, broken)
-    program.getDomainFile().save(ConsoleTaskMonitor())
+    save(program)
     print(f"\n  repaired {fixed}, still broken {len(still)}")
     for addr, name, why in still:
         print(f"    STILL BROKEN {addr} {name}: {why}")
@@ -147,18 +139,11 @@ def main(argv=None):
     ap.add_argument("--no-snapshot", action="store_true", help="--fix without a .gar snapshot first")
     args = ap.parse_args(argv)
 
-    if args.fix and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.fix and not args.no_snapshot:
+        snapshot_or_exit(args.project_dir, args.project_name, "pre-repair-signatures")
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project_dir), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program) as program:
-            still = run(program, args)
-    finally:
-        project.close()
+    with open_program(args.project_dir, args.project_name, args.program) as program:
+        still = run(program, args)
 
     # os._exit skips atexit AND the stdio flush. Without this, a redirected run
     # (pipe or file -> block-buffered stdout) discards the entire report and

@@ -49,14 +49,14 @@ class Interface:
 def test_string_labels_become_their_literals():
     code = 'puts(s_Hello_00401000); puts(PTR_s_Hello_00500000); puts(s_gone_00409999);'
     interface = Interface(Result(code))
-    out = dc.decompile_function_raw(interface, "f", None, {"00401000": "Hello\\n"}, timeout = 5)
+    out = dc.decompile_function_raw(interface, "f", {"00401000": "Hello\\n"}, timeout = 5)
     assert out == 'puts("Hello\\n"); puts(PTR_s_Hello_00500000); puts(s_gone_00409999);'
     assert interface.calls == [("f", 5, True)]
 
 
 @pytest.mark.parametrize("error, reason", [("bad\nthing ", "bad thing"), (None, "(none given)"), ("", "(none given)")])
 def test_a_failed_decompile_keeps_its_reason(error, reason):
-    assert dc.decompile_function_raw(Interface(Result(None, error)), "f", None, {}) == (
+    assert dc.decompile_function_raw(Interface(Result(None, error)), "f", {}) == (
         f"// Decompilation failed or timed out\n// Reason: {reason}\n")
 
 

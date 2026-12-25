@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from java.util import ArrayList
 from ghidra.app.decompiler import DecompileCallback
 from ghidra.program.model.pcode import HighFunction
-from ghidra_annotations.util import make_dirs
+from ghidra_annotations.util.annotations import make_dirs
 from ghidra_annotations.util.log import log_info, log_warning
 from ghidra_annotations.annotations.functions import is_function_external
 
@@ -22,7 +22,6 @@ from ghidra_annotations.annotations.pseudocode.parallel import (
     DecompilerThreadLocal, DecompileWorker, DEFAULT_NUM_THREADS, PROCESS_BATCH_SIZE,
     dispose_decompilers
 )
-from ghidra_annotations.annotations.pseudocode.output import write_batched_files
 from ghidra_annotations.annotations.pseudocode.strings import build_string_map
 from ghidra_annotations.annotations.pseudocode.decompiler import (
     build_constants_map, replace_constants_in_code
@@ -34,13 +33,13 @@ from ghidra_annotations.annotations.pseudocode.globals import (
     split_data_by_address_range, generate_globals_cpp_file,
     build_write_xref_addresses, generate_prototypes_header_file,
     extract_function_references_from_constants, get_function_address_ranges,
-    generate_crt_header
+    generate_crt_header, insert_calling_convention
 )
 from ghidra_annotations.annotations.pseudocode.headers import (
     export_header_files, write_header_file, generate_system_aggregate
 )
 from ghidra_annotations.annotations.pseudocode.output import (
-    export_function_prototypes, generate_function_file_contents
+    export_function_prototypes, generate_function_file_contents, write_batched_files
 )
 from ghidra_annotations.annotations.pseudocode.actor_cast_report import generate_actor_cast_report
 from ghidra_annotations.annotations.pseudocode.adj_report import generate_adj_pointer_report
@@ -58,9 +57,7 @@ from ghidra_annotations.annotations.pseudocode.function_compile import (
 from ghidra_annotations.annotations.pseudocode.static_analysis_suspects import (
     run_after_static_analysis as run_static_analysis_suspects_pass,
 )
-from ghidra_annotations.annotations.pseudocode.static_analysis import (
-    run_static_analysis_after_export
-)
+from ghidra_annotations.annotations.pseudocode.static_analysis import run_static_analysis_after_export
 from ghidra_annotations.annotations.pseudocode.shim_compile import (
     verify_shims_after_export
 )
@@ -280,8 +277,6 @@ def build_prototypes_from_decompile_results(decompile_results, functions_to_proc
         - signature: Function signature string
         - convention: Calling convention name
     """
-    from ghidra_annotations.annotations.pseudocode.globals import insert_calling_convention
-
     # Build a map of address -> decompile result for quick lookup
     result_by_addr = {}
     for result in decompile_results:
@@ -348,6 +343,16 @@ def chunked_version(json_path, code, func_name, problems):
         return False, None
 
 
+# `for (...; i != 0; i = i + -1)`, and the same countdown as `while (true) { if (i == 0) break; ... }`
+_COUNTDOWN_FOR_RE = re.compile(
+    r'for\s*\([^;]*;[^;]*?\b\w+\s*!=\s*0\s*;'
+    r'\s*\w+\s*=\s*\w+\s*\+\s*-1\s*\)')
+_WHILE_TRUE_COUNTDOWN_RE = re.compile(
+    r'while\s*\(\s*true\s*\)\s*\{[^{}]*?'
+    r'\bif\s*\(\s*(\w+)\s*==\s*0\s*\)\s*break\s*;'
+    r'\s*\1\s*=\s*\1\s*\+\s*-1\s*;')
+
+
 def process_python_only(result, pseudocode_src_dir, constants_map,
                         global_interval_map=None,
                         address_interval_map=None):
@@ -386,7 +391,6 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
     # (Ghidra omits the default convention after cspec changes)
     convention = result.func_convention
     if convention and convention.lower() != 'unknown' and result.func_signature:
-        from ghidra_annotations.annotations.pseudocode.globals import insert_calling_convention
         result.func_signature = insert_calling_convention(
             result.func_signature, convention)
     if result.func_signature:
@@ -464,7 +468,6 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
     # Collected separately so we can diff against a .keep rewrite below.
     content_suspects_cpp = detect_content_suspects(
         decompiled_code,
-        func_globals=result.func_globals,
         global_interval_map=global_interval_map,
         address_interval_map=address_interval_map,
         func_calls=result.func_calls,
@@ -606,7 +609,6 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
                 keep_source = kf.read()
             content_suspects_keep = detect_content_suspects(
                 keep_source,
-                func_globals=result.func_globals,
                 global_interval_map=global_interval_map,
                 address_interval_map=address_interval_map,
                 func_calls=result.func_calls,
@@ -807,9 +809,6 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
             # without `[^;]*?` before the terminal `i != 0` the loop went
             # uncredited, leaving an asm-anchored `unrolled_memcpy` suspect
             # on a keep that had fully collapsed the copy.
-            _COUNTDOWN_FOR_RE = re.compile(
-                r'for\s*\([^;]*;[^;]*?\b\w+\s*!=\s*0\s*;'
-                r'\s*\w+\s*=\s*\w+\s*\+\s*-1\s*\)')
             countdown_delta = max(
                 0,
                 len(_COUNTDOWN_FOR_RE.findall(decompiled_code))
@@ -833,10 +832,6 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
             # `unrolled_memcpy` suspect on an already-correct keep. The `[^{}]*?`
             # gap keeps the match inside the loop body, so the do/while strlen
             # idiom (`do { if (V==0) break; V=V+-1; ...} while`) can't match.
-            _WHILE_TRUE_COUNTDOWN_RE = re.compile(
-                r'while\s*\(\s*true\s*\)\s*\{[^{}]*?'
-                r'\bif\s*\(\s*(\w+)\s*==\s*0\s*\)\s*break\s*;'
-                r'\s*\1\s*=\s*\1\s*\+\s*-1\s*;')
             added_memcpys += max(
                 0,
                 len(_WHILE_TRUE_COUNTDOWN_RE.findall(decompiled_code))
@@ -993,12 +988,12 @@ def write_error_report(reports_dir, sections):
     return len(errors)
 
 
-def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
+def export_pseudocode(current_program, path, strict=False, deep_analysis=False,
                       header_compile=True, function_compile=True, static_analysis=True):
     """Export pseudocode for all functions in the program.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         path: Base directory for output files
         strict: If True, raise RuntimeError when compilation fails.
                 If False (default), errors are logged to reports but export continues.
@@ -1069,7 +1064,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     # Clean up existing pseudocode files (now safe - all user data is cached)
     timer.start_phase("Cleanup existing files")
     log_info("Cleaning up existing pseudocode files before export")
-    delete_pseudocode(currentProgram, path)
+    delete_pseudocode(path)
 
     # Create output directory
     make_dirs(pseudocode_dir)
@@ -1089,7 +1084,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
 
     # Register proto overrides for variadic/ambiguous calls
     proto_override_count = register_proto_overrides(proto_overrides_json_path, proto_cache.function_entries())
-    apply_proto_overrides(currentProgram)
+    apply_proto_overrides(current_program)
     if proto_override_count > 0:
         has_proto_overrides = HighFunction.hasRegisteredProtoOverrides()
         log_info("Java hasRegisteredProtoOverrides() returns: %s" % has_proto_overrides)
@@ -1099,13 +1094,13 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
 
     # Export header files first
     timer.start_phase("Export header files")
-    type_to_path_map = export_header_files(currentProgram, pseudocode_include_dir)
+    type_to_path_map = export_header_files(current_program, pseudocode_include_dir)
     timer.end_phase()
 
     # Build string map early - needed for globals/constants extraction AND function processing
     timer.start_phase("Build string map")
     log_info("Building string map for symbol replacement")
-    program_listing = currentProgram.getListing()
+    program_listing = current_program.getListing()
     defined_data = program_listing.getDefinedData(True)
     string_map = build_string_map(defined_data)
     log_info("Built string map with %d entries" % len(string_map))
@@ -1120,7 +1115,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     # Extract and export globals and constants
     timer.start_phase("Extract globals and constants")
     log_info("Extracting globals and constants")
-    globals_list, constants_list = extract_globals_and_constants(currentProgram, string_map, write_xref_addrs)
+    globals_list, constants_list = extract_globals_and_constants(current_program, string_map, write_xref_addrs)
     timer.end_phase()
 
     # =========================================================================
@@ -1128,9 +1123,9 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     # =========================================================================
 
     # Get program managers
-    function_manager = currentProgram.getFunctionManager()
-    reference_manager = currentProgram.getReferenceManager()
-    symbol_table = currentProgram.getSymbolTable()
+    function_manager = current_program.getFunctionManager()
+    reference_manager = current_program.getReferenceManager()
+    symbol_table = current_program.getSymbolTable()
 
     # Build global symbols map once (expensive operation - don't do per-function)
     timer.start_phase("Build global symbols map")
@@ -1201,7 +1196,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     log_info("Collecting functions for parallel processing")
     functions_to_process = []
     for func in function_manager.getFunctions(True):
-        if not is_function_external(currentProgram, func):
+        if not is_function_external(func):
             functions_to_process.append(func)
     log_info("Found %d functions to process" % len(functions_to_process))
     timer.end_phase()
@@ -1211,7 +1206,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     log_info("Using %d worker threads for parallel decompilation" % num_threads)
 
     # Create thread-local decompiler storage
-    decompiler_tls = DecompilerThreadLocal(currentProgram)
+    decompiler_tls = DecompilerThreadLocal(current_program)
 
     # Register per-function decompiler fixes (e.g., MULTIEQUAL stack trace fix)
     # This uses the C++ global registry, so we only need to call it once
@@ -1249,7 +1244,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     futures = {}
     for func in functions_to_process:
         worker = DecompileWorker(
-            func, currentProgram, decompiler_tls,
+            func, current_program, decompiler_tls,
             symbol_table, reference_manager, program_listing,
             string_map, global_symbols, vtable_data, switch_targets, noreturn_addrs,
             func_conventions,
@@ -1644,7 +1639,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     timer.start_phase("Generate function prototypes")
     log_info("Generating function prototype headers")
     log_info("Found %d function groups: %s" % (len(function_groups), list(function_groups.keys())))
-    export_function_prototypes(currentProgram, pseudocode_dir, function_groups)
+    export_function_prototypes(pseudocode_dir, function_groups)
     timer.end_phase()
 
     # Second pass: Update JSON files with vtable indirect caller analysis
@@ -1685,7 +1680,6 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
         sa_result = run_static_analysis_after_export(
             pseudocode_dir,
             num_threads=num_threads,
-            reports_dir=reports_dir,
             repo_dir=repo_dir,
             deep=deep_analysis
         )

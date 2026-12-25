@@ -42,7 +42,7 @@ def test_calls_agree_through_the_pairing_or_recursion_and_conflict_against_it():
     (body("a", ninsn = 40), 0, False, None),
 ])
 def test_a_pair_needs_evidence_beyond_its_shape(a, agree, unique, why):
-    assert mfb.evidence(a, body("b"), agree, unique, 12) == why
+    assert mfb.evidence(a, agree, unique, 12) == why
 
 
 def test_two_factories_that_hash_alike_are_told_apart_by_the_constructor_they_call():

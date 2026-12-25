@@ -32,48 +32,30 @@ SHIM_COMPILE_FLAGS = [
 ]
 
 
+def _tool_output(cmd):
+    """What a build-configuration tool prints, or None when it is missing, hangs or fails."""
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=5, check=False)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
 def get_sdl2_flags():
     """Get SDL2, SDL2_ttf, and libav compiler flags via pkg-config.
 
     Returns:
         List of compiler flags, or empty list if SDL2 is not found.
     """
-    # Packages to try: SDL2 core + optional extras
     # SDL2 is required; SDL2_ttf and libav are optional (shims degrade gracefully)
-    packages = ['sdl2']
-    for optional in ['SDL2_ttf', 'libavformat', 'libavcodec', 'libavutil', 'libswscale']:
-        try:
-            result = subprocess.run(
-                ['pkg-config', '--exists', optional],
-                capture_output=True, timeout=5, check=False
-            )
-            if result.returncode == 0:
-                packages.append(optional)
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            pass
+    optional = ['SDL2_ttf', 'libavformat', 'libavcodec', 'libavutil', 'libswscale']
+    packages = ['sdl2'] + [p for p in optional if _tool_output(['pkg-config', '--exists', p]) is not None]
 
-    # Get combined cflags
-    try:
-        result = subprocess.run(
-            ['pkg-config', '--cflags'] + packages,
-            capture_output=True, text=True, timeout=5, check=False
-        )
-        if result.returncode == 0:
-            return result.stdout.strip().split()
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
-
-    # Fall back to sdl2-config (SDL2 only)
-    for cmd in [
-        ['sdl2-config', '--cflags'],
-        ['pkg-config', '--cflags', 'sdl2'],
-    ]:
-        try:
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=5, check=False)
-            if result.returncode == 0:
-                return result.stdout.strip().split()
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            continue
+    # Every package's flags, else SDL2's alone
+    for cmd in (['pkg-config', '--cflags'] + packages, ['sdl2-config', '--cflags'], ['pkg-config', '--cflags', 'sdl2']):
+        flags = _tool_output(cmd)
+        if flags is not None:
+            return flags.split()
     return []
 
 
@@ -92,15 +74,9 @@ def get_xxhash_flags(repo_dir):
     """
     # The shim builds it inline, as the CMake target does.
     inline = ['-DXXH_INLINE_ALL']
-    try:
-        result = subprocess.run(
-            ['pkg-config', '--cflags', 'libxxhash'],
-            capture_output=True, text=True, timeout=5, check=False
-        )
-        if result.returncode == 0:
-            return inline + result.stdout.strip().split()
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
+    flags = _tool_output(['pkg-config', '--cflags', 'libxxhash'])
+    if flags is not None:
+        return inline + flags.split()
     if repo_dir:
         # The decomp's presets build at build/<preset>, the recreation's at
         # build/recreation/<preset>.

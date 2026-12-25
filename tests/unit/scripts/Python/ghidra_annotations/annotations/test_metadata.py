@@ -1,7 +1,7 @@
 # Local imports
 from ghidra_program import DomainFile, Program
 from ghidra_annotations.annotations.metadata import export_metadata
-from ghidra_annotations.util import load_json_file
+from ghidra_annotations.util.annotations import load_json_file
 
 
 def test_exports_what_the_program_records_about_its_file(tmp_path):

@@ -460,7 +460,7 @@ def test_a_clusters_strides_show_its_layout(addrs, expected):
 def test_a_cluster_is_classified_by_its_strides(addrs, floats, classification, details):
     cluster = items(*addrs)
     hints = {entry[1]: [("float", "high")] for entry in cluster[:floats]}
-    assert dr.classify_cluster(cluster, dr.analyze_cluster_stride(cluster), hints, {}) == (classification, details)
+    assert dr.classify_cluster(cluster, dr.analyze_cluster_stride(cluster), hints) == (classification, details)
 
 
 # =============================================================================

@@ -6,8 +6,10 @@ from typing import Any
 
 from ghidra.program.model.symbol import RefType, SourceType
 
-from ghidra_annotations.util import (
-    clean_data, create_address_set, get_addr_obj, load_json_files, log_info, parallel_scan_ranges, save_json_files)
+from ghidra_annotations.util.annotations import HEX_ADDRESS, clean_data, load_json_files, save_json_files
+from ghidra_annotations.util.log import log_info
+from ghidra_annotations.util.memory import get_addr_obj
+from ghidra_annotations.util.parallel import create_address_set, parallel_scan_ranges
 from ghidra_session import transaction
 
 # The reference types an import can recreate, by the name the export records
@@ -31,10 +33,8 @@ def get_sortable_address_value(addr_str):
     """(space rank, offset, text) for an address as the export writes it, so memory sorts by offset."""
     if not addr_str:
         return (999, 0, "")
-    try:
+    if HEX_ADDRESS.fullmatch(addr_str):
         return (0, int(addr_str, 16), addr_str)
-    except ValueError:
-        pass
     lower = addr_str.lower()
     for prefix, rank in SPACE_RANK:
         if lower.startswith(prefix):
@@ -93,43 +93,43 @@ def scan_references_worker(start_addr, end_addr, ref_mgr):
     return references
 
 
-def delete_cross_references(currentProgram, path):
+def delete_cross_references(current_program, path):
     """Remove the importable memory references; the import cannot make the other kinds back."""
     importable = {get_reference_key(r) for r in load_json_files(path, "cross_references")
                   if r.get("importable", False)}
     log_info("Found %d importable cross references to delete" % len(importable))
     if not importable:
         return
-    ref_mgr = currentProgram.getReferenceManager()
-    with transaction(currentProgram, "Delete Cross References"):
+    ref_mgr = current_program.getReferenceManager()
+    with transaction(current_program, "Delete Cross References"):
         doomed = []
         for start, end in [(r.getMinAddress(), r.getMaxAddress())
-                           for r in currentProgram.getMemory().getAllInitializedAddressSet().getAddressRanges()]:
+                           for r in current_program.getMemory().getAllInitializedAddressSet().getAddressRanges()]:
             for addr in reference_sources(ref_mgr, start, end):
                 doomed += [ref for ref in ref_mgr.getReferencesFrom(addr)
-                           if importable_target(currentProgram, ref.getToAddress()) and "%s|%s|%d" % (ref.getFromAddress(), ref.getToAddress(), ref.getOperandIndex())
+                           if importable_target(current_program, ref.getToAddress()) and "%s|%s|%d" % (ref.getFromAddress(), ref.getToAddress(), ref.getOperandIndex())
                            in importable]
         for ref in doomed:
             ref_mgr.delete(ref)
         log_info("Deleted %d cross references" % len(doomed))
 
 
-def import_cross_references(currentProgram, path):
+def import_cross_references(current_program, path):
     """Recreate the importable memory references the program lacks.
 
     A reference to a stack slot, register or external is made by Ghidra's
     analysis with its own kind of reference, so it is counted and left out.
     """
-    ref_mgr = currentProgram.getReferenceManager()
+    ref_mgr = current_program.getReferenceManager()
     imported = skipped = not_memory = 0
-    with transaction(currentProgram, "Import Cross References"):
+    with transaction(current_program, "Import Cross References"):
         for xref in load_json_files(path, "cross_references"):
-            from_addr = get_addr_obj(currentProgram, xref.get("from"))
-            to_addr = get_addr_obj(currentProgram, xref.get("to"), validate_memory = False)
+            from_addr = get_addr_obj(current_program, xref.get("from"))
+            to_addr = get_addr_obj(current_program, xref.get("to"), validate_memory = False)
             if not xref.get("importable", False) or not xref.get("type") or not from_addr or not to_addr:
                 skipped += 1
                 continue
-            if not importable_target(currentProgram, to_addr):
+            if not importable_target(current_program, to_addr):
                 not_memory += 1
                 continue
             ref_type = resolve_ref_type(xref["type"])
@@ -145,11 +145,11 @@ def import_cross_references(currentProgram, path):
             imported, skipped, not_memory))
 
 
-def export_cross_references(currentProgram, path):
+def export_cross_references(current_program, path):
     importable = {get_reference_key(r): r.get("importable", True) for r in load_json_files(path, "cross_references")}
     log_info("Gathering cross references (parallel)")
-    ref_mgr = currentProgram.getReferenceManager()
-    cross_references = parallel_scan_ranges(currentProgram, scan_references_worker, extra_args=(ref_mgr,))
+    ref_mgr = current_program.getReferenceManager()
+    cross_references = parallel_scan_ranges(current_program, scan_references_worker, extra_args=(ref_mgr,))
     log_info("Found %d cross references" % len(cross_references))
     for ref_data in cross_references:
         ref_data["importable"] = importable.get(get_reference_key(ref_data), True)

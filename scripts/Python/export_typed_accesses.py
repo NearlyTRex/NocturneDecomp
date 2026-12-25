@@ -28,8 +28,9 @@ Usage:
 
 import argparse
 import json
-import os
 import sys
+
+from ghidra_session import open_program
 
 # Ops that step a pointer within one instruction
 STEPS = {"PTRSUB", "PTRADD", "INT_ADD", "INT_SUB", "CAST", "COPY"}
@@ -201,21 +202,15 @@ def main(argv=None):
 
     addresses = wanted(args.mapping)[:args.limit]
     print(f"{args.program}: {len(addresses)} functions to decompile")
-    import pyghidra
-    pyghidra.start()
-    from ghidra.app.decompiler import DecompInterface
-    from ghidra.util.task import ConsoleTaskMonitor
-    project = pyghidra.open_project(os.path.abspath(args.project), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program) as program:
-            decompiler = DecompInterface()
-            decompiler.openProgram(program)
-            try:
-                accesses, uses, sizes, stats = collect(program, addresses, decompiler, ConsoleTaskMonitor())
-            finally:
-                decompiler.dispose()
-    finally:
-        project.close()
+    with open_program(args.project, args.project_name, args.program) as program:
+        from ghidra.app.decompiler import DecompInterface
+        from ghidra.util.task import ConsoleTaskMonitor
+        decompiler = DecompInterface()
+        decompiler.openProgram(program)
+        try:
+            accesses, uses, sizes, stats = collect(program, addresses, decompiler, ConsoleTaskMonitor())
+        finally:
+            decompiler.dispose()
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump({"program": args.program, **stats, "sizes": dict(sorted(sizes.items())),
                    "accesses": accesses, "size_uses": uses}, fh, indent=0)

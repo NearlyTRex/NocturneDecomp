@@ -36,14 +36,11 @@ Usage:
 
 import argparse
 import json
-import os
 import re
-import sys
 from collections import Counter, defaultdict
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import sibling_match as sm  # noqa: E402
 

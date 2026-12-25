@@ -2,6 +2,7 @@ import os
 import json
 import glob
 import errno
+import re
 import zlib
 from ghidra_annotations.util.log import log_info
 
@@ -21,6 +22,10 @@ def make_dirs(path):
         if e.errno != errno.EEXIST or not os.path.isdir(path):
             raise
 
+# An address as a record writes it; stack and register ones are not hex
+HEX_ADDRESS = re.compile(r"(?:0[xX])?[0-9a-fA-F]+")
+
+
 def write_if_changed(path, content, mode='w'):
     # Skip the write (and the mtime bump) when the file already contains these
     # exact bytes. Keeps downstream build systems (Ninja, ccache) from treating
@@ -28,13 +33,10 @@ def write_if_changed(path, content, mode='w'):
     # Returns True if the file was (re)written, False if it was already current.
     binary = 'b' in mode
     if os.path.exists(path):
-        try:
-            with open(path, 'rb' if binary else 'r', encoding=None if binary else "utf-8") as f:
-                existing = f.read()
-            if existing == content:
+        # Compared as bytes, so a file that is not even UTF-8 is just different
+        with open(path, 'rb') as f:
+            if f.read() == (content if binary else content.replace("\n", os.linesep).encode("utf-8")):
                 return False
-        except (OSError, UnicodeDecodeError):
-            pass
     with open(path, mode, encoding=None if binary else "utf-8") as f:
         f.write(content)
     return True
@@ -131,13 +133,7 @@ def save_json_files(path, filename_base, items, addr_func, bucket_bits = 4):
         created_files.append(filename)
 
         # Calculate address range for this bucket
-        addresses = []
-        for item in bucket_items:
-            try:
-                addr = int(addr_func(item).replace("0x", ""), 16)
-                addresses.append(addr)
-            except ValueError:
-                pass
+        addresses = [int(text, 16) for text in map(addr_func, bucket_items) if HEX_ADDRESS.fullmatch(text)]
 
         # Log address range
         if addresses:

@@ -54,7 +54,7 @@ def test_restoring_puts_everything_back_and_moves_the_name_suffix():
     program = BoundaryProgram()
     snap = ffb.snapshot_function(program, described_function(program))
     nf = function(program, 0x20)
-    assert ffb.restore_function(program, nf, snap) == ([], "Thing_FUN_00001020")
+    assert ffb.restore_function(nf, snap) == ([], "Thing_FUN_00001020")
     assert (nf.namespace, nf.name, nf.noreturn, nf.varargs) == ("CThing", "Thing_FUN_00001020", True, True)
     assert nf.prototype[0] == "__thiscall" and [p.getName() for p in nf.prototype[2]] == ["this_ptr"]
     assert [v.getName() for v in nf.local_variables] == ["count"]
@@ -65,10 +65,10 @@ def test_restoring_a_plain_function_keeps_ghidra_s_own_name_and_sets_nothing_ext
     program = BoundaryProgram()
     snap = ffb.snapshot_function(program, function(program, 0x10))
     nf = function(program, 0x20)
-    assert ffb.restore_function(program, nf, snap) == ([], None)
+    assert ffb.restore_function(nf, snap) == ([], None)
     assert (nf.name, nf.namespace, nf.noreturn, nf.comment) == ("FUN_00001020", None, False, None)
     snap["name"] = "Thing_FUN_00001020"
-    assert ffb.restore_function(program, nf, snap)[1] is None and nf.name == "Thing_FUN_00001020"
+    assert ffb.restore_function(nf, snap)[1] is None and nf.name == "Thing_FUN_00001020"
 
 
 # A recreated function that refuses every change
@@ -87,12 +87,12 @@ class Refusing(BoundaryFunction):
 def test_restoring_reports_every_part_that_would_not_apply():
     program = BoundaryProgram()
     snap = ffb.snapshot_function(program, described_function(program))
-    problems, renamed = ffb.restore_function(program, Refusing(), snap)
+    problems, renamed = ffb.restore_function(Refusing(), snap)
     assert renamed is None
     assert problems == ["namespace: refused", "name: refused", "signature: refused", "varargs: refused",
                         "noreturn: refused", "local count: count", "comment: refused",
                         "repeatable_comment: refused"]
-    assert ffb.restore_function(program, None, snap) == (["function was not recreated"], None)
+    assert ffb.restore_function(None, snap) == (["function was not recreated"], None)
 
 
 def test_dynamic_storage_is_kept_for_a_function_without_custom_storage():
@@ -100,7 +100,7 @@ def test_dynamic_storage_is_kept_for_a_function_without_custom_storage():
     func = described_function(program)
     func.custom_storage = False
     nf = function(program, 0x20)
-    assert ffb.restore_function(program, nf, ffb.snapshot_function(program, func)) == ([], "Thing_FUN_00001020")
+    assert ffb.restore_function(nf, ffb.snapshot_function(program, func)) == ([], "Thing_FUN_00001020")
     assert nf.prototype[0] == "__thiscall"
 
 

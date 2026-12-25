@@ -5,19 +5,19 @@ import math
 import re
 import struct
 from ghidra.program.model.mem import MemoryAccessException
-from ghidra_annotations.util import resolve_data_type_name, load_json_files
+from ghidra_annotations.util.annotations import HEX_ADDRESS, load_json_files
+from ghidra_annotations.util.data_type import resolve_data_type_name
 from ghidra_annotations.util.string import is_string_data_type_obj, extract_string_value
 from ghidra_annotations.util.log import log_info
 from ghidra_annotations.annotations.pseudocode.char_buffer import is_char_buffer
 from ghidra_annotations.annotations.pseudocode.basetypes import (
-    get_types_needing_basetypes, is_primitive_type, bytes_to_int_le, format_int_by_size
+    bytes_to_int_le, format_int_by_size, get_types_needing_basetypes, is_primitive_type, strip_type_prefix
 )
 from ghidra_annotations.util.string import sanitize_c_identifier, CPP_KEYWORDS
 from ghidra_annotations.annotations.pseudocode.strings import (
     get_safe_str, escape_c_string,
     format_single_char_pointer, format_2d_char_array, format_array_initializer, _memory_c_string
 )
-from ghidra_annotations.annotations.pseudocode.headers import strip_type_prefix
 from ghidra_annotations.annotations.pseudocode.functions import _detect_format_attribute
 
 
@@ -189,7 +189,18 @@ def is_pointer_typedef(data_type, type_name):
     return False
 
 
-def resolve_pointer_to_symbol(currentProgram, address_int):
+# Prefixes for local/internal symbols that can't be used in global scope
+LOCAL_PREFIXES = (
+    'caseD_', 'switchD_', 'switchdataD_',  # Switch case labels
+    'LAB_',                                  # Local labels
+    'DAT_',                                  # Auto-generated data labels
+    'PTR_',                                  # Pointer labels
+    'ADDR_',                                 # Address labels
+    'IMAGE_',                                # PE image headers (not exported)
+)
+
+
+def resolve_pointer_to_symbol(current_program, address_int):
     """Try to resolve a pointer address to a symbol name.
 
     Returns both a usable symbol (for code) and any symbol (for comments).
@@ -197,7 +208,7 @@ def resolve_pointer_to_symbol(currentProgram, address_int):
     Comment symbols include local labels, switch cases, etc.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         address_int: Integer address value
 
     Returns:
@@ -208,24 +219,14 @@ def resolve_pointer_to_symbol(currentProgram, address_int):
     if address_int == 0:
         return (None, None)
 
-    # Prefixes for local/internal symbols that can't be used in global scope
-    LOCAL_PREFIXES = (
-        'caseD_', 'switchD_', 'switchdataD_',  # Switch case labels
-        'LAB_',                                  # Local labels
-        'DAT_',                                  # Auto-generated data labels
-        'PTR_',                                  # Pointer labels
-        'ADDR_',                                 # Address labels
-        'IMAGE_',                                # PE image headers (not exported)
-    )
-
     usable_symbol = None
     comment_symbol = None
 
-    addr_factory = currentProgram.getAddressFactory()
+    addr_factory = current_program.getAddressFactory()
     addr = addr_factory.getDefaultAddressSpace().getAddress(address_int)
 
     # First check if it's a function - functions are always usable
-    func_manager = currentProgram.getFunctionManager()
+    func_manager = current_program.getFunctionManager()
     func = func_manager.getFunctionAt(addr)
     if func:
         func_name = func.getName()
@@ -237,7 +238,7 @@ def resolve_pointer_to_symbol(currentProgram, address_int):
         return (usable_symbol, comment_symbol)
 
     # Check symbol table for symbols
-    symbol_table = currentProgram.getSymbolTable()
+    symbol_table = current_program.getSymbolTable()
     symbols = list(symbol_table.getSymbols(addr))
 
     # Find best symbol for commenting (prefer non-DAT names)
@@ -341,7 +342,7 @@ def parse_array_dimensions(type_name):
 
 
 def format_multidim_array(raw_bytes, type_name, elem_size, elem_type_name=None,
-                          currentProgram=None, string_map=None):
+                          current_program=None, string_map=None):
     """Format a multi-dimensional array with proper nested braces.
 
     Args:
@@ -349,7 +350,7 @@ def format_multidim_array(raw_bytes, type_name, elem_size, elem_type_name=None,
         type_name: The full type name like 'int[2][3][15]'
         elem_size: Size of each element in bytes
         elem_type_name: Name of element type for signed-ness detection
-        currentProgram: Optional Ghidra program for resolving char* pointers to strings
+        current_program: Optional Ghidra program for resolving char* pointers to strings
         string_map: Optional map of address hex strings to escaped string values
 
     Returns:
@@ -394,8 +395,8 @@ def format_multidim_array(raw_bytes, type_name, elem_size, elem_type_name=None,
             if int_val == 0:
                 return "nullptr"
             # For char* pointers, try to resolve to string literals
-            if "char" in base_type.lower() and currentProgram:
-                string_val = resolve_pointer_to_string(currentProgram, int_val, string_map)
+            if "char" in base_type.lower() and current_program:
+                string_val = resolve_pointer_to_string(current_program, int_val, string_map)
                 if string_val:
                     return '"%s"' % string_val
             return "(%s)0x%08X" % (base_type.rstrip('[]0123456789 '), int_val)
@@ -447,7 +448,7 @@ def format_multidim_array(raw_bytes, type_name, elem_size, elem_type_name=None,
     return format_recursive(list(raw_bytes), dims)
 
 
-def resolve_pointer_to_string(currentProgram, address_int, string_map=None):
+def resolve_pointer_to_string(current_program, address_int, string_map=None):
     """Try to resolve a pointer address to a string value.
 
     Uses multiple strategies:
@@ -456,7 +457,7 @@ def resolve_pointer_to_string(currentProgram, address_int, string_map=None):
     3. Memory scan for null-terminated string
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         address_int: Integer address value to resolve
         string_map: Optional map of address hex strings to escaped string values
 
@@ -476,11 +477,11 @@ def resolve_pointer_to_string(currentProgram, address_int, string_map=None):
         if addr_hex_short in string_map:
             return string_map[addr_hex_short]
 
-    addr_factory = currentProgram.getAddressFactory()
+    addr_factory = current_program.getAddressFactory()
     addr = addr_factory.getDefaultAddressSpace().getAddress(address_int)
 
     # Strategy 2: Ghidra API lookup for defined string data
-    program_listing = currentProgram.getListing()
+    program_listing = current_program.getListing()
     pointed_data = program_listing.getDefinedDataAt(addr)
     if pointed_data:
         if is_string_data_type_obj(pointed_data.getDataType()):
@@ -491,7 +492,7 @@ def resolve_pointer_to_string(currentProgram, address_int, string_map=None):
 
     # Strategy 3: a whole NUL-terminated string in memory; part of one
     # (memory ends, or no NUL in reach) is no string at all
-    string_val = _memory_c_string(currentProgram, address_int)
+    string_val = _memory_c_string(current_program, address_int)
     if string_val:
         return escape_c_string(string_val)
 
@@ -499,13 +500,12 @@ def resolve_pointer_to_string(currentProgram, address_int, string_map=None):
     return None
 
 
-def format_char_pointer_array(currentProgram, raw_bytes, type_name, string_map=None):
+def format_char_pointer_array(current_program, raw_bytes, string_map=None):
     """Format a char*[] array as C string literals.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         raw_bytes: List of raw byte values
-        type_name: The type name (e.g., "char*[12]")
         string_map: Optional map of address hex strings to escaped string values
 
     Returns:
@@ -525,7 +525,7 @@ def format_char_pointer_array(currentProgram, raw_bytes, type_name, string_map=N
             string_array.append("nullptr")
         else:
             # Try to resolve pointer to string
-            string_val = resolve_pointer_to_string(currentProgram, ptr_val, string_map)
+            string_val = resolve_pointer_to_string(current_program, ptr_val, string_map)
             if string_val:
                 string_array.append('"%s"' % string_val)
                 successful_strings += 1
@@ -644,11 +644,11 @@ def format_guid_initializer(raw_bytes):
     return "{0x%08X, 0x%04X, 0x%04X, {%s}}" % (data1, data2, data3, data4_str)
 
 
-def format_pointer_initializer(currentProgram, int_val, type_name):
+def format_pointer_initializer(current_program, int_val, type_name):
     """Format a pointer initializer, resolving to symbol if possible.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         int_val: Integer pointer value
         type_name: The pointer type name (e.g., "void*", "int (*)()")
 
@@ -661,7 +661,7 @@ def format_pointer_initializer(currentProgram, int_val, type_name):
         return ("nullptr", None)
 
     # Try to resolve to a symbol
-    usable_symbol, comment_symbol = resolve_pointer_to_symbol(currentProgram, int_val)
+    usable_symbol, comment_symbol = resolve_pointer_to_symbol(current_program, int_val)
 
     if usable_symbol:
         # Use the symbol directly; no comment needed, the symbol is in the code
@@ -670,7 +670,7 @@ def format_pointer_initializer(currentProgram, int_val, type_name):
     return ("(%s)0x%08X" % (type_name.rstrip(), int_val), comment_symbol)
 
 
-def _pointer_value_initializer(currentProgram, str_val, type_name):
+def _pointer_value_initializer(current_program, str_val, type_name):
     """(initializer, comment) for a pointer whose value Ghidra shows as str_val.
 
     Ghidra shows a pointer's value as its address in hex, with or without 0x.
@@ -682,7 +682,7 @@ def _pointer_value_initializer(currentProgram, str_val, type_name):
         int_val = int(str_val, 16)
     except ValueError:
         return (str_val, None)
-    return format_pointer_initializer(currentProgram, int_val, type_name)
+    return format_pointer_initializer(current_program, int_val, type_name)
 
 
 # {type_name -> Ghidra byte length} for the program being exported, so the
@@ -692,20 +692,20 @@ def _pointer_value_initializer(currentProgram, str_val, type_name):
 _STRUCT_SIZE_CACHE = {}
 
 
-def _struct_size_map(currentProgram):
+def _struct_size_map(current_program):
     m = None
     cached = _STRUCT_SIZE_CACHE.get("program")
-    if cached is not None and cached == currentProgram:
+    if cached is not None and cached == current_program:
         m = _STRUCT_SIZE_CACHE["sizes"]
     if m is None:
         m = {}
-        dtm = currentProgram.getDataTypeManager()
+        dtm = current_program.getDataTypeManager()
         for dt in dtm.getAllDataTypes():
             n = dt.getName()
             ln = dt.getLength()
             if n and ln > 0:
                 m[n] = ln
-        _STRUCT_SIZE_CACHE["program"] = currentProgram
+        _STRUCT_SIZE_CACHE["program"] = current_program
         _STRUCT_SIZE_CACHE["sizes"] = m
     return m
 
@@ -739,7 +739,7 @@ def _watcom_type_candidates(symbol_name):
     return cands
 
 
-def watcom_typeinfo_sizeof_type(data_type, raw_bytes, currentProgram):
+def watcom_typeinfo_sizeof_type(data_type, raw_bytes, current_program):
     """For a WatcomTypeInfo initializer, return the C type name to use in
     ``(int)sizeof(T)`` for its .instance_size field, or None if unresolvable.
 
@@ -752,7 +752,7 @@ def watcom_typeinfo_sizeof_type(data_type, raw_bytes, currentProgram):
     that both validates the guess and guarantees byte-identical output at 32-bit.
     Types with a pure-virtual-stub ctor resolve via class_name instead.
     """
-    if currentProgram is None or data_type.getName() != "WatcomTypeInfo":
+    if current_program is None or data_type.getName() != "WatcomTypeInfo":
         return None
 
     inst_size = None
@@ -776,20 +776,20 @@ def watcom_typeinfo_sizeof_type(data_type, raw_bytes, currentProgram):
         addr = ptr_fields.get(fname)
         if not addr:
             continue
-        usable, comment = resolve_pointer_to_symbol(currentProgram, addr)
+        usable, comment = resolve_pointer_to_symbol(current_program, addr)
         for cand in _watcom_type_candidates(comment or usable):
             if cand not in candidates:
                 candidates.append(cand)
 
     # Accept the first candidate whose 32-bit size matches the baked value.
-    size_map = _struct_size_map(currentProgram)
+    size_map = _struct_size_map(current_program)
     for cand in candidates:
         if size_map.get(cand) == inst_size:
             return cand
     return None
 
 
-def _pointer_values(currentProgram, raw_bytes, element_type):
+def _pointer_values(current_program, raw_bytes, element_type):
     """Each 4-byte pointer in raw_bytes as a C value: nullptr, its symbol, or its address.
 
     A symbol is looked up only with a program; without one every pointer is its address.
@@ -798,8 +798,8 @@ def _pointer_values(currentProgram, raw_bytes, element_type):
     for i in range(0, len(raw_bytes) - 3, 4):
         ptr_val = bytes_to_int_le(raw_bytes[i:i + 4])
         usable_sym = None
-        if ptr_val and currentProgram is not None:
-            usable_sym, _ = resolve_pointer_to_symbol(currentProgram, ptr_val)
+        if ptr_val and current_program is not None:
+            usable_sym, _ = resolve_pointer_to_symbol(current_program, ptr_val)
         if not ptr_val:
             values.append("nullptr")
         elif usable_sym:
@@ -819,13 +819,13 @@ def _array_element_type(array_type):
     return elem_type
 
 
-def format_struct_initializer(data_type, raw_bytes, currentProgram=None, use_designated=True, indent_level=1):
+def format_struct_initializer(data_type, raw_bytes, current_program=None, use_designated=True, indent_level=1):
     """Build a proper struct initializer by introspecting the struct's field layout.
 
     Args:
         data_type: The Ghidra Structure data type
         raw_bytes: List of raw byte values
-        currentProgram: Optional Ghidra program for symbol resolution
+        current_program: Optional Ghidra program for symbol resolution
         use_designated: If True, use C++20 designated initializers (.field = value)
         indent_level: Indentation level for multi-line formatting (1 = 4 spaces, 2 = 8 spaces, etc.)
 
@@ -868,7 +868,7 @@ def format_struct_initializer(data_type, raw_bytes, currentProgram=None, use_des
     # 64-bit build. Resolve the type once here; None -> keep literal + FIXME.
     is_watcom_typeinfo = data_type.getName() == "WatcomTypeInfo"
     watcom_sizeof_type = (
-        watcom_typeinfo_sizeof_type(data_type, raw_bytes, currentProgram)
+        watcom_typeinfo_sizeof_type(data_type, raw_bytes, current_program)
         if is_watcom_typeinfo else None)
 
     # Check for overlapping fields (indicates union-like structure) - skip these
@@ -999,7 +999,7 @@ def format_struct_initializer(data_type, raw_bytes, currentProgram=None, use_des
         elif is_pointer_array:
             # One pointer per element: nullptr, the symbol it points at, or its address
             append_field("{%s}" % ", ".join(
-                _pointer_values(currentProgram, field_bytes, elem_type.getDisplayName())))
+                _pointer_values(current_program, field_bytes, elem_type.getDisplayName())))
         elif is_unsigned_char_array:
             # Unsigned char array - always use hex values (0x00-0xFF), never string literals
             byte_vals = ["0x%02X" % b for b in field_bytes]
@@ -1020,7 +1020,7 @@ def format_struct_initializer(data_type, raw_bytes, currentProgram=None, use_des
                 append_field("{%s}" % ", ".join(byte_vals))
         elif is_nested_struct:
             # Recursively format nested struct with increased indentation
-            nested_init = format_struct_initializer(comp_type, field_bytes, currentProgram, use_designated, indent_level + 1)
+            nested_init = format_struct_initializer(comp_type, field_bytes, current_program, use_designated, indent_level + 1)
             if nested_init:
                 append_field(nested_init)
             else:
@@ -1043,7 +1043,7 @@ def format_struct_initializer(data_type, raw_bytes, currentProgram=None, use_des
             struct_values = []
             for i in range(0, len(field_bytes), array_elem_size):
                 elem_bytes = field_bytes[i:i + array_elem_size]
-                struct_init = format_struct_initializer(elem_type, elem_bytes, currentProgram, use_designated, indent_level + 1)
+                struct_init = format_struct_initializer(elem_type, elem_bytes, current_program, use_designated, indent_level + 1)
                 if struct_init:
                     struct_values.append(struct_init)
                 else:
@@ -1095,8 +1095,8 @@ def format_struct_initializer(data_type, raw_bytes, currentProgram=None, use_des
                 else:
                     # Try to resolve pointer to a symbol (function or global)
                     usable_sym = None
-                    if currentProgram:
-                        usable_sym, _ = resolve_pointer_to_symbol(currentProgram, val)
+                    if current_program:
+                        usable_sym, _ = resolve_pointer_to_symbol(current_program, val)
                     if usable_sym:
                         append_field("(%s)%s" % (pointer_cast_type, usable_sym))
                     else:
@@ -1222,11 +1222,31 @@ def format_variable_declaration(type_name, var_name):
     return (type_name, var_name)
 
 
-def extract_globals_and_constants(currentProgram, string_map=None, write_xref_addrs=None):
+# Raw resource types - these are just byte blobs, output as BYTE arrays
+RAW_RESOURCE_TYPES = (
+    'IconResource', 'MenuResource', 'GroupIconResource',
+)
+# Variable-length PE types with struct fields (use designated initializers)
+VARIABLE_LENGTH_PE_TYPES = (
+    'VS_VERSION_INFO', 'StringFileInfo', 'StringInfo', 'StringTable',
+    'Var', 'VarFileInfo',
+)
+
+
+def _byte_array_initializer(values):
+    """A brace initializer of hex bytes, 16 to a line when there are more."""
+    hex_values = ["0x%02X" % b for b in values]
+    if len(hex_values) <= 16:
+        return "{%s}" % ", ".join(hex_values)
+    rows = [", ".join(hex_values[i:i + 16]) for i in range(0, len(hex_values), 16)]
+    return "{\n    " + ",\n    ".join(rows) + "\n}"
+
+
+def extract_globals_and_constants(current_program, string_map=None, write_xref_addrs=None):
     """Extract global variables and constants from the program.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         string_map: Optional map of address hex strings to escaped string values
         write_xref_addrs: Optional set of addresses (lowercase hex) that have write xrefs.
                           If provided, addresses with write xrefs are classified as globals.
@@ -1238,9 +1258,9 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
         write_xref_addrs = set()
     globals_list = []
     constants_list = []
-    memory = currentProgram.getMemory()
-    symbol_table = currentProgram.getSymbolTable()
-    program_listing = currentProgram.getListing()
+    memory = current_program.getMemory()
+    symbol_table = current_program.getSymbolTable()
+    program_listing = current_program.getListing()
 
     log_info("Processing defined data entries")
     for data in program_listing.getDefinedData(True):
@@ -1254,17 +1274,8 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
         if name.startswith(("FUN_", "LAB_", "LOOP_", "IMAGE_", "SWITCH_", "PTR_")):
             continue
 
-        type_name = resolve_data_type_name(currentProgram, data_type)
+        type_name = resolve_data_type_name(current_program, data_type)
 
-        # Raw resource types - these are just byte blobs, output as BYTE arrays
-        RAW_RESOURCE_TYPES = (
-            'IconResource', 'MenuResource', 'GroupIconResource',
-        )
-        # Variable-length PE types with struct fields (use designated initializers)
-        VARIABLE_LENGTH_PE_TYPES = (
-            'VS_VERSION_INFO', 'StringFileInfo', 'StringInfo', 'StringTable',
-            'Var', 'VarFileInfo',
-        )
         base_type_for_check = type_name.split('[')[0].strip()
         is_raw_resource_type = base_type_for_check in RAW_RESOURCE_TYPES
         is_variable_length_type = base_type_for_check in VARIABLE_LENGTH_PE_TYPES
@@ -1281,7 +1292,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                 try:
                     return int(s, base)
                 except ValueError:
-                    pass
+                    continue
             return default_val
 
         def get_float(val, default_val=None):
@@ -1323,22 +1334,13 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
             # Change type to BYTE array
             type_name = "BYTE[%d]" % len(raw_bytes)
             # Format as byte array initializer
-            hex_values = ["0x%02X" % b for b in raw_bytes]
-            if len(hex_values) <= 16:
-                initializer_value = "{%s}" % ", ".join(hex_values)
-            else:
-                # Multi-line for larger arrays
-                lines = []
-                for i in range(0, len(hex_values), 16):
-                    chunk = hex_values[i:i+16]
-                    lines.append(", ".join(chunk))
-                initializer_value = "{\n    " + ",\n    ".join(lines) + "\n}"
+            initializer_value = _byte_array_initializer(raw_bytes)
 
         # Handle variable-length types - try struct initializer first, then fallback to empty
         elif is_variable_length_type and has_nonzero_bytes and raw_bytes is not None:
             is_initialized = True
             # Try to build proper struct initializer (now handles variable-length structs)
-            struct_init = format_struct_initializer(data_type, raw_bytes, currentProgram)
+            struct_init = format_struct_initializer(data_type, raw_bytes, current_program)
             if struct_init:
                 initializer_value = struct_init
             else:
@@ -1356,7 +1358,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                               not is_ptr_typedef)
             if is_struct_type:
                 # Try to build proper struct initializer by introspecting fields
-                struct_init = format_struct_initializer(data_type, raw_bytes, currentProgram)
+                struct_init = format_struct_initializer(data_type, raw_bytes, current_program)
                 if struct_init:
                     initializer_value = struct_init
                 else:
@@ -1418,7 +1420,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
 
                     elif is_char_pointer_array:
                         # char*[] array - resolve pointers to string literals
-                        string_content = format_char_pointer_array(currentProgram, raw_bytes, type_name, string_map)
+                        string_content = format_char_pointer_array(current_program, raw_bytes, string_map)
                         if string_content:
                             initializer_value = string_content
                         else:
@@ -1433,7 +1435,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                         innermost_type = _array_element_type(data_type)
                         initializer_value = format_multidim_array(
                             raw_bytes, type_name, innermost_type.getLength(), innermost_type.getName(),
-                            currentProgram=currentProgram, string_map=string_map)
+                            current_program=current_program, string_map=string_map)
 
                     elif is_double_array:
                         # Double array - group bytes into 8-byte double values
@@ -1464,7 +1466,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                         # Pointer array - 4-byte pointer values (32-bit), each to its
                         # symbol when it has one ("void*[10]" -> "void*" casts)
                         initializer_value = format_array_initializer(
-                            _pointer_values(currentProgram, raw_bytes, type_name[:type_name.index('[')].strip()),
+                            _pointer_values(current_program, raw_bytes, type_name[:type_name.index('[')].strip()),
                             vals_per_line=4)
 
                     elif hasattr(elem_type, 'getComponents'):
@@ -1475,7 +1477,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                         for i in range(0, len(raw_bytes) - elem_size + 1, elem_size):
                             elem_bytes = raw_bytes[i:i + elem_size]
                             # Use indent_level=2 since array elements are nested inside the array
-                            struct_init = format_struct_initializer(elem_type, elem_bytes, currentProgram, True, 2)
+                            struct_init = format_struct_initializer(elem_type, elem_bytes, current_program, True, 2)
                             if struct_init:
                                 struct_values.append(struct_init)
                             else:
@@ -1530,15 +1532,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
 
                 if byte_values:
                     type_name = "BYTE[%d]" % len(byte_values)
-                    hex_values = ["0x%02X" % b for b in byte_values]
-                    if len(hex_values) <= 16:
-                        initializer_value = "{%s}" % ", ".join(hex_values)
-                    else:
-                        lines = []
-                        for i in range(0, len(hex_values), 16):
-                            chunk = hex_values[i:i+16]
-                            lines.append(", ".join(chunk))
-                        initializer_value = "{\n    " + ",\n    ".join(lines) + "\n}"
+                    initializer_value = _byte_array_initializer(byte_values)
 
             elif "char" in type_name.lower() and data_length == 1:
                 val = get_int(ghidra_value)
@@ -1654,7 +1648,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
             elif re.search(r'char\s*\*\s*\[', type_name):
                 embedded_content = None
                 if has_nonzero_bytes and raw_bytes:
-                    embedded_content = format_char_pointer_array(currentProgram, raw_bytes, type_name, string_map)
+                    embedded_content = format_char_pointer_array(current_program, raw_bytes, string_map)
                 if embedded_content:
                     initializer_value = embedded_content
                 else:
@@ -1665,12 +1659,12 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                         initializer_value = "{}"
 
             elif "char" in type_name.lower() and "*" in type_name:
-                embedded_content = format_single_char_pointer(currentProgram, ghidra_value, name)
+                embedded_content = format_single_char_pointer(current_program, ghidra_value)
                 if embedded_content:
                     initializer_value = embedded_content
                 else:
                     initializer_value, comment_value = _pointer_value_initializer(
-                        currentProgram, get_safe_str(ghidra_value), type_name)
+                        current_program, get_safe_str(ghidra_value), type_name)
 
             elif "char" in type_name.lower() and "[" in type_name:
                 # char[rows][cols] as one literal per row (None for one dimension)
@@ -1717,7 +1711,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
 
             elif "*" in type_name or "Ptr" in type_name:
                 initializer_value, comment_value = _pointer_value_initializer(
-                    currentProgram, get_safe_str(ghidra_value), type_name)
+                    current_program, get_safe_str(ghidra_value), type_name)
 
             elif is_pointer_typedef(data_type, type_name):
                 # Pointer typedef (HANDLE, HWND, etc.) - format as single pointer value
@@ -2057,6 +2051,29 @@ def extract_base_type_name(type_str):
     return strip_type_prefix(base)
 
 
+def _range_heading(title, range_key):
+    """The banner above a range's globals, or above all of them without a range."""
+    rule = "// ============================================================================="
+    return [rule, "// %s - Range %s" % (title, range_key) if range_key else "// %s" % title, rule, ""]
+
+
+def _by_type(globals_list, line_for):
+    """Each global's `line_for(global, its declaration)`, under a comment for each type."""
+    if not globals_list:
+        return ["// No global variables in this range", ""]
+    type_groups = {}
+    for global_var in globals_list:
+        type_groups.setdefault(_apply_type_override(global_var), []).append(global_var)
+    lines = []
+    for type_name, group in sorted(type_groups.items(), key=lambda item: item[0]):
+        lines.append("// %s" % type_name)
+        for global_var in group:
+            # Handles array types
+            lines.append(line_for(global_var, "%s %s" % format_variable_declaration(type_name, global_var['name'])))
+        lines.append("")  # Blank line after each type group
+    return lines
+
+
 def generate_globals_header_file(globals_list, range_key="", type_to_path_map=None):
     """Generate a bucketed header file with global variable extern declarations.
 
@@ -2093,36 +2110,8 @@ def generate_globals_header_file(globals_list, range_key="", type_to_path_map=No
         content.append('#include "%s"' % inc_path)
 
     content.append("")
-    content.append("// =============================================================================")
-    if range_key:
-        content.append("// GLOBAL VARIABLES - Range %s" % range_key)
-    else:
-        content.append("// GLOBAL VARIABLES")
-    content.append("// =============================================================================")
-    content.append("")
-
-    if not globals_list:
-        content.append("// No global variables in this range")
-        content.append("")
-        return "\n".join(content)
-
-    # Group globals by type for better organization
-    type_groups = {}
-    for global_var in globals_list:
-        type_name = _apply_type_override(global_var)
-        if type_name not in type_groups:
-            type_groups[type_name] = []
-        type_groups[type_name].append(global_var)
-
-    # Output each type group with a comment header
-    for type_name in sorted(type_groups.keys()):
-        content.append("// %s" % type_name)
-        for global_var in type_groups[type_name]:
-            # Format the declaration correctly (handles array types)
-            base_type, full_var_name = format_variable_declaration(_apply_type_override(global_var), global_var['name'])
-            content.append("extern %s %s;" % (base_type, full_var_name))
-        content.append("")  # Blank line after each type group
-
+    content += _range_heading("GLOBAL VARIABLES", range_key)
+    content += _by_type(globals_list, lambda _global_var, declared: "extern %s;" % declared)
     return "\n".join(content)
 
 
@@ -2160,57 +2149,27 @@ def generate_globals_cpp_file(globals_list, range_key=""):
     content = []
     content.append('#include "nocturne.h"')
     content.append("")
-    content.append("// =============================================================================")
-    if range_key:
-        content.append("// GLOBAL VARIABLE DEFINITIONS - Range %s" % range_key)
-    else:
-        content.append("// GLOBAL VARIABLE DEFINITIONS")
-    content.append("// =============================================================================")
-    content.append("")
-
-    if not globals_list:
-        content.append("// No global variables in this range")
-        content.append("")
-        return "\n".join(content)
-
-    # Group globals by type for better organization
-    type_groups = {}
-    for global_var in globals_list:
-        type_name = _apply_type_override(global_var)
-        if type_name not in type_groups:
-            type_groups[type_name] = []
-        type_groups[type_name].append(global_var)
-
-    # Output each type group with a comment header
-    for type_name in sorted(type_groups.keys()):
-        content.append("// %s" % type_name)
-        for global_var in type_groups[type_name]:
-            # Format the declaration correctly (handles array types)
-            base_type, full_var_name = format_variable_declaration(_apply_type_override(global_var), global_var['name'])
-
-            # DLL import function pointers: initialize to nullptr instead of
-            # raw import table addresses. These are wired up at runtime by
-            # shim_init (shims/win32/shim_init.cpp).
-            if _is_import_function_pointer(base_type, global_var.get('initializer', '')):
-                comment = global_var.get('comment', '')
-                line = "%s %s = nullptr;" % (base_type, full_var_name)
-                if comment:
-                    line += " // %s" % comment
-                content.append(line)
-            elif global_var['is_initialized'] and global_var['initializer']:
-                initializer = global_var['initializer']
-                # Keep the declared array dimension. See generate_constants_file
-                # above for the rationale — omitting the size shrinks the backing
-                # store and causes fixed-count REP MOVSD copies to overread.
-                line = "%s %s = %s;" % (base_type, full_var_name, initializer)
-                if global_var.get('comment'):
-                    line += " // %s" % global_var['comment']
-                content.append(line)
-            else:
-                # Add explicit zero-initialization for uninitialized globals
-                content.append("%s %s = {};" % (base_type, full_var_name))
-        content.append("")  # Blank line after each type group
+    content += _range_heading("GLOBAL VARIABLE DEFINITIONS", range_key)
+    content += _by_type(globals_list, _global_definition)
     return "\n".join(content)
+
+
+def _global_definition(global_var, declared):
+    """A global's definition, zero-initialized when it has no value of its own."""
+    initializer = global_var.get('initializer')
+    # DLL import function pointers: initialize to nullptr instead of
+    # raw import table addresses. These are wired up at runtime by
+    # shim_init (shims/win32/shim_init.cpp).
+    base_type, _ = format_variable_declaration(_apply_type_override(global_var), global_var['name'])
+    if _is_import_function_pointer(base_type, global_var.get('initializer', '')):
+        initializer = "nullptr"
+    elif not global_var['is_initialized'] or not initializer:
+        return "%s = {};" % declared
+    # Keep the declared array dimension. See generate_constants_file
+    # above for the rationale — omitting the size shrinks the backing
+    # store and causes fixed-count REP MOVSD copies to overread.
+    line = "%s = %s;" % (declared, initializer)
+    return line + " // %s" % global_var['comment'] if global_var.get('comment') else line
 
 
 def _is_import_function_pointer(base_type, initializer):
@@ -2623,16 +2582,9 @@ def get_function_address_ranges(functions_list, referenced_funcs):
 
     for func_name in referenced_funcs:
         addr_str = func_addr_map.get(func_name)
-        if addr_str:
-            # Parse address and compute range
-            addr_str_clean = addr_str.replace("0x", "").replace("0X", "")
-            try:
-                addr_val = int(addr_str_clean, 16)
-                range_start = (addr_val // 0x10000) * 0x10000
-                range_key = "0x%06X" % range_start
-                needed_ranges.add(range_key)
-            except ValueError:
-                pass
+        # An external function has no address in the program, and no range
+        if addr_str and HEX_ADDRESS.fullmatch(addr_str):
+            needed_ranges.add("0x%06X" % ((int(addr_str, 16) // 0x10000) * 0x10000))
 
     return needed_ranges
 

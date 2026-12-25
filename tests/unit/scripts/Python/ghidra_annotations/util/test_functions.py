@@ -68,7 +68,7 @@ def test_anything_else_is_not(execute, instruction):
     (Instruction("RET"), False),
 ])
 def test_is_likely_function_prologue(instruction, prologue):
-    assert is_likely_function_prologue(Program(), instruction) is prologue
+    assert is_likely_function_prologue(instruction) is prologue
 
 
 def test_get_function_name_prefers_the_function_then_a_symbol_then_the_address():

@@ -43,7 +43,6 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import itinerary_bw  # noqa: E402
 import itinerary_shims  # noqa: E402
 import scaffold_recreation as scaffold  # noqa: E402
@@ -364,9 +363,9 @@ class Itinerary:
             self.steps.append(Step(label, scoped, order))
 
     def build(self):
-        math = {a for a in self.in_scope
+        math_types = {a for a in self.in_scope
                 if scaffold.MATH_TYPE.match(self.functions[a].get("cls") or "")}
-        self.record("Math value types", math, {})
+        self.record("Math value types", math_types, {})
         units = [(unit["label"],
                   {a for a in self.in_scope
                    if (self.functions[a]["tu"] in unit["tus"] or a in unit["extra"])

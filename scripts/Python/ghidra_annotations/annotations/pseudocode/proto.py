@@ -19,8 +19,7 @@ during decompilation, without modifying the database.
 GLOBAL PROTO_OVERRIDES FILE
 ================================================================================
 
-Location:
-    annotations/<program>/pseudocode/proto_overrides.json
+In annotations/<program>/pseudocode/proto_overrides.json.
 
 This file contains prototype overrides that apply to ALL functions in the
 program. The file is regenerated during export, but user modifications are
@@ -55,11 +54,8 @@ Example (global proto_overrides.json):
     ]
 
 ================================================================================
-PER-FUNCTION PROTO_OVERRIDES (in function JSON files)
+PER-FUNCTION PROTO_OVERRIDES (in annotations/<program>/pseudocode/src/<function_name>.json)
 ================================================================================
-
-Location:
-    annotations/<program>/pseudocode/src/<function_name>.json
 
 Per-function proto overrides allow defining overrides that are specific to
 call sites within a particular function. These are stored in the function's
@@ -121,9 +117,7 @@ Fields for explicit format:
     - calling_convention: Calling convention (default: "__cdecl")
     - varargs: Whether function takes variable arguments (default: false)
 
-================================================================================
-USAGE
-================================================================================
+Usage:
 
     from ghidra_annotations.annotations.pseudocode.proto import (
         register_proto_overrides, apply_proto_overrides
@@ -133,7 +127,7 @@ USAGE
     register_proto_overrides(proto_overrides_json_path)
 
     # Apply to program (call inside program context)
-    apply_proto_overrides(currentProgram)
+    apply_proto_overrides(current_program)
 """
 
 import os

@@ -6,9 +6,13 @@
 # which are assembly wrappers with no meaningful C++ to analyze).
 
 import hashlib
+import argparse
+import logging
 import os
 import re
 import json
+import shutil
+import signal
 import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -24,25 +28,28 @@ from ghidra_annotations.annotations.pseudocode.config_defines import (
 )
 
 
+def kill_group(pid):
+    """Kill a process group; False when it has gone already."""
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except OSError:
+        return False
+    return True
+
+
 def run_process_group(cmd, timeout):
     """subprocess.run for a tool that starts workers of its own (cppcheck -j).
 
-    On a timeout subprocess.run kills only the tool, leaving its workers
-    running. Here the tool leads its own process group, and the whole group is
-    killed before TimeoutExpired is raised.
+    On a timeout subprocess.run kills only the tool, not its workers. Here the
+    tool's whole process group is killed before TimeoutExpired is raised.
     """
-    import signal
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                            text=True, start_new_session=True)
-    try:
-        stdout, stderr = proc.communicate(timeout=timeout)
-    except BaseException:
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True, start_new_session=True) as proc:
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except OSError:
-            pass
-        proc.communicate()
-        raise
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except BaseException:
+            kill_group(proc.pid)
+            raise
     return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
 
 
@@ -194,7 +201,7 @@ def get_analyzable_cpp_path(json_path):
 # Output Parsing
 # =============================================================================
 
-def parse_clang_analyzer_output(stderr, cpp_path):
+def parse_clang_analyzer_output(stderr):
     """Parse clang static analyzer output into structured diagnostics.
 
     The analyzer emits diagnostics in the same file:line:col: level: message
@@ -203,7 +210,6 @@ def parse_clang_analyzer_output(stderr, cpp_path):
 
     Args:
         stderr: Standard error output from clang --analyze
-        cpp_path: Path to the analyzed file
 
     Returns:
         List of diagnostic dicts with line, column, message, checker, path_notes
@@ -250,7 +256,7 @@ def parse_clang_analyzer_output(stderr, cpp_path):
     return diagnostics
 
 
-def parse_cppcheck_output(stderr, cpp_path):
+def parse_cppcheck_output(stderr):
     """Parse cppcheck output into structured diagnostics.
 
     Uses the custom template format:
@@ -258,7 +264,6 @@ def parse_cppcheck_output(stderr, cpp_path):
 
     Args:
         stderr: Standard error output from cppcheck
-        cpp_path: Path to the analyzed file
 
     Returns:
         List of diagnostic dicts with line, column, message, severity, check_id
@@ -290,14 +295,13 @@ def parse_cppcheck_output(stderr, cpp_path):
     return diagnostics
 
 
-def parse_clang_tidy_output(stdout, cpp_path):
+def parse_clang_tidy_output(stdout):
     """Parse clang-tidy output into structured diagnostics.
 
     Output format: file:line:col: warning: message [check-name]
 
     Args:
         stdout: Standard output from clang-tidy
-        cpp_path: Path to the analyzed file
 
     Returns:
         List of diagnostic dicts with line, column, message, check_name
@@ -406,7 +410,7 @@ def run_clang_analyzer(cpp_path, include_dir, compiler=DEFAULT_COMPILER,
             result['error'] = 'Analyzer failed: %s' % (stderr.strip().split('\n')[0] or
                                                        'exit %d' % proc.returncode)
         else:
-            diagnostics = parse_clang_analyzer_output(stderr, cpp_path)
+            diagnostics = parse_clang_analyzer_output(stderr)
             result['diagnostics'] = diagnostics
             result['diagnostic_count'] = len(diagnostics)
 
@@ -467,7 +471,7 @@ def run_cppcheck(cpp_path, include_dir, timeout=120, repo_dir=None, deep=False):
         if repo_dir:
             stderr = normalize_path_in_message(stderr, repo_dir)
 
-        diagnostics = parse_cppcheck_output(stderr, cpp_path)
+        diagnostics = parse_cppcheck_output(stderr)
         result['diagnostics'] = diagnostics
         result['diagnostic_count'] = len(diagnostics)
 
@@ -507,7 +511,6 @@ def run_cppcheck_batch(cpp_paths, include_dir, num_threads=8, timeout=None,
         # ~60s per file / num_threads, with a generous minimum
         timeout = max(300, (len(cpp_paths) * 60) // max(num_threads, 1))
 
-    import shutil
     filelist_path = build_dir = None
     try:
         # Write file list to temp file (avoids command line length limits)
@@ -598,16 +601,13 @@ def run_cppcheck_batch(cpp_paths, include_dir, num_threads=8, timeout=None,
         return None
     finally:
         # Cleanup temp files
-        if filelist_path:
-            try:
-                os.unlink(filelist_path)
-            except OSError:
-                pass
+        if filelist_path and os.path.exists(filelist_path):
+            os.unlink(filelist_path)
         if build_dir:
             shutil.rmtree(build_dir, ignore_errors=True)
 
 
-def run_clang_tidy(cpp_path, include_dir, timeout=180, repo_dir=None, deep=False):
+def run_clang_tidy(cpp_path, include_dir, timeout=180, repo_dir=None):
     """Run clang-tidy on a single .cpp file.
 
     Enables bugprone-* and cert-* checks with noisy checks disabled.
@@ -619,7 +619,6 @@ def run_clang_tidy(cpp_path, include_dir, timeout=180, repo_dir=None, deep=False
         include_dir: Path to include directory for -I flag
         timeout: Analysis timeout in seconds
         repo_dir: Optional repo root for normalizing paths
-        deep: If True, use deeper analysis (more checkers)
 
     Returns:
         Dict with diagnostics list, diagnostic_count, and error
@@ -661,7 +660,7 @@ def run_clang_tidy(cpp_path, include_dir, timeout=180, repo_dir=None, deep=False
         if repo_dir:
             stdout = normalize_path_in_message(stdout, repo_dir)
 
-        diagnostics = parse_clang_tidy_output(stdout, cpp_path)
+        diagnostics = parse_clang_tidy_output(stdout)
         # Filter out compiler diagnostics (not real lint findings)
         diagnostics = [d for d in diagnostics
                        if not d.get('check_name', '').startswith('clang-diagnostic')]
@@ -692,8 +691,7 @@ def _make_tool_runners(deep=False):
             cpp, inc, repo_dir=repo, deep=deep,
             timeout=300 if deep else 30),
         TOOL_CLANG_TIDY: lambda cpp, inc, repo: run_clang_tidy(
-            cpp, inc, repo_dir=repo, deep=deep,
-            timeout=300 if deep else 30),
+            cpp, inc, repo_dir=repo, timeout=300 if deep else 30),
     }
 
 
@@ -964,7 +962,7 @@ def update_function_json_with_analysis(json_path, analysis_data, mode):
 # =============================================================================
 
 def run_static_analysis_after_export(pseudocode_dir, tools=None, num_threads=8,
-                                     reports_dir=None, keep_only=False, repo_dir=None,
+                                     keep_only=False, repo_dir=None,
                                      deep=False):
     """Main entry point for static analysis after export.
 
@@ -975,7 +973,6 @@ def run_static_analysis_after_export(pseudocode_dir, tools=None, num_threads=8,
         pseudocode_dir: Base pseudocode directory (contains src/ and include/)
         tools: List of tool names to run (default: all available)
         num_threads: Number of parallel analysis threads
-        reports_dir: Directory to write reports (unused here, reports are in analysis.py)
         keep_only: If True (default), only analyze .keep.cpp files
         repo_dir: Optional repo root for normalizing paths
         deep: If True, use deeper analysis (longer timeouts, more thorough checks)
@@ -1040,13 +1037,8 @@ def run_static_analysis_after_export(pseudocode_dir, tools=None, num_threads=8,
 # Standalone CLI
 # =============================================================================
 
-if __name__ == '__main__':
-    import argparse
-    import logging
-
-    parser = argparse.ArgumentParser(
-        description='Run static analysis on decompiled pseudocode functions'
-    )
+def build_parser():
+    parser = argparse.ArgumentParser(description='Run static analysis on decompiled pseudocode functions')
     parser.add_argument('pseudocode_dir',
                         help='Path to pseudocode directory (contains src/ and include/)')
     parser.add_argument('--tools', nargs='+',
@@ -1062,7 +1054,11 @@ if __name__ == '__main__':
                              'more thorough checks')
     parser.add_argument('--repo-dir', default=None,
                         help='Repository root for path normalization')
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = build_parser().parse_args()
 
     # Set up logging
     logging.basicConfig(
@@ -1095,3 +1091,7 @@ if __name__ == '__main__':
         print("  Files analyzed: %d" % result['total_files'])
         print("  Files with findings: %d" % result['files_with_findings'])
         print("  Total diagnostics: %d" % result['total_diagnostics'])
+
+
+if __name__ == '__main__':
+    main()

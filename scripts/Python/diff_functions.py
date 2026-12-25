@@ -393,14 +393,14 @@ def main(argv=None):
     ap.add_argument("--show", default="logic-change")
     args = ap.parse_args(argv)
 
-    A, B = Image(args.exe_a), Image(args.exe_b)
-    print(f"{args.exe_a}: {len(A.reloc)} reloc dwords", file=sys.stderr)
-    print(f"{args.exe_b}: {len(B.reloc)} reloc dwords", file=sys.stderr)
+    image_a, image_b = Image(args.exe_a), Image(args.exe_b)
+    print(f"{args.exe_a}: {len(image_a.reloc)} reloc dwords", file=sys.stderr)
+    print(f"{args.exe_b}: {len(image_b.reloc)} reloc dwords", file=sys.stderr)
 
-    FA, FB = load_funcs(args.funcs_a), load_funcs(args.funcs_b)
-    SA = [a for a, _ in FA]
-    SB = [a for a, _ in FB]
-    nameA = dict(FA)
+    funcs_a, funcs_b = load_funcs(args.funcs_a), load_funcs(args.funcs_b)
+    starts_a = [a for a, _ in funcs_a]
+    starts_b = [a for a, _ in funcs_b]
+    names_a = dict(funcs_a)
     caves = cave_ranges(args.caves)
 
     md = Cs(CS_ARCH_X86, CS_MODE_32)
@@ -415,16 +415,16 @@ def main(argv=None):
         anchors = json.load(fh)
     for rec in anchors:
         va_a, va_b = int(rec["nocedit"], 16), int(rec["nocturne"], 16)
-        ea, eb = end_of(SA, va_a), end_of(SB, va_b)
+        ea, eb = end_of(starts_a, va_a), end_of(starts_b, va_b)
         if any(s < ea and va_a < e for s, e in caves):
             skipped["overlaps-cave"] += 1
             continue
-        ba, bb = A.func_bytes(va_a, ea), B.func_bytes(va_b, eb)
+        ba, bb = image_a.func_bytes(va_a, ea), image_b.func_bytes(va_b, eb)
         if not ba or not bb:
             skipped["unmapped"] += 1
             continue
         cls, dist, detail = classify(ba, bb, md, va_a, va_b)
-        results[hex(va_a)] = {"name": nameA.get(va_a, "?"), "b": hex(va_b),
+        results[hex(va_a)] = {"name": names_a.get(va_a, "?"), "b": hex(va_b),
                               "class": cls, "distance": dist, "detail": detail,
                               "size_a": len(ba), "size_b": len(bb)}
 

@@ -1,5 +1,4 @@
 # Imports
-import contextlib
 import json
 import os
 import runpy
@@ -9,6 +8,7 @@ import sys
 import pytest
 
 # Local imports
+from fake_pyghidra import FakePyghidra
 from repo_paths import SCRIPTS_DIR
 from ghidra_program import Program
 from ghidra_fake import (Address, BuiltInDataType, EnumDataType, FunctionDefinitionDataType, PointerDataType,
@@ -462,29 +462,6 @@ def test_apply_with_nothing_to_change_does_not_save():
     assert program.getDomainFile().saves == 0
 
 
-# Stands in for pyghidra: hands out the one program, and records what was opened
-class FakePyghidra:
-    def __init__(self, program):
-        self.program = program
-        self.opened = []
-
-    def start(self):
-        pass
-
-    @staticmethod
-    def open_project(directory, name):
-        return directory, name
-
-    @contextlib.contextmanager
-    def program_context(self, project, path):
-        self.opened.append((project, path))
-        yield self.program
-
-
-def fake_pyghidra(program):
-    return FakePyghidra(program)
-
-
 @pytest.fixture(name = "spec_file")
 def fixture_spec_file(tmp_path):
     path = tmp_path / "spec.json"
@@ -494,16 +471,17 @@ def fixture_spec_file(tmp_path):
 
 @pytest.mark.parametrize("program, code", [(program_with(fire_mode()), 0), (Program(), 1)])
 def test_main_exits_non_zero_while_anything_differs(monkeypatch, tmp_path, spec_file, program, code):
-    module = fake_pyghidra(program)
+    module = FakePyghidra(program)
     monkeypatch.setitem(sys.modules, "pyghidra", module)
     monkeypatch.setattr(sys, "argv", ["apply_type_spec.py", str(tmp_path), "NocturneEdit", "nocedit.exe",
                                       str(spec_file)])
     assert apply_type_spec.main() == code
-    assert module.opened == [((str(tmp_path), "NocturneEdit"), "/nocedit.exe")]
+    assert module.opened == [(str(tmp_path), "NocturneEdit"), "/nocedit.exe"]
+    assert module.closed == 1
 
 
 def test_runs_as_a_script(monkeypatch, tmp_path, spec_file):
-    monkeypatch.setitem(sys.modules, "pyghidra", fake_pyghidra(program_with(fire_mode())))
+    monkeypatch.setitem(sys.modules, "pyghidra", FakePyghidra(program_with(fire_mode())))
     monkeypatch.setattr(sys, "argv", ["apply_type_spec.py", str(tmp_path), "P", "nocedit.exe", str(spec_file)])
     with pytest.raises(SystemExit) as exit_info:
         runpy.run_path(os.path.join(SCRIPTS_DIR, "apply_type_spec.py"), run_name = "__main__")

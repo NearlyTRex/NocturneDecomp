@@ -118,6 +118,8 @@ SIZES = {"SVertexData": 0x14, "SFace": 0x20}
     ("  pv = (SVertexData *)debugMalloc(size);", []),
     ("  pv = (CThing *)debugMalloc(count * 0x14);", []),
     ("  // pv = (SVertexData *)debugMalloc(count * 0x14);", []),
+    ("  *ppv = (SVertexData *)debugMalloc(count * 0x14);", ["(SVertexData*) alloc stride 0x14"]),
+    (" * pv = (SVertexData *)debugMalloc(count * 0x14);", []),
     ("  pv = (SVertexData *)debugMalloc(count * 0x14", []),
     # Array-new: the stride is in the alloc that fed it
     ("  mem = debugAlloc(count * 0x14 + 4);\n  pv = (SVertexData *)__vec_new(mem, count, ti);", ["(SVertexData *) array-new alloc stride 0x14"]),

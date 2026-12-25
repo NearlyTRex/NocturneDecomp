@@ -56,15 +56,13 @@ import glob
 import json
 import os
 import re
-import sys
 from collections import Counter
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import actor_classes as ac
 import function_prototypes as prototypes
 import sibling_match as sm
 from thunk_names import name_thunks
-from ghidra_session import java_error, transaction
+from ghidra_session import java_error, open_project, save, transaction
 
 KINDS = ("labels", "functions")
 SUFFIX = re.compile(r"_FUN_([0-9a-f]{8})$")
@@ -144,10 +142,10 @@ def sig_text(sig):
 def current_names(program):
     """{"labels": addr -> name, "functions": addr -> name}, from the exports."""
     labels = {}
-    for s in sm._load_buckets(program, "symbols_label"):
+    for s in sm.load_buckets(program, "symbols_label"):
         if s.get("addr"):
             labels.setdefault(s["addr"].lower(), s["name"])
-    funcs = {r["addr"].lower(): r["name"] for r in sm._load_buckets(program, "functions") if r.get("addr")}
+    funcs = {r["addr"].lower(): r["name"] for r in sm.load_buckets(program, "functions") if r.get("addr")}
     return {"labels": labels, "functions": funcs}
 
 
@@ -302,19 +300,15 @@ def apply_prototype(program, func, sig, cache):
 
 
 def apply(planned, project_dir, project_name):
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(project_dir), project_name)
-    for program, kinds in planned.items():
-        if not any(r["status"] in ("rename", "retype") for k in KINDS for r in kinds[k]):
-            continue
-        with pyghidra.program_context(project, "/" + program) as prog:
-            from ghidra.util.task import ConsoleTaskMonitor
-            done = apply_to_program(prog, kinds)
-            prog.getDomainFile().save(ConsoleTaskMonitor())
-            done["keeps"] = len(keep_changes(program, kinds, write=True))
-            print("%s: %s" % (program, "  ".join("%s=%d" % kv for kv in sorted(done.items()))))
-    project.close()
+    with open_project(project_dir, project_name) as program_in:
+        for program, kinds in planned.items():
+            if not any(r["status"] in ("rename", "retype") for k in KINDS for r in kinds[k]):
+                continue
+            with program_in(program) as prog:
+                done = apply_to_program(prog, kinds)
+                save(prog)
+                done["keeps"] = len(keep_changes(program, kinds, write=True))
+                print("%s: %s" % (program, "  ".join("%s=%d" % kv for kv in sorted(done.items()))))
 
 
 def main():

@@ -432,11 +432,11 @@ def test_a_union_header(deps):
 @pytest.mark.parametrize("length, typedef_type", [(1, "uchar"), (2, "ushort"), (4, "int"), (8, "long long")])
 def test_an_enum_header_is_typedefed_by_its_size(length, typedef_type):
     e = gf.EnumDataType("E", length, {"A": 0, "B": 255, "C": -2})
-    text = hd.generate_individual_enum_header(None, e)
+    text = hd.generate_individual_enum_header(e)
     assert "    A = 0x0,\n    B = 0xFF,\n    C = -2\n};\ntypedef %s E;" % typedef_type in text
     assert ('#include "system/basetypes.h"' in text) == (typedef_type != "int")
     e.setDescription("An enum")
-    assert "// Enum: E\n// An enum\n" in hd.generate_individual_enum_header(None, e)
+    assert "// Enum: E\n// An enum\n" in hd.generate_individual_enum_header(e)
 
 
 # --- adjusted pointer designators ---------------------------------------------------------

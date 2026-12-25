@@ -131,7 +131,7 @@ def test_buckets_load_lists_records_and_maps_but_not_the_index(monkeypatch, tmp_
     (folder / "vtables_bucket_02.json").write_text(json.dumps({"x": {"addr": "3"}, "y": 7}))
     (folder / "vtables_bucket_03.json").write_text("12")
     (folder / "vtables_buckets.json").write_text(json.dumps({"bucket_count": 4}))
-    assert sm._load_buckets("p.exe", "vtables") == [{"addr": "1"}, {"addr": "2"}, {"addr": "3"}]
+    assert sm.load_buckets("p.exe", "vtables") == [{"addr": "1"}, {"addr": "2"}, {"addr": "3"}]
 
 
 @pytest.fixture(name = "image")

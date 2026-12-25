@@ -136,10 +136,8 @@ def _save_compile_cache(cache_path, cache):
         return True
     except OSError as e:
         log_info("Failed to write compile cache: %s" % e)
-        try:
+        if os.path.exists(tmp):
             os.unlink(tmp)
-        except OSError:
-            pass
         return False
 
 

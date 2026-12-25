@@ -17,10 +17,12 @@ from ghidra.program.model.data import (
 from ghidra.util.exception import InvalidInputException
 
 from ghidra_annotations.annotations.tracked import known_type
-from ghidra_annotations.util import (
-    collect_typedef_deps, get_primitive_data_types, load_json_file, log_info,
-    normalize_data_type_name, resolve_circular_dependencies, resolve_data_type_name, save_json_file,
-    should_track_as_dependency)
+from ghidra_annotations.util.annotations import load_json_file, save_json_file
+from ghidra_annotations.util.data_type import (
+    collect_typedef_deps, get_primitive_data_types, normalize_data_type_name, resolve_circular_dependencies,
+    resolve_data_type_name, should_track_as_dependency,
+)
+from ghidra_annotations.util.log import log_info
 from ghidra_session import transaction
 
 
@@ -101,7 +103,7 @@ def is_function_definition_type(data_type):
     return isinstance(data_type, FunctionDefinition)
 
 
-def is_function_pointer_typedef(currentProgram, typedef_obj):
+def is_function_pointer_typedef(typedef_obj):
     """A typedef of a function definition, or of a pointer to one."""
     base_type = typedef_obj.getDataType()
     if isinstance(base_type, Pointer):
@@ -140,31 +142,31 @@ def get_function_definition_name(func_def, fallback_base_name):
     return fallback_base_name + "FuncDef"
 
 
-def collect_function_definition_dependencies(currentProgram, func_def):
+def collect_function_definition_dependencies(current_program, func_def):
     """The types a function definition needs defined first: its non-pointer return and parameter types."""
     # Ghidra gives every return and parameter a type, DataType.DEFAULT at least
     dependencies = set()
     return_type = func_def.getReturnType()
     if not isinstance(return_type, Pointer):
-        return_type_name = normalize_data_type_name(resolve_data_type_name(currentProgram, return_type))
+        return_type_name = normalize_data_type_name(resolve_data_type_name(current_program, return_type))
         if should_track_as_dependency(return_type_name):
             dependencies.add(return_type_name)
     for param in func_def.getArguments():
         param_type = param.getDataType()
-        param_type_name = normalize_data_type_name(resolve_data_type_name(currentProgram, param_type))
+        param_type_name = normalize_data_type_name(resolve_data_type_name(current_program, param_type))
         # A pointer parameter needs only a forward declaration
         if not isinstance(param_type, Pointer) and should_track_as_dependency(param_type_name):
             dependencies.add(param_type_name)
-        dependencies.update(dep for dep in collect_typedef_deps(currentProgram, param_type)
+        dependencies.update(dep for dep in collect_typedef_deps(current_program, param_type)
                             if should_track_as_dependency(dep))
     return dependencies
 
 
-def export_function_signature(currentProgram, func_def):
+def export_function_signature(current_program, func_def):
     """A function definition's return type, calling convention, varargs and parameters."""
     # Ghidra names a convention for every function definition, "unknown" at least
     signature_info = {
-        "return_type": resolve_data_type_name(currentProgram, func_def.getReturnType()),
+        "return_type": resolve_data_type_name(current_program, func_def.getReturnType()),
         "calling_convention": str(func_def.getCallingConventionName()),
         "parameters": []
     }
@@ -173,7 +175,7 @@ def export_function_signature(currentProgram, func_def):
     for i, param in enumerate(func_def.getArguments()):
         param_info = {
             "name": (param.getName() or "").strip() or "param%d" % i,
-            "type": resolve_data_type_name(currentProgram, param.getDataType())
+            "type": resolve_data_type_name(current_program, param.getDataType())
         }
         if param.getComment() and param.getComment().strip():
             param_info["comment"] = param.getComment().strip()
@@ -222,8 +224,8 @@ def layout_settings(composite):
     return settings
 
 
-def function_definition_entry(currentProgram, func_def, name, category, importable):
-    signature = export_function_signature(currentProgram, func_def)
+def function_definition_entry(current_program, func_def, name, category, importable):
+    signature = export_function_signature(current_program, func_def)
     entry = {
         "type": "function_definition",
         "name": name,
@@ -238,7 +240,7 @@ def function_definition_entry(currentProgram, func_def, name, category, importab
     return entry
 
 
-def export_data_types(currentProgram, path, allow_duplicates = False):
+def export_data_types(current_program, path, allow_duplicates = False):
     """Export the program's data type database to data_types/data_types.json.
 
     Fails the export when two data types share a name -- see
@@ -255,7 +257,7 @@ def export_data_types(currentProgram, path, allow_duplicates = False):
     processed_func_defs = {}
     func_def_references = defaultdict(list)
     data_types = {kind: [] for kind in DATA_TYPE_KINDS}
-    all_types = list(currentProgram.getDataTypeManager().getAllDataTypes())
+    all_types = list(current_program.getDataTypeManager().getAllDataTypes())
 
     # Every standalone function definition's name, category and importable flag
     original_func_def_metadata = {}
@@ -271,7 +273,7 @@ def export_data_types(currentProgram, path, allow_duplicates = False):
     # exactly as the typedef that points at it, so the two would collide on one name.
     # Renamed here, before either is visited, because which comes first is up to Ghidra.
     for dt in all_types:
-        if not isinstance(dt, TypeDef) or not is_function_pointer_typedef(currentProgram, dt):
+        if not isinstance(dt, TypeDef) or not is_function_pointer_typedef(dt):
             continue
         base_type = dt.getDataType()
         pointed_type = base_type.getDataType() if isinstance(base_type, Pointer) else base_type
@@ -304,7 +306,7 @@ def export_data_types(currentProgram, path, allow_duplicates = False):
                 "type": "typedef",
                 "name": dt_name,
                 "cat": dt_cat_path,
-                "base": resolve_data_type_name(currentProgram, dt.getDataType()),
+                "base": resolve_data_type_name(current_program, dt.getDataType()),
                 "importable": is_importable
             }
             # An offset pointer: a pointer typedef with a component offset
@@ -312,7 +314,7 @@ def export_data_types(currentProgram, path, allow_duplicates = False):
             if ComponentOffsetSettingsDefinition.DEF.hasValue(settings):
                 entry["component_offset"] = int(ComponentOffsetSettingsDefinition.DEF.getValue(settings))
 
-            if is_function_pointer_typedef(currentProgram, dt):
+            if is_function_pointer_typedef(dt):
                 base_type = dt.getDataType()
                 func_def = base_type.getDataType() if isinstance(base_type, Pointer) else base_type
                 func_def_id = get_function_definition_id(func_def)
@@ -321,19 +323,19 @@ def export_data_types(currentProgram, path, allow_duplicates = False):
                         "name": get_function_definition_name(func_def, dt_name),
                         "category": dt_cat_path, "importable": is_importable}
                     func_def_entry = function_definition_entry(
-                        currentProgram, func_def, metadata["name"], metadata["category"], metadata["importable"])
+                        current_program, func_def, metadata["name"], metadata["category"], metadata["importable"])
                     data_types["function_definitions"].append(func_def_entry)
                     function_definitions[metadata["name"]] = func_def_entry
                     processed_func_defs[func_def_id] = metadata["name"]
                     type_defs[metadata["name"]] = "function_definition"
-                    type_deps[metadata["name"]] = collect_function_definition_dependencies(currentProgram, func_def)
+                    type_deps[metadata["name"]] = collect_function_definition_dependencies(current_program, func_def)
                 func_def_name = processed_func_defs[func_def_id]
                 func_def_references[func_def_name].append({"name": dt_name, "importable": is_importable})
                 entry["function_definition"] = func_def_name
                 entry["base"] = func_def_name + "*"
                 type_deps[dt_name].add(func_def_name)
             else:
-                type_deps[dt_name].update(dep for dep in collect_typedef_deps(currentProgram, dt)
+                type_deps[dt_name].update(dep for dep in collect_typedef_deps(current_program, dt)
                                           if dep != dt_name and should_track_as_dependency(dep))
             data_types["typedefs"].append(entry)
             type_defs[dt_name] = "typedef"
@@ -345,7 +347,7 @@ def export_data_types(currentProgram, path, allow_duplicates = False):
             # Filler bytes are skipped below anyway; walking them is a call per byte
             for comp in dt.getDefinedComponents():
                 dt_field_type = comp.getDataType()
-                dt_field_type_name = resolve_data_type_name(currentProgram, dt_field_type)
+                dt_field_type_name = resolve_data_type_name(current_program, dt_field_type)
                 if dt_field_type_name.startswith("undefined") and comp.getLength() == 1:
                     continue
                 dt_field_entry = {
@@ -357,7 +359,7 @@ def export_data_types(currentProgram, path, allow_duplicates = False):
                 if comp.getComment():
                     dt_field_entry["comment"] = comp.getComment()
                 dt_fields.append(dt_field_entry)
-                struct_deps.update(dep for dep in collect_typedef_deps(currentProgram, dt_field_type)
+                struct_deps.update(dep for dep in collect_typedef_deps(current_program, dt_field_type)
                                    if dep != dt_name and should_track_as_dependency(dep))
                 # Also the field's own type, unless it is a pointer: a pointer field
                 # only needs a forward declaration. Without this exception,
@@ -391,12 +393,12 @@ def export_data_types(currentProgram, path, allow_duplicates = False):
                 continue
             metadata = original_func_def_metadata[func_def_id]
             entry = function_definition_entry(
-                currentProgram, dt, metadata["name"], metadata["category"], metadata["importable"])
+                current_program, dt, metadata["name"], metadata["category"], metadata["importable"])
             data_types["function_definitions"].append(entry)
             function_definitions[metadata["name"]] = entry
             processed_func_defs[func_def_id] = metadata["name"]
             type_defs[metadata["name"]] = "function_definition"
-            type_deps[metadata["name"]] = collect_function_definition_dependencies(currentProgram, dt)
+            type_deps[metadata["name"]] = collect_function_definition_dependencies(current_program, dt)
 
     for func_def_entry in data_types["function_definitions"]:
         func_def_entry["importable"] = determine_function_definition_importable(
@@ -411,7 +413,7 @@ def export_data_types(currentProgram, path, allow_duplicates = False):
     log_info("Export complete")
 
     # Function conventions lookup for ESP tracking
-    export_func_conventions(currentProgram, path)
+    export_func_conventions(current_program, path)
 
     # Duplicate name check. Reported unconditionally so a clean run states the
     # count rather than staying silent, which is what lets a count creep up
@@ -435,14 +437,14 @@ def export_data_types(currentProgram, path, allow_duplicates = False):
             "Delete the redundant copy in Ghidra (and re-point its dependents at "
             "the survivor -- deleting a typedef re-points them at its base type "
             "instead), or pass --allow-duplicate-data-types to export anyway.\n"
-            % (len(duplicates), currentProgram.getDomainFile().getName())
+            % (len(duplicates), current_program.getDomainFile().getName())
             + "\n".join(duplicates))
 
 
-def export_func_conventions(currentProgram, path):
+def export_func_conventions(current_program, path):
     """Each function definition's calling convention and stack bytes, for CALLIND handling in pcode.py."""
     conventions = {}
-    for dt in currentProgram.getDataTypeManager().getAllDataTypes():
+    for dt in current_program.getDataTypeManager().getAllDataTypes():
         if not is_function_definition_type(dt) or not dt.getName() or dt.getName().startswith("undefined"):
             continue
         # Each argument takes at least a stack slot, rounded up to 4 bytes
@@ -461,7 +463,7 @@ def load_records(path):
     return load_json_file(path, "data_types") if exists else {}
 
 
-def delete_data_types(currentProgram, path):
+def delete_data_types(_current_program, _path):
     """Removes nothing: the import updates each type in place.
 
     Deleting a type in Ghidra turns every use of it into undefined bytes, which
@@ -474,14 +476,14 @@ def category_of(record):
     return CategoryPath(record.get("cat") or "/")
 
 
-def add_or_update_data_type(currentProgram, new_data_type):
+def add_or_update_data_type(current_program, new_data_type):
     """Add the type, or replace the existing one of its name and category in place so its uses follow.
 
     A built-in type of that name is Ghidra's own and is left alone: the export
     records ImageBaseOffset32 as a typedef of void*, which would lose that its
     pointers are image-base relative.
     """
-    dtm = currentProgram.getDataTypeManager()
+    dtm = current_program.getDataTypeManager()
     existing = dtm.getDataType(new_data_type.getCategoryPath(), new_data_type.getName())
     if existing is None:
         return dtm.addDataType(new_data_type, DataTypeConflictHandler.REPLACE_HANDLER)
@@ -505,13 +507,13 @@ def with_layout(composite, record):
     return composite
 
 
-def build_struct(currentProgram, record):
+def build_struct(current_program, record):
     """The struct, its fields at their offsets in its recorded length, or None if a field's type is missing."""
     packed = bool(record.get("pack"))
     struct = StructureDataType(category_of(record), record["name"], 0 if packed else record.get("len", 0))
     struct.setPackingEnabled(packed)
     for field in record.get("fields", []):
-        field_type = known_type(currentProgram, field.get("type"))
+        field_type = known_type(current_program, field.get("type"))
         if field_type is None:
             return None
         length = field.get("len") or field_type.getLength()
@@ -522,40 +524,40 @@ def build_struct(currentProgram, record):
     return with_layout(struct, record)
 
 
-def build_union(currentProgram, record):
+def build_union(current_program, record):
     union = UnionDataType(category_of(record), record["name"])
     for field in record.get("fields", []):
-        field_type = known_type(currentProgram, field.get("type"))
+        field_type = known_type(current_program, field.get("type"))
         if field_type is None:
             return None
         union.add(field_type, field.get("len") or field_type.getLength(), field.get("name"), field.get("comment"))
     return with_layout(union, record)
 
 
-def build_enum(currentProgram, record):
+def build_enum(_current_program, record):
     enum = EnumDataType(category_of(record), record["name"], record.get("size", 4))
     for value in record.get("values", []):
         enum.add(value["name"], value["val"])
     return enum
 
 
-def build_typedef(currentProgram, record):
+def build_typedef(current_program, record):
     """The typedef; an offset pointer is a PointerTypedef to what the recorded pointer points at."""
-    base_type = known_type(currentProgram, record.get("base"))
+    base_type = known_type(current_program, record.get("base"))
     if base_type is None:
         return None
     if record.get("component_offset") is None:
         return TypedefDataType(category_of(record), record["name"], base_type)
     pointee = base_type.getDataType() if isinstance(base_type, Pointer) else base_type
-    typedef = PointerTypedef(record["name"], pointee, -1, currentProgram.getDataTypeManager(),
+    typedef = PointerTypedef(record["name"], pointee, -1, current_program.getDataTypeManager(),
                              record["component_offset"])
     typedef.setCategoryPath(category_of(record))
     return typedef
 
 
-def build_function_definition(currentProgram, record):
-    return_type = known_type(currentProgram, record.get("return_type", "void"))
-    params = [(p.get("name", "param%d" % i), known_type(currentProgram, p.get("type")), p.get("comment"))
+def build_function_definition(current_program, record):
+    return_type = known_type(current_program, record.get("return_type", "void"))
+    params = [(p.get("name", "param%d" % i), known_type(current_program, p.get("type")), p.get("comment"))
               for i, p in enumerate(record.get("parameters", []))]
     if return_type is None or any(param_type is None for _, param_type, _ in params):
         return None
@@ -583,7 +585,7 @@ def import_order(data_types):
     return [r for r in ordered + list(by_name.values()) if r.get("importable", False) and r.get("name")]
 
 
-def import_data_types(currentProgram, path):
+def import_data_types(current_program, path):
     """Apply each importable record, updating the type of its name in place.
 
     A struct or union the program lacks is made first as an empty shell of its
@@ -592,8 +594,8 @@ def import_data_types(currentProgram, path):
     not have yet is retried once the rest are in; one still missing is reported.
     """
     records = import_order(load_records(path))
-    dtm = currentProgram.getDataTypeManager()
-    with transaction(currentProgram, "Import Data Types"):
+    dtm = current_program.getDataTypeManager()
+    with transaction(current_program, "Import Data Types"):
         for record in records:
             if record["type"] in ("struct", "union") and dtm.getDataType(category_of(record), record["name"]) is None:
                 shell = (StructureDataType(category_of(record), record["name"], record.get("len", 0))
@@ -603,11 +605,11 @@ def import_data_types(currentProgram, path):
         while pending:
             missing = []
             for record in pending:
-                built = BUILDERS[record["type"]](currentProgram, record)
+                built = BUILDERS[record["type"]](current_program, record)
                 if built is None:
                     missing.append(record)
                 else:
-                    add_or_update_data_type(currentProgram, built)
+                    add_or_update_data_type(current_program, built)
             if len(missing) == len(pending):
                 log_info("%d data types name a type the program lacks: %s" % (
                     len(missing), ", ".join(sorted(r["name"] for r in missing))))

@@ -135,7 +135,7 @@ def test_setting_takes_only_a_function_still_named_as_exported_and_still_unknown
 def fixture_loaded(monkeypatch, verdicts):
     verdicts("agree")
     monkeypatch.setattr(smc.sm, "Image", lambda program: Image(bytes.fromhex("c3c3c3"), ROWS))
-    monkeypatch.setattr(smc.sm, "_load_buckets", lambda program, kind: REFERENCE)
+    monkeypatch.setattr(smc.sm, "load_buckets", lambda program, kind: REFERENCE)
     monkeypatch.setattr(smc.vss, "call_sites_to", lambda image: {})
 
 

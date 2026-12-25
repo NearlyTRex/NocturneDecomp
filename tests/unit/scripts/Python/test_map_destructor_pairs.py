@@ -44,7 +44,7 @@ def write_program(root, program, records, structs = (), arrays = (), functions =
 
 @pytest.fixture(name = "world")
 def fixture_world(tmp_path, monkeypatch):
-    monkeypatch.setattr(mdp, "REPO", str(tmp_path))
+    monkeypatch.setattr(mdp.sm, "ANNOTATIONS", str(tmp_path / "annotations"))
     images = {}
     monkeypatch.setattr(mdp.sm, "Image", lambda program: images[program])
 

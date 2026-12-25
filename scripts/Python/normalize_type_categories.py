@@ -34,11 +34,10 @@ Usage:
 import argparse
 import json
 import os
-import sys
+from collections import Counter
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 KIND_FOLDERS = {"struct": "Struct", "union": "Union", "enum": "Enum",
                 "typedef": "Typedef", "funcdef": "FunctionDefinition"}
@@ -167,7 +166,6 @@ def apply_to_program(program, rows, live):
 
 
 def print_plan(rows, show):
-    from collections import Counter
     counts = Counter(r["action"] for r in rows)
     print("  " + "  ".join("%s=%d" % kv for kv in sorted(counts.items())))
     for action in ("move", "merge", "leave"):
@@ -189,25 +187,19 @@ def main():
     args = ap.parse_args()
 
     sibling_cats = sibling_categories(args.sibling)
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)
-    with pyghidra.program_context(project, "/" + args.program) as program:
+    with open_program(args.project_path, args.project_name, args.program) as program:
         types, live = describe(program.getDataTypeManager())
         rows = plan(types, sibling_cats, set(live))
         print("%s: %d types outside %s" % (args.program, len(rows), ROOT))
         print_plan(rows, args.show)
         if args.apply:
-            from ghidra.util.task import ConsoleTaskMonitor
             done = apply_to_program(program, rows, live)
             print("moved %d, merged %d, %d conflict(s)"
                   % (done["move"], done["merge"], len(done["conflict"])))
             for r in done["conflict"]:
                 print("    conflict %s: %s differs from %s/%s"
                       % (r["name"], r["cat"], r["want_cat"], r["want_name"]))
-            program.getDomainFile().save(ConsoleTaskMonitor())
-            print("Saved.")
-    project.close()
+            save(program)
 
 
 if __name__ == "__main__":

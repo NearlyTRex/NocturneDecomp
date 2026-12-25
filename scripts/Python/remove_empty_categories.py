@@ -17,8 +17,8 @@ Usage:
 """
 
 import argparse
-import os
-from ghidra_session import transaction
+
+from ghidra_session import open_project, save, transaction
 
 
 def empty_categories(category):
@@ -63,7 +63,7 @@ def run(program, apply_changes):
     with transaction(program, "Remove empty categories"):
         removed = remove(dtm, paths, ConsoleTaskMonitor())
     print("removed %d" % len(removed))
-    program.getDomainFile().save(ConsoleTaskMonitor())
+    save(program)
     return paths, removed
 
 
@@ -76,13 +76,10 @@ def main():
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)
-    for name in args.programs:
-        with pyghidra.program_context(project, "/" + name) as program:
-            run(program, args.apply)
-    project.close()
+    with open_project(args.project_path, args.project_name) as program_in:
+        for name in args.programs:
+            with program_in(name) as program:
+                run(program, args.apply)
 
 
 if __name__ == "__main__":

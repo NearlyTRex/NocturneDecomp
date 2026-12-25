@@ -9,7 +9,7 @@ from ghidra_fake import (ArrayDataType, EnumDataType, FunctionDefinitionDataType
     ParameterDefinition, PointerDataType, StructureDataType, TypedefDataType, UndefinedDataType)
 from ghidra_program import Address, Program
 from ghidra_annotations.annotations import recreation as rc
-from ghidra_annotations.util import load_json_files
+from ghidra_annotations.util.annotations import load_json_files
 
 GAME = "/Nocturne/%s/Game"
 INT = IntegerDataType("int", 4)

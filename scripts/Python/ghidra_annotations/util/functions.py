@@ -1,22 +1,22 @@
-def is_function_address(currentProgram, addr):
+def is_function_address(current_program, addr):
 
     # Check address
     if not addr:
         return False
 
     # Check if address is in memory
-    memory = currentProgram.getMemory()
+    memory = current_program.getMemory()
     if not memory.contains(addr):
         return False
 
     # Check if there's a function at this address
-    function_manager = currentProgram.getFunctionManager()
+    function_manager = current_program.getFunctionManager()
     function = function_manager.getFunctionAt(addr)
     if function:
         return True
 
     # Check if there's a function entry point at this address
-    ref_manager = currentProgram.getReferenceManager()
+    ref_manager = current_program.getReferenceManager()
     refs_to = ref_manager.getReferencesTo(addr)
     for ref in refs_to:
         ref_type = ref.getReferenceType()
@@ -24,16 +24,16 @@ def is_function_address(currentProgram, addr):
             return True
 
     # Check for function-like patterns
-    listing = currentProgram.getListing()
+    listing = current_program.getListing()
     instruction = listing.getInstructionAt(addr)
     if instruction:
         block = memory.getBlock(addr)
         if block and block.isExecute():
-            if is_likely_function_prologue(currentProgram, instruction):
+            if is_likely_function_prologue(instruction):
                 return True
     return False
 
-def is_likely_function_prologue(currentProgram, instruction):
+def is_likely_function_prologue(instruction):
 
     # Invalid instruction
     if not instruction:
@@ -67,16 +67,16 @@ def is_likely_function_prologue(currentProgram, instruction):
             return True
     return False
 
-def get_function_name(currentProgram, addr):
+def get_function_name(current_program, addr):
 
     # Direct check for function name
-    function_manager = currentProgram.getFunctionManager()
+    function_manager = current_program.getFunctionManager()
     function = function_manager.getFunctionAt(addr)
     if function:
         return function.getName()
 
     # Use symbol name
-    symbol_table = currentProgram.getSymbolTable()
+    symbol_table = current_program.getSymbolTable()
     symbols = symbol_table.getSymbols(addr)
     if symbols:
         return symbols[0].getName()

@@ -83,11 +83,11 @@ def has_user_label(symbol_table, data_addr):
         return False
     return True
 
-def create_label_for_data(currentProgram, data, label_namespace = None):
+def create_label_for_data(current_program, data, label_namespace = None):
     try:
 
         # Get current program data
-        symbol_table = currentProgram.getSymbolTable()
+        symbol_table = current_program.getSymbolTable()
         data_addr = data.getMinAddress()
 
         # Only applied types get a label, undefined bytes have nothing to name
@@ -107,31 +107,31 @@ def create_label_for_data(currentProgram, data, label_namespace = None):
 
         # Create new data label
         if label_namespace is None:
-            label_namespace = get_or_create_namespace(currentProgram, "Global")
+            label_namespace = get_or_create_namespace(current_program, "Global")
         log_info("Creating label '%s' at %s (%s)" % (data_label, data_addr, data.getDataType().getDisplayName()))
         symbol_table.createLabel(data_addr, data_label, label_namespace, SourceType.USER_DEFINED)
         return True
     except Exception as e:
         raise RuntimeError("Failed to create label at %s: %s" % (data.getMinAddress(), e)) from e
 
-def create_label_at_address(currentProgram, data_addr):
+def create_label_at_address(current_program, data_addr):
 
     # Get the defined data covering the address, so a cursor inside an array or
     # struct still labels the containing item
-    listing = currentProgram.getListing()
+    listing = current_program.getListing()
     data = listing.getDataContaining(data_addr)
     if data is None:
         log_info("No data found at %s" % data_addr)
         return 0
-    return 1 if create_label_for_data(currentProgram, data) else 0
+    return 1 if create_label_for_data(current_program, data) else 0
 
-def create_labels_in_range(currentProgram, address_set):
+def create_labels_in_range(current_program, address_set):
 
     # Label every defined item in the selection
-    listing = currentProgram.getListing()
-    label_namespace = get_or_create_namespace(currentProgram, "Global")
+    listing = current_program.getListing()
+    label_namespace = get_or_create_namespace(current_program, "Global")
     created_count = 0
     for data in listing.getDefinedData(address_set, True):
-        if create_label_for_data(currentProgram, data, label_namespace):
+        if create_label_for_data(current_program, data, label_namespace):
             created_count += 1
     return created_count

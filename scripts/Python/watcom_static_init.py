@@ -41,20 +41,19 @@ Usage:
 """
 
 import argparse
+import bisect
 import json
 import os
 import re
 import struct
-import sys
 from collections import Counter, defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
 import watcom_type_info as wti
 from thunk_names import name_thunks
 from unit_names import era_stem
 from watcom_type_info import find_type
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 ENTRY = struct.Struct("<BBI")
 CLASS_NAME = re.compile(r"^C[A-Z]\w*$")
@@ -168,7 +167,6 @@ def basename(unit):
 
 def longest_increasing(pairs):
     """Longest subsequence of (i, p) pairs, already in i order, with p increasing."""
-    import bisect
     tails, tail_at, prev = [], [], [None] * len(pairs)
     for k, (_, p) in enumerate(pairs):
         n = bisect.bisect_left(tails, p)
@@ -266,7 +264,7 @@ def entry_calls(image, func, limit=256):
     out, pushes = [], []
     if off is None:
         return out
-    for ins in sm._MD.disasm(image.data[off:off + limit], int(func, 16)):
+    for ins in sm.DISASSEMBLER.disasm(image.data[off:off + limit], int(func, 16)):
         if ins.mnemonic == "push":
             try:
                 pushes.append(int(ins.op_str, 0))
@@ -599,18 +597,12 @@ def apply_to_program(program, report, renames):
 
 
 def apply(report, renames, project_dir, project_name):
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(project_dir), project_name)
-    with pyghidra.program_context(project, "/" + report["program"]) as program:
-        from ghidra.util.task import ConsoleTaskMonitor
+    with open_program(project_dir, project_name, report["program"]) as program:
         done = apply_to_program(program, report, renames)
         print("created %d functions, typed table: %s, renamed %d"
               % (done["created"], "yes" if done["typed"] else "no (%s missing)" % TABLE_TYPE,
                  done["renamed"]))
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
-    project.close()
+        save(program)
 
 
 def main():

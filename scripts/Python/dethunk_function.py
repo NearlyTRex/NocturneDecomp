@@ -80,9 +80,8 @@ import argparse
 import json
 import os
 import struct
-import subprocess
-import sys
-from ghidra_session import reported_transaction, run_on_program, save
+
+from ghidra_session import reported_transaction, run_on_program, save, snapshot_or_exit
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -136,9 +135,9 @@ def is_padding(chunk):
     """Is this byte run plausible inter-function fill?"""
     i = 0
     while i < len(chunk):
-        for run in PAD_RUNS:
-            if chunk[i:i + len(run)] == run:
-                i += len(run)
+        for fill in PAD_RUNS:
+            if chunk[i:i + len(fill)] == fill:
+                i += len(fill)
                 break
         else:
             if chunk[i] in PAD_BYTES:
@@ -553,13 +552,6 @@ def run(program, args, json_path, out_path):
     return 0
 
 
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-dethunk"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
-
-
 def main(argv=None):
     p = argparse.ArgumentParser(
         description="Convert a Ghidra JMP thunk into a real CALL+RET function.")
@@ -589,9 +581,8 @@ def main(argv=None):
     json_path = args.patches_file or os.path.join(THIS_DIR, "byte_patches.json")
     out_path = args.out or ("%s_dethunk.txt" % args.program_name)
 
-    if args.apply and not args.scan and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.scan and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-dethunk")
 
     run_on_program(args.project_path, args.project_name, args.program_name,
                    lambda program: run(program, args, json_path, out_path))

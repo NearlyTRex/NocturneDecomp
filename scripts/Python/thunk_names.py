@@ -8,10 +8,7 @@ would put both in one file. Every tool that renames functions calls
 name_thunks after it, inside its own transaction.
 """
 
-import os
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
 
 

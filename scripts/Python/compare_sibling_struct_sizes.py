@@ -157,6 +157,24 @@ class DeltaModel:
         return out
 
 
+def measured_model(from_program, to_program):
+    """The delta model of the two programs, computed for every struct and measured class."""
+    from_sizes = load_type_info_sizes(from_program)
+    to_sizes = load_type_info_sizes(to_program)
+    layouts, typedefs = load_layouts(from_program)
+
+    truth = {}
+    for name, to_size in to_sizes.items():
+        layout_name = resolve_layout_alias(name, layouts, from_sizes.get(name))
+        if name in from_sizes:
+            truth[layout_name or name] = from_sizes[name] - to_size
+
+    model = DeltaModel(truth, layouts, typedefs)
+    for name in list(layouts) + list(truth):
+        model.compute(name)
+    return model
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Attribute sibling-build struct size differences to their root causes",
