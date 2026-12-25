@@ -15,8 +15,7 @@ This is useful for:
 GLOBAL CALLFIXUPS FILE
 ================================================================================
 
-Location:
-    annotations/<program>/pseudocode/callfixups.json
+In annotations/<program>/pseudocode/callfixups.json.
 
 This file contains callfixups that apply to ALL functions in the program.
 The callfixups are registered in memory only - the program database is not modified.
@@ -85,9 +84,7 @@ Common patterns:
     EAX = 0;                   # Set EAX to zero
     * ESP = EAX;               # Store EAX to memory at ESP
 
-================================================================================
-USAGE
-================================================================================
+Usage:
 
     from ghidra_annotations.annotations.pseudocode.callfixups import register_callfixups
 

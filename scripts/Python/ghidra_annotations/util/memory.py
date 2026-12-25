@@ -2,16 +2,16 @@ from ghidra.program.model.address import AddressOutOfBoundsException, AddressSet
 from ghidra.program.disassemble import Disassembler
 from ghidra.util.task import TaskMonitor
 
-def get_pointer_size(currentProgram):
-    return currentProgram.getLanguage().getDefaultSpace().getPointerSize()
+def get_pointer_size(current_program):
+    return current_program.getLanguage().getDefaultSpace().getPointerSize()
 
-def read_pointer_at_address(currentProgram, addr):
+def read_pointer_at_address(current_program, addr):
 
     # Get pointer size
-    pointer_size = get_pointer_size(currentProgram)
+    pointer_size = get_pointer_size(current_program)
 
     # Check direct values
-    memory = currentProgram.getMemory()
+    memory = current_program.getMemory()
     if pointer_size == 4:
         value = memory.getInt(addr) & 0xFFFFFFFF
     elif pointer_size == 8:
@@ -24,10 +24,10 @@ def read_pointer_at_address(currentProgram, addr):
         return None
 
     # Create address
-    addr_factory = currentProgram.getAddressFactory()
+    addr_factory = current_program.getAddressFactory()
     return addr_factory.getAddress("0x%x" % value)
 
-def parse_address(currentProgram, addr_str):
+def parse_address(current_program, addr_str):
 
     # Skip invalid address
     if not addr_str:
@@ -35,7 +35,7 @@ def parse_address(currentProgram, addr_str):
 
     # Try different address formats, in order: as-is, with a 0x prefix, as a hex
     # offset in the default space, and qualified with the default space's name
-    addr_factory = currentProgram.getAddressFactory()
+    addr_factory = current_program.getAddressFactory()
     default_space = addr_factory.getDefaultAddressSpace()
     attempts = [lambda: addr_factory.getAddress(addr_str)]
     if not addr_str.lower().startswith("0x"):
@@ -51,14 +51,14 @@ def parse_address(currentProgram, addr_str):
             return addr
     return None
 
-def get_addr_obj(currentProgram, addr_str, validate_memory = True):
+def get_addr_obj(current_program, addr_str, validate_memory = True):
 
     # Skip invalid address
     if not addr_str:
         return None
 
     # Parse the address
-    addr = parse_address(currentProgram, addr_str)
+    addr = parse_address(current_program, addr_str)
     if not addr:
         return None
 
@@ -67,23 +67,23 @@ def get_addr_obj(currentProgram, addr_str, validate_memory = True):
         return addr
 
     # Return address
-    return addr if currentProgram.getMemory().contains(addr) else None
+    return addr if current_program.getMemory().contains(addr) else None
 
-def is_addr_disassembled(currentProgram, addr_obj):
-    instruction = currentProgram.getListing().getInstructionAt(addr_obj)
+def is_addr_disassembled(current_program, addr_obj):
+    instruction = current_program.getListing().getInstructionAt(addr_obj)
     return instruction is not None
 
-def disassemble_at_addr(currentProgram, start_addr_obj, end_addr_obj, follow_flow = True):
+def disassemble_at_addr(current_program, start_addr_obj, end_addr_obj, follow_flow = True):
 
     # Clear any existing data at this location
-    listing = currentProgram.getListing()
+    listing = current_program.getListing()
     code_unit = listing.getCodeUnitAt(start_addr_obj)
     if code_unit and code_unit.isDefined():
         listing.clearCodeUnits(start_addr_obj, end_addr_obj, False)
 
     # Get disassembler
     disassembler = Disassembler.getDisassembler(
-        currentProgram,
+        current_program,
         TaskMonitor.DUMMY,
         None)
 

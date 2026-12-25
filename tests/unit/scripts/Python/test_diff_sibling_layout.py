@@ -203,8 +203,8 @@ def fixture_programs(monkeypatch, tmp_path):
     lays["CBoxHolder"] = {"len": 0x30, "fields": [{"name": "box", "type": "CBox", "offset": 0, "len": 0x20}]}
     sizes = {"nocedit.exe": {"CBox": 0x20, "Lid": 0x10, "CBoxHolder": 0x30, "CGhost": 8},
              "nocturne.exe": {"CBox": 0x1c, "Lid": 0x10, "CBoxHolder": 0x2c, "CGhost": 4, "COnlyB": 4}}
-    monkeypatch.setattr(dsl, "load_type_info_sizes", sizes.get)
-    monkeypatch.setattr(dsl, "load_layouts", lambda program: (lays, {}))
+    monkeypatch.setattr("compare_sibling_struct_sizes.load_type_info_sizes", sizes.get)
+    monkeypatch.setattr("compare_sibling_struct_sizes.load_layouts", lambda program: (lays, {}))
     monkeypatch.setattr(dsl.sm, "Image", {"a.exe": a, "b.exe": b}.get)
     path = tmp_path / "mapping.json"
     path.write_text(dsl.json.dumps(MAPPING))

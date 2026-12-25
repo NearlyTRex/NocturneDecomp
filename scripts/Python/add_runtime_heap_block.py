@@ -36,14 +36,10 @@
 #@category Annotations
 
 import os
-import subprocess
-import sys
 import argparse
 
 from extract_line_pins import parse_pe
-from ghidra_session import reported_transaction, run_on_program, save
-
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+from ghidra_session import reported_transaction, run_on_program, save, snapshot_or_exit
 
 DEFAULT_BLOCK_NAME = "RUNTIME_HEAP"
 
@@ -148,13 +144,6 @@ def run(program, args, pe_end):
     return OK
 
 
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-runtime-heap"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
-
-
 def main(argv=None):
     p = argparse.ArgumentParser(
         description="Map the unmapped tail of .bss as an uninitialized block.")
@@ -173,9 +162,8 @@ def main(argv=None):
     print("PE %s declares: %08x - %08x (%d bytes)"
           % (args.section, pe_start, pe_end, pe_end - pe_start + 1))
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(FAILED)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-runtime-heap")
 
     run_on_program(args.project_path, args.project_name, args.program_name, lambda program: run(program, args, pe_end))
 

@@ -60,30 +60,13 @@ Usage:
 """
 
 import argparse
-import glob
-import json
-import os
 import struct
 import sys
 
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, THIS_DIR)
-REPO = os.path.dirname(os.path.dirname(THIS_DIR))
-
-import sibling_match as sm  # noqa: E402
+from registry_pairs import exit_code, load_pairs, write_pairs
+import sibling_match as sm
 
 DCALL_STRUCT = "WatcomDestructorCall"
-
-
-def ann_dir(program):
-    return os.path.join(REPO, "annotations", program)
-
-
-def _buckets(program, category):
-    pat = os.path.join(ann_dir(program), category, f"{category}_bucket_*.json")
-    for path in sorted(glob.glob(pat)):
-        with open(path, encoding="utf-8") as fh:
-            yield from json.load(fh)
 
 
 def typed_globals(program):
@@ -94,10 +77,10 @@ def typed_globals(program):
     that the other signals cannot reach.
     """
     out = {}
-    for rec in _buckets(program, "applied_structs"):
+    for rec in sm.load_buckets(program, "applied_structs"):
         if rec.get("addr") and rec.get("name"):
             out[rec["addr"].lower()] = (rec["name"], 1)
-    for rec in _buckets(program, "applied_arrays"):
+    for rec in sm.load_buckets(program, "applied_arrays"):
         elem = rec.get("type") or ""
         # Watcom class names are C-prefixed; byte/int arrays are not objects.
         if rec.get("addr") and elem[:1] == "C":
@@ -113,7 +96,7 @@ def source_names(program):
     long after the sibling had been renamed.
     """
     out = {}
-    for rec in _buckets(program, "functions"):
+    for rec in sm.load_buckets(program, "functions"):
         if rec.get("addr") and rec.get("name"):
             out[rec["addr"].lower()] = rec["name"]
     return out
@@ -124,7 +107,7 @@ def destructors(program, verbose=False):
     img = sm.Image(program)
     types = typed_globals(program)
     out, total, untyped = {}, 0, 0
-    for rec in _buckets(program, "applied_structs"):
+    for rec in sm.load_buckets(program, "applied_structs"):
         if rec.get("name") != DCALL_STRUCT or not rec.get("addr"):
             continue
         total += 1
@@ -150,12 +133,7 @@ def analyse(a_prog, b_prog, mapping_path, verbose=True):
     da = destructors(a_prog, verbose)
     db = destructors(b_prog, verbose)
 
-    a2b = b2a = {}
-    if mapping_path:
-        with open(mapping_path, encoding="utf-8") as fh:
-            mp = json.load(fh)
-        a2b = {p["a"].lower(): p["b"].lower() for p in mp["pairs"]}
-        b2a = {v: k for k, v in a2b.items()}
+    a2b, b2a = load_pairs(mapping_path)
 
     agree, new, conflicts, ambiguous = [], [], [], []
     for key in sorted(set(da) & set(db)):
@@ -237,14 +215,9 @@ def main(argv=None):
             "evidence": [f"dtor_rtti:{cls}[{cnt}]"],
             "shape_agreement": "unshaped",
         } for cls, cnt, a, b in res["new"]]
-        with open(args.out_pairs, "w", encoding="utf-8") as fh:
-            json.dump({"from": args.a_prog, "to": args.b_prog, "pairs": pairs}, fh, indent=1)
-        print(f"\nwrote {args.out_pairs} ({len(pairs)} pairs)")
+        write_pairs(args.out_pairs, args.a_prog, args.b_prog, pairs)
 
-    if res["conflicts"] and args.fail_on_conflict:
-        print("\nFAILING: registry/mapping conflict (--fail-on-conflict)")
-        return 2
-    return 0
+    return exit_code(res["conflicts"], args.fail_on_conflict)
 
 
 if __name__ == "__main__":

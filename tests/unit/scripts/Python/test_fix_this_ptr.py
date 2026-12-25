@@ -59,7 +59,7 @@ def test_the_skip_file_drops_comments_and_blanks(tmp_path):
 
 def test_the_resolver_finds_types_by_path_or_name_and_wraps_pointers():
     program = program_with(PAGE)
-    resolve = ftp.make_resolver(program)
+    resolve = ftp.type_resolver(program)
     assert resolve("SPageResource") is PAGE
     assert resolve("SPageResource **").getDataType().getDataType() is PAGE
     assert resolve("SNone *") is None
@@ -68,7 +68,7 @@ def test_the_resolver_finds_types_by_path_or_name_and_wraps_pointers():
     assert resolve("SPageResource **") is first
     # Either of Ghidra's overloads finds nothing
     program.getDataTypeManager().getDataType = lambda _path_or_category, _name = None: None
-    assert ftp.make_resolver(program)("int") is INT
+    assert ftp.type_resolver(program)("int") is INT
 
 
 def test_a_parameterless_member_takes_the_decompilers_prototype():
@@ -88,10 +88,10 @@ def test_a_parameterless_member_takes_the_decompilers_prototype():
 def test_a_defined_return_type_is_kept_over_the_decompilers():
     program = program_with(PAGE)
     f = method(program, "a.cpp_SPageResource_m_FUN_00000010", 0x10, ret = INT)
-    params, ret = ftp.derive(f, "SPageResource", ([stack("p", INT, 4)], UNDEFINED), ftp.make_resolver(program))
+    params, ret = ftp.derive(f, "SPageResource", ([stack("p", INT, 4)], UNDEFINED), ftp.type_resolver(program))
     assert ret is INT and params[0][0] == "this_ptr"
     f.return_type = None
-    assert ftp.derive(f, "SPageResource", ([stack("p", INT, 4)], UNDEFINED), ftp.make_resolver(program))[1] is UNDEFINED
+    assert ftp.derive(f, "SPageResource", ([stack("p", INT, 4)], UNDEFINED), ftp.type_resolver(program))[1] is UNDEFINED
 
 
 @pytest.mark.parametrize("conv, cls, inferred, why", [
@@ -106,7 +106,7 @@ def test_a_defined_return_type_is_kept_over_the_decompilers():
 def test_a_receiver_is_derived_only_from_the_first_cdecl_stack_slot(conv, cls, inferred, why):
     program = program_with(PAGE)
     f = method(program, "a.cpp_SPageResource_m_FUN_00000010", 0x10, conv = conv)
-    params, reason = ftp.derive(f, cls, inferred, ftp.make_resolver(program))
+    params, reason = ftp.derive(f, cls, inferred, ftp.type_resolver(program))
     assert params is None and why in reason
 
 
@@ -413,7 +413,7 @@ def test_main_reports_without_writing(monkeypatch, capsys, tmp_path, decompiler)
 def test_main_applies_and_saves_after_a_snapshot(monkeypatch, capsys, decompiler):
     program, f = bw_program(decompiler)
     calls = []
-    monkeypatch.setattr(ftp.subprocess, "call", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
     assert run_main(monkeypatch, FakePyghidra(program), "bw1.exe", "--apply") == 0
     assert calls[0][-2:] == ["--tag", "pre-this-ptr"]
     assert f.prototype[0] == "__cdecl" and program.getDomainFile().saves == 1
@@ -437,7 +437,7 @@ def test_main_exits_nonzero_when_an_edit_was_refused(monkeypatch, capsys, decomp
 
 
 def test_main_refuses_to_mutate_without_a_snapshot(monkeypatch, capsys):
-    monkeypatch.setattr(ftp.subprocess, "call", lambda cmd: 1)
+    monkeypatch.setattr("subprocess.call", lambda cmd: 1)
     assert run_main(monkeypatch, FakePyghidra(None), "--apply") == 1
     assert "Snapshot failed - refusing to mutate." in capsys.readouterr().out
 

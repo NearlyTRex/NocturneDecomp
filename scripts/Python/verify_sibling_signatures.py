@@ -50,14 +50,11 @@ Usage:
 
 import argparse
 import json
-import os
 import re
-import sys
 from collections import Counter, defaultdict
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import sibling_match as sm
 
@@ -137,7 +134,7 @@ def observed_ret_imm(image, func):
     return seen
 
 
-def _function_insns(image, cache, func_addr):
+def function_insns(image, cache, func_addr):
     """Cached linear disassembly of one function, in address order."""
     if func_addr in cache:
         return cache[func_addr]
@@ -183,7 +180,7 @@ def observed_arg_bytes(image, callsites, cache):
         caller = image.func_containing(va)
         if not caller:
             continue
-        insns = _function_insns(image, cache, caller)
+        insns = function_insns(image, cache, caller)
         idx = next((i for i, ins in enumerate(insns) if ins[0] == va), None)
         if idx is None:
             continue
@@ -215,10 +212,9 @@ def observed_arg_bytes(image, callsites, cache):
         # Forwards for the caller-side cleanup, immediately after the call only.
         for _, mnem, op in insns[idx + 1:idx + 2]:
             if mnem == "add" and op.startswith("esp,"):
-                try:
-                    pop_votes[int(op.split(",")[1].strip(), 0)] += 1
-                except ValueError:
-                    pass
+                size = op.split(",")[1].strip()
+                if size[:1].isdigit():      # a register is a run-time size, which votes for nothing
+                    pop_votes[int(size, 0)] += 1
             elif mnem == "pop" and op in ("ecx", "edx"):
                 # Watcom pops a single dword argument into a scratch register
                 # rather than adjusting ESP.
@@ -254,7 +250,7 @@ def delayed_cleanup_bytes(image, callsites, cache):
     votes = Counter()
     for va in callsites:
         caller = image.func_containing(va)
-        insns = _function_insns(image, cache, caller) if caller else []
+        insns = function_insns(image, cache, caller) if caller else []
         idx = next((i for i, ins in enumerate(insns) if ins[0] == va), None)
         if idx is None:
             continue
@@ -665,8 +661,8 @@ def main(argv=None):
         verdict, detail = verify_pair(a_func, b_func, b_img,
                                       sites.get(pair["b"], ()), insn_cache)
         expected_by_b[pair["b"]] = expected_param_bytes(a_func)[0]
-        a_insns = _function_insns(a_img, a_cache, pair["a"])
-        b_insns = _function_insns(b_img, insn_cache, pair["b"])
+        a_insns = function_insns(a_img, a_cache, pair["a"])
+        b_insns = function_insns(b_img, insn_cache, pair["b"])
         structural = structural_match(a_func, a_insns, b_insns, a_to_b)
         record = {**pair, "sig_verdict": verdict, "sig_detail": detail,
                   "sig_structural": structural}

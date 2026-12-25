@@ -525,7 +525,7 @@ def test_run_reports_and_applies_only_when_asked(capsys):
 
 def launch(monkeypatch, tmp_path, prog, *argv, snapshot_ok = True):
     calls = []
-    monkeypatch.setattr(fmf.subprocess, "call", lambda cmd: calls.append(cmd) or (0 if snapshot_ok else 1))
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or (0 if snapshot_ok else 1))
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
     monkeypatch.setattr("os._exit", sys.exit)

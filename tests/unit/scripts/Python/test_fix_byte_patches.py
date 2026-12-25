@@ -296,7 +296,7 @@ def test_main_dry_run(monkeypatch, patches, capsys):
 
 def test_main_snapshots_then_applies(monkeypatch, patches, commands, capsys):
     calls = []
-    monkeypatch.setattr(fbp.subprocess, "call", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
     prog = program()
     code, _ = run_main(monkeypatch, patches, prog, "--apply", "--group", "thunks")
     assert code == 0 and calls[0][-2:] == ["--tag", "pre-byte-patches"]
@@ -305,7 +305,7 @@ def test_main_snapshots_then_applies(monkeypatch, patches, commands, capsys):
 
 
 def test_main_test_mode_never_snapshots(monkeypatch, patches, decompiler, capsys):
-    monkeypatch.setattr(fbp.subprocess, "call", lambda cmd: pytest.fail("snapshot in test mode"))
+    monkeypatch.setattr("subprocess.call", lambda cmd: pytest.fail("snapshot in test mode"))
     prog = program()
     prog.decompile = by_bytes
     code, _ = run_main(monkeypatch, patches, prog, "--test", "--apply")
@@ -326,7 +326,7 @@ def test_an_error_still_closes_the_project(monkeypatch, patches, capsys):
 
 
 def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, patches, capsys):
-    monkeypatch.setattr(fbp.subprocess, "call", lambda cmd: 1)
+    monkeypatch.setattr("subprocess.call", lambda cmd: 1)
     code, fake = run_main(monkeypatch, patches, None, "--apply")
     assert code == 1 and fake.opened == []
     assert "Snapshot failed - refusing to mutate." in capsys.readouterr().out

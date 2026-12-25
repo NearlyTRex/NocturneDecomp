@@ -449,7 +449,7 @@ def test_main_takes_the_pe_from_a_folder_and_the_default_archive(monkeypatch, tm
     gdt.parent.mkdir(parents = True)
     gdt.write_bytes(b"")
     calls = []
-    monkeypatch.setattr(fit.subprocess, "call", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
     prog = program(code)
     exit_code, _ = run_main(monkeypatch, tmp_path, prog, "game.exe", "--pe-dir", str(tmp_path), "--apply")
     assert exit_code == 0 and calls[0][-2:] == ["--tag", "pre-import-thunks"] and prog.getDomainFile().saves == 1
@@ -476,7 +476,7 @@ def test_an_error_still_closes_the_project(monkeypatch, tmp_path, ghidra, capsys
 
 
 def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(fit.subprocess, "call", lambda cmd: 1)
+    monkeypatch.setattr("subprocess.call", lambda cmd: 1)
     code, fake = run_main(monkeypatch, tmp_path, None, "--apply")
     assert code == 1 and fake.opened == []
     assert "Snapshot failed - refusing to mutate." in capsys.readouterr().out

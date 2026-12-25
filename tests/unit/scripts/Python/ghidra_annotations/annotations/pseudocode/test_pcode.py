@@ -147,7 +147,7 @@ def test_a_pcode_op_is_its_output_then_its_inputs(operation, text):
     ("MOV", "EBP, ESP", (0, "unknown")), ("NOP", "", (0, "unknown")),
 ])
 def test_each_instruction_moves_esp_by_its_known_amount(mnemonic, operands, result):
-    assert pc.calculate_esp_delta(mnemonic, operands, []) == result
+    assert pc.calculate_esp_delta(mnemonic, operands) == result
 
 
 @pytest.mark.parametrize("mnemonic, operands, is_setup", [

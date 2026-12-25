@@ -17,30 +17,10 @@ Example:
 
 import argparse
 import os
-import re
-import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
 
-from module_loading import load_module
-
-
-def _load_compiler_config():
-    # By file, not through the ghidra_annotations package, whose __init__
-    # imports the exporters and with them Ghidra's API.
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ghidra_annotations', 'annotations',
-                        'pseudocode', 'compiler_config.py')
-    return load_module('_compiler_config', path)
-
-
-_config = _load_compiler_config()
-DEFAULT_COMPILER = _config.DEFAULT_COMPILER
-DEFAULT_COMPILE_FLAGS = _config.DEFAULT_COMPILE_FLAGS
-
-
-def _under(rel_root, dirs):
-    return any(rel_root == d or rel_root.startswith(d + os.sep) for d in dirs)
+from compile_check import DEFAULT_COMPILER, check_files, compile_file, under
 
 
 def find_header_files(include_dir, skip_dirs=None, skip_files=None, only_dirs=None):
@@ -58,7 +38,7 @@ def find_header_files(include_dir, skip_dirs=None, skip_files=None, only_dirs=No
     headers = []
     for root, _dirs, files in os.walk(include_dir):
         rel_root = os.path.relpath(root, include_dir)
-        if (only_dirs and not _under(rel_root, only_dirs)) or _under(rel_root, skip_dirs):
+        if (only_dirs and not under(rel_root, only_dirs)) or under(rel_root, skip_dirs):
             continue
         headers += [os.path.join(root, f) for f in files if f.endswith('.h') and f not in skip_files]
     return sorted(headers)
@@ -75,29 +55,10 @@ def compile_header(header_path, include_dir, compiler=DEFAULT_COMPILER):
         f.write('int main(void) { return 0; }\n')
         temp_file = f.name
 
-    cmd = [compiler] + DEFAULT_COMPILE_FLAGS + ['-I', include_dir, temp_file]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=30, check=False)
-    except subprocess.TimeoutExpired:
-        return (False, "Compilation timed out")
-    except OSError as e:
-        return (False, "Compiler '%s' could not run: %s" % (compiler, e))
+        return compile_file(temp_file, include_dir, compiler, timeout=30)
     finally:
         os.unlink(temp_file)
-    if result.returncode == 0:
-        return (True, None)
-    return (False, result.stderr.strip())
-
-
-def parse_error_message(error_msg):
-    """The error lines of a compiler's output, a missing type shortened to its name."""
-    issues = []
-    for line in error_msg.split('\n'):
-        if 'error:' not in line.lower():
-            continue
-        match = re.search(r"unknown type name '(\w+)'", line)
-        issues.append("Missing type: %s" % match.group(1) if match else line.strip())
-    return issues or [error_msg[:200]]
 
 
 def verify_headers(include_dir, verbose=False, stop_on_error=False, compiler=DEFAULT_COMPILER, max_workers=4,
@@ -120,34 +81,8 @@ def verify_headers(include_dir, verbose=False, stop_on_error=False, compiler=DEF
     print("Using compiler: %s" % compiler)
     print("-" * 60)
 
-    passed = 0
-    failed_headers = []
-
-    def check(path):
-        return compile_header(path, include_dir, compiler)
-
-    with ThreadPoolExecutor(max_workers=max(1, max_workers)) as executor:
-        if stop_on_error:
-            results = map(check, headers)
-        else:
-            results = executor.map(check, headers)
-        for header, (success, error) in zip(headers, results):
-            rel_path = os.path.relpath(header, include_dir)
-            if success:
-                passed += 1
-                if verbose:
-                    print("  OK: %s" % rel_path)
-                continue
-            failed_headers.append((rel_path, error))
-            print("FAIL: %s" % rel_path)
-            if verbose:
-                for issue in parse_error_message(error)[:5]:
-                    print("      %s" % issue)
-            if stop_on_error:
-                print("\nStopping on first error.")
-                break
-
-    return (passed, len(failed_headers), failed_headers)
+    return check_files(headers, include_dir, lambda path: compile_header(path, include_dir, compiler),
+                       verbose, stop_on_error, max_workers)
 
 
 def main(argv=None):

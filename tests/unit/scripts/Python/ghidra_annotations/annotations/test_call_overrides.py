@@ -5,7 +5,7 @@ import json
 from ghidra_fake import FunctionDefinitionDataType, IntegerDataType, StructureDataType
 from ghidra_program import Address, Instruction, LocalVariable, Program
 from ghidra_annotations.annotations import call_overrides as co
-from ghidra_annotations.util import load_json_files
+from ghidra_annotations.util.annotations import load_json_files
 
 INT = IntegerDataType("int", 4)
 POINT = StructureDataType("SPoint", [INT, INT])

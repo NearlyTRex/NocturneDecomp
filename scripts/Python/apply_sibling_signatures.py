@@ -92,7 +92,9 @@ import os
 import re
 import sys
 from collections import Counter
-from ghidra_session import java_error, transaction
+
+from function_prototypes import type_resolver
+from ghidra_session import java_error, open_program, save, transaction
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(THIS_DIR))
@@ -573,42 +575,34 @@ def revert(args):
         print("\n(report only -- re-run with --apply to write)")
         return 0
 
-    import pyghidra
-    pyghidra.start()
-    from ghidra.program.model.data import Undefined1DataType
-    from ghidra.program.model.listing import ReturnParameterImpl
-    from ghidra.program.model.symbol import SourceType
-    from ghidra.util.task import ConsoleTaskMonitor
-    from java.util import ArrayList
-
-    project = pyghidra.open_project(args.project_dir, args.project_name)
     done = failed = 0
-    try:
-        with pyghidra.program_context(project, "/" + args.dst) as program:
-            af = program.getAddressFactory().getDefaultAddressSpace()
-            fm = program.getFunctionManager()
-            with transaction(program, "revert custom-storage prototypes"):
-                for item in items:
-                    f = fm.getFunctionAt(af.getAddress(item["addr"]))
-                    if f is None:
-                        failed += 1
-                        continue
-                    try:
-                        f.setCustomVariableStorage(False)
-                        f.updateFunction(
-                            None,
-                            ReturnParameterImpl(Undefined1DataType.dataType, program),
-                            ArrayList(),
-                            f.FunctionUpdateType.DYNAMIC_STORAGE_FORMAL_PARAMS,
-                            True, SourceType.DEFAULT)
-                        f.getReturnType()          # must read back
-                        done += 1
-                    except java_error() as exc:
-                        print(f"  FAILED {item['dst_name']}: {exc}")
-                        failed += 1
-            program.getDomainFile().save(ConsoleTaskMonitor())
-    finally:
-        project.close()
+    with open_program(args.project_dir, args.project_name, args.dst) as program:
+        from ghidra.program.model.data import Undefined1DataType
+        from ghidra.program.model.listing import ReturnParameterImpl
+        from ghidra.program.model.symbol import SourceType
+        from java.util import ArrayList
+        af = program.getAddressFactory().getDefaultAddressSpace()
+        fm = program.getFunctionManager()
+        with transaction(program, "revert custom-storage prototypes"):
+            for item in items:
+                f = fm.getFunctionAt(af.getAddress(item["addr"]))
+                if f is None:
+                    failed += 1
+                    continue
+                try:
+                    f.setCustomVariableStorage(False)
+                    f.updateFunction(
+                        None,
+                        ReturnParameterImpl(Undefined1DataType.dataType, program),
+                        ArrayList(),
+                        f.FunctionUpdateType.DYNAMIC_STORAGE_FORMAL_PARAMS,
+                        True, SourceType.DEFAULT)
+                    f.getReturnType()          # must read back
+                    done += 1
+                except java_error() as exc:
+                    print(f"  FAILED {item['dst_name']}: {exc}")
+                    failed += 1
+        save(program)
     print(f"\nreverted {done}, failed {failed}")
     print("Verify in a fresh process: repair_broken_signatures.py")
     sys.stdout.flush()          # os._exit skips flushing; see run_ghidra
@@ -618,38 +612,6 @@ def revert(args):
 
 # ---- live diff + apply -----------------------------------------------------
 ACTIONS = ["APPLY", "ALREADY", "STALE", "DRIFT", "BLOCKED", "NO-FUNCTION", "FAILED"]
-
-
-def make_resolver(program):
-    """Name -> DataType, honouring any depth of pointer. Cached: the ledger and
-    the bulk plan both repeat a handful of types thousands of times."""
-    from ghidra.program.model.data import PointerDataType
-    from java.util import ArrayList
-    dtm = program.getDataTypeManager()
-    cache = {}
-
-    def resolve(type_name):
-        key = (type_name or "").strip()
-        if key in cache:
-            return cache[key]
-        base, depth = key, 0
-        while base.endswith("*"):
-            base = base[:-1].strip()
-            depth += 1
-        found = dtm.getDataType("/" + base)
-        if found is None:
-            # Not at the root category -- search every category. The list has
-            # to be a java.util.List for the JNI overload.
-            matches = ArrayList()
-            dtm.findDataTypes(base, matches)
-            found = matches.get(0) if not matches.isEmpty() else None
-        if found is not None:
-            for _ in range(depth):
-                found = PointerDataType(found, dtm)
-        cache[key] = found
-        return found
-
-    return resolve
 
 
 def diff_live(item, func, resolve):
@@ -764,16 +726,9 @@ def run_ghidra(plan, args):
     """Diff every plan item against live Ghidra; write the differing ones under
     --apply. The diff runs either way, so a dry run reports exactly what would
     change rather than merely how many items are queued."""
-    import pyghidra
-    pyghidra.start()
-    from ghidra.util.task import ConsoleTaskMonitor
-
-    project = pyghidra.open_project(args.project_dir, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.dst) as program:
-            code = diff_and_apply(program, plan, args, ConsoleTaskMonitor)
-    finally:
-        project.close()
+    with open_program(args.project_dir, args.project_name, args.dst) as program:
+        from ghidra.util.task import ConsoleTaskMonitor
+        code = diff_and_apply(program, plan, args, ConsoleTaskMonitor)
 
     # os._exit skips interpreter shutdown, which is what stops the JVM from
     # hanging the process -- but it also skips flushing, so an unflushed report
@@ -786,7 +741,7 @@ def run_ghidra(plan, args):
 
 def diff_and_apply(program, plan, args, monitor_class):
     """The live diff, and the write under --apply. Returns the exit code."""
-    resolve = make_resolver(program)
+    resolve = type_resolver(program)
     fm = program.getFunctionManager()
     af = program.getAddressFactory().getDefaultAddressSpace()
 

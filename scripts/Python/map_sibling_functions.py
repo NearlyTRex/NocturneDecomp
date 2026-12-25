@@ -51,7 +51,6 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import sibling_match as sm
 
@@ -411,13 +410,12 @@ VTABLE_MIN_ANCHORS = 3
 #   cap 1   100% / 100% / 96.97%   33 correct at 40%,  4638 pairs overall
 #   cap 3   100% / 100% / 98.04%   51 correct at 40%,  4649 pairs overall
 #
-# 3 therefore dominates 1 on both counts. Raise via the environment to explore;
-# unbounded is not offered as a default because a wide equal-count gap is a
+# 3 therefore dominates 1 on both counts. Unbounded is not offered as a default because a wide equal-count gap is a
 # coincidence rather than a constraint.
-VTABLE_FORCED_MAX_GAP = int(os.environ.get("NOCTURNE_VTABLE_MAX_GAP", "3"))
+VTABLE_FORCED_MAX_GAP = 3
 
 
-def _vtable_slots(table):
+def slot_addresses(table):
     return [(e.get("func_addr") or "").lower()
             for e in table.get("functions", [])]
 
@@ -570,7 +568,7 @@ def prop_vtables(ev, a_img, b_img, mapping, use_lcs=True):
     b_slots, b_member = {}, defaultdict(set)
     for t in b_img.vtables:
         addr = (t.get("addr") or "").lower()
-        slots = _vtable_slots(t)
+        slots = slot_addresses(t)
         b_slots[addr] = slots
         for f in slots:
             if f:
@@ -578,7 +576,7 @@ def prop_vtables(ev, a_img, b_img, mapping, use_lcs=True):
 
     n = 0
     for ta in a_img.vtables:
-        sa = _vtable_slots(ta)
+        sa = slot_addresses(ta)
         if len(sa) < 2:
             continue
 
@@ -631,10 +629,10 @@ def _prop_vtables_by_count(ev, a_img, b_img, mapping):
         count = ta.get("count", 0)
         if count < 2:
             continue
-        fa = _vtable_slots(ta)
+        fa = slot_addresses(ta)
         best, best_tb, best_hits = [], {}, 0
         for tb in by_count_b.get(count, []):
-            fb = _vtable_slots(tb)
+            fb = slot_addresses(tb)
             hits = sum(1 for x, y in zip(fa, fb) if mapping.a2b.get(x) == y and y)
             if hits > best_hits:
                 best, best_tb, best_hits = fb, tb, hits

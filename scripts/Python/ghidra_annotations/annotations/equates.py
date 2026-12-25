@@ -1,11 +1,11 @@
 import hashlib
 
 from ghidra_annotations.annotations.tracked import TrackedKind, delete_tracked, export_tracked, import_tracked
-from ghidra_annotations.util import get_addr_obj
+from ghidra_annotations.util.memory import get_addr_obj
 
 
 # An equate and the operands it is applied to, as Ghidra records them
-def record(program, equate):
+def record(_program, equate):
     refs = sorted((str(ref.getAddress()), ref.getOpIndex()) for ref in equate.getReferences())
     return {"name": equate.getName(), "value": equate.getValue(),
             "refs": [{"addr": addr, "opIndex": op_index} for addr, op_index in refs]}
@@ -30,13 +30,13 @@ KIND = TrackedKind("equates", "equates",
                    bucket = lambda entry: hashlib.md5(entry["name"].encode()).hexdigest()[:8])
 
 
-def delete_equates(currentProgram, path):
-    delete_tracked(KIND, currentProgram, path)
+def delete_equates(current_program, path):
+    delete_tracked(KIND, current_program, path)
 
 
-def import_equates(currentProgram, path):
-    import_tracked(KIND, currentProgram, path)
+def import_equates(current_program, path):
+    import_tracked(KIND, current_program, path)
 
 
-def export_equates(currentProgram, path):
-    export_tracked(KIND, currentProgram, path)
+def export_equates(current_program, path):
+    export_tracked(KIND, current_program, path)

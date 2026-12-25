@@ -165,13 +165,16 @@ def format_pcode_op(op):
     return "".join(parts)
 
 
-def calculate_esp_delta(mnemonic, operands_str, pcode_lines):
+# An operand that is a number, hex or decimal, as upper case
+_IMMEDIATE = re.compile(r'-?(?:0X[0-9A-F]+|[1-9][0-9]*|0)')
+
+
+def calculate_esp_delta(mnemonic, operands_str):
     """Calculate ESP delta for an instruction.
 
     Args:
         mnemonic: Instruction mnemonic (e.g., 'PUSH', 'SUB')
         operands_str: Operands as string (e.g., 'ESP, 0x20')
-        pcode_lines: List of P-code op strings for this instruction
 
     Returns:
         Tuple of (delta, certainty) where:
@@ -193,20 +196,13 @@ def calculate_esp_delta(mnemonic, operands_str, pcode_lines):
     parts = [p.strip().upper() for p in operands_str.split(',')] if operands_str else []
 
     # SUB ESP, imm / ADD ESP, imm
-    if mnemonic_upper in ('SUB', 'ADD') and len(parts) == 2 and parts[0] == 'ESP':
-        try:
-            val = int(parts[1], 0)  # Parse hex or decimal
-        except ValueError:
-            pass
-        else:
-            return (-val if mnemonic_upper == 'SUB' else val, 'computed')
+    if mnemonic_upper in ('SUB', 'ADD') and len(parts) == 2 and parts[0] == 'ESP' and _IMMEDIATE.fullmatch(parts[1]):
+        val = int(parts[1], 0)
+        return (-val if mnemonic_upper == 'SUB' else val, 'computed')
 
     # ENTER size, level: PUSH EBP + allocate
-    if mnemonic_upper == 'ENTER' and parts:
-        try:
-            return (-4 - int(parts[0], 0), 'computed')
-        except ValueError:
-            pass
+    if mnemonic_upper == 'ENTER' and parts and _IMMEDIATE.fullmatch(parts[0]):
+        return (-4 - int(parts[0], 0), 'computed')
 
     # MOV ESP, EBP (frame pointer restore)
     if mnemonic_upper == 'MOV' and parts == ['ESP', 'EBP']:
@@ -300,7 +296,7 @@ def extract_function_pcode(program, func, track_esp=True):
                 entry['esp_certainty'] = 'lost'
                 entry['esp_lost_at'] = lost_at_addr
             else:
-                delta, certainty = calculate_esp_delta(mnemonic, operands_str, pcode_lines)
+                delta, certainty = calculate_esp_delta(mnemonic, operands_str)
 
                 # Handle special frame restore instructions
                 if delta == 'frame_reset':
@@ -666,7 +662,7 @@ def _entry_mnemonic(entry):
 def _instruction_esp_delta(entry):
     """calculate_esp_delta for an entry, from its assembly text."""
     mnemonic, _, operands_str = entry.get('assembly', '').partition(' ')
-    return calculate_esp_delta(mnemonic, operands_str, entry.get('pcode', []))
+    return calculate_esp_delta(mnemonic, operands_str)
 
 
 def _switch_case_targets(entry, switch_targets):

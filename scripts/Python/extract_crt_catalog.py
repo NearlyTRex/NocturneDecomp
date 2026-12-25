@@ -11,7 +11,6 @@ import os
 import sys
 from collections import Counter
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from crt_catalog import CATALOG_MD, CATALOG_TSV, parse_catalog_md, render_tsv, write_tsv
 

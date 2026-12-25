@@ -105,10 +105,10 @@ def sanitize_string(text, preserve_newlines=False):
     return ''.join(result)
 
 
-def _pointed_string(currentProgram, ptr_val):
+def _pointed_string(current_program, ptr_val):
     """The string value of the defined string data at ptr_val, or None."""
-    ptr_addr = currentProgram.getAddressFactory().getDefaultAddressSpace().getAddress(ptr_val)
-    pointed_data = currentProgram.getListing().getDefinedDataAt(ptr_addr)
+    ptr_addr = current_program.getAddressFactory().getDefaultAddressSpace().getAddress(ptr_val)
+    pointed_data = current_program.getListing().getDefinedDataAt(ptr_addr)
     if pointed_data and is_string_data_type_obj(pointed_data.getDataType()):
         return get_safe_str(extract_string_value(pointed_data)) or None
     return None
@@ -118,15 +118,15 @@ def _pointed_string(currentProgram, ptr_val):
 MEMORY_STRING_LIMIT = 1024
 
 
-def _memory_c_string(currentProgram, ptr_val):
+def _memory_c_string(current_program, ptr_val):
     """The NUL-terminated printable string in memory at ptr_val, or None.
 
     Anything else is not taken as a string: a non-printable byte, memory that
     ends, or no terminator within MEMORY_STRING_LIMIT bytes, since a literal
     of only part of it would not hold what the pointer points at.
     """
-    ptr_addr = currentProgram.getAddressFactory().getDefaultAddressSpace().getAddress(ptr_val)
-    memory = currentProgram.getMemory()
+    ptr_addr = current_program.getAddressFactory().getDefaultAddressSpace().getAddress(ptr_val)
+    memory = current_program.getMemory()
     chars = []
     for j in range(MEMORY_STRING_LIMIT):
         char_addr = ptr_addr.add(j)
@@ -145,7 +145,7 @@ def _memory_c_string(currentProgram, ptr_val):
     return None
 
 
-def format_single_char_pointer(currentProgram, ghidra_value, name):
+def format_single_char_pointer(current_program, ghidra_value):
     """Format a single char pointer as a C string literal.
 
     A value Ghidra shows as an address ("0x...") is taken from the string data
@@ -154,7 +154,7 @@ def format_single_char_pointer(currentProgram, ghidra_value, name):
     str_val = get_safe_str(ghidra_value)
     if not str_val.startswith("0x"):
         return None
-    pointed = _pointed_string(currentProgram, int(str_val, 16))
+    pointed = _pointed_string(current_program, int(str_val, 16))
     return '"%s"' % escape_c_string(pointed) if pointed else None
 
 

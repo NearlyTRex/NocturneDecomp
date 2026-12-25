@@ -9,7 +9,7 @@ from ghidra_fake import (BuiltInDataType, CategoryPath, EnumDataType, FunctionDe
     PointerDataType, PointerTypedef, StructureDataType, TypedefDataType, UndefinedDataType, UnionDataType)
 from ghidra_program import Program
 from ghidra_annotations.annotations import data_types as dts
-from ghidra_annotations.util import load_json_file
+from ghidra_annotations.util.annotations import load_json_file
 
 INT = IntegerDataType("int", 4)
 SYS = "/Nocturne/Struct/System/winnt.h"

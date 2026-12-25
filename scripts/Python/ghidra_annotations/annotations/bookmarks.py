@@ -1,8 +1,8 @@
 from ghidra_annotations.annotations.tracked import TrackedKind, delete_tracked, export_tracked, import_tracked
-from ghidra_annotations.util import get_addr_obj
+from ghidra_annotations.util.memory import get_addr_obj
 
 
-def record(program, bookmark):
+def record(_program, bookmark):
     return {"addr": str(bookmark.getAddress()), "cat": bookmark.getCategory(),
             "type": bookmark.getTypeString(), "comment": bookmark.getComment()}
 
@@ -29,13 +29,13 @@ KIND = TrackedKind("bookmarks", "bookmarks",
                    bucket = lambda entry: entry["addr"])
 
 
-def delete_bookmarks(currentProgram, path):
-    delete_tracked(KIND, currentProgram, path)
+def delete_bookmarks(current_program, path):
+    delete_tracked(KIND, current_program, path)
 
 
-def import_bookmarks(currentProgram, path):
-    import_tracked(KIND, currentProgram, path)
+def import_bookmarks(current_program, path):
+    import_tracked(KIND, current_program, path)
 
 
-def export_bookmarks(currentProgram, path):
-    export_tracked(KIND, currentProgram, path)
+def export_bookmarks(current_program, path):
+    export_tracked(KIND, current_program, path)

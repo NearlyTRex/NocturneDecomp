@@ -1,13 +1,14 @@
-from ghidra_annotations.util import clean_data, log_info, save_json_files
+from ghidra_annotations.util.annotations import clean_data, save_json_files
+from ghidra_annotations.util.log import log_info
 
 
-def export_entry_points(currentProgram, path):
+def export_entry_points(current_program, path):
     """The program's entry points as Ghidra records them: the PE entry, and each export.
 
     The image base is not one: in a PE it is the DOS header.
     """
     log_info("Gathering entry points")
-    symbol_table = currentProgram.getSymbolTable()
+    symbol_table = current_program.getSymbolTable()
     entry_points = []
     for address in symbol_table.getExternalEntryPointIterator():
         symbol = symbol_table.getPrimarySymbol(address)

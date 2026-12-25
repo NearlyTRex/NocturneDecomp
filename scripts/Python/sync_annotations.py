@@ -18,9 +18,9 @@ import export_annotations
 from import_annotations import IMPORT_CATEGORIES, build_parser, parse_categories, run_import, with_program
 
 
-def run_sync(currentProgram, folder, categories, export_categories):
-    run_import(currentProgram, folder, categories)
-    export_annotations.run_export(currentProgram, folder, export_categories)
+def run_sync(current_program, folder, categories, export_categories):
+    run_import(current_program, folder, categories)
+    export_annotations.run_export(current_program, folder, export_categories)
 
 
 def main():

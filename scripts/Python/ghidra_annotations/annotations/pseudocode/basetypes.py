@@ -3,11 +3,10 @@
 # This module is the SINGLE SOURCE OF TRUTH for basetype definitions
 
 
-def get_all_basetypes():
-    """Complete set of types defined in system/basetypes.h.
+def get_primitive_types():
+    """Return set of scalar/primitive types that can be initialized with a single value.
 
-    This is the SINGLE SOURCE OF TRUTH for basetypes.
-    Used by headers.py (get_basetypes_defined_types) and globals.py (is_primitive_type).
+    This excludes struct types defined in basetypes.h - those need proper struct initializers.
     """
     return {
         # Ghidra primitive types
@@ -32,6 +31,18 @@ def get_all_basetypes():
         'LPSTR', 'LPCSTR', 'LPWSTR', 'LPCWSTR', 'LPBYTE', 'LPDWORD',
         # Common typedefs
         'COLORREF', 'WPARAM', 'LPARAM', 'LRESULT', 'HRESULT', 'ATOM',
+        # NOTE: PE structures and resource types are NOT included here
+        # because they need struct initializers, not scalar values
+    }
+
+
+def get_all_basetypes():
+    """Complete set of types defined in system/basetypes.h.
+
+    This is the SINGLE SOURCE OF TRUTH for basetypes.
+    Used by headers.py (get_basetypes_defined_types) and globals.py (is_primitive_type).
+    """
+    return get_primitive_types() | {
         # PE resource placeholders (Ghidra has no layout — kept hand-written
         # in basetypes.h because decompiled winMain references them as opaque
         # variable-size BYTE blobs).
@@ -98,39 +109,6 @@ def get_types_needing_basetypes():
     return get_all_basetypes()
 
 
-def get_primitive_types():
-    """Return set of scalar/primitive types that can be initialized with a single value.
-
-    This excludes struct types defined in basetypes.h - those need proper struct initializers.
-    """
-    return {
-        # Ghidra primitive types
-        'byte', 'uchar', 'ushort', 'uint', 'ulong', 'longlong', 'ulonglong',
-        'dword', 'word', 'qword', 'bool',
-        'undefined', 'undefined1', 'undefined2', 'undefined4', 'undefined8',
-        'unkbyte10',  # 10-byte unknown type (often x87 80-bit float returns)
-        'pointer',
-        # Ghidra string types
-        'TerminatedCString', 'TerminatedUnicode', 'string', 'unicode', 'PascalUnicode',
-        # Extended float
-        'float10',
-        # Windows primitive types
-        'BOOL', 'BYTE', 'CHAR', 'WORD', 'DWORD', 'SHORT', 'LONG',
-        'UINT', 'USHORT', 'ULONG', 'UCHAR', 'FLOAT', 'DOUBLE', 'WCHAR',
-        'LONGLONG', 'ULONGLONG', 'QWORD', 'INT',
-        # Pointer-sized types
-        'LONG_PTR', 'ULONG_PTR', 'DWORD_PTR', 'SIZE_T', 'UINT_PTR', 'INT_PTR',
-        # Handle types
-        'HANDLE', 'PVOID', 'LPVOID', 'LPCVOID',
-        # String pointer types
-        'LPSTR', 'LPCSTR', 'LPWSTR', 'LPCWSTR', 'LPBYTE', 'LPDWORD',
-        # Common typedefs
-        'COLORREF', 'WPARAM', 'LPARAM', 'LRESULT', 'HRESULT', 'ATOM',
-        # NOTE: PE structures and resource types are NOT included here
-        # because they need struct initializers, not scalar values
-    }
-
-
 def is_primitive_type(type_name):
     """Check if a type name is a primitive that can be initialized with a scalar value.
 
@@ -182,3 +160,16 @@ def format_int_by_size(int_val, num_bytes):
     if num_bytes > 0:
         return "0x%X" % (int_val & ((1 << (8 * num_bytes)) - 1))
     return "0x%X" % int_val
+
+
+def strip_type_prefix(name):
+    """Strip 'struct ' or 'union ' prefix from a type name.
+
+    The dependency collection adds these prefixes for forward reference handling,
+    but we need the bare type name for matching against types_in_file.
+    """
+    if name.startswith('struct '):
+        return name[7:]
+    if name.startswith('union '):
+        return name[6:]
+    return name

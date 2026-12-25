@@ -109,7 +109,7 @@ def test_analyzer_warnings_carry_their_checker_and_notes():
               "a.cpp:5:3: warning: Dereference of null pointer [core.NullDereference]\n"
               "a.cpp:4: note: Null stored here\n"
               "a.cpp:9:1: error: no checker on this one\n")
-    assert sa.parse_clang_analyzer_output(stderr, "a.cpp") == [
+    assert sa.parse_clang_analyzer_output(stderr) == [
         {"line": 5, "column": 3, "message": "Dereference of null pointer", "checker": "core.NullDereference",
          "path_notes": [{"line": 4, "message": "Null stored here"}]},
         {"line": 9, "column": 1, "message": "no checker on this one", "checker": "", "path_notes": []}]
@@ -117,19 +117,19 @@ def test_analyzer_warnings_carry_their_checker_and_notes():
 
 @pytest.mark.parametrize("parse", [sa.parse_clang_analyzer_output, sa.parse_cppcheck_output, sa.parse_clang_tidy_output])
 def test_no_output_is_no_diagnostics(parse):
-    assert parse("", "a.cpp") == []
+    assert parse("") == []
 
 
 def test_cppcheck_lines_follow_the_template():
     stderr = "a.cpp:3:7: warning: Uninitialized variable: x [uninitvar]\nnoise\n"
-    assert sa.parse_cppcheck_output(stderr, "a.cpp") == [
+    assert sa.parse_cppcheck_output(stderr) == [
         {"line": 3, "column": 7, "message": "Uninitialized variable: x", "severity": "warning", "check_id": "uninitvar"}]
 
 
 def test_a_tidy_diagnostic_under_several_checks_is_filed_under_the_first():
     stdout = ("a.cpp:2:4: warning: char sign [bugprone-signed-char-misuse,cert-str34-c]\n"
               "a.cpp:8: error: no column and no check\n")
-    assert sa.parse_clang_tidy_output(stdout, "a.cpp") == [
+    assert sa.parse_clang_tidy_output(stdout) == [
         {"line": 2, "column": 4, "message": "char sign", "check_name": "bugprone-signed-char-misuse"},
         {"line": 8, "column": 0, "message": "no column and no check", "check_name": ""}]
 

@@ -72,7 +72,7 @@ def test_the_program_is_saved_after_the_work_and_the_project_closed(monkeypatch)
     assert ia.with_program(args_for("x"), worked.append) == 0
     assert worked == [program]
     assert (program.getDomainFile().saves, pyghidra.closed) == (1, 1)
-    assert pyghidra.opened == [("proj", "P"), "/game.exe"]
+    assert pyghidra.opened == [(os.path.abspath("proj"), "P"), "/game.exe"]
 
 
 def test_a_failed_import_is_not_saved_and_exits_1(monkeypatch, capsys):

@@ -30,18 +30,15 @@ Usage:
 import argparse
 import difflib
 import json
-import os
 import re
 import sys
 from collections import Counter, defaultdict
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import sibling_match as sm  # noqa: E402
-from compare_sibling_struct_sizes import (DeltaModel, load_layouts,  # noqa: E402
-                                          load_type_info_sizes, resolve_layout_alias)
+from compare_sibling_struct_sizes import measured_model
 
 _MD = Cs(CS_ARCH_X86, CS_MODE_32)
 _MD.detail = False
@@ -111,20 +108,20 @@ def collect(mapping, a_img, b_img, cls, size, show_pairs=False):
         token = _CLASS_TOKEN.search(pair["name"])
         if not token or token.group(1) != cls:
             continue
-        A = disassemble(a_img, pair["a"])
-        B = disassemble(b_img, pair["b"])
-        if not A or not B:
+        insns_a = disassemble(a_img, pair["a"])
+        insns_b = disassemble(b_img, pair["b"])
+        if not insns_a or not insns_b:
             continue
-        mapped = align(A, B)
+        mapped = align(insns_a, insns_b)
         # "No counterpart" only means a removed field if the rest of the two
         # streams actually line up. When a class's offsets have moved a long way
         # the instruction texts stop matching, difflib aligns almost nothing, and
         # every field reads as removed -- which is how CPodFile appeared to drop
         # the file_count and directory_entries a POD reader cannot work without.
         aligned = sum(1 for v in mapped.values() if v is not None)
-        trust_removals = aligned >= 0.75 * len(A)
+        trust_removals = aligned >= 0.75 * len(insns_a)
         touched = 0
-        for index, insn in enumerate(A):
+        for index, insn in enumerate(insns_a):
             if insn.split()[0] in ("call", "jmp"):
                 continue                       # vtable dispatch, not a field
             for m in _FIELD_OP.finditer(insn):
@@ -144,7 +141,7 @@ def collect(mapping, a_img, b_img, cls, size, show_pairs=False):
                     seen[off][int(bm.group(2), 0)] += 1
                     touched += 1
         if touched:
-            used_pairs.append((pair["name"], len(A), len(B)))
+            used_pairs.append((pair["name"], len(insns_a), len(insns_b)))
     if show_pairs:
         for name, la, lb in used_pairs:
             print("      %-64s %d/%d insns" % (name[:64], la, lb))
@@ -283,11 +280,11 @@ def propose(cls, layouts, delta, window):
             if total > delta:
                 break
             end = fields[j]["offset"] + fields[j]["len"]
-            if (total == delta and fields[i]["offset"] >= lo
+            if (total == delta and field["offset"] >= lo
                     and (hi is None or end <= hi)):
                 names = ", ".join(f["name"] for f in fields[i:j + 1])
                 out.append("remove field%s at 0x%x: %s"
-                           % ("s" if j > i else "", fields[i]["offset"], names))
+                           % ("s" if j > i else "", field["offset"], names))
                 break
     return out
 
@@ -308,27 +305,16 @@ def main(argv=None):
     with open(args.mapping, encoding="utf-8") as handle:
         mapping = json.load(handle)
 
-    from_sizes = load_type_info_sizes(args.from_program)
-    to_sizes = load_type_info_sizes(args.to_program)
-    layouts, typedefs = load_layouts(args.from_program)
+    model = measured_model(args.from_program, args.to_program)
+    layouts, truth = model.layouts, model.truth
 
-    truth = {}
-    for name, to_size in to_sizes.items():
-        layout_name = resolve_layout_alias(name, layouts, from_sizes.get(name))
-        if name in from_sizes:
-            truth[layout_name or name] = from_sizes[name] - to_size
-
-    model = DeltaModel(truth, layouts, typedefs)
-    for name in list(layouts) + list(truth):
-        model.compute(name)
-
+    if not args.roots and not args.only:
+        parser.error("give --class NAME or --roots")
     if args.roots:
         targets = sorted((n for n in truth if model.residual.get(n)),
                          key=lambda n: -abs(model.residual[n]))
-    elif args.only:
-        targets = [args.only]
     else:
-        parser.error("give --class NAME or --roots")
+        targets = [args.only]
 
     a_img, b_img = sm.Image(mapping["from"]), sm.Image(mapping["to"])
 

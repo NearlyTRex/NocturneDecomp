@@ -42,10 +42,8 @@ import contextlib
 import argparse
 import json
 import os
-import sys
 from collections import Counter
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apply_sibling_annotations as asa  # noqa: E402
 import function_prototypes as prototypes
 from ghidra_session import exit_with, java_error, save, start_pyghidra, transaction

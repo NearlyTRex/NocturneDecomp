@@ -364,7 +364,7 @@ def test_revert_resets_each_target_and_counts_failures(repo, exits, monkeypatch,
 
 def test_types_resolve_at_the_root_then_anywhere_with_pointers_rebuilt():
     program = program_with()
-    resolve = ass.make_resolver(program)
+    resolve = ass.type_resolver(program)
     assert resolve("int") is INT and resolve("int") is INT
     pointer = resolve("CBox **")
     assert pointer.getName() == "CBox * *" and pointer.getDataType().getDataType() is CBOX
@@ -388,12 +388,12 @@ def matching_func():
 
 
 def test_a_function_that_already_matches_has_no_diff():
-    diffs, blocked = ass.diff_live(item_for(), matching_func(), ass.make_resolver(program_with()))
+    diffs, blocked = ass.diff_live(item_for(), matching_func(), ass.type_resolver(program_with()))
     assert (diffs, blocked) == ([], None)
 
 
 def test_the_diff_names_each_field_that_differs():
-    resolve = ass.make_resolver(program_with())
+    resolve = ass.type_resolver(program_with())
     func = Func("old", 0x500010)
     func.convention = "__stdcall"
     func.return_type = INT
@@ -409,7 +409,7 @@ def test_the_diff_names_each_field_that_differs():
 
 
 def test_an_unresolved_type_or_broken_storage_blocks():
-    resolve = ass.make_resolver(program_with())
+    resolve = ass.type_resolver(program_with())
     assert ass.diff_live(item_for(ret = "Nope", params = [{"name": "a", "type": "Gone"}]), matching_func(),
                          resolve) == (None, "unresolved type(s): Gone, Nope")
     broken = matching_func()
@@ -431,7 +431,7 @@ def test_the_guards_catch_a_renamed_or_reshaped_function():
 
 
 def test_writing_touches_only_the_fields_that_differ():
-    resolve = ass.make_resolver(program_with())
+    resolve = ass.type_resolver(program_with())
     func = Func("old", 0x500010)
     item = item_for(varargs = True)
     item["_diffs"] = [("name", "old", item["name"]), ("varargs", "False", "True")]

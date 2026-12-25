@@ -83,7 +83,7 @@ def _failure_stub(res):
     return "// Decompilation failed or timed out\n// Reason: %s\n" % (msg or "(none given)")
 
 
-def decompile_function_raw(interface, func, symbol_table, string_map, timeout=60):
+def decompile_function_raw(interface, func, string_map, timeout=60):
     """Decompile a function and return raw code with minimal processing.
 
     This function is designed to be called from worker threads.
@@ -93,7 +93,6 @@ def decompile_function_raw(interface, func, symbol_table, string_map, timeout=60
     Args:
         interface: The DecompInterface instance
         func: The function to decompile
-        symbol_table: The program's symbol table (for future use)
         string_map: Map of addresses to string values
         timeout: Decompilation timeout in seconds
 

@@ -53,17 +53,13 @@ Usage:
 
 import argparse
 import glob
-import json
 import os
 import re
 import struct
 import sys
 
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, THIS_DIR)
-REPO = os.path.dirname(os.path.dirname(THIS_DIR))
-
-import sibling_match as sm  # noqa: E402
+from registry_pairs import exit_code, load_pairs, write_pairs
+import sibling_match as sm
 
 INIT_TABLE = "g_InitHandlers"
 ENTRY_SIZE = 6                       # RuntimeHandlerEntry: u8 status, u8 priority, ptr
@@ -75,25 +71,14 @@ STR_RE = re.compile(r'=\s*"([^"]*)"')
 NAME_RE = re.compile(rb'([A-Za-z_]\w*)\0')
 
 
-def ann_dir(program):
-    return os.path.join(REPO, "annotations", program)
-
-
-def _buckets(program, category):
-    pat = os.path.join(ann_dir(program), category, f"{category}_bucket_*.json")
-    for path in sorted(glob.glob(pat)):
-        with open(path, encoding="utf-8") as fh:
-            yield from json.load(fh)
-
-
 def function_addrs(program):
     return {r["addr"].lower(): r.get("name")
-            for r in _buckets(program, "functions")
+            for r in sm.load_buckets(program, "functions")
             if r.get("addr")}
 
 
 def init_table_addr(program):
-    for rec in _buckets(program, "symbols_label"):
+    for rec in sm.load_buckets(program, "symbols_label"):
         if rec.get("name") == INIT_TABLE and rec.get("addr"):
             return int(rec["addr"], 16)
     return None
@@ -127,7 +112,7 @@ def init_handlers(img, program, limit=4096):
 
 
 def asm_path(program, addr):
-    hits = glob.glob(os.path.join(ann_dir(program), "pseudocode", "src",
+    hits = glob.glob(os.path.join(sm.ANNOTATIONS, program, "pseudocode", "src",
                                   "*", "*", f"*FUN_{addr}.asm"))
     return hits[0] if hits else None
 
@@ -199,12 +184,7 @@ def analyse(a_prog, b_prog, mapping_path, verbose=True):
         print("Reading static-init registries...")
     da = class_to_factory(a_prog, verbose)
     db = class_to_factory(b_prog, verbose)
-    a2b = b2a = {}
-    if mapping_path:
-        with open(mapping_path, encoding="utf-8") as fh:
-            mp = json.load(fh)
-        a2b = {p["a"].lower(): p["b"].lower() for p in mp["pairs"]}
-        b2a = {v: k for k, v in a2b.items()}
+    a2b, b2a = load_pairs(mapping_path)
 
     agree, new, conflicts, ambiguous = [], [], [], []
     for cls in sorted(set(da) & set(db)):
@@ -273,14 +253,9 @@ def main(argv=None):
             "evidence": [f"factory_registry:{cls}"],
             "shape_agreement": "unshaped",
         } for cls, a, b in res["new"]]
-        with open(args.out_pairs, "w", encoding="utf-8") as fh:
-            json.dump({"from": args.a_prog, "to": args.b_prog, "pairs": pairs}, fh, indent=1)
-        print(f"\nwrote {args.out_pairs} ({len(pairs)} pairs)")
+        write_pairs(args.out_pairs, args.a_prog, args.b_prog, pairs)
 
-    if res["conflicts"] and args.fail_on_conflict:
-        print("\nFAILING: registry/mapping conflict (--fail-on-conflict)")
-        return 2
-    return 0
+    return exit_code(res["conflicts"], args.fail_on_conflict)
 
 
 if __name__ == "__main__":

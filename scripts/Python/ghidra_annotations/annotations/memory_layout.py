@@ -7,7 +7,9 @@ import os
 
 from ghidra.util.task import TaskMonitor
 
-from ghidra_annotations.util import clean_data, get_addr_obj, load_json_file, log_info, save_json_file
+from ghidra_annotations.util.annotations import clean_data, load_json_file, save_json_file
+from ghidra_annotations.util.log import log_info
+from ghidra_annotations.util.memory import get_addr_obj
 from ghidra_session import transaction
 
 
@@ -55,28 +57,28 @@ def load_layout(path):
     return load_json_file(path, "memory_layout") if exists else {}
 
 
-def delete_memory_layout(currentProgram, path):
+def delete_memory_layout(current_program, path):
     """Remove the importable blocks that hold no bytes; an initialized block's could not be imported back."""
     importable = {b["name"] for b in load_layout(path).get("memory_blocks", [])
                   if b.get("importable", False) and b.get("name")}
-    memory = currentProgram.getMemory()
+    memory = current_program.getMemory()
     doomed = [block for block in memory.getBlocks() if block.getName() in importable and not block.isInitialized()]
     log_info("Found %d importable uninitialized memory blocks to delete" % len(doomed))
     if not doomed:
         return
-    with transaction(currentProgram, "Delete Memory Blocks"):
+    with transaction(current_program, "Delete Memory Blocks"):
         for block in doomed:
             memory.removeBlock(block, TaskMonitor.DUMMY)
 
 
-def import_memory_layout(currentProgram, path):
+def import_memory_layout(current_program, path):
     """Create each importable block the program lacks; an initialized one starts zero-filled."""
-    memory = currentProgram.getMemory()
+    memory = current_program.getMemory()
     created = skipped = 0
-    with transaction(currentProgram, "Import Memory Blocks"):
+    with transaction(current_program, "Import Memory Blocks"):
         for block_data in load_layout(path).get("memory_blocks", []):
             name = block_data.get("name")
-            start = get_addr_obj(currentProgram, block_data.get("start"), validate_memory = False)
+            start = get_addr_obj(current_program, block_data.get("start"), validate_memory = False)
             size = block_data.get("size", 0)
             if not block_data.get("importable", False) or not name or not start or size <= 0:
                 skipped += 1
@@ -170,18 +172,18 @@ def space_record(space):
     return {"name": space.getName(), "type": str(space.getType()), "size": space.getSize()}
 
 
-def export_memory_layout(currentProgram, path):
+def export_memory_layout(current_program, path):
     importable = {b["name"]: b.get("importable", False) for b in load_layout(path).get("memory_blocks", [])
                   if b.get("name")}
     memory_blocks = [block_record(block, importable.get(block.getName(), True))
-                     for block in currentProgram.getMemory().getBlocks()]
+                     for block in current_program.getMemory().getBlocks()]
     ordered, gaps = find_gaps(memory_blocks)
     total_mapped_size = sum(block["size"] for block in memory_blocks)
     total_gap_size = sum(gap["size"] for gap in gaps)
     memory_layout = {
         "memory_blocks": memory_blocks,
         "gaps": gaps,
-        "address_spaces": [space_record(space) for space in currentProgram.getAddressFactory().getAddressSpaces()],
+        "address_spaces": [space_record(space) for space in current_program.getAddressFactory().getAddressSpaces()],
         "analysis": {
             "overview": overview_of(ordered, gaps),
             "summary": {

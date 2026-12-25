@@ -157,16 +157,16 @@ def test_each_unit_gets_a_prototype_header_sorted_by_address(tmp_path, monkeypat
          "signature": "void __cdecl engine_2d.c_plotLine_FUN_00401200(int x)"},
         {"name": "engine_2d.c_plotPixel_FUN_00401140", "address": "00401140",
          "signature": "void __cdecl engine_2d.c_plotPixel_FUN_00401140(int x)"}]}
-    out.export_function_prototypes(None, str(tmp_path), groups)
+    out.export_function_prototypes(str(tmp_path), groups)
     text = (tmp_path / "prototypes" / "engine" / "2d.h").read_text()
     assert "// Function prototypes for engine/2d.cpp" in text
     assert text.index("void __cdecl plotPixel(int x);") < text.index("void __cdecl plotLine(int x);")
     assert logged == ["Created prototype header: engine/2d.h with 2 functions", "Created 1 function prototype headers"]
-    out.export_function_prototypes(None, str(tmp_path), groups)
+    out.export_function_prototypes(str(tmp_path), groups)
     assert logged[2:] == ["Created 1 function prototype headers"]          # unchanged: written once
 
 
 def test_a_prototype_header_that_cannot_be_written_is_an_error(tmp_path):
     (tmp_path / "prototypes" / "a.h").mkdir(parents = True)       # a directory where the file goes
     with pytest.raises(IsADirectoryError):
-        out.export_function_prototypes(None, str(tmp_path), {"a.h": []})
+        out.export_function_prototypes(str(tmp_path), {"a.h": []})

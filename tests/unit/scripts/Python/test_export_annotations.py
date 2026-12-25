@@ -112,7 +112,7 @@ def test_each_category_takes_only_its_own_options():
         allow_duplicate_data_types = True, pseudocode_options = {"static_analysis": False})
     assert ea.category_arguments("pseudocode", options) == {
         "strict": True, "deep_analysis": True, "static_analysis": False}
-    assert ea.category_arguments("type_info", options) == {"strict": True, "allow_size_mismatch": True}
+    assert ea.category_arguments("type_info", options) == {"allow_size_mismatch": True}
     assert ea.category_arguments("functions", options) == {
         "allow_name_address_mismatch": True, "allow_this_ptr_mismatch": False,
         "allow_tu_name_violations": True}
@@ -135,7 +135,7 @@ def test_run_export_runs_each_category_with_its_options(recorder, tmp_path, caps
     ea.run_export(Named("game.exe"), str(out), ["type_info", "comments"], {"strict": True})
     assert out.is_dir()
     assert recorder.calls == [
-        ("type_info", "game.exe", str(out), {"strict": True, "allow_size_mismatch": False}),
+        ("type_info", "game.exe", str(out), {"allow_size_mismatch": False}),
         ("comments", "game.exe", str(out), {})]
     log = capsys.readouterr().out
     assert "Created output folder" in log

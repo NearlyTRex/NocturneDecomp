@@ -112,7 +112,7 @@ def test_a_games_report_lists_what_changed_from_nocedit_and_between_games(annota
     assert text[0] == "bw1.exe: 6 named functions matched by name across nocedit, nocturne, bw1"
     assert text[1].startswith("  vs nocedit       3 shared, mean ratio ")
     assert "identical 2, logic-change 1" in text[1]
-    changed = text.index("-- CHANGED FROM nocedit --  1 (identical ones need no update)")
+    changed = text.index("-- DIFFERS FROM nocedit --  1 (identical ones need no update)")
     assert text[changed + 1].split()[0] == "core_a.cpp_CA_edited_FUN_00000003"
     assert "nocturne 1.000 identical" in text[changed + 1]
     assert "-- NOT IN nocedit --  3" in text
@@ -131,7 +131,7 @@ def test_a_games_report_lists_what_changed_from_nocedit_and_between_games(annota
 def test_nocedits_report_has_no_section_against_itself(annotations):
     rss.main(["nocedit.exe", "nocturne.exe"])
     text = (annotations / "nocedit.exe" / "reports" / "sibling_similarity.txt").read_text()
-    assert "CHANGED FROM" not in text and "-- GAMES DIFFER --  0 differ" in text
+    assert "DIFFERS FROM" not in text and "-- GAMES DIFFER --  0 differ" in text
 
 
 def test_without_nocedit_only_the_games_are_compared(annotations):

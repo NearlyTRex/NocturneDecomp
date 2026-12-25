@@ -8,7 +8,7 @@ import pytest
 # Local imports
 from ghidra_program import Program
 from ghidra_annotations.annotations import cross_references as xr
-from ghidra_annotations.util import load_json_files
+from ghidra_annotations.util.annotations import load_json_files
 
 RefType = importlib.import_module("ghidra.program.model.symbol").RefType
 

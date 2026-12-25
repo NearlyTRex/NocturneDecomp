@@ -1,7 +1,7 @@
 # Local imports
 from ghidra_program import FlowType, Instruction, Program
 from ghidra_annotations.annotations.switch_tables import export_switch_tables
-from ghidra_annotations.util import load_json_file
+from ghidra_annotations.util.annotations import load_json_file
 
 
 def test_computed_jumps_with_flow_targets_are_switch_tables(tmp_path, capsys):

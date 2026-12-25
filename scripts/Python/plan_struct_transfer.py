@@ -128,14 +128,12 @@ def grown_in(ref, dst, drift, name, min_support=MIN_SUPPORT):
 MIN_CONTAINERS = 2
 
 
-def container_sizes(ref, dst, drift, min_support=MIN_SUPPORT):
-    """{struct: {container: size}}: the size of each struct held by value, as each
-    container's measured shift before and after it implies. A member that ends
-    the container takes the container's whole size change after it (its RTTI
-    size against the sibling's). In an array the growth is shared by every
-    element. One container cannot tell a member that grew from a field it added
-    just after it; see agreed_sizes."""
-    votes = {}
+def held_by_value(ref, dst, drift, min_support):
+    """(container, struct, elements, growth) for each struct a container holds by value.
+
+    The growth is the container's measured shift after the member less the one
+    before it. A member that ends the container takes the container's whole size
+    change after it (its RTTI size against the sibling's)."""
     for name in sorted(ref):
         segments = strong_segments(drift, name, min_support)
         t = dst.get(name) or {}
@@ -147,10 +145,19 @@ def container_sizes(ref, dst, drift, min_support=MIN_SUPPORT):
             end = f["offset"] + f["len"]
             before = field_delta(segments, f["offset"], tail)
             after = tail if end >= ref[name]["len"] else field_delta(segments, end, tail)
-            count = f["len"] // ref[inner]["len"]
-            if before is None or after is None or not count or (after - before) % count:
-                continue
-            votes.setdefault(inner, {})[name] = ref[inner]["len"] + (after - before) // count
+            if before is not None and after is not None:
+                yield name, inner, f["len"] // ref[inner]["len"], after - before
+
+
+def container_sizes(ref, dst, drift, min_support=MIN_SUPPORT):
+    """{struct: {container: size}}: the size of each struct held by value, as each
+    container's measured shift before and after it implies. In an array the
+    growth is shared by every element. One container cannot tell a member that
+    grew from a field it added just after it; see agreed_sizes."""
+    votes = {}
+    for name, inner, count, growth in held_by_value(ref, dst, drift, min_support):
+        if count and growth % count == 0:
+            votes.setdefault(inner, {})[name] = ref[inner]["len"] + growth // count
     return votes
 
 
@@ -159,23 +166,11 @@ def unchanged_in_arrays(ref, dst, drift, min_support=MIN_SUPPORT):
     after it, and no container says otherwise. Elements that grew would move the field after
     the array by count x growth; for an array one container settles it."""
     out, doubted = set(), set()
-    for name in sorted(ref):
-        segments = strong_segments(drift, name, min_support)
-        t = dst.get(name) or {}
-        tail = t["len"] - ref[name]["len"] if (t.get("len") or 0) > 1 else None
-        for f in ref[name].get("fields", []):
-            inner = base_name(f.get("type"))
-            if inner not in ref or (ref[inner].get("len") or 0) <= 1 or not f.get("len"):
-                continue
-            end = f["offset"] + f["len"]
-            before = field_delta(segments, f["offset"], tail)
-            after = tail if end >= ref[name]["len"] else field_delta(segments, end, tail)
-            if before is None or after is None:
-                continue
-            if before != after:
-                doubted.add(inner)
-            elif f["len"] // ref[inner]["len"] >= 2:
-                out.add(inner)
+    for _, inner, count, growth in held_by_value(ref, dst, drift, min_support):
+        if growth:
+            doubted.add(inner)
+        elif count >= 2:
+            out.add(inner)
     return out - doubted
 
 

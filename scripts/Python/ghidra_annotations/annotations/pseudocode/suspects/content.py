@@ -4,6 +4,7 @@
 
 import bisect
 import re
+import struct
 from ._common import (
     JUMP_WARNINGS, SUSPECT_SEVERITY, _extract_balanced_parens, _find_format_string_index,
     _find_global_at, _find_neighbor_after, _parse_call_arguments, call_after,
@@ -338,7 +339,60 @@ _RAW_ADDR_RE = re.compile(r'\b0x([0-9a-fA-F]{6,})\b')
 
 
 
-def identify_wrong_global_suspects(decompiled_code, func_globals=None, global_interval_map=None):
+def _global_starts(global_interval_map):
+    """{name: start address} of a build_global_interval_map(), the first of a name winning."""
+    starts = {}
+    for start, _end, name, _gtype in global_interval_map or ():
+        starts.setdefault(name, start)
+    return starts
+
+
+def _is_comment(text):
+    # `* ` (with trailing space) catches doc-comment continuation lines without
+    # swallowing C dereference statements like `*(short *)(...) = ...;` whose
+    # first non-space char is also `*`.
+    return text.lstrip().startswith(('//', '/*', '* '))
+
+
+def _code_lines(code):
+    """(line number, line) for each line that is not a comment."""
+    for line_no, line in enumerate(code.split('\n'), 1):
+        if not _is_comment(line):
+            yield line_no, line
+
+
+def _in_comment_line(code, position):
+    """Whether the line holding `position` is a comment or a preprocessor line."""
+    line = code[code.rfind('\n', 0, position) + 1:].split('\n', 1)[0]
+    return _is_comment(line) or line.lstrip().startswith('#')
+
+
+def _base_shift_suspects(code, global_interval_map, pattern, suspect_type, description):
+    """A suspect for each scalar global `pattern` finds on a line, naming the global after it."""
+    suspects = []
+    name_to_addr = _global_starts(global_interval_map)
+    for line_no, line in _code_lines(code or ''):
+        if line.lstrip().startswith('#'):
+            continue
+        for name in dict.fromkeys(m.group(1) for m in pattern.finditer(line)):
+            desc = description.format(name=name)
+            addr = name_to_addr.get(name)
+            neighbor = None if addr is None else _find_neighbor_after(addr, global_interval_map)
+            if neighbor and neighbor[0] != name:
+                desc += ' Likely true target: %s (at 0x%08x, +%d bytes).' % (
+                    neighbor[0], neighbor[2], neighbor[2] - addr)
+            suspects.append({
+                'line': line_no,
+                'type': suspect_type,
+                'match': name,
+                'text': line.strip(),
+                'description': desc,
+                'severity': SUSPECT_SEVERITY.get(suspect_type, 'moderate'),
+            })
+    return suspects
+
+
+def identify_wrong_global_suspects(decompiled_code, global_interval_map=None):
     """Detect Watcom base-shift mis-resolutions of the form (&g_Scalar)[idx].
 
     Watcom 1-based indexing emits `[REG*S + base]` where base is placed
@@ -351,7 +405,6 @@ def identify_wrong_global_suspects(decompiled_code, func_globals=None, global_in
 
     Args:
         decompiled_code: The decompiled C pseudocode string.
-        func_globals: Unused; kept for signature compatibility with callers.
         global_interval_map: Sorted (start, end, name, type) intervals from
             build_global_interval_map(). If provided, the suspect description
             names the likely real target (the neighbor global).
@@ -359,45 +412,8 @@ def identify_wrong_global_suspects(decompiled_code, func_globals=None, global_in
     Returns:
         List of suspect dicts.
     """
-    suspects = []
-    if not decompiled_code:
-        return suspects
-
-    name_to_addr = {}
-    if global_interval_map:
-        for start, _end, name, _gtype in global_interval_map:
-            name_to_addr.setdefault(name, start)
-
-    seen = set()
-    for line_no, line in enumerate(decompiled_code.split('\n'), 1):
-        stripped = line.strip()
-        if stripped.startswith('//') or stripped.startswith('#') or stripped.startswith('/*'):
-            continue
-        for m in _WRONG_GLOBAL_RE.finditer(line):
-            name = m.group(1)
-            key = (name, line_no)
-            if key in seen:
-                continue
-            seen.add(key)
-
-            desc = 'Scalar global %s accessed via (&%s)[idx] — Watcom base-shift: the real target is likely the array following this scalar in memory.' % (name, name)
-            addr = name_to_addr.get(name)
-            if addr is not None:
-                neighbor = _find_neighbor_after(addr, global_interval_map)
-                if neighbor and neighbor[0] != name:
-                    desc += ' Likely true target: %s (at 0x%08x, +%d bytes).' % (
-                        neighbor[0], neighbor[2], neighbor[2] - addr)
-
-            suspects.append({
-                'line': line_no,
-                'type': 'wrong_global',
-                'match': name,
-                'text': stripped,
-                'description': desc,
-                'severity': SUSPECT_SEVERITY.get('wrong_global', 'moderate'),
-            })
-
-    return suspects
+    return _base_shift_suspects(decompiled_code, global_interval_map, _WRONG_GLOBAL_RE, 'wrong_global',
+                                'Scalar global {name} accessed via (&{name})[idx] — Watcom base-shift: the real target is likely the array following this scalar in memory.')
 
 
 
@@ -418,45 +434,8 @@ def identify_suspicious_cast_suspects(decompiled_code, global_interval_map=None)
     Returns:
         List of suspect dicts.
     """
-    suspects = []
-    if not decompiled_code:
-        return suspects
-
-    name_to_addr = {}
-    if global_interval_map:
-        for start, _end, name, _gtype in global_interval_map:
-            name_to_addr.setdefault(name, start)
-
-    seen = set()
-    for line_no, line in enumerate(decompiled_code.split('\n'), 1):
-        stripped = line.strip()
-        if stripped.startswith('//') or stripped.startswith('#') or stripped.startswith('/*'):
-            continue
-        for m in _SUSPICIOUS_CAST_RE.finditer(line):
-            name = m.group(1)
-            key = (name, line_no)
-            if key in seen:
-                continue
-            seen.add(key)
-
-            desc = 'Cast-and-add on &%s — Watcom base-shift: the real target is likely the array following this scalar in memory.' % name
-            addr = name_to_addr.get(name)
-            if addr is not None:
-                neighbor = _find_neighbor_after(addr, global_interval_map)
-                if neighbor and neighbor[0] != name:
-                    desc += ' Likely true target: %s (at 0x%08x, +%d bytes).' % (
-                        neighbor[0], neighbor[2], neighbor[2] - addr)
-
-            suspects.append({
-                'line': line_no,
-                'type': 'suspicious_cast',
-                'match': name,
-                'text': stripped,
-                'description': desc,
-                'severity': SUSPECT_SEVERITY.get('suspicious_cast', 'moderate'),
-            })
-
-    return suspects
+    return _base_shift_suspects(decompiled_code, global_interval_map, _SUSPICIOUS_CAST_RE, 'suspicious_cast',
+                                'Cast-and-add on &{name} — Watcom base-shift: the real target is likely the array following this scalar in memory.')
 
 
 
@@ -626,8 +605,7 @@ def _ptr_trunc_operand_is_pointer(amp, root, steps, ptr_vars, var_struct,
 
 
 
-def identify_pointer_truncation_suspects(decompiled_code, func_globals=None,
-                                         global_interval_map=None,
+def identify_pointer_truncation_suspects(decompiled_code, global_interval_map=None,
                                          struct_layout_map=None):
     """Detect pointer values truncated by a cast to a sub-pointer-width int.
 
@@ -649,7 +627,6 @@ def identify_pointer_truncation_suspects(decompiled_code, func_globals=None,
 
     Args:
         decompiled_code: The decompiled C pseudocode string.
-        func_globals: Unused; kept for caller signature symmetry.
         global_interval_map: (start, end, name, type) tuples — source of global
             pointer-ness.
         struct_layout_map: Per-struct field layout from build_struct_layout_map
@@ -1377,6 +1354,11 @@ def identify_unrolled_memcpy_dword_byte_split(decompiled_code):
 
 
 
+def _countdown_loops(lines):
+    """The index of each `for (n = N; n != 0; n = n - 1)` line a body can follow."""
+    return [i for i in range(len(lines) - 2) if _UNROLLED_MEMCPY_FOR_RE.match(lines[i])]
+
+
 def identify_unrolled_memcpy_loops(decompiled_code):
     """Detect Watcom's loop-unrolled memcpy artifacts.
 
@@ -1405,9 +1387,7 @@ def identify_unrolled_memcpy_loops(decompiled_code):
         return suspects
     lines = decompiled_code.split('\n')
     n = len(lines)
-    for i in range(n - 2):
-        if not _UNROLLED_MEMCPY_FOR_RE.match(lines[i]):
-            continue
+    for i in _countdown_loops(lines):
         # Walk up to 7 lines forward looking for the matching close brace
         # and one of two memcpy fingerprints:
         #
@@ -1493,9 +1473,7 @@ def identify_unrolled_memcpy_dword_cast_loop(decompiled_code):
         return suspects
     lines = decompiled_code.split('\n')
     n = len(lines)
-    for i in range(n - 2):
-        if not _UNROLLED_MEMCPY_FOR_RE.match(lines[i]):
-            continue
+    for i in _countdown_loops(lines):
         # The `N >> 2` / `N & 3` paired form is identify_unrolled_memcpy_
         # dword_byte_split's territory — skip so we never double-flag its
         # dword half (which has the same cast-store + `+ 4` body).
@@ -2180,6 +2158,11 @@ def _field_copy_run_is_contiguous(struct_name, field_names, layout):
 
 
 
+# 3 catches `x/y/z` vector copies; the same-root grouping below keeps
+# false positives from unrelated 3-line runs in check.
+MIN_RUN = 3
+
+
 def identify_unrolled_field_copy(decompiled_code, struct_layout_map=None):
     """Detect Watcom-emitted field-by-field struct copies.
 
@@ -2235,9 +2218,6 @@ def identify_unrolled_field_copy(decompiled_code, struct_layout_map=None):
     # Identifier -> declared struct type, for the type-aware suppression at
     # the end (only consulted when a struct layout map is available).
     var_types = _sfo_resolve_var_types(decompiled_code) if struct_layout_map else {}
-    # 3 catches `x/y/z` vector copies; the same-root grouping below keeps
-    # false positives from unrelated 3-line runs in check.
-    MIN_RUN = 3
 
     def normalize(expr):
         """Collapse whitespace and strip redundant outer parens around a
@@ -2730,7 +2710,6 @@ def identify_unrolled_offset_copy(decompiled_code):
         return suspects
     lines = decompiled_code.split('\n')
     n = len(lines)
-    MIN_RUN = 3
 
     def parse(idx):
         m = _OFFSET_COPY_RE.match(lines[idx])
@@ -3720,14 +3699,7 @@ def identify_int_address_arithmetic(decompiled_code):
     suspects = []
     if not decompiled_code:
         return suspects
-    for line_no, line in enumerate(decompiled_code.split('\n'), 1):
-        stripped = line.lstrip()
-        # Skip comments. `* ` (with trailing space) catches doc-comment
-        # continuation lines without swallowing C dereference statements
-        # like `*(short *)(...) = ...;` whose first non-space char is also `*`.
-        if (stripped.startswith('//') or stripped.startswith('/*') or
-                stripped.startswith('* ')):
-            continue
+    for line_no, line in _code_lines(decompiled_code):
         for _ in _INT_ADDR_ARITH_RE.finditer(line):
             suspects.append({
                 'line': line_no,
@@ -3886,11 +3858,7 @@ def identify_subobject_byte_offset_cast(decompiled_code):
     suspects = []
     if not decompiled_code:
         return suspects
-    for line_no, line in enumerate(decompiled_code.split('\n'), 1):
-        stripped = line.lstrip()
-        if (stripped.startswith('//') or stripped.startswith('/*') or
-                stripped.startswith('* ')):
-            continue
+    for line_no, line in _code_lines(decompiled_code):
         if _SUBOBJ_BYTE_OFFSET_CAST_RE.search(line):
             suspects.append({
                 'line': line_no,
@@ -5539,10 +5507,10 @@ def identify_unrolled_strchr_loops(decompiled_code):
         snap_m = _UNROLLED_STRCHR_SNAPSHOT_RE.match(lines[i + 1])
         if not snap_m:
             continue
-        pA, pB = snap_m.group(1), snap_m.group(2)
+        scan_ptr, start_ptr = snap_m.group(1), snap_m.group(2)
         # Body line 2: `if (*pB == '<lit>') goto LAB_...;`
         hit1_m = _UNROLLED_STRCHR_CHAR_HIT_RE.match(lines[i + 2])
-        if not hit1_m or hit1_m.group(1) != pB:
+        if not hit1_m or hit1_m.group(1) != start_ptr:
             continue
         lit_val = _strchr_literal_value(hit1_m.group(2))
         # Reject null-termination as the "char hit" — that's a different
@@ -5551,21 +5519,21 @@ def identify_unrolled_strchr_loops(decompiled_code):
             continue
         # Body line 3: `if (*pB == '\0') break;`
         null_m = _UNROLLED_STRCHR_NULL_BREAK_RE.match(lines[i + 3])
-        if not null_m or null_m.group(1) != pB:
+        if not null_m or null_m.group(1) != start_ptr:
             continue
         # Body line 4: `pA = pB + 1;`
         step1_m = _UNROLLED_STRCHR_STEP1_RE.match(lines[i + 4])
-        if (not step1_m or step1_m.group(1) != pA
-                or step1_m.group(2) != pB):
+        if (not step1_m or step1_m.group(1) != scan_ptr
+                or step1_m.group(2) != start_ptr):
             continue
         # Body line 5: `if (*pA == '<same_lit>') goto LAB_...;`
         hit2_m = _UNROLLED_STRCHR_CHAR_HIT_RE.match(lines[i + 5])
-        if (not hit2_m or hit2_m.group(1) != pA
+        if (not hit2_m or hit2_m.group(1) != scan_ptr
                 or _strchr_literal_value(hit2_m.group(2)) != lit_val):
             continue
         # Body line 6: `pB = pB + 2;`
         step2_m = _UNROLLED_STRCHR_STEP2_RE.match(lines[i + 6])
-        if not step2_m or step2_m.group(1) != pB:
+        if not step2_m or step2_m.group(1) != start_ptr:
             continue
         # Closer: `} while (*<ptr> != '\0');` — within a couple lines.
         close_idx = None
@@ -6318,6 +6286,15 @@ _BIT_INT_HEX_RHS_RE = re.compile(
 
 
 
+# Bit-pattern range for "this looks like a float threshold":
+#   0x3c23d70a ≈ 0.01    (lower bound: small but human-meaningful)
+#   0x4cbebc20 ≈ 1e8     (upper bound: large but still float-shaped)
+# Outside this range, a hex constant is more likely an int (address,
+# size, hash) than an IEEE 754 float.
+BITS_LO = 0x3c23d70a
+BITS_HI = 0x4cbebc20
+
+
 def identify_bit_int_float_compare(decompiled_code):
     """Detect Ghidra's float bit-pattern compare mistranslated as `(int)x`.
 
@@ -6336,17 +6313,9 @@ def identify_bit_int_float_compare(decompiled_code):
     Returns:
         List of suspect dicts, one per matching line.
     """
-    import struct
     suspects = []
     if not decompiled_code:
         return suspects
-    # Bit-pattern range for "this looks like a float threshold":
-    #   0x3c23d70a ≈ 0.01    (lower bound: small but human-meaningful)
-    #   0x4cbebc20 ≈ 1e8     (upper bound: large but still float-shaped)
-    # Outside this range, a hex constant is more likely an int (address,
-    # size, hash) than an IEEE 754 float.
-    BITS_LO = 0x3c23d70a
-    BITS_HI = 0x4cbebc20
     lines = decompiled_code.split('\n')
     for i, line in enumerate(lines):
         stripped = line.strip()
@@ -6589,11 +6558,7 @@ def identify_alloc_magic_size(code, struct_size_map=None):
     # (`(CPoly *)realloc\n  (old, n * 0x68)`). `\s*` between callee and `(`
     # spans the newline, and _extract_balanced_parens walks the args across it.
     for m in _ALLOC_CAST_CALL_RE.finditer(code):
-        # Skip a match whose cast sits on a comment line.
-        line_start = code.rfind('\n', 0, m.start()) + 1
-        nl = code.find('\n', m.start())
-        first_line = code[line_start:(nl if nl != -1 else len(code))].strip()
-        if first_line.startswith(('//', '#', '/*', '*')):
+        if _in_comment_line(code, m.start()):
             continue
 
         elem_type, stars = m.group(1), m.group(2)
@@ -7547,11 +7512,7 @@ def identify_mem_magic_size(code, struct_layout_map=None, struct_size_map=None):
     var_types = _sfo_resolve_var_types(code)
 
     for m in _MEM_FN_CALL_RE.finditer(code):
-        # Skip a call whose head sits on a comment line.
-        line_start = code.rfind('\n', 0, m.start()) + 1
-        nl = code.find('\n', m.start())
-        first_line = code[line_start:(nl if nl != -1 else len(code))].strip()
-        if first_line.startswith(('//', '#', '/*', '*')):
+        if _in_comment_line(code, m.start()):
             continue
 
         fn = m.group(1)
@@ -8000,7 +7961,7 @@ def identify_null_member_upcast(decompiled_code):
 
 
 
-def detect_content_suspects(code, func_globals=None, global_interval_map=None,
+def detect_content_suspects(code, global_interval_map=None,
                             address_interval_map=None, func_calls=None,
                             struct_layout_map=None, struct_size_map=None):
     """Run all content-based (source-text) suspect detectors on a code blob.
@@ -8012,7 +7973,6 @@ def detect_content_suspects(code, func_globals=None, global_interval_map=None,
 
     Args:
         code: Source text to analyze.
-        func_globals: Per-function globals list (for wrong_global context).
         global_interval_map: Global interval map (for wrong_global / suspicious_cast).
         address_interval_map: Combined globals+constants map (for raw_address_constant).
         func_calls: Function-call metadata (for format_string_mismatch).
@@ -8029,11 +7989,11 @@ def detect_content_suspects(code, func_globals=None, global_interval_map=None,
     found = []
     found.extend(identify_suspect_lines(code))
     found.extend(identify_wrong_global_suspects(
-        code, func_globals, global_interval_map))
+        code, global_interval_map))
     found.extend(identify_suspicious_cast_suspects(
         code, global_interval_map))
     found.extend(identify_pointer_truncation_suspects(
-        code, func_globals, global_interval_map, struct_layout_map))
+        code, global_interval_map, struct_layout_map))
     found.extend(identify_truncating_pointer_mask(code))
     found.extend(identify_raw_address_constant_suspects(
         code, address_interval_map))

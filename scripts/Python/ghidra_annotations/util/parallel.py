@@ -9,9 +9,9 @@ from ghidra.program.model.address import AddressSet
 DEFAULT_NUM_THREADS = 8
 
 
-def get_memory_ranges(currentProgram):
+def get_memory_ranges(current_program):
     """Get list of (start_addr, end_addr) tuples for all initialized memory ranges."""
-    memory = currentProgram.getMemory()
+    memory = current_program.getMemory()
     address_set = memory.getAllInitializedAddressSet()
     ranges = []
     for addr_range in address_set.getAddressRanges():
@@ -19,11 +19,11 @@ def get_memory_ranges(currentProgram):
     return ranges
 
 
-def parallel_scan_ranges(currentProgram, worker_func, extra_args=None, num_threads=DEFAULT_NUM_THREADS):
+def parallel_scan_ranges(current_program, worker_func, extra_args=None, num_threads=DEFAULT_NUM_THREADS):
     """Scan memory ranges in parallel using the provided worker function.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         worker_func: Function that takes (start_addr, end_addr, *extra_args) and returns results
         extra_args: Additional arguments to pass to worker_func (tuple or list)
         num_threads: Number of worker threads
@@ -39,7 +39,7 @@ def parallel_scan_ranges(currentProgram, worker_func, extra_args=None, num_threa
             # Process addresses in range
             return results  # Can be a list or single value
     """
-    ranges = get_memory_ranges(currentProgram)
+    ranges = get_memory_ranges(current_program)
     log_info("Scanning %d memory ranges in parallel (%d threads)" % (len(ranges), num_threads))
 
     if extra_args is None:

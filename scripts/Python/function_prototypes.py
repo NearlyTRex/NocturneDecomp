@@ -53,9 +53,16 @@ def resolve_type(dtm, text, cache):
     if count is not None:
         dt = ArrayDataType(dt, count, dt.getLength())
     for _ in range(stars):
-        dt = PointerDataType(dt)
+        dt = PointerDataType(dt, dtm)
     cache[text] = dt
     return dt
+
+
+def type_resolver(program):
+    """resolve(text) -> data type or None, for one program; see resolve_type."""
+    dtm = program.getDataTypeManager()
+    cache = {}
+    return lambda text: resolve_type(dtm, text, cache)
 
 
 def build_signature(dtm, func, spec, cache):
@@ -113,22 +120,22 @@ def make_readable(func):
     from ghidra.program.model.data import Undefined4DataType
     from java.util import ArrayList
 
-    try:
-        func.setCustomVariableStorage(False)
-    except java_error():
-        pass
-    if signature_readable(func):
-        return True
-    try:
-        # Strip the prototype outright. An un-annotated function is a known
-        # quantity; a throwing one poisons every tool that walks the program.
+    def strip_prototype():
+        # An un-annotated function is a known quantity; a throwing one poisons
+        # every tool that walks the program.
         func.updateFunction(
             None, ReturnParameterImpl(Undefined4DataType(), func.getProgram()),
             ArrayList(), Function.FunctionUpdateType.DYNAMIC_STORAGE_FORMAL_PARAMS,
             True, SourceType.ANALYSIS)
-    except java_error():
-        pass
-    return signature_readable(func)
+
+    for repair in (lambda: func.setCustomVariableStorage(False), strip_prototype):
+        try:
+            repair()
+        except java_error() as error:
+            print("  could not repair %s: %s" % (func.getName(), error))
+        if signature_readable(func):
+            return True
+    return False
 
 
 def _undefined(data_type):

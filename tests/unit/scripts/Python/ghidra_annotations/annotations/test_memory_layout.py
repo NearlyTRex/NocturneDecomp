@@ -7,7 +7,7 @@ import pytest
 # Local imports
 from ghidra_program import Program
 from ghidra_annotations.annotations import memory_layout as ml
-from ghidra_annotations.util import load_json_file
+from ghidra_annotations.util.annotations import load_json_file
 
 
 def program_with_blocks():

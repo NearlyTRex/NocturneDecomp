@@ -68,6 +68,7 @@ import sys
 import argparse
 import bisect
 from collections import Counter, defaultdict
+
 from program_bytes import decode, pseudo_disassembler, read_byte, read_dword, read_short, step
 from ghidra_session import reported_transaction, run_on_program, save
 

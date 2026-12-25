@@ -59,7 +59,7 @@ def register(cls_push, factory, call = "core_actor.cpp_registerActorClass_FUN_00
 
 @pytest.fixture(name = "world")
 def fixture_world(tmp_path, monkeypatch):
-    monkeypatch.setattr(mfp, "REPO", str(tmp_path))
+    monkeypatch.setattr(mfp.sm, "ANNOTATIONS", str(tmp_path / "annotations"))
     images = {}
     monkeypatch.setattr(mfp.sm, "Image", lambda program: images[program])
 

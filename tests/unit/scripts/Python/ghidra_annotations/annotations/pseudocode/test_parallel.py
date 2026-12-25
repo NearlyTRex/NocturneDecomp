@@ -149,7 +149,7 @@ class TLS:
 
 
 def worker(**kwargs):
-    args = {"func": Func(), "currentProgram": "program", "decompiler_tls": TLS(), "symbol_table": "symbols",
+    args = {"func": Func(), "current_program": "program", "decompiler_tls": TLS(), "symbol_table": "symbols",
             "reference_manager": "refs", "string_map": {}, "global_symbols": {},
             "program_listing": Listing(chain(Instr("PUSH", "EBP"), Instr("MOV", "EBP", "ESP")))}
     args.update(kwargs)

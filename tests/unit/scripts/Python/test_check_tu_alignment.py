@@ -168,11 +168,11 @@ def test_the_gate_lists_each_rule_a_name_breaks(tmp_path, monkeypatch):
         ("core_alpha.cpp", 0x10), ("core_zed.cpp", 0x20), ("core_beta.cpp", 0x30),
         ("unkafter_beta.cpp", 0x40), ("core_toolongname.cpp", 0x50)) for i in range(3)]
     skip = skip_file(tmp_path, "")
-    assert cta.gate("bw1.exe", functions, skip) == [
+    assert cta.gate(functions, skip) == [
         "unkafter_beta.cpp: folder unkafter is a placeholder, not a source directory",
         "core_toolongname.cpp: stem is 11 chars, 8.3 allows 8"]
     skip = skip_file(tmp_path, "folder:unkafter_beta.cpp\ndos83:core_toolongname.cpp\n")
-    assert cta.gate("bw1.exe", functions, skip) == []
+    assert cta.gate(functions, skip) == []
 
 
 # --- the report and the command line ------------------------------------------------------------

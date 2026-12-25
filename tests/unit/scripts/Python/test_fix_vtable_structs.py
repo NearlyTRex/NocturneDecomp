@@ -284,7 +284,7 @@ def test_main_reports_without_changing(monkeypatch, tmp_path, capsys):
 
 def test_main_snapshots_then_fixes_verifies_and_saves(monkeypatch, tmp_path, capsys):
     calls = []
-    monkeypatch.setattr(fvs.subprocess, "call", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
     prog = world()
     code, _ = run_main(monkeypatch, tmp_path, prog, "--apply")
     assert code == 0 and calls[0][-2:] == ["--tag", "pre-vtable-structs"]
@@ -312,7 +312,7 @@ def test_an_error_exits_1_and_still_closes_the_project(monkeypatch, tmp_path, ca
 
 
 def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(fvs.subprocess, "call", lambda cmd: 1)
+    monkeypatch.setattr("subprocess.call", lambda cmd: 1)
     code, fake = run_main(monkeypatch, tmp_path, None, "--apply")
     assert code == 1 and fake.opened == []
     assert "Snapshot failed - refusing to mutate." in capsys.readouterr().out

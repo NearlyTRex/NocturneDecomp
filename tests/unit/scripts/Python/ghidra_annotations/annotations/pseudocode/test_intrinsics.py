@@ -6,7 +6,7 @@ import pytest
 
 # Local imports
 from ghidra_annotations.annotations.pseudocode import intrinsics as it
-from ghidra_annotations.util import with_generated_notice
+from ghidra_annotations.util.annotations import with_generated_notice
 
 
 @pytest.mark.parametrize("sizes, types, macro", [

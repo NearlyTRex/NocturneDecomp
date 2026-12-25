@@ -279,8 +279,8 @@ def test_main_reports_nothing_it_has_nothing_to_say_about(monkeypatch, capsys):
 
 
 def recorder(calls, outcome = "name+signature"):
-    def apply_row(program, func, row, want, dtm, cache):
-        calls.append((func.getName(), row, want, dtm is program.getDataTypeManager(), cache))
+    def apply_row(func, row, want, dtm, cache):
+        calls.append((func.getName(), row, want, dtm, cache))
         return outcome
     return apply_row
 
@@ -301,8 +301,8 @@ def test_each_plan_row_goes_through_the_shared_applier(builds, monkeypatch):
     program = target_program()
     outcomes = nvs.apply_plan(program, plan + [{"addr": "00499999"}])
     assert outcomes == {"name+signature": 2, "skipped (already named)": 1, "skipped (no function there)": 7}
-    name, row, want, same_dtm, _cache = calls[0]
-    assert (name, want, same_dtm) == ("core_actor.cpp_FUN_00412000", True, True)
+    name, row, want, dtm, _cache = calls[0]
+    assert (name, want) == ("core_actor.cpp_FUN_00412000", True) and dtm is program.getDataTypeManager()
     assert row == {"action": "NAME_SIG", "want": "core_actor.cpp_CDemonActor_setup_FUN_00412000",
                    "current": "core_actor.cpp_FUN_00412000", "conv": "__cdecl", "receiver_from_signature": True,
                    "sig": {"ret": "void", "conv": "__cdecl", "params": [this_param("CDemonActor*")]}}

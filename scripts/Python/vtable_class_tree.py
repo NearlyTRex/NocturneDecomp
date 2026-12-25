@@ -47,10 +47,8 @@ import argparse
 import json
 import os
 import re
-import sys
 from collections import Counter, defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import actor_class_tree as act
 import sibling_match as sm
@@ -195,7 +193,7 @@ def analyse(program):
     cache = {}
     events = {}
     for f in img.by_addr:
-        ev = install_events(vss._function_insns(img, cache, f), slots)
+        ev = install_events(vss.function_insns(img, cache, f), slots)
         if any(k == "store" for k, _ in ev):
             events[f] = ev
     installers = defaultdict(set)

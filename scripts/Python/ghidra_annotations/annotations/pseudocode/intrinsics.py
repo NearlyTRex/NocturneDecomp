@@ -3,7 +3,7 @@
 # This module is the SINGLE SOURCE OF TRUTH for intrinsic definitions
 
 import os
-from ghidra_annotations.util import make_dirs, with_generated_notice, write_if_changed
+from ghidra_annotations.util.annotations import make_dirs, with_generated_notice, write_if_changed
 from ghidra_annotations.util.log import log_info
 
 # Width in bits of each fixed-width type the macros cast through

@@ -1,12 +1,13 @@
-from ghidra_annotations.util import (
-    clean_data, get_function_name, get_pointer_size, is_function_address, log_info, read_pointer_at_address,
-    save_json_file, save_json_files)
+from ghidra_annotations.util.annotations import clean_data, save_json_file, save_json_files
+from ghidra_annotations.util.functions import get_function_name, is_function_address
+from ghidra_annotations.util.log import log_info
+from ghidra_annotations.util.memory import get_pointer_size, read_pointer_at_address
 
 # A run of function pointers this long is taken for a vtable
 MIN_VTABLE_SLOTS = 3
 
 
-def is_shared_return(currentProgram, addr):
+def is_shared_return(current_program, addr):
     """Is addr a RET in code, though no function starts there?
 
     Watcom gives an empty virtual no body of its own: the slot points at a RET
@@ -15,27 +16,27 @@ def is_shared_return(currentProgram, addr):
     targets no function -- and a scan that stopped there started the table
     after it, one or two slots late.
     """
-    block = currentProgram.getMemory().getBlock(addr)
-    instruction = currentProgram.getListing().getInstructionAt(addr)
+    block = current_program.getMemory().getBlock(addr)
+    instruction = current_program.getListing().getInstructionAt(addr)
     return bool(block and block.isExecute() and instruction
                 and instruction.getMnemonicString().upper() == "RET")
 
 
-def scan_for_vtables(currentProgram, addr):
+def scan_for_vtables(current_program, addr):
     """The function pointers in the run starting at addr: a vtable's slots, if it is one.
 
     The run ends at the first pointer that is not to a function or a shared RET
     (is_shared_return), or at the end of memory.
     """
-    pointer_size = get_pointer_size(currentProgram)
-    function_manager = currentProgram.getFunctionManager()
-    memory = currentProgram.getMemory()
+    pointer_size = get_pointer_size(current_program)
+    function_manager = current_program.getFunctionManager()
+    memory = current_program.getMemory()
     functions = []
     scan_addr = addr
     while memory.contains(scan_addr) and memory.contains(scan_addr.add(pointer_size - 1)):
-        target_addr = read_pointer_at_address(currentProgram, scan_addr)
-        if not target_addr or not (is_function_address(currentProgram, target_addr)
-                                   or is_shared_return(currentProgram, target_addr)):
+        target_addr = read_pointer_at_address(current_program, scan_addr)
+        if not target_addr or not (is_function_address(current_program, target_addr)
+                                   or is_shared_return(current_program, target_addr)):
             break
         func = function_manager.getFunctionAt(target_addr)
         convention = func.getCallingConventionName() if func else None
@@ -43,7 +44,7 @@ def scan_for_vtables(currentProgram, addr):
             "offset": len(functions) * pointer_size,
             "ptr_addr": str(scan_addr),
             "func_addr": str(target_addr),
-            "func_name": get_function_name(currentProgram, target_addr),
+            "func_name": get_function_name(current_program, target_addr),
             "convention": str(convention) if convention else None,
             "param_count": func.getParameterCount() if func else 0
         })
@@ -51,12 +52,12 @@ def scan_for_vtables(currentProgram, addr):
     return functions
 
 
-def find_vtables(currentProgram):
+def find_vtables(current_program):
     """Each run of MIN_VTABLE_SLOTS or more aligned function pointers in initialized data."""
     vtables = []
-    pointer_size = get_pointer_size(currentProgram)
+    pointer_size = get_pointer_size(current_program)
     log_info("Gathering vtables (pointer_size=%d)" % pointer_size)
-    for block in currentProgram.getMemory().getBlocks():
+    for block in current_program.getMemory().getBlocks():
         if not block.isInitialized() or block.isExecute():
             continue
         log_info("Scanning block: %s" % block.getName())
@@ -65,7 +66,7 @@ def find_vtables(currentProgram):
         offset = -start.getOffset() % pointer_size
         while start.getOffset() + offset + pointer_size - 1 <= end:
             current_addr = start.add(offset)
-            functions = scan_for_vtables(currentProgram, current_addr)
+            functions = scan_for_vtables(current_program, current_addr)
             if len(functions) < MIN_VTABLE_SLOTS:
                 offset += pointer_size
                 continue
@@ -106,8 +107,8 @@ def convention_analysis(vtables):
     }
 
 
-def export_vtables(currentProgram, path):
-    vtables = find_vtables(currentProgram)
+def export_vtables(current_program, path):
+    vtables = find_vtables(current_program)
     analysis = convention_analysis(vtables)
     log_info("Exporting vtable convention analysis (%d non-cdecl functions)" % analysis["non_cdecl_count"])
     save_json_file(path, "vtable_conventions", clean_data(analysis))

@@ -60,17 +60,15 @@ import bisect
 import json
 import os
 import re
-import sys
 from collections import Counter, defaultdict
 from collections.abc import Set
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
 import watcom_static_init as wsi
 import watcom_type_info as wti
 from thunk_names import name_thunks
 from unit_names import STEM_LIMIT, era_stem
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 def is_crt(unit):
     return bool(unit) and unit.startswith("crt_")
@@ -509,15 +507,9 @@ def apply_to_program(program, renames):
 
 
 def apply(report, project_dir, project_name):
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(project_dir), project_name)
-    with pyghidra.program_context(project, "/" + report["program"]) as program:
-        from ghidra.util.task import ConsoleTaskMonitor
+    with open_program(project_dir, project_name, report["program"]) as program:
         print("renamed %d" % apply_to_program(program, report["renames"]))
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
-    project.close()
+        save(program)
 
 
 def main():

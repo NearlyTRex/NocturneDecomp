@@ -92,10 +92,10 @@ def sim_frames(path):
 
 
 def diff_sim(host_path, guest_path):
-    H, G = sim_frames(host_path), sim_frames(guest_path)
+    host, guest = sim_frames(host_path), sim_frames(guest_path)
     try:
-        hf, hh, hc, ha, he = next(H)
-        gf, gh, gc, ga, ge = next(G)
+        hf, hh, hc, ha, he = next(host)
+        gf, gh, gc, ga, ge = next(guest)
     except StopIteration:
         print("  one of the traces is empty")
         return
@@ -111,7 +111,7 @@ def diff_sim(host_path, guest_path):
             for e in he:
                 h_first.setdefault(e, hf)
             try:
-                hf, hh, hc, ha, he = next(H)
+                hf, hh, hc, ha, he = next(host)
             except StopIteration:
                 break
             continue
@@ -119,7 +119,7 @@ def diff_sim(host_path, guest_path):
             for e in ge:
                 g_first.setdefault(e, gf)
             try:
-                gf, gh, gc, ga, ge = next(G)
+                gf, gh, gc, ga, ge = next(guest)
             except StopIteration:
                 break
             continue
@@ -148,8 +148,8 @@ def diff_sim(host_path, guest_path):
                 found['actor'] = (hf, f"{idx} only on {side}", '')
 
         try:
-            hf, hh, hc, ha, he = next(H)
-            gf, gh, gc, ga, ge = next(G)
+            hf, hh, hc, ha, he = next(host)
+            gf, gh, gc, ga, ge = next(guest)
         except StopIteration:
             break
 

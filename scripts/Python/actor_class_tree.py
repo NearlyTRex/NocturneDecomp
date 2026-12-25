@@ -206,14 +206,11 @@ def main(argv=None):
         abstract = []
         docpath = os.path.join(REPO_ROOT, "research", "01-file_structure",
                                "actor_hierarchy.txt")
-        try:
-            with open(docpath, encoding="utf-8") as fh:
-                for line in fh:
-                    if line.lstrip().startswith("#") or "(abstract)" not in line:
-                        continue
-                    abstract.append(line.strip().lstrip("- ").split(" ")[0])
-        except OSError:
-            pass
+        with open(docpath, encoding="utf-8") as fh:
+            for line in fh:
+                if line.lstrip().startswith("#") or "(abstract)" not in line:
+                    continue
+                abstract.append(line.strip().lstrip("- ").split(" ")[0])
 
         with open(args.json, "w", encoding="utf-8") as fh:
             json.dump({"program": args.program,

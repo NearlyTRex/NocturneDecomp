@@ -1,19 +1,20 @@
-from ghidra_annotations.util import clean_data, log_info, save_json_file
+from ghidra_annotations.util.annotations import clean_data, save_json_file
+from ghidra_annotations.util.log import log_info
 
 
-def export_switch_tables(currentProgram, path):
+def export_switch_tables(current_program, path):
     """Export switch/jump table information from Ghidra.
 
     This exports computed jump targets for switch statements, which are
     essential for accurate ESP tracking in decompiled code.
     """
     log_info("Gathering switch tables...")
-    listing = currentProgram.getListing()
-    ref_manager = currentProgram.getReferenceManager()
+    listing = current_program.getListing()
+    ref_manager = current_program.getReferenceManager()
 
     switch_tables = []
     func_count = 0
-    for func in currentProgram.getFunctionManager().getFunctions(True):
+    for func in current_program.getFunctionManager().getFunctions(True):
         func_count += 1
         for instr in listing.getInstructions(func.getBody(), True):
             # A computed jump is a switch; its flow references are the case targets

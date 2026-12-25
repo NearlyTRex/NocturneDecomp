@@ -34,9 +34,8 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
-from ghidra_session import transaction
+from ghidra_session import open_program, save, transaction
 
 
 def norm(type_name):
@@ -146,20 +145,12 @@ def main(argv=None):
         print("ERROR: applying needs --project")
         return 2
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program) as program:
-            report = apply(program, merges)
-            for merge, outcome in report:
-                print(f"  {merge['from']} -> {merge['into']}: {outcome}")
-            if any(outcome == "merged" for _, outcome in report):
-                from ghidra.util.task import ConsoleTaskMonitor
-                program.getDomainFile().save(ConsoleTaskMonitor())
-                print("Saved.")
-    finally:
-        project.close()
+    with open_program(args.project, args.project_name, args.program) as program:
+        report = apply(program, merges)
+        for merge, outcome in report:
+            print(f"  {merge['from']} -> {merge['into']}: {outcome}")
+        if any(outcome == "merged" for _, outcome in report):
+            save(program)
     return 0 if all(outcome == "merged" for _, outcome in report) else 1
 
 

@@ -37,6 +37,7 @@
 import re
 import argparse
 from collections import defaultdict
+
 from ghidra_session import run_on_program
 
 # A __FILE__ literal as the original compiler emitted it: "..\<dir>\<file>.c".

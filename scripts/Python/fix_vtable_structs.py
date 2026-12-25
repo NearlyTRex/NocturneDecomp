@@ -27,12 +27,8 @@
 
 import argparse
 import json
-import os
-import subprocess
-import sys
-from ghidra_session import java_error, reported_transaction, run_on_program
 
-THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+from ghidra_session import java_error, reported_transaction, run_on_program, save, snapshot_or_exit
 
 PTR = 4
 
@@ -330,17 +326,8 @@ def run(program, args, want):
     if bad:
         print("  %d struct(s) not at the expected size; NOT saving." % bad)
         return 1
-    from ghidra.util.task import ConsoleTaskMonitor
-    program.getDomainFile().save(ConsoleTaskMonitor())
-    print("Saved.")
+    save(program)
     return 0
-
-
-def snapshot(args):
-    cmd = [sys.executable, os.path.join(THIS_DIR, "snapshot_project.py"),
-           os.path.abspath(args.project_path), args.project_name, "--tag", "pre-vtable-structs"]
-    print("Snapshot: %s" % " ".join(cmd))
-    return subprocess.call(cmd) == 0
 
 
 def main(argv=None):
@@ -358,9 +345,8 @@ def main(argv=None):
     for k, v in sorted(want.items()):
         print("  %-24s %d bytes (%d slots)" % (k, v, v // PTR))
 
-    if args.apply and not args.no_snapshot and not snapshot(args):
-        print("Snapshot failed - refusing to mutate.", flush=True)
-        os._exit(1)
+    if args.apply and not args.no_snapshot:
+        snapshot_or_exit(args.project_path, args.project_name, "pre-vtable-structs")
 
     run_on_program(args.project_path, args.project_name, args.program_name, lambda program: run(program, args, want))
 

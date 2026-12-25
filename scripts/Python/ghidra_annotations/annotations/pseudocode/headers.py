@@ -3,6 +3,8 @@
 
 import os
 import re
+import xml.etree.ElementTree as ET
+from collections import defaultdict
 from ghidra.program.model.data import Enum
 from ghidra.program.model.data import Structure
 from ghidra.program.model.data import Union
@@ -11,13 +13,13 @@ from ghidra.program.model.data import Pointer
 from ghidra.program.model.data import Array
 from ghidra.program.model.data import PointerType
 from ghidra.program.model.data import PointerTypeSettingsDefinition
-from ghidra_annotations.util import make_dirs, write_if_changed, with_generated_notice
+from ghidra_annotations.util.annotations import make_dirs, with_generated_notice, write_if_changed
 from ghidra_annotations.util.log import log_info
 from ghidra_annotations.util.data_type import (
     collect_type_dependencies_with_context, enter_data_type, get_ghidra_primitive_types,
     get_primitive_data_types, is_standard_ghidra_category
 )
-from ghidra_annotations.annotations.pseudocode.basetypes import get_all_basetypes, get_libc_provided_types
+from ghidra_annotations.annotations.pseudocode.basetypes import get_all_basetypes, get_libc_provided_types, strip_type_prefix
 from ghidra_annotations.annotations.pseudocode.intrinsics import write_intrinsics_header
 from ghidra_annotations.util.string import sanitize_c_identifier
 from ghidra_annotations.annotations.pseudocode.strings import sanitize_string
@@ -36,8 +38,6 @@ def parse_cspec_calling_conventions(cspec_path=None):
     Returns:
         List of calling convention names found in the cspec file.
     """
-    import xml.etree.ElementTree as ET
-
     # Try to find cspec file
     if cspec_path is None:
         script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -93,14 +93,14 @@ def get_fallback_calling_conventions():
     ]
 
 
-def resolve_data_type_name_for_headers(currentProgram, type_obj, seen=None, preserve_typedefs=True):
+def resolve_data_type_name_for_headers(current_program, type_obj, seen=None, preserve_typedefs=True):
     """Resolve data type name with struct/union prefix for C header generation.
 
     This variant adds 'struct ' or 'union ' prefix for pointer types pointing
     to structs/unions, which is needed for forward declaration compatibility in C.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         type_obj: The data type object to resolve
         seen: Set of already seen type names (for cycle detection)
         preserve_typedefs: Whether to preserve typedef names
@@ -121,7 +121,7 @@ def resolve_data_type_name_for_headers(currentProgram, type_obj, seen=None, pres
     # Check pointers - add struct/union prefix for forward declaration compatibility
     if isinstance(type_obj, Pointer):
         base_type = type_obj.getDataType()
-        base_name = resolve_data_type_name_for_headers(currentProgram, base_type, seen, preserve_typedefs)
+        base_name = resolve_data_type_name_for_headers(current_program, base_type, seen, preserve_typedefs)
         # Use 'struct'/'union' prefix for struct/union pointers to handle forward references
         if isinstance(base_type, Structure):
             return "struct " + base_name + "*"
@@ -136,21 +136,21 @@ def resolve_data_type_name_for_headers(currentProgram, type_obj, seen=None, pres
         while isinstance(current_type, Array):
             dimensions.append(current_type.getNumElements())
             current_type = current_type.getDataType()
-        base_name = resolve_data_type_name_for_headers(currentProgram, current_type, seen, preserve_typedefs)
+        base_name = resolve_data_type_name_for_headers(current_program, current_type, seen, preserve_typedefs)
         dimension_str = "".join("[{}]".format(dim) for dim in dimensions)
         return "{}{}".format(base_name, dimension_str)
 
     return type_name
 
 
-def resolve_field_type_for_component(currentProgram, comp):
+def resolve_field_type_for_component(current_program, comp):
     """Resolve a struct/union field's type, handling Ghidra string types.
 
     Ghidra represents fields declared as `unicode` or `string` with a fixed
     byte length as a single non-Array string instance. In C those need to
     become byte arrays to preserve the layout.
     """
-    resolved = resolve_data_type_name_for_headers(currentProgram, comp.getDataType())
+    resolved = resolve_data_type_name_for_headers(current_program, comp.getDataType())
     if resolved in ('unicode', 'string') and hasattr(comp, 'getLength'):
         length = int(comp.getLength())
         if length > 0:
@@ -173,7 +173,7 @@ def struct_components(struct):
     return struct.getDefinedComponents() if has_filler(struct) else struct.getComponents()
 
 
-def struct_field_rows(currentProgram, struct):
+def struct_field_rows(current_program, struct):
     """(type, name, offset, comment) for each field of a struct.
 
     A run of filler bytes becomes one char array named for its offset,
@@ -187,7 +187,7 @@ def struct_field_rows(currentProgram, struct):
         if filler and offset > end:
             rows.append(("char[%d]" % (offset - end), "field_%d" % end, end, None))
         name = comp.getFieldName()
-        rows.append((resolve_field_type_for_component(currentProgram, comp),
+        rows.append((resolve_field_type_for_component(current_program, comp),
                      sanitize_c_identifier(name) if name else "field_%d" % offset,
                      offset, comp.getComment()))
         end = max(end, offset + comp.getLength())
@@ -196,7 +196,7 @@ def struct_field_rows(currentProgram, struct):
     return rows
 
 
-def union_field_rows(currentProgram, union):
+def union_field_rows(current_program, union):
     """(type, name, comment) for each member of a union.
 
     Every member sits at offset 0, so an unnamed one is named for its index:
@@ -205,7 +205,7 @@ def union_field_rows(currentProgram, union):
     rows = []
     for index, comp in enumerate(union.getComponents()):
         name = comp.getFieldName()
-        rows.append((resolve_field_type_for_component(currentProgram, comp),
+        rows.append((resolve_field_type_for_component(current_program, comp),
                      sanitize_c_identifier(name) if name else "field_%d" % index,
                      comp.getComment()))
     return rows
@@ -341,11 +341,11 @@ def format_field_declaration(field_type, field_name):
     return "%s %s" % (field_type, field_name)
 
 
-def collect_type_dependencies(currentProgram, data_type):
+def collect_type_dependencies(current_program, data_type):
     """Collect dependencies for a type, separating pointer vs direct deps.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         data_type: The data type to analyze
 
     Returns:
@@ -354,7 +354,7 @@ def collect_type_dependencies(currentProgram, data_type):
         - pointer_deps: Set of types that can use forward declaration
     """
     direct_deps, pointer_deps = collect_type_dependencies_with_context(
-        currentProgram, data_type
+        current_program, data_type
     )
 
     # For pointer typedefs (typedef struct X* LPX or typedef struct X** LPLPX),
@@ -381,19 +381,6 @@ def collect_type_dependencies(currentProgram, data_type):
     pointer_only = pointer_deps - direct_deps
 
     return (direct_deps, pointer_only)
-
-
-def strip_type_prefix(name):
-    """Strip 'struct ' or 'union ' prefix from a type name.
-
-    The dependency collection adds these prefixes for forward reference handling,
-    but we need the bare type name for matching against types_in_file.
-    """
-    if name.startswith('struct '):
-        return name[7:]
-    if name.startswith('union '):
-        return name[6:]
-    return name
 
 
 def make_unique_param_name(param_name, used_names):
@@ -502,11 +489,11 @@ def write_header_file(file_path, content):
     write_if_changed(file_path, with_generated_notice(sanitize_string(content, preserve_newlines=True) + "\n"))
 
 
-def generate_individual_struct_header(currentProgram, struct, type_to_path_map=None):
+def generate_individual_struct_header(current_program, struct, type_to_path_map=None):
     """Generate header content for an individual struct.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         struct: The structure data type
         type_to_path_map: Optional map of type names to header paths for includes
 
@@ -518,7 +505,7 @@ def generate_individual_struct_header(currentProgram, struct, type_to_path_map=N
 
     # Add dependencies if type_to_path_map provided
     if type_to_path_map is not None:
-        direct_deps, pointer_deps = collect_type_dependencies(currentProgram, struct)
+        direct_deps, pointer_deps = collect_type_dependencies(current_program, struct)
         # Always include basetypes.h for game types - they commonly use primitives
         # and it's harmless to include when not strictly needed
         needs_basetypes = True
@@ -546,7 +533,7 @@ def generate_individual_struct_header(currentProgram, struct, type_to_path_map=N
     if pack_value is not None:
         content.append("#pragma pack(push, %d)" % pack_value)
     content.append("typedef struct %s {" % struct.getName())
-    for field_type, field_name, field_offset, field_comment in struct_field_rows(currentProgram, struct):
+    for field_type, field_name, field_offset, field_comment in struct_field_rows(current_program, struct):
         comment_parts = []
         comment_parts.append("0x%x" % field_offset)
         if field_comment:
@@ -777,11 +764,11 @@ def _ghidra_packing_and_alignment(dt):
     return pack_value, align_attr
 
 
-def generate_individual_union_header(currentProgram, union, type_to_path_map=None):
+def generate_individual_union_header(current_program, union, type_to_path_map=None):
     """Generate header content for an individual union.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         union: The union data type
         type_to_path_map: Optional map of type names to header paths for includes
 
@@ -793,7 +780,7 @@ def generate_individual_union_header(currentProgram, union, type_to_path_map=Non
 
     # Add dependencies if type_to_path_map provided
     if type_to_path_map is not None:
-        direct_deps, pointer_deps = collect_type_dependencies(currentProgram, union)
+        direct_deps, pointer_deps = collect_type_dependencies(current_program, union)
         # Always include basetypes.h for game types
         needs_basetypes = True
         dep_lines = generate_dependency_includes(union.getName(), direct_deps, pointer_deps, type_to_path_map, needs_basetypes)
@@ -807,7 +794,7 @@ def generate_individual_union_header(currentProgram, union, type_to_path_map=Non
     if pack_value is not None:
         content.append("#pragma pack(push, %d)" % pack_value)
     content.append("typedef union %s {" % union.getName())
-    for field_type, field_name, field_comment in union_field_rows(currentProgram, union):
+    for field_type, field_name, field_comment in union_field_rows(current_program, union):
         comment = " // %s" % field_comment if field_comment else ""
         field_decl = format_field_declaration(field_type, field_name)
         content.append("    %s;%s" % (field_decl, comment))
@@ -840,13 +827,11 @@ def _format_enum_value(value):
     return "%d" % value
 
 
-def generate_individual_enum_header(currentProgram, enum, type_to_path_map=None):
+def generate_individual_enum_header(enum):
     """Generate header content for an individual enum.
 
     Args:
-        currentProgram: The Ghidra program
         enum: The enum data type
-        type_to_path_map: Optional map of type names to header paths (unused for enums)
 
     Returns:
         Header content as string
@@ -964,11 +949,11 @@ def build_member_designator(dt, offset):
     return None
 
 
-def generate_individual_typedef_header(currentProgram, typedef, type_to_path_map=None):
+def generate_individual_typedef_header(current_program, typedef, type_to_path_map=None):
     """Generate header content for an individual typedef.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         typedef: The typedef data type
         type_to_path_map: Optional map of type names to header paths for includes
 
@@ -980,7 +965,7 @@ def generate_individual_typedef_header(currentProgram, typedef, type_to_path_map
 
     # Add dependencies if type_to_path_map provided
     if type_to_path_map is not None:
-        direct_deps, pointer_deps = collect_type_dependencies(currentProgram, typedef)
+        direct_deps, pointer_deps = collect_type_dependencies(current_program, typedef)
         # Always include basetypes.h for game types
         needs_basetypes = True
         dep_lines = generate_dependency_includes(typedef.getName(), direct_deps, pointer_deps, type_to_path_map, needs_basetypes)
@@ -988,7 +973,7 @@ def generate_individual_typedef_header(currentProgram, typedef, type_to_path_map
 
     content.append("")
     td_name = typedef.getName()
-    base_type = resolve_data_type_name_for_headers(currentProgram, typedef.getDataType())
+    base_type = resolve_data_type_name_for_headers(current_program, typedef.getDataType())
 
     # Check if this is a _ptr_N adjusted pointer type (e.g., CCharacter_ptr_344)
     ptr_match = re.match(r'^(\w+)_ptr_(\d+)$', td_name)
@@ -1007,7 +992,7 @@ def generate_individual_typedef_header(currentProgram, typedef, type_to_path_map
         member_type_name = struct_name  # fallback to base class
         designator = None               # e.g. ".base.base.collision_test_points"
         residual = 0                    # arch-invariant bytes past the named field
-        dtm = currentProgram.getDataTypeManager()
+        dtm = current_program.getDataTypeManager()
         # Search for the base struct in the data type manager
         for dt_candidate in dtm.getAllDataTypes():
             if dt_candidate.getName() == struct_name and isinstance(dt_candidate, Structure):
@@ -1088,11 +1073,31 @@ def generate_individual_typedef_header(currentProgram, typedef, type_to_path_map
     return "\n".join(content)
 
 
-def generate_individual_function_definition_header(currentProgram, func_def, type_to_path_map=None):
+def _function_typedef(current_program, func_def, name):
+    """`typedef R name(T a, U b);` for a function definition type."""
+    return_type = "void"
+    if hasattr(func_def, 'getReturnType') and func_def.getReturnType():
+        return_type = resolve_data_type_name_for_headers(current_program, func_def.getReturnType())
+    params = []
+    used_param_names = set()
+    for param in (func_def.getArguments() if hasattr(func_def, 'getArguments') else None) or []:
+        param_type = "void"
+        param_name = "param"
+        if hasattr(param, 'getDataType') and param.getDataType():
+            param_type = resolve_data_type_name_for_headers(current_program, param.getDataType())
+        if hasattr(param, 'getName') and param.getName():
+            param_name = sanitize_c_identifier(param.getName())
+        # Ensure unique parameter names to avoid "conflicting types" errors
+        param_name = make_unique_param_name(param_name, used_param_names)
+        params.append("%s %s" % (param_type, param_name))
+    return "typedef %s %s(%s);" % (return_type, name, ", ".join(params) if params else "void")
+
+
+def generate_individual_function_definition_header(current_program, func_def, type_to_path_map=None):
     """Generate header content for an individual function definition.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         func_def: The function definition data type
         type_to_path_map: Optional map of type names to header paths for includes
 
@@ -1107,7 +1112,7 @@ def generate_individual_function_definition_header(currentProgram, func_def, typ
     # This prevents circular dependencies: funcdef->class->vtable->funcdef
     # Struct/union types are handled via forward declarations below
     if type_to_path_map is not None:
-        direct_deps, pointer_deps = collect_type_dependencies(currentProgram, func_def)
+        direct_deps, pointer_deps = collect_type_dependencies(current_program, func_def)
         # Filter out class/vtable/struct dependencies to prevent circular includes
         # We use forward declarations for struct pointer types instead
         filtered_direct_deps = set()
@@ -1150,7 +1155,7 @@ def generate_individual_function_definition_header(currentProgram, func_def, typ
 
     # Check return type
     if hasattr(func_def, 'getReturnType') and func_def.getReturnType():
-        ret_type_str = resolve_data_type_name_for_headers(currentProgram, func_def.getReturnType())
+        ret_type_str = resolve_data_type_name_for_headers(current_program, func_def.getReturnType())
         decl = extract_struct_from_pointer_type(ret_type_str)
         if decl:
             forward_decls.add(decl)
@@ -1159,7 +1164,7 @@ def generate_individual_function_definition_header(currentProgram, func_def, typ
     if hasattr(func_def, 'getArguments') and func_def.getArguments():
         for param in func_def.getArguments():
             if hasattr(param, 'getDataType') and param.getDataType():
-                param_type_str = resolve_data_type_name_for_headers(currentProgram, param.getDataType())
+                param_type_str = resolve_data_type_name_for_headers(current_program, param.getDataType())
                 decl = extract_struct_from_pointer_type(param_type_str)
                 if decl:
                     forward_decls.add(decl)
@@ -1175,33 +1180,15 @@ def generate_individual_function_definition_header(currentProgram, func_def, typ
     content.append("// Function Definition: %s" % func_def.getName())
     if func_def.getComment():
         content.append("// %s" % func_def.getComment())
-    return_type = "void"
-    if hasattr(func_def, 'getReturnType') and func_def.getReturnType():
-        return_type = resolve_data_type_name_for_headers(currentProgram, func_def.getReturnType())
-    params = []
-    used_param_names = set()
-    if hasattr(func_def, 'getArguments') and func_def.getArguments():
-        for param in func_def.getArguments():
-            param_type = "void"
-            param_name = "param"
-            if hasattr(param, 'getDataType') and param.getDataType():
-                param_type = resolve_data_type_name_for_headers(currentProgram, param.getDataType())
-            if hasattr(param, 'getName') and param.getName():
-                param_name = sanitize_c_identifier(param.getName())
-            # Ensure unique parameter names to avoid "conflicting types" errors
-            param_name = make_unique_param_name(param_name, used_param_names)
-            params.append("%s %s" % (param_type, param_name))
-    params_str = ", ".join(params) if params else "void"
-    content.append("typedef %s %s(%s);" % (return_type, func_def.getName(), params_str))
+    content.append(_function_typedef(current_program, func_def, func_def.getName()))
     content.append("")
     return "\n".join(content)
 
 
-def generate_equates_header(currentProgram, equates_list):
+def generate_equates_header(equates_list):
     """Generate header content for equates (defines).
 
     Args:
-        currentProgram: The Ghidra program
         equates_list: List of equate dictionaries
 
     Returns:
@@ -1326,17 +1313,17 @@ def missing_override_equates(equates):
             for name, value in sorted(EQUATE_VALUE_OVERRIDES.items()) if name not in present]
 
 
-def organize_equates_by_category(currentProgram):
+def organize_equates_by_category(current_program):
     """Organize equates into categories.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
 
     Returns:
         Dictionary mapping category paths to lists of equates
     """
     equates_by_category = {}
-    equate_table = currentProgram.getEquateTable()
+    equate_table = current_program.getEquateTable()
     all_equates = []
     skipped_count = 0
     total_count = 0
@@ -1378,18 +1365,17 @@ def organize_equates_by_category(currentProgram):
 
     # Categorize equates based on usage patterns and names
     for equate_data in all_equates:
-        category = categorize_equate(currentProgram, equate_data)
+        category = categorize_equate(equate_data)
         if category not in equates_by_category:
             equates_by_category[category] = []
         equates_by_category[category].append(equate_data)
     return equates_by_category
 
 
-def categorize_equate(currentProgram, equate_data):
+def categorize_equate(equate_data):
     """Categorize an equate based on its name.
 
     Args:
-        currentProgram: The Ghidra program
         equate_data: Equate dictionary
 
     Returns:
@@ -1430,11 +1416,10 @@ def format_equate_value(value):
     return "0x%X" % (value & 0xFFFFFFFF)
 
 
-def export_equates_file(currentProgram, pseudocode_dir, equates_by_category):
+def export_equates_file(pseudocode_dir, equates_by_category):
     """Export equates to defines.h.
 
     Args:
-        currentProgram: The Ghidra program
         pseudocode_dir: Base directory for headers
         equates_by_category: Dictionary mapping categories to equate lists
     """
@@ -1446,7 +1431,7 @@ def export_equates_file(currentProgram, pseudocode_dir, equates_by_category):
     defines_file = os.path.join(pseudocode_dir, "defines.h")
 
     if all_equates:
-        equates_content = generate_equates_header(currentProgram, all_equates)
+        equates_content = generate_equates_header(all_equates)
         write_header_file(defines_file, equates_content)
         log_info("Created defines.h with %d equates" % len(all_equates))
     else:
@@ -1456,11 +1441,11 @@ def export_equates_file(currentProgram, pseudocode_dir, equates_by_category):
         log_info("Created empty defines.h (no equates found in Ghidra)")
 
 
-def export_individual_game_files(currentProgram, pseudocode_dir, game_individual_types, type_to_path_map=None):
+def export_individual_game_files(current_program, pseudocode_dir, game_individual_types, type_to_path_map=None):
     """Export individual header files for /Game category types.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         pseudocode_dir: Base directory for headers
         game_individual_types: List of type info dictionaries
         type_to_path_map: Optional map of type names to header paths for includes
@@ -1485,19 +1470,19 @@ def export_individual_game_files(currentProgram, pseudocode_dir, game_individual
         content = ""
         file_extension = ".h"
         if isinstance(dt, Structure):
-            content = generate_individual_struct_header(currentProgram, dt, type_to_path_map)
+            content = generate_individual_struct_header(current_program, dt, type_to_path_map)
             filename = "%s%s" % (dt_name, file_extension)
         elif isinstance(dt, Union):
-            content = generate_individual_union_header(currentProgram, dt, type_to_path_map)
+            content = generate_individual_union_header(current_program, dt, type_to_path_map)
             filename = "%s%s" % (dt_name, file_extension)
         elif isinstance(dt, Enum):
-            content = generate_individual_enum_header(currentProgram, dt, type_to_path_map)
+            content = generate_individual_enum_header(dt)
             filename = "%s%s" % (dt_name, file_extension)
         elif isinstance(dt, TypeDef):
-            content = generate_individual_typedef_header(currentProgram, dt, type_to_path_map)
+            content = generate_individual_typedef_header(current_program, dt, type_to_path_map)
             filename = "%s%s" % (dt_name, file_extension)
         elif is_function_definition_type(dt):
-            content = generate_individual_function_definition_header(currentProgram, dt, type_to_path_map)
+            content = generate_individual_function_definition_header(current_program, dt, type_to_path_map)
             filename = "%s%s" % (dt_name, file_extension)
         else:
             log_info("Unknown data type for individual export: %s" % dt_name)
@@ -1509,7 +1494,7 @@ def export_individual_game_files(currentProgram, pseudocode_dir, game_individual
         log_info("Created individual file: %s (original Ghidra category: %s)" % (file_path, original_path))
 
 
-def collect_forward_declarations_needed(currentProgram, sorted_types, types_in_file):
+def collect_forward_declarations_needed(current_program, sorted_types, types_in_file):
     """Collect struct/union forward declarations needed for function pointers.
 
     When function definitions use pointers to structs that are defined later or
@@ -1517,7 +1502,7 @@ def collect_forward_declarations_needed(currentProgram, sorted_types, types_in_f
     "declared inside parameter list" warnings.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         sorted_types: Types in their sorted order
         types_in_file: Set of type names in this file
 
@@ -1537,7 +1522,7 @@ def collect_forward_declarations_needed(currentProgram, sorted_types, types_in_f
         class_name = dt.__class__.__name__.rsplit('.', 1)[-1]
         if class_name in ['FunctionDefinitionDataType', 'FunctionDefinitionDB', 'FunctionDefinition', 'FunctionDefDataType']:
             # Get pointer dependencies (structs/unions referenced by pointer)
-            _, pointer_deps = collect_type_dependencies(currentProgram, dt)
+            _, pointer_deps = collect_type_dependencies(current_program, dt)
 
             for dep in pointer_deps:
                 # Strip struct/union prefix for matching (added by resolve_data_type_name_for_headers)
@@ -1561,19 +1546,17 @@ def collect_forward_declarations_needed(currentProgram, sorted_types, types_in_f
     return forward_decls
 
 
-def topological_sort_types(currentProgram, types_list, types_in_file):
+def topological_sort_types(current_program, types_list, types_in_file):
     """Topologically sort types by their internal dependencies.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         types_list: List of data type objects
         types_in_file: Set of type names in this file
 
     Returns:
         List of types sorted so dependencies come first
     """
-    from collections import defaultdict
-
     # Build name -> type mapping
     name_to_type = {}
     for dt in types_list:
@@ -1595,7 +1578,7 @@ def topological_sort_types(currentProgram, types_list, types_in_file):
     for dt in types_list:
         dt_name = dt.getName()
         is_funcdef = is_function_definition_type(dt)
-        direct_deps, _pointer_deps = collect_type_dependencies(currentProgram, dt)
+        direct_deps, _pointer_deps = collect_type_dependencies(current_program, dt)
         # Only track direct (non-pointer) internal dependencies
         for dep in direct_deps:
             # Strip struct/union prefix for matching (added by resolve_data_type_name_for_headers)
@@ -1641,11 +1624,25 @@ def topological_sort_types(currentProgram, types_list, types_in_file):
     return result
 
 
-def generate_type_definition(currentProgram, dt):
+def _aggregate_lines(kind, dt, dt_name, rows):
+    """A struct's or union's typedef from its (type, name, comment) rows, packed and aligned as it is."""
+    pack_value, align_attr = _packing_and_alignment(dt)
+    lines = [] if pack_value is None else ["#pragma pack(push, %d)" % pack_value]
+    lines.append("typedef %s %s {" % (kind, dt_name))
+    for field_type, field_name, field_comment in rows:
+        comment = " // %s" % field_comment if field_comment else ""
+        lines.append("    %s;%s" % (format_field_declaration(field_type, field_name), comment))
+    lines.append("} %s;" % dt_name if align_attr is None else "} %s %s;" % (align_attr, dt_name))
+    if pack_value is not None:
+        lines.append("#pragma pack(pop)")
+    return lines
+
+
+def generate_type_definition(current_program, dt):
     """Generate the definition for a single data type.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         dt: The data type
 
     Returns:
@@ -1673,7 +1670,7 @@ def generate_type_definition(currentProgram, dt):
         lines.append("// Typedef: %s" % dt_name)
         if dt.getDescription():
             lines.append("// %s" % dt.getDescription())
-        base_type = resolve_data_type_name_for_headers(currentProgram, dt.getDataType())
+        base_type = resolve_data_type_name_for_headers(current_program, dt.getDataType())
         lines.append("typedef %s %s;" % (base_type, dt_name))
 
     elif isinstance(dt, Union):
@@ -1681,20 +1678,7 @@ def generate_type_definition(currentProgram, dt):
         lines.append("// Union: %s" % dt_name)
         if dt.getDescription():
             lines.append("// %s" % dt.getDescription())
-        pack_value, align_attr = _packing_and_alignment(dt)
-        if pack_value is not None:
-            lines.append("#pragma pack(push, %d)" % pack_value)
-        lines.append("typedef union %s {" % dt_name)
-        for field_type, field_name, field_comment in union_field_rows(currentProgram, dt):
-            comment = " // %s" % field_comment if field_comment else ""
-            field_decl = format_field_declaration(field_type, field_name)
-            lines.append("    %s;%s" % (field_decl, comment))
-        if align_attr is not None:
-            lines.append("} %s %s;" % (align_attr, dt_name))
-        else:
-            lines.append("} %s;" % dt_name)
-        if pack_value is not None:
-            lines.append("#pragma pack(pop)")
+        lines += _aggregate_lines("union", dt, dt_name, union_field_rows(current_program, dt))
 
     elif isinstance(dt, Structure):
         lines.append("")
@@ -1715,44 +1699,14 @@ def generate_type_definition(currentProgram, dt):
             lines.append("} va_list_t;")
             lines.append("#pragma pack(pop)")
             return lines
-        pack_value, align_attr = _packing_and_alignment(dt)
-        if pack_value is not None:
-            lines.append("#pragma pack(push, %d)" % pack_value)
-        lines.append("typedef struct %s {" % dt_name)
-        for field_type, field_name, _, field_comment in struct_field_rows(currentProgram, dt):
-            comment = " // %s" % field_comment if field_comment else ""
-            field_decl = format_field_declaration(field_type, field_name)
-            lines.append("    %s;%s" % (field_decl, comment))
-        if align_attr is not None:
-            lines.append("} %s %s;" % (align_attr, dt_name))
-        else:
-            lines.append("} %s;" % dt_name)
-        if pack_value is not None:
-            lines.append("#pragma pack(pop)")
+        lines += _aggregate_lines("struct", dt, dt_name, [(t, n, c) for t, n, _, c in struct_field_rows(current_program, dt)])
 
     elif is_function_definition_type(dt):
         lines.append("")
         lines.append("// Function Definition: %s" % dt_name)
         if hasattr(dt, 'getComment') and dt.getComment():
             lines.append("// %s" % dt.getComment())
-        return_type = "void"
-        if hasattr(dt, 'getReturnType') and dt.getReturnType():
-            return_type = resolve_data_type_name_for_headers(currentProgram, dt.getReturnType())
-        params = []
-        used_param_names = set()
-        if hasattr(dt, 'getArguments') and dt.getArguments():
-            for param in dt.getArguments():
-                param_type = "void"
-                param_name = "param"
-                if hasattr(param, 'getDataType') and param.getDataType():
-                    param_type = resolve_data_type_name_for_headers(currentProgram, param.getDataType())
-                if hasattr(param, 'getName') and param.getName():
-                    param_name = sanitize_c_identifier(param.getName())
-                # Ensure unique parameter names to avoid "conflicting types" errors
-                param_name = make_unique_param_name(param_name, used_param_names)
-                params.append("%s %s" % (param_type, param_name))
-        params_str = ", ".join(params) if params else "void"
-        lines.append("typedef %s %s(%s);" % (return_type, dt_name, params_str))
+        lines.append(_function_typedef(current_program, dt, dt_name))
 
     return lines
 
@@ -2027,7 +1981,7 @@ def generate_basetypes_header(pseudocode_dir):
 _SYSTEM_TYPE_KINDS = ('function_definitions', 'enums', 'typedefs', 'structs', 'unions')
 
 
-def merge_include_cycles(currentProgram, system_grouped_types, type_to_path_map, basetypes_types):
+def merge_include_cycles(current_program, system_grouped_types, type_to_path_map, basetypes_types):
     """Fold system headers that include each other into one header.
 
     Ghidra's categories decide which header a type lands in, and nothing stops
@@ -2039,7 +1993,7 @@ def merge_include_cycles(currentProgram, system_grouped_types, type_to_path_map,
     written as stubs that include it, since other headers include them by path.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         system_grouped_types: Dict mapping export_path to type lists; modified
         type_to_path_map: Map of type names to header paths; modified
         basetypes_types: Names already defined in basetypes.h
@@ -2057,7 +2011,7 @@ def merge_include_cycles(currentProgram, system_grouped_types, type_to_path_map,
             for dt in types[kind]:
                 if dt.getName() in basetypes_types:
                     continue
-                direct_deps, pointer_deps = collect_type_dependencies(currentProgram, dt)
+                direct_deps, pointer_deps = collect_type_dependencies(current_program, dt)
                 for dep in direct_deps | pointer_deps:
                     dep_path = type_to_path_map.get(strip_type_prefix(dep))
                     if dep_path and dep_path != this_header and dep_path != "system/basetypes.h":
@@ -2559,11 +2513,11 @@ def get_header_injections(program_name):
     }
 
 
-def export_system_grouped_files(currentProgram, pseudocode_dir, system_grouped_types, type_to_path_map=None):
+def export_system_grouped_files(current_program, pseudocode_dir, system_grouped_types, type_to_path_map=None):
     """Export grouped header files for system types as single files.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         pseudocode_dir: Base directory for headers
         system_grouped_types: Dict mapping export_path to type lists
         type_to_path_map: Optional map of type names to header paths for includes
@@ -2580,11 +2534,11 @@ def export_system_grouped_files(currentProgram, pseudocode_dir, system_grouped_t
 
     folded_headers = {}
     if type_to_path_map:
-        folded_headers = merge_include_cycles(currentProgram, system_grouped_types,
+        folded_headers = merge_include_cycles(current_program, system_grouped_types,
                                               type_to_path_map, basetypes_types)
 
     # Program-gated per-header injections (resolved once for this program).
-    header_injections = get_header_injections(currentProgram.getDomainFile().getName())
+    header_injections = get_header_injections(current_program.getDomainFile().getName())
 
     # Generate system headers
     for export_path, types in system_grouped_types.items():
@@ -2666,7 +2620,7 @@ def export_system_grouped_files(currentProgram, pseudocode_dir, system_grouped_t
         all_deps = set()
         if type_to_path_map is not None:
             for dt in filtered_types:
-                direct_deps, pointer_deps = collect_type_dependencies(currentProgram, dt)
+                direct_deps, pointer_deps = collect_type_dependencies(current_program, dt)
                 # Filter out basetypes - they're always available
                 all_deps.update(d for d in direct_deps if d not in basetypes_types)
                 all_deps.update(d for d in pointer_deps if d not in basetypes_types)
@@ -2699,10 +2653,10 @@ def export_system_grouped_files(currentProgram, pseudocode_dir, system_grouped_t
         content.append("// =============================================================================")
 
         # Topologically sort all types by internal dependencies
-        sorted_types = topological_sort_types(currentProgram, filtered_types, types_in_this_header)
+        sorted_types = topological_sort_types(current_program, filtered_types, types_in_this_header)
 
         # Collect forward declarations needed for function definitions
-        forward_decls = collect_forward_declarations_needed(currentProgram, sorted_types, types_in_this_header)
+        forward_decls = collect_forward_declarations_needed(current_program, sorted_types, types_in_this_header)
         if forward_decls:
             content.append("")
             content.append("// Forward declarations")
@@ -2721,7 +2675,7 @@ def export_system_grouped_files(currentProgram, pseudocode_dir, system_grouped_t
 
         # Generate definitions in dependency order
         for dt in sorted_types:
-            type_lines = generate_type_definition(currentProgram, dt)
+            type_lines = generate_type_definition(current_program, dt)
             content.extend(type_lines)
 
         content.append("")
@@ -3053,16 +3007,16 @@ def generate_master_include(pseudocode_dir):
     log_info("Created master include: %s" % master_path)
 
 
-def export_header_files(currentProgram, pseudocode_dir):
+def export_header_files(current_program, pseudocode_dir):
     """Export all header files for data types.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         pseudocode_dir: Base directory for headers
     """
     # Get equates data first
     log_info("Collecting equates from Ghidra...")
-    equates_by_category = organize_equates_by_category(currentProgram)
+    equates_by_category = organize_equates_by_category(current_program)
     log_info("  Equate categories: %d" % len(equates_by_category))
 
     # Organize data types into game (individual) and system (grouped)
@@ -3079,7 +3033,7 @@ def export_header_files(currentProgram, pseudocode_dir):
     for basetype_name in get_basetypes_defined_types():
         type_to_path_map[basetype_name] = "system/basetypes.h"
 
-    for dt in currentProgram.getDataTypeManager().getAllDataTypes():
+    for dt in current_program.getDataTypeManager().getAllDataTypes():
         dt_name = dt.getName()
         if not dt_name or dt_name.startswith("undefined") or dt_name.startswith("__") or dt_name == "":
             continue
@@ -3154,13 +3108,13 @@ def export_header_files(currentProgram, pseudocode_dir):
     make_dirs(pseudocode_dir)
 
     # Export equates to defines.h
-    export_equates_file(currentProgram, pseudocode_dir, equates_by_category)
+    export_equates_file(pseudocode_dir, equates_by_category)
 
     # Export individual files for game types (with dependency tracking)
-    export_individual_game_files(currentProgram, pseudocode_dir, game_individual_types, type_to_path_map)
+    export_individual_game_files(current_program, pseudocode_dir, game_individual_types, type_to_path_map)
 
     # Export grouped files for system types (as single files, not subfolders)
-    export_system_grouped_files(currentProgram, pseudocode_dir, system_grouped_types, type_to_path_map)
+    export_system_grouped_files(current_program, pseudocode_dir, system_grouped_types, type_to_path_map)
 
     # Generate intrinsics header (must be before system aggregate so it gets included)
     write_intrinsics_header(pseudocode_dir)

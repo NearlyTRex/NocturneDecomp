@@ -81,15 +81,9 @@ def test_a_header_compiles_through_a_temporary_file_that_is_then_removed(tmp_pat
 
     def time_out(*_args, **_kwargs):
         raise subprocess.TimeoutExpired("cc", 30)
-    monkeypatch.setattr(vh.subprocess, "run", time_out)
+    monkeypatch.setattr("subprocess.run", time_out)
     assert vh.compile_header(str(root / "types" / "a.h"), str(root), compiler) == (False, "Compilation timed out")
     assert not any(scratch.iterdir())
-
-
-def test_the_error_lines_are_kept_with_a_missing_type_shortened():
-    assert vh.parse_error_message("a: warning: x\nb: error: unknown type name 'CBat'\nc: error: expected ';'") == [
-        "Missing type: CBat", "c: error: expected ';'"]
-    assert vh.parse_error_message("") == [""]
 
 
 def test_no_headers_is_nothing_to_verify(tmp_path, capsys):

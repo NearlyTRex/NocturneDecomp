@@ -30,6 +30,7 @@ import math
 import os
 import re
 from collections import Counter, defaultdict
+from collections import OrderedDict
 from ghidra_annotations.util.log import log_info
 from ghidra_annotations.annotations.pseudocode.suspects import has_only_safe_suspects
 from ghidra_annotations.annotations.pseudocode.struct_report import generate_struct_report
@@ -948,6 +949,21 @@ def _is_effectively_clean(func):
     return has_only_safe_suspects(suspects)
 
 
+def _remaining_function_lines(vfile, data):
+    """A source file's share of clean functions, and each function that is not."""
+    lines = ["  %5.1f%% | %s" % (data['clean_percent'], vfile),
+             "         %d/%d clean, %d remaining" % (data['clean_count'], data['total_count'], data['remaining'])]
+    for func in data['functions']:
+        if not _is_effectively_clean(func):
+            func_info = func.get('function', {})
+            complexity = func.get('complexity', {})
+            lines.append("           - %s (%d lines) [%s]" % (
+                func_info.get('name', 'unknown'),
+                complexity.get('pseudocode_lines', 0),
+                ', '.join(complexity.get('suspect_types', []))))
+    return lines
+
+
 def generate_virtual_file_report(files, output_path):
     """Generate report showing virtual file completion status."""
 
@@ -997,17 +1013,7 @@ def generate_virtual_file_report(files, output_path):
     lines.append("=" * 100)
     almost_files = [(k, v) for k, v in sorted_files if 90 <= v['clean_percent'] < 100]
     for vfile, data in almost_files:
-        lines.append("  %5.1f%% | %s" % (data['clean_percent'], vfile))
-        lines.append("         %d/%d clean, %d remaining" % (data['clean_count'], data['total_count'], data['remaining']))
-        for func in data['functions']:
-            if not _is_effectively_clean(func):
-                func_info = func.get('function', {})
-                complexity = func.get('complexity', {})
-                suspect_types = complexity.get('suspect_types', [])
-                lines.append("           - %s (%d lines) [%s]" % (
-                    func_info.get('name', 'unknown'),
-                    complexity.get('pseudocode_lines', 0),
-                    ', '.join(suspect_types)))
+        lines += _remaining_function_lines(vfile, data)
         lines.append("")
     lines.append("Total: %d files" % len(almost_files))
     lines.append("")
@@ -1018,17 +1024,7 @@ def generate_virtual_file_report(files, output_path):
     lines.append("=" * 100)
     mid_files = [(k, v) for k, v in sorted_files if 50 <= v['clean_percent'] < 90]
     for vfile, data in mid_files:
-        lines.append("  %5.1f%% | %s" % (data['clean_percent'], vfile))
-        lines.append("         %d/%d clean, %d remaining" % (data['clean_count'], data['total_count'], data['remaining']))
-        for func in data['functions']:
-            if not _is_effectively_clean(func):
-                func_info = func.get('function', {})
-                complexity = func.get('complexity', {})
-                suspect_types = complexity.get('suspect_types', [])
-                lines.append("           - %s (%d lines) [%s]" % (
-                    func_info.get('name', 'unknown'),
-                    complexity.get('pseudocode_lines', 0),
-                    ', '.join(suspect_types)))
+        lines += _remaining_function_lines(vfile, data)
     lines.append("")
     lines.append("Total: %d files" % len(mid_files))
     lines.append("")
@@ -1039,17 +1035,7 @@ def generate_virtual_file_report(files, output_path):
     lines.append("=" * 100)
     low_files = [(k, v) for k, v in sorted_files if v['clean_percent'] < 50]
     for vfile, data in low_files:
-        lines.append("  %5.1f%% | %s" % (data['clean_percent'], vfile))
-        lines.append("         %d/%d clean, %d remaining" % (data['clean_count'], data['total_count'], data['remaining']))
-        for func in data['functions']:
-            if not _is_effectively_clean(func):
-                func_info = func.get('function', {})
-                complexity = func.get('complexity', {})
-                suspect_types = complexity.get('suspect_types', [])
-                lines.append("           - %s (%d lines) [%s]" % (
-                    func_info.get('name', 'unknown'),
-                    complexity.get('pseudocode_lines', 0),
-                    ', '.join(suspect_types)))
+        lines += _remaining_function_lines(vfile, data)
     lines.append("")
     lines.append("Total: %d files" % len(low_files))
 
@@ -1638,96 +1624,84 @@ def generate_param_mismatch_report(functions, output_path):
     return report_text
 
 
-def generate_compilation_summary_report(functions, output_path):
-    """Generate report on function compilation status.
-
-    Args:
-        functions: List of function data dicts (with compilation_status)
-        output_path: Directory to write report
-    """
-    lines = []
-    lines.append("=" * 100)
-    lines.append("FUNCTION COMPILATION SUMMARY")
-    lines.append("=" * 100)
-    lines.append("")
-
-    # Collect compilation statistics
-    funcs_with_status = [f for f in functions if f.get('compilation_status')]
-    if not funcs_with_status:
-        lines.append("No compilation status data available.")
-        lines.append("Run export with compilation verification enabled to generate this data.")
-        report_text = "\n".join(lines)
-        _write_report(os.path.join(output_path, "compilation_summary.txt"), report_text,
-                      "compilation summary report")
-        return report_text
-
-    # Calculate statistics
+def _compilation_totals(funcs_with_status):
+    """The summary heading a compilation report."""
     total = len(funcs_with_status)
     successful = sum(1 for f in funcs_with_status
                      if f['compilation_status'].get('success', False))
-    failed = total - successful
     success_rate = (successful * 100.0 / total) if total > 0 else 0
+    return ["SUMMARY", "-" * 50,
+            "Total functions compiled: %d" % total,
+            "Successful: %d (%.1f%%)" % (successful, success_rate),
+            "Failed: %d" % (total - successful), ""]
 
-    lines.append("SUMMARY")
-    lines.append("-" * 50)
-    lines.append("Total functions compiled: %d" % total)
-    lines.append("Successful: %d (%.1f%%)" % (successful, success_rate))
-    lines.append("Failed: %d" % failed)
-    lines.append("")
 
-    # Count errors by category
+def _errors_by_category(funcs_with_status):
+    """{category: [{func, message, line}]} over the functions that failed."""
     error_categories = defaultdict(list)
     for func in funcs_with_status:
         status = func.get('compilation_status', {})
-        if not status.get('success'):
-            for error in status.get('errors', []):
-                category = error.get('category', 'other')
-                func_name = func.get('function', {}).get('name', 'unknown')
-                error_categories[category].append({
-                    'func': func_name,
-                    'message': error.get('message', ''),
-                    'line': error.get('line', 0),
-                })
+        if status.get('success'):
+            continue
+        for error in status.get('errors', []):
+            error_categories[error.get('category', 'other')].append({
+                'func': func.get('function', {}).get('name', 'unknown'),
+                'message': error.get('message', ''),
+                'line': error.get('line', 0),
+            })
+    return error_categories
 
-    if error_categories:
-        lines.append("ERROR CATEGORIES")
-        lines.append("-" * 50)
-        for category in sorted(error_categories.keys(), key=lambda x: -len(error_categories[x])):
-            count = len(error_categories[category])
-            lines.append("  %-30s %5d" % (category, count))
+
+def _category_table(error_categories):
+    """How many errors each category has, the most first."""
+    counts = [(category, len(errors)) for category, errors in error_categories.items()]
+    return ["ERROR CATEGORIES", "-" * 50,
+            *("  %-30s %5d" % row for row in sorted(counts, key=lambda row: -row[1])), ""]
+
+
+def _first_error_per_function(errors):
+    """Each function's first error, those with the same message together."""
+    first = {}
+    for error in errors:
+        first.setdefault(error['func'], error)
+    return sorted(first.values(), key=lambda e: (e['message'], e['func']))
+
+
+def _category_sections(funcs_with_status, limit=None):
+    """The table of error categories, then each one's functions with their first error.
+
+    With a limit, so many functions of each, their messages cut short."""
+    error_categories = _errors_by_category(funcs_with_status)
+    if not error_categories:
+        return []
+    lines = _category_table(error_categories)
+    for category, errors in sorted(error_categories.items(), key=lambda item: -len(item[1])):
+        lines += ["=" * 100, "CATEGORY: %s (%d errors)" % (category, len(errors)), "=" * 100, ""]
+        unique_errors = _first_error_per_function(errors)
+        for error in unique_errors[:limit]:
+            lines.append("  %s" % error['func'])
+            if error['message']:
+                message = error['message'] if limit is None else error['message'][:80] + "..."
+                lines.append("    Line %d: %s" % (error['line'], message))
+        if limit is not None and len(unique_errors) > limit:
+            lines += ["", "  ... and %d more errors" % (len(unique_errors) - limit)]
         lines.append("")
+    return lines
 
-        # Show details for each category, sorted by error message
-        for category in sorted(error_categories.keys(), key=lambda x: -len(error_categories[x])):
-            errors = error_categories[category]
-            lines.append("=" * 100)
-            lines.append("CATEGORY: %s (%d errors)" % (category, len(errors)))
-            lines.append("=" * 100)
-            lines.append("")
 
-            # Deduplicate by function, keeping first error per function
-            seen_funcs = set()
-            unique_errors = []
-            for error in errors:
-                if error['func'] not in seen_funcs:
-                    seen_funcs.add(error['func'])
-                    unique_errors.append(error)
+def _compilation_heading(title, functions):
+    """(first lines of a compilation report, the functions that have a compilation status)."""
+    lines = ["=" * 100, title, "=" * 100, ""]
+    funcs_with_status = [f for f in functions if f.get('compilation_status')]
+    if funcs_with_status:
+        return lines + _compilation_totals(funcs_with_status), funcs_with_status
+    return lines + ["No compilation status data available.",
+                    "Run export with compilation verification enabled to generate this data."], []
 
-            # Sort by error message to group similar errors together
-            unique_errors.sort(key=lambda e: (e.get('message', ''), e.get('func', '')))
 
-            for error in unique_errors[:30]:
-                msg_preview = error['message'][:80] if error['message'] else ''
-                lines.append("  %s" % error['func'])
-                if msg_preview:
-                    lines.append("    Line %d: %s..." % (error['line'], msg_preview))
-
-            if len(unique_errors) > 30:
-                lines.append("")
-                lines.append("  ... and %d more errors" % (len(unique_errors) - 30))
-            lines.append("")
-
-    # Correlation with suspect patterns
+def _compilation_against_suspects(funcs_with_status):
+    """Whether functions that fail to compile are the ones with suspect patterns."""
+    lines = []
     lines.append("=" * 100)
     lines.append("COMPILATION VS SUSPECT PATTERNS")
     lines.append("=" * 100)
@@ -1755,6 +1729,23 @@ def generate_compilation_summary_report(functions, output_path):
     lines.append("")
     lines.append("Functions that compile but have suspect patterns: %d" % compiles_with_suspects)
     lines.append("(These may have runtime issues even though syntax is valid)")
+    return lines
+
+
+def generate_compilation_summary_report(functions, output_path):
+    """Generate report on function compilation status.
+
+    Args:
+        functions: List of function data dicts (with compilation_status)
+        output_path: Directory to write report
+    """
+    lines, funcs_with_status = _compilation_heading("FUNCTION COMPILATION SUMMARY", functions)
+
+    lines += _category_sections(funcs_with_status, 30)
+
+    # Correlation with suspect patterns
+    if funcs_with_status:
+        lines += _compilation_against_suspects(funcs_with_status)
 
     report_text = "\n".join(lines)
 
@@ -1771,81 +1762,9 @@ def generate_compilation_detailed_report(functions, output_path):
         functions: List of function data dicts (with compilation_status)
         output_path: Directory to write report
     """
-    lines = []
-    lines.append("=" * 100)
-    lines.append("FUNCTION COMPILATION DETAILED ERRORS")
-    lines.append("=" * 100)
-    lines.append("")
+    lines, funcs_with_status = _compilation_heading("FUNCTION COMPILATION DETAILED ERRORS", functions)
 
-    funcs_with_status = [f for f in functions if f.get('compilation_status')]
-    if not funcs_with_status:
-        lines.append("No compilation status data available.")
-        lines.append("Run export with compilation verification enabled to generate this data.")
-        report_text = "\n".join(lines)
-        _write_report(os.path.join(output_path, "compilation_detailed.txt"), report_text,
-                      "compilation detailed report")
-        return report_text
-
-    total = len(funcs_with_status)
-    successful = sum(1 for f in funcs_with_status
-                     if f['compilation_status'].get('success', False))
-    failed = total - successful
-    success_rate = (successful * 100.0 / total) if total > 0 else 0
-
-    lines.append("SUMMARY")
-    lines.append("-" * 50)
-    lines.append("Total functions compiled: %d" % total)
-    lines.append("Successful: %d (%.1f%%)" % (successful, success_rate))
-    lines.append("Failed: %d" % failed)
-    lines.append("")
-
-    # Collect errors by category
-    error_categories = defaultdict(list)
-    for func in funcs_with_status:
-        status = func.get('compilation_status', {})
-        if not status.get('success'):
-            for error in status.get('errors', []):
-                category = error.get('category', 'other')
-                func_name = func.get('function', {}).get('name', 'unknown')
-                error_categories[category].append({
-                    'func': func_name,
-                    'message': error.get('message', ''),
-                    'line': error.get('line', 0),
-                })
-
-    if error_categories:
-        lines.append("ERROR CATEGORIES")
-        lines.append("-" * 50)
-        for category in sorted(error_categories.keys(), key=lambda x: -len(error_categories[x])):
-            count = len(error_categories[category])
-            lines.append("  %-30s %5d" % (category, count))
-        lines.append("")
-
-        # Show ALL errors for each category, sorted by error message
-        for category in sorted(error_categories.keys(), key=lambda x: -len(error_categories[x])):
-            errors = error_categories[category]
-            lines.append("=" * 100)
-            lines.append("CATEGORY: %s (%d errors)" % (category, len(errors)))
-            lines.append("=" * 100)
-            lines.append("")
-
-            # Deduplicate by function, keeping first error per function
-            seen_funcs = set()
-            unique_errors = []
-            for error in errors:
-                if error['func'] not in seen_funcs:
-                    seen_funcs.add(error['func'])
-                    unique_errors.append(error)
-
-            # Sort by error message to group similar errors together
-            unique_errors.sort(key=lambda e: (e.get('message', ''), e.get('func', '')))
-
-            for error in unique_errors:
-                lines.append("  %s" % error['func'])
-                if error['message']:
-                    lines.append("    Line %d: %s" % (error['line'], error['message']))
-
-            lines.append("")
+    lines += _category_sections(funcs_with_status)
 
     report_text = "\n".join(lines)
 
@@ -1862,33 +1781,7 @@ def generate_compilation_by_function_report(functions, output_path):
         functions: List of function data dicts (with compilation_status)
         output_path: Directory to write report
     """
-    lines = []
-    lines.append("=" * 100)
-    lines.append("FUNCTION COMPILATION ERRORS (GROUPED BY FUNCTION)")
-    lines.append("=" * 100)
-    lines.append("")
-
-    funcs_with_status = [f for f in functions if f.get('compilation_status')]
-    if not funcs_with_status:
-        lines.append("No compilation status data available.")
-        lines.append("Run export with compilation verification enabled to generate this data.")
-        report_text = "\n".join(lines)
-        _write_report(os.path.join(output_path, "compilation_by_function.txt"), report_text,
-                      "compilation by-function report")
-        return report_text
-
-    total = len(funcs_with_status)
-    successful = sum(1 for f in funcs_with_status
-                     if f['compilation_status'].get('success', False))
-    failed = total - successful
-    success_rate = (successful * 100.0 / total) if total > 0 else 0
-
-    lines.append("SUMMARY")
-    lines.append("-" * 50)
-    lines.append("Total functions compiled: %d" % total)
-    lines.append("Successful: %d (%.1f%%)" % (successful, success_rate))
-    lines.append("Failed: %d" % failed)
-    lines.append("")
+    lines, funcs_with_status = _compilation_heading("FUNCTION COMPILATION ERRORS (GROUPED BY FUNCTION)", functions)
 
     # Collect failed functions with all their errors
     failed_funcs = []
@@ -3652,6 +3545,34 @@ def generate_code_cave_report(annotations_dir, output_path):
                   "code cave report", " (%d caves)" % len(caves))
 
 
+RE_ASM_INSN = re.compile(
+    r'^\s+(\S.*?)\s*;\s*([0-9a-fA-F]+)(?:\s*\|.*)?$')
+RE_ASM_COMMENT = re.compile(r'^\s*;')
+RE_ASM_SECTION = re.compile(r'^section\s')
+RE_MOVSD = re.compile(r'^MOVSD\s+ES:', re.IGNORECASE)
+RE_REP_MOVSD = re.compile(r'^MOVSD\.REP\s+ES:', re.IGNORECASE)
+# Instructions unsafe to relocate into a cave for MOVSD patches.
+# Mirrors can_borrow(text, for_movsd=True) in fix_movsd_caves.py:
+#   - CALL/RET: modify ESP and use relative addressing
+#   - All branches/loops: use relative addressing
+#   - PUSH/POP/ADD ESP/SUB ESP: allowed (MOVSD uses ESI/EDI, not ESP)
+RE_UNSAFE = re.compile(
+    r'^(CALL|RET|'
+    r'JMP|JZ|JNZ|JE|JNE|JL|JG|JLE|JGE|JA|JB|JAE|JBE|JC|JNC|JS|JNS|'
+    r'JO|JNO|JP|JNP|JCXZ|JECXZ|LOOP|LOOPE|LOOPNE)\b',
+    re.IGNORECASE)
+# REP MOVSD setup patterns
+RE_SUB_ESP_IMM = re.compile(r'^SUB\s+ESP\s*,\s*(0x[0-9a-fA-F]+|\d+)', re.IGNORECASE)
+RE_MOV_ECX_IMM = re.compile(r'^MOV\s+ECX\s*,\s*(0x[0-9a-fA-F]+|\d+)', re.IGNORECASE)
+RE_MOV_EDI_ESP = re.compile(r'^MOV\s+EDI\s*,\s*ESP$', re.IGNORECASE)
+# Max dword count for struct copy patches (matches fix_movsd_caves.py)
+MAX_REP_DWORDS = 13
+# Collect branch targets
+RE_BRANCH_TGT = re.compile(
+    r'^(?:JMP|JZ|JNZ|JE|JNE|JL|JG|JLE|JGE|JA|JB|JAE|JBE|JC|JNC|JS|JNS|'
+    r'JO|JNO|JP|JNP)\s+(?:.*\s)?0x([0-9a-fA-F]+)', re.IGNORECASE)
+
+
 def generate_movsd_report(pseudocode_src_dir, output_path):
     """Generate a comprehensive report of all MOVSD struct copy sites.
 
@@ -3663,28 +3584,6 @@ def generate_movsd_report(pseudocode_src_dir, output_path):
     For consecutive groups, checks whether each site has enough adjacent
     borrowable instructions to fit a 5-byte JMP for a code cave patch.
     """
-    from collections import OrderedDict
-
-    RE_ASM_INSN = re.compile(
-        r'^\s+(\S.*?)\s*;\s*([0-9a-fA-F]+)(?:\s*\|.*)?$')
-    RE_ASM_COMMENT = re.compile(r'^\s*;')
-    RE_ASM_SECTION = re.compile(r'^section\s')
-    RE_MOVSD = re.compile(r'^MOVSD\s+ES:', re.IGNORECASE)
-    RE_REP_MOVSD = re.compile(r'^MOVSD\.REP\s+ES:', re.IGNORECASE)
-    # Instructions unsafe to relocate into a cave for MOVSD patches.
-    # Mirrors can_borrow(text, for_movsd=True) in fix_movsd_caves.py:
-    #   - CALL/RET: modify ESP and use relative addressing
-    #   - All branches/loops: use relative addressing
-    #   - PUSH/POP/ADD ESP/SUB ESP: allowed (MOVSD uses ESI/EDI, not ESP)
-    RE_UNSAFE = re.compile(
-        r'^(CALL|RET|'
-        r'JMP|JZ|JNZ|JE|JNE|JL|JG|JLE|JGE|JA|JB|JAE|JBE|JC|JNC|JS|JNS|'
-        r'JO|JNO|JP|JNP|JCXZ|JECXZ|LOOP|LOOPE|LOOPNE)\b',
-        re.IGNORECASE)
-    # REP MOVSD setup patterns
-    RE_SUB_ESP_IMM = re.compile(r'^SUB\s+ESP\s*,\s*(0x[0-9a-fA-F]+|\d+)', re.IGNORECASE)
-    RE_MOV_ECX_IMM = re.compile(r'^MOV\s+ECX\s*,\s*(0x[0-9a-fA-F]+|\d+)', re.IGNORECASE)
-    RE_MOV_EDI_ESP = re.compile(r'^MOV\s+EDI\s*,\s*ESP$', re.IGNORECASE)
 
     def estimate_insn_size(addr, next_addr):
         """The instruction's size from the next one's address, or 0 when unknown.
@@ -3741,9 +3640,6 @@ def generate_movsd_report(pseudocode_src_dir, output_path):
     #   status: 'fixable', 'no_artifacts', 'too_large', 'dynamic'
     rep_sites = []
 
-    # Max dword count for struct copy patches (matches fix_movsd_caves.py)
-    MAX_REP_DWORDS = 13
-
     # Cache: func_name -> bool (has bVar_mul artifacts in pseudocode)
     _bvar_cache = {}
 
@@ -3768,10 +3664,6 @@ def generate_movsd_report(pseudocode_src_dir, output_path):
 
         func_name = os.path.basename(asm_path).replace('.asm', '')
 
-        # Collect branch targets
-        RE_BRANCH_TGT = re.compile(
-            r'^(?:JMP|JZ|JNZ|JE|JNE|JL|JG|JLE|JGE|JA|JB|JAE|JBE|JC|JNC|JS|JNS|'
-            r'JO|JNO|JP|JNP)\s+(?:.*\s)?0x([0-9a-fA-F]+)', re.IGNORECASE)
         jump_targets = set()
         for _, text in instructions:
             m = RE_BRANCH_TGT.match(text)

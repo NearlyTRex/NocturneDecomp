@@ -15,13 +15,11 @@ if this_dir not in sys.path:
     sys.path.insert(0, this_dir)
 
 # Imports
-from ghidra_annotations.util import (  # noqa: E402
-    create_label_at_address, create_labels_in_range, setup_logging)
+from ghidra_annotations.util.label import create_label_at_address, create_labels_in_range  # noqa: E402
+from ghidra_annotations.util.log import setup_logging  # noqa: E402
 
 # Create labels for applied data
-setup_logging(name="ghidra_label", filename="ghidra_label.log")
-if currentSelection is not None:
-    created_count = create_labels_in_range(currentProgram, currentSelection)
-else:
-    created_count = create_label_at_address(currentProgram, currentAddress)
-print("Created %d data label(s)" % created_count)
+setup_logging(name="ghidra_label")
+print("Created %d data label(s)" % (
+    create_labels_in_range(currentProgram, currentSelection) if currentSelection is not None
+    else create_label_at_address(currentProgram, currentAddress)))

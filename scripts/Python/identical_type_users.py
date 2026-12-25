@@ -30,7 +30,6 @@ from collections import defaultdict
 
 from capstone import CS_ARCH_X86, CS_MODE_32, CS_OP_IMM, CS_OP_MEM, CS_OP_REG, Cs
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
 from match_function_bodies import body_ranges, read_body
 

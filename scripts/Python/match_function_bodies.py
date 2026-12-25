@@ -40,13 +40,10 @@ Usage:
 import argparse
 import hashlib
 import json
-import os
-import sys
 from collections import Counter, defaultdict
 
 from capstone import CS_ARCH_X86, CS_MODE_32, CS_OP_IMM, CS_OP_REG, Cs
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
 
 TIERS = ("exact", "layout")
@@ -181,7 +178,7 @@ def compare_calls(a, b, forward, backward):
     return agree, conflict
 
 
-def evidence(a, b, agree, unique, min_insns):
+def evidence(a, agree, unique, min_insns):
     """Why the pair is believed, or None when nothing but its shape says so."""
     if agree:
         return "%d calls agree" % agree
@@ -214,7 +211,7 @@ def match_key(sources, targets, forward, backward, min_insns):
         a = next(iter(cands))
         if rcompatible[a] != {b.addr}:
             continue
-        why = evidence(by_addr[a], b, tallies[a, b.addr], unique, min_insns)
+        why = evidence(by_addr[a], tallies[a, b.addr], unique, min_insns)
         if why:
             out.append((a, b.addr, why))
     return out

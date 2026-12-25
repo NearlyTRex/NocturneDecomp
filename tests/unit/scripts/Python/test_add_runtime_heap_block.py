@@ -80,7 +80,7 @@ def test_main_reports_without_writing(monkeypatch, tmp_path, capsys):
 
 def test_main_snapshots_then_creates_and_saves(monkeypatch, tmp_path, capsys):
     calls = []
-    monkeypatch.setattr(arhb.subprocess, "call", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr("subprocess.call", lambda cmd: calls.append(cmd) or 0)
     prog = program(0x1000)
     code, _ = run_main(monkeypatch, tmp_path, prog, "--apply")
     assert code == 0 and calls[0][-2:] == ["--tag", "pre-runtime-heap"]
@@ -115,7 +115,7 @@ def test_an_error_still_closes_the_project(monkeypatch, tmp_path, capsys):
 
 
 def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(arhb.subprocess, "call", lambda cmd: 1)
+    monkeypatch.setattr("subprocess.call", lambda cmd: 1)
     code, fake = run_main(monkeypatch, tmp_path, None, "--apply")
     assert code == arhb.FAILED and fake.opened == []
     assert "Snapshot failed - refusing to mutate." in capsys.readouterr().out

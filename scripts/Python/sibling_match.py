@@ -168,7 +168,29 @@ def split_qualified_name(name):
 # Annotation loading
 # --------------------------------------------------------------------------
 
-def _load_buckets(program, kind):
+# Every program with annotations, the reference first
+DEFAULT_PROGRAMS = ("nocedit.exe", "nocturne.exe", "bw1.exe", "blairwitch2.exe", "bw3.exe")
+
+
+def write_report(program, name, lines):
+    """Write annotations/<program>/reports/<name>; returns (path, its first line)."""
+    path = os.path.join(ANNOTATIONS, program, "reports", name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    return path, lines[0]
+
+
+def report_programs(ap, argv, write):
+    """Take the programs from the command line, and tell each report's first line and path."""
+    ap.add_argument("programs", nargs="*", default=list(DEFAULT_PROGRAMS))
+    args = ap.parse_args(argv)
+    for program in args.programs:
+        path, summary = write(program, args)
+        print("%s\n  -> %s" % (summary, os.path.relpath(path)))
+
+
+def load_buckets(program, kind):
     """Load annotations/<program>/<kind>/*.json, which are list-valued buckets.
 
     Each directory also carries a `<kind>_buckets.json` sharding index
@@ -212,7 +234,7 @@ class Image:
         self.va_lo = min(a for a, _ in spans)
         self.va_hi = max(b for _, b in spans)
 
-        self.functions = _load_buckets(program, "functions")
+        self.functions = load_buckets(program, "functions")
         self.by_addr = {f["addr"].lower(): f for f in self.functions if "addr" in f}
 
         self._strings = None
@@ -223,7 +245,7 @@ class Image:
         self._body_index = None
         self._addrs_sorted = None
         self._cave_ranges = None
-        self._shapes = {}
+        self.shapes = {}
 
         if verbose:
             print(f"[{program}] {len(self.functions)} functions, "
@@ -252,20 +274,20 @@ class Image:
         """VA -> string value."""
         if self._strings is None:
             self._strings = {r["addr"].lower(): r.get("value", "")
-                             for r in _load_buckets(self.program, "applied_strings")
+                             for r in load_buckets(self.program, "applied_strings")
                              if "addr" in r}
         return self._strings
 
     @property
     def xrefs(self):
         if self._xrefs is None:
-            self._xrefs = _load_buckets(self.program, "cross_references")
+            self._xrefs = load_buckets(self.program, "cross_references")
         return self._xrefs
 
     @property
     def vtables(self):
         if self._vtables is None:
-            self._vtables = _load_buckets(self.program, "vtables")
+            self._vtables = load_buckets(self.program, "vtables")
         return self._vtables
 
     @property
@@ -363,23 +385,28 @@ class Image:
 
     # -- call graph --------------------------------------------------------
 
+    def _calls(self):
+        """(caller, call site, callee) for each call and tail call between two functions."""
+        for x in self.xrefs:
+            if x.get("type") not in CALL_XREF_TYPES:
+                continue
+            try:
+                src = int(x["from"], 16)
+                dst = int(x["to"], 16)
+            except (KeyError, ValueError):
+                continue
+            caller = self.func_containing(src)
+            callee = self.by_addr.get(f"{dst:08x}")
+            if caller and callee and caller != callee["addr"].lower():
+                yield caller, src, callee["addr"].lower()
+
     @property
     def callgraph(self):
         """func_addr -> set(callee func_addr), from call/tail-call xrefs."""
         if self._callgraph is None:
             cg = defaultdict(set)
-            for x in self.xrefs:
-                if x.get("type") not in CALL_XREF_TYPES:
-                    continue
-                try:
-                    src = int(x["from"], 16)
-                    dst = int(x["to"], 16)
-                except (KeyError, ValueError):
-                    continue
-                caller = self.func_containing(src)
-                callee = self.by_addr.get(f"{dst:08x}")
-                if caller and callee and caller != callee["addr"].lower():
-                    cg[caller].add(callee["addr"].lower())
+            for caller, _, callee in self._calls():
+                cg[caller].add(callee)
             self._callgraph = dict(cg)
         return self._callgraph
 
@@ -394,18 +421,8 @@ class Image:
         """
         if self._callsites is None:
             sites = defaultdict(list)
-            for x in self.xrefs:
-                if x.get("type") not in CALL_XREF_TYPES:
-                    continue
-                try:
-                    src = int(x["from"], 16)
-                    dst = int(x["to"], 16)
-                except (KeyError, ValueError):
-                    continue
-                caller = self.func_containing(src)
-                callee = self.by_addr.get(f"{dst:08x}")
-                if caller and callee and caller != callee["addr"].lower():
-                    sites[caller].append((src, callee["addr"].lower()))
+            for caller, src, callee in self._calls():
+                sites[caller].append((src, callee))
             self._callsites = {k: [c for _, c in sorted(v)] for k, v in sites.items()}
         return self._callsites
 
@@ -440,8 +457,8 @@ class Image:
 # Instruction-shape hashing
 # --------------------------------------------------------------------------
 
-_MD = Cs(CS_ARCH_X86, CS_MODE_32)
-_MD.detail = False
+DISASSEMBLER = Cs(CS_ARCH_X86, CS_MODE_32)
+DISASSEMBLER.detail = False
 
 _HEX_RE = re.compile(r"0x[0-9a-f]+")
 
@@ -500,7 +517,7 @@ def compute_shape(image, func):
         if n <= 0:
             return None
         nbytes += n
-        for ins in _MD.disasm(image.data[off:off + n], start):
+        for ins in DISASSEMBLER.disasm(image.data[off:off + n], start):
             mnemonics.append(ins.mnemonic)
 
             def _mask(m):
@@ -532,7 +549,7 @@ def shapes_for(image, min_bytes=8):
     and carry no evidence, so they are excluded rather than allowed to generate
     ambiguous groups.
     """
-    if image._shapes.get(min_bytes) is None:
+    if image.shapes.get(min_bytes) is None:
         out = {}
         for f in image.functions:
             addr = f.get("addr", "").lower()
@@ -541,8 +558,8 @@ def shapes_for(image, min_bytes=8):
             sh = compute_shape(image, f)
             if sh is not None and sh.nbytes >= min_bytes:
                 out[addr] = sh
-        image._shapes[min_bytes] = out
-    return image._shapes[min_bytes]
+        image.shapes[min_bytes] = out
+    return image.shapes[min_bytes]
 
 
 def index_by(shapes, tier):

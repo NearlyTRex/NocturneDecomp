@@ -5,6 +5,7 @@ import io
 import struct
 
 from installer_formats.errors import FormatError
+from installer_formats.random_access import RandomAccessFile
 
 SIGNATURE = bytes.fromhex("d0cf11e0a1b11ae1")
 # Sector and mini sector shifts, directory and FAT sector counts, the first directory sector,
@@ -24,40 +25,18 @@ TYPE_STREAM = 2
 TYPE_ROOT = 5
 
 
-class _ChainFile(io.RawIOBase):
+class _ChainFile(RandomAccessFile):
     """A stream's bytes, laid over the sectors of its chain."""
 
     def __init__(self, read_sector, sector_size, chain, size):
-        super().__init__()
+        super().__init__(size)
         self.read_sector = read_sector
         self.sector_size = sector_size
         self.chain = chain
-        self.size = size
-        self.position = 0
 
-    def readable(self):
-        return True
-
-    def seekable(self):
-        return True
-
-    def seek(self, offset, whence = io.SEEK_SET):
-        base = {io.SEEK_SET: 0, io.SEEK_CUR: self.position, io.SEEK_END: self.size}[whence]
-        self.position = max(0, base + offset)
-        return self.position
-
-    def tell(self):
-        return self.position
-
-    def readinto(self, buffer):
-        wanted = min(len(buffer), self.size - self.position)
-        if wanted <= 0:
-            return 0
-        index, offset = divmod(self.position, self.sector_size)
-        data = self.read_sector(self.chain[index])[offset:offset + wanted]
-        buffer[:len(data)] = data
-        self.position += len(data)
-        return len(data)
+    def read_at(self, position, wanted):
+        index, offset = divmod(position, self.sector_size)
+        return self.read_sector(self.chain[index])[offset:offset + wanted]
 
 
 class CompoundFile:

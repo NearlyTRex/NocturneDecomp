@@ -98,7 +98,7 @@ def struct_slot_names(program):
         return out
 
     return {(r.get("addr") or "").lower(): flatten(r.get("name"), 0, {r.get("name")})
-            for r in sm._load_buckets(program, "applied_structs")
+            for r in sm.load_buckets(program, "applied_structs")
             if isinstance(r, dict) and r.get("name") in structs}
 
 
@@ -108,13 +108,13 @@ def slot_method(img, funcs, slot, names):
     return declarer, names.get(slot) or method
 
 
-def align_class(cls, TA, TB, A, B, a2b, names=None):
+def align_class(cls, tables_a, tables_b, image_a, a2b, names=None):
     """Rows for each of the target's slots, and the sibling's slots it lacks.
 
     `names` is the sibling table's {slot: method} from its applied struct.
     """
     names = names or {}
-    sa, sb = slots_of(TA[cls]), slots_of(TB[cls])
+    sa, sb = slots_of(tables_a[cls]), slots_of(tables_b[cls])
     anch = lcs_anchors([a2b.get(x) for x in sa], sb)
     amap = {j: i for i, j in anch}
     status = {}
@@ -136,16 +136,16 @@ def align_class(cls, TA, TB, A, B, a2b, names=None):
     rows = []
     for j, target in enumerate(sb):
         i = amap.get(j)
-        declarer, meth = slot_method(A, sa, i, names) if i is not None else (None, None)
+        declarer, meth = slot_method(image_a, sa, i, names) if i is not None else (None, None)
         rows.append({"slot": j, "sibling_slot": i, "status": status.get(j, "AMBIGUOUS"),
                      "declarer": declarer, "method": meth,
                      "target_func": target,
-                     "params": TB[cls]["functions"][j].get("param_count")})
+                     "params": tables_b[cls]["functions"][j].get("param_count")})
     used = {r["sibling_slot"] for r in rows if r["sibling_slot"] is not None}
     editor = []
     for i, func in enumerate(sa):
         if i not in used:
-            c, m = slot_method(A, sa, i, names)
+            c, m = slot_method(image_a, sa, i, names)
             editor.append({"sibling_slot": i, "declarer": c, "method": m,
                            "func": func})
     return rows, editor
@@ -229,7 +229,7 @@ def stale_layouts(per, parents):
             if parents.get(c) in per and len(per[c][0]) < len(per[parents[c]][0])}
 
 
-def resolve_by_hierarchy(per, chain, parents, sibling_slots, A, sibling_names=None):
+def resolve_by_hierarchy(per, chain, parents, sibling_slots, image_a, sibling_names=None):
     """Fill AMBIGUOUS slots from the classes that share them.
 
     A slot means the same method in every class below the one that introduced
@@ -271,7 +271,7 @@ def resolve_by_hierarchy(per, chain, parents, sibling_slots, A, sibling_names=No
             # really does differ) must not put a method in two slots.
             if i >= len(sibling_slots[c]) or any(x["sibling_slot"] == i for x in rows):
                 continue
-            declarer, own = slot_method(A, sibling_slots[c], i, (sibling_names or {}).get(c, {}))
+            declarer, own = slot_method(image_a, sibling_slots[c], i, (sibling_names or {}).get(c, {}))
             if own != method:
                 continue
             r.update({"sibling_slot": i, "status": "MAPPED-BY-HIERARCHY",
@@ -303,13 +303,13 @@ def main(argv=None):
         mapping = json.load(fh)
     a2b = {p["a"].lower(): p["b"].lower() for p in mapping["pairs"]}
 
-    A, B = sm.Image(args.from_program), sm.Image(args.program)
-    TA = tables_by_class(A, load_labels(args.from_program))
-    TB = tables_by_class(B, load_labels(args.program))
+    image_a, image_b = sm.Image(args.from_program), sm.Image(args.program)
+    tables_a = tables_by_class(image_a, load_labels(args.from_program))
+    tables_b = tables_by_class(image_b, load_labels(args.program))
     tree, _ = act.load(args.program)
     # Tables are labelled by type name; a class registers under its own
     # spelling, which bw3 underscores (CAmmo_Mana is g_CAmmoManaVTable).
-    for table_map in (TA, TB):
+    for table_map in (tables_a, tables_b):
         for c in tree:
             if c not in table_map and wti.type_name(c) in table_map:
                 table_map[c] = table_map[wti.type_name(c)]
@@ -317,9 +317,9 @@ def main(argv=None):
     if args.classes:
         chain = [c.strip() for c in args.classes.split(",") if c.strip()]
     else:
-        chain = base_first(tree, [c for c in tree if c in TA and c in TB])
+        chain = base_first(tree, [c for c in tree if c in tables_a and c in tables_b])
 
-    missing = [c for c in chain if c not in TA or c not in TB]
+    missing = [c for c in chain if c not in tables_a or c not in tables_b]
     if missing:
         print("no vtable for: %s" % ", ".join(missing))
         chain = [c for c in chain if c not in missing]
@@ -334,11 +334,11 @@ def main(argv=None):
                 parents[k.strip()] = v.strip()
 
     struct_names = struct_slot_names(args.from_program)
-    names = {c: struct_names.get((TA[c].get("addr") or "").lower(), {}) for c in chain}
-    per = {c: align_class(c, TA, TB, A, B, a2b, names[c]) for c in chain}
+    names = {c: struct_names.get((tables_a[c].get("addr") or "").lower(), {}) for c in chain}
+    per = {c: align_class(c, tables_a, tables_b, image_a, a2b, names[c]) for c in chain}
     fixed = resolve_by_structure(per, chain)
     placed = resolve_by_hierarchy(per, chain, parents,
-                                  {c: slots_of(TA[c]) for c in chain}, A, names)
+                                  {c: slots_of(tables_a[c]) for c in chain}, image_a, names)
 
     print("=== alignment ===")
     for c in chain:
@@ -418,8 +418,8 @@ def main(argv=None):
               % (args.out_md, len(emitted), len(chain)))
     if args.out_json:
         with open(args.out_json, "w", encoding="utf-8") as fh:
-            json.dump({c: {"target_vtable": TB[c]["addr"],
-                           "sibling_vtable": TA[c]["addr"],
+            json.dump({c: {"target_vtable": tables_b[c]["addr"],
+                           "sibling_vtable": tables_a[c]["addr"],
                            "slots": per[c][0], "editor_only": per[c][1],
                            "stale_layout": c in stale}
                        for c in chain}, fh, indent=1)

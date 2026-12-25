@@ -157,13 +157,13 @@ def read_likely_string(memory, string_addr):
         return s
     return None
 
-def create_or_replace_string(currentProgram, string_addr):
+def create_or_replace_string(current_program, string_addr):
     try:
 
         # Get current program data
-        memory = currentProgram.getMemory()
-        listing = currentProgram.getListing()
-        symbol_table = currentProgram.getSymbolTable()
+        memory = current_program.getMemory()
+        listing = current_program.getListing()
+        symbol_table = current_program.getSymbolTable()
 
         # Get string value at that address if it exists already
         string_value = None
@@ -189,11 +189,11 @@ def create_or_replace_string(currentProgram, string_addr):
         string_name = normalize_string_name(string_value, max_length = 24)
         string_label = "s_%s_%s" % (string_name, string_addr.toString().replace("0x", ""))
         string_label = sanitize_c_identifier(string_label)
-        string_namespace = get_or_create_namespace(currentProgram, "Global")
+        string_namespace = get_or_create_namespace(current_program, "Global")
 
         # Create new string
         log_info("Creating string at %s" % string_addr)
-        DataUtilities.createData(currentProgram, string_addr, string_type, string_length, False,
+        DataUtilities.createData(current_program, string_addr, string_type, string_length, False,
             DataUtilities.ClearDataMode.CLEAR_ALL_CONFLICT_DATA)
 
         # Create new string label
@@ -213,10 +213,10 @@ def extract_string_value(string_data):
 # reports the charset in effect for this item ("US-ASCII", "UTF-16", ...). The
 # item itself is the settings to ask: its own charset if one was set, else the
 # type's default.
-def detect_string_charset(currentProgram, string_data, string_type):
+def detect_string_charset(string_data, string_type):
     return string_type.getCharsetName(string_data)
 
 # Sets the item's charset, which detect_string_charset reads back
-def apply_string_charset(string_data, string_type, charset_name):
+def apply_string_charset(string_data, charset_name):
     CharsetSettingsDefinition.CHARSET.setCharset(string_data, charset_name)
     return True

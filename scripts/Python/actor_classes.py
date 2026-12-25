@@ -32,18 +32,14 @@ Usage:
     actor_classes.py bw2.exe --apply --project projects NocturneEdit
 """
 
-import argparse
-import os
 import struct
-import sys
 from collections import Counter
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
 import watcom_static_init as wsi
 import watcom_type_info as wti
 from thunk_names import name_thunks
-from ghidra_session import transaction
+from ghidra_session import analyse_and_apply, transaction
 
 ACTOR_TYPE = "CDemonActorType"
 # nocedit's prototypes, by kind; "C" is the class
@@ -110,7 +106,7 @@ def ctor_vtables(image, records, vtable_addrs, limit=256):
         if off is None:
             continue
         stored = None
-        for ins in sm._MD.disasm(image.data[off:off + limit], int(r["ctor"], 16)):
+        for ins in sm.DISASSEMBLER.disasm(image.data[off:off + limit], int(r["ctor"], 16)):
             if ins.mnemonic == "mov" and ins.op_str.startswith("dword ptr ["):
                 value = ins.op_str.rsplit(", ", 1)[-1]
                 if value.startswith("0x") and "%08x" % int(value, 16) in vtable_addrs:
@@ -193,7 +189,7 @@ def analyse(program, sibling="nocedit.exe"):
         sib_registrar, sib_regs = wsi.registrations(sib, sib_funcs)
         units.update(wsi.class_units(sib, sib_regs))
         _, sib_root_addr = class_infos(sib, sib_funcs, sib_registrar)
-        labels = {s["addr"].lower(): s["name"] for s in sm._load_buckets(sibling, "symbols_label")
+        labels = {s["addr"].lower(): s["name"] for s in sm.load_buckets(sibling, "symbols_label")
                   if "addr" in s}
         sibling_root = labels.get(sib_root_addr)
         _, sib_shared = slot_functions(wti.scan_type_info(sib))
@@ -366,34 +362,8 @@ def apply_to_program(program, report):
     return done
 
 
-def apply(report, project_dir, project_name):
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(project_dir), project_name)
-    with pyghidra.program_context(project, "/" + report["program"]) as program:
-        from ghidra.util.task import ConsoleTaskMonitor
-        done = apply_to_program(program, report)
-        print("  " + "  ".join("%s=%d" % kv for kv in sorted(done.items())))
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
-    project.close()
-
-
 def main():
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("program")
-    ap.add_argument("--sibling", default="nocedit.exe")
-    ap.add_argument("--show", type=int, default=15)
-    ap.add_argument("--apply", action="store_true")
-    ap.add_argument("--project", nargs=2, metavar=("DIR", "NAME"))
-    args = ap.parse_args()
-    report = analyse(args.program, args.sibling)
-    print_report(report, args.show)
-    if args.apply:
-        if not args.project:
-            ap.error("--apply needs --project DIR NAME")
-        apply(report, *args.project)
+    analyse_and_apply(__doc__, 15, analyse, print_report, apply_to_program)
 
 
 if __name__ == "__main__":

@@ -9,8 +9,10 @@
 
 from ghidra.program.model.data import Array, DataUtilities, DefaultDataType, Pointer
 
-from ghidra_annotations.util import (
-    clean_data, get_addr_obj, load_json_files, log_info, resolve_data_type_obj, save_json_files)
+from ghidra_annotations.util.annotations import clean_data, load_json_files, save_json_files
+from ghidra_annotations.util.data_type import resolve_data_type_obj
+from ghidra_annotations.util.log import log_info
+from ghidra_annotations.util.memory import get_addr_obj
 from ghidra_session import transaction
 
 
@@ -38,7 +40,7 @@ def importable_keys(kind, path):
             if record.get("importable", False) and kind.key(record)}
 
 
-def delete_tracked(kind, currentProgram, path):
+def delete_tracked(kind, current_program, path):
     """Remove the objects that importable records describe; a kind with no remove keeps them."""
     if kind.remove is None:
         log_info("The import replaces %s in place, so none are deleted" % kind.noun)
@@ -47,32 +49,32 @@ def delete_tracked(kind, currentProgram, path):
     log_info("Found %d importable %s to delete" % (len(importable), kind.noun))
     if not importable:
         return
-    with transaction(currentProgram, "Delete %s" % kind.noun.title()):
-        doomed = [item for item in kind.items(currentProgram)
-                  if kind.key(kind.record(currentProgram, item)) in importable]
+    with transaction(current_program, "Delete %s" % kind.noun.title()):
+        doomed = [item for item in kind.items(current_program)
+                  if kind.key(kind.record(current_program, item)) in importable]
         for item in doomed:
-            kind.remove(currentProgram, item)
+            kind.remove(current_program, item)
         log_info("Deleted %d %s" % (len(doomed), kind.noun))
 
 
-def import_tracked(kind, currentProgram, path):
+def import_tracked(kind, current_program, path):
     """Apply each importable record."""
     log_info("Importing %s" % kind.noun)
     applied = 0
-    with transaction(currentProgram, "Import %s" % kind.noun.title()):
+    with transaction(current_program, "Import %s" % kind.noun.title()):
         for record in load_json_files(path, kind.base):
-            if record.get("importable", False) and kind.apply(currentProgram, record) is not False:
+            if record.get("importable", False) and kind.apply(current_program, record) is not False:
                 applied += 1
     log_info("Imported %d %s" % (applied, kind.noun))
 
 
-def export_tracked(kind, currentProgram, path):
+def export_tracked(kind, current_program, path):
     """Record each object, keeping the importable flags of the previous export."""
     importable = {kind.key(record): record.get("importable", False)
                   for record in load_json_files(path, kind.base) if kind.key(record)}
     records = []
-    for item in kind.items(currentProgram):
-        record = kind.record(currentProgram, item)
+    for item in kind.items(current_program):
+        record = kind.record(current_program, item)
         records.append(dict(record, importable = importable.get(kind.key(record), True)))
     log_info("Exporting %s %s" % (len(records), kind.noun))
     save_json_files(
@@ -95,7 +97,7 @@ def namespace_kind(base, noun, symbol_type, create):
         return [symbol for symbol in program.getSymbolTable().getAllSymbols(True)
                 if not symbol.isExternal() and symbol.getSymbolType() == symbol_type]
 
-    def record(program, symbol):
+    def record(_program, symbol):
         namespace = symbol.getObject()
         parent = namespace.getParentNamespace()
         return {"name": namespace.getName(), "parent": parent.getName() if parent is not None else None}

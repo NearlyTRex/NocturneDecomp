@@ -252,7 +252,7 @@ def row(action, **extra):
 
 
 def apply(func, the_row, want_signatures = True, manager = "default"):
-    return asa.apply_row(None, func, the_row, want_signatures, dtm() if manager == "default" else manager)
+    return asa.apply_row(func, the_row, want_signatures, dtm() if manager == "default" else manager)
 
 
 def test_a_name_without_signatures_is_only_a_name():
@@ -263,7 +263,7 @@ def test_a_name_without_signatures_is_only_a_name():
 
 def test_a_name_sig_row_names_and_signatures():
     func = Func("old", 0x10)
-    assert asa.apply_row(None, func, row("NAME_SIG"), True, dtm()) == "name+signature"
+    assert asa.apply_row(func, row("NAME_SIG"), True, dtm()) == "name+signature"
     convention, params, source = func.updates[0]
     assert (convention, [p.getName() for p in params], source) == ("__cdecl", ["this_ptr"], SourceType.USER_DEFINED)
 
@@ -522,7 +522,7 @@ def test_a_rewritten_prototype_replaces_the_sources_convention_and_parameters(wo
 
 
 def test_a_thunk_is_named_only_after_a_name_that_landed(world, monkeypatch):
-    def refuse(_program, _func, the_row, *_args):
+    def refuse(_func, the_row, *_args):
         return "skipped (no receiver)" if the_row["b"] == "00000010" else "name"
 
     monkeypatch.setattr(asa, "apply_row", refuse)
@@ -534,7 +534,7 @@ def test_a_thunk_is_named_only_after_a_name_that_landed(world, monkeypatch):
 
 @pytest.mark.parametrize("unchanged", ["skipped (no receiver)", "prototype rejected"])
 def test_only_rows_that_changed_something_count_as_applied(world, monkeypatch, capsys, unchanged):
-    def outcome(_program, _func, the_row, *_args):
+    def outcome(_func, the_row, *_args):
         return unchanged if the_row["b"] == "00000010" else "name"
 
     monkeypatch.setattr(asa, "apply_row", outcome)

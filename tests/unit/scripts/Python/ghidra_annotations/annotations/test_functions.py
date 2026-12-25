@@ -10,7 +10,7 @@ from ghidra_fake import (AddressSet, IntegerDataType, PointerDataType, Structure
     VariableStorage, Varnode)
 from ghidra_program import Address, Program
 from ghidra_annotations.annotations import functions as fn
-from ghidra_annotations.util import load_json_files
+from ghidra_annotations.util.annotations import load_json_files
 
 UpdateType = importlib.import_module("ghidra.program.model.listing").Function.FunctionUpdateType
 INT = IntegerDataType("int", 4)
@@ -73,7 +73,7 @@ def test_an_external_function_or_a_thunk_to_one_is_external():
     thunk.thunk_target = imported
     local_thunk = functions.add("local_thunk", 0x401010)
     local_thunk.thunk_target = functions.add("local", 0x401020)
-    assert [fn.is_function_external(program, f) for f in (imported, thunk, local_thunk, local_thunk.thunk_target)] \
+    assert [fn.is_function_external(f) for f in (imported, thunk, local_thunk, local_thunk.thunk_target)] \
         == [True, True, False, False]
 
 

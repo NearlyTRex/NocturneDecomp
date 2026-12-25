@@ -30,7 +30,7 @@ GLOBALS = [(0x600000, 0x600004, "g_Ptr", "CNode *"), (0x600004, 0x600014, "g_Arr
 def truncations(body, layout = None):
     """The matches in `body`, with LAYOUT unless another layout is given."""
     code = SIGNATURE + DECLS + body
-    return [s["match"] for s in content.identify_pointer_truncation_suspects(code, None, GLOBALS, layout or LAYOUT)]
+    return [s["match"] for s in content.identify_pointer_truncation_suspects(code, GLOBALS, layout or LAYOUT)]
 
 
 @pytest.mark.parametrize("body, expected", [
@@ -71,7 +71,7 @@ def test_a_pointer_cast_to_a_narrower_int_is_flagged(body, expected):
 
 def test_without_a_layout_fields_are_unknown():
     code = SIGNATURE + DECLS + "  x = (int)this_ptr->next;\n"
-    assert content.identify_pointer_truncation_suspects(code, None, GLOBALS, None) == []
+    assert content.identify_pointer_truncation_suspects(code, GLOBALS, None) == []
 
 
 def test_a_truncation_says_how_to_fix_it():

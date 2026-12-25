@@ -260,28 +260,28 @@ def _falls_into(listing, addr):
     return False
 
 
-def _detect_entry_early(program, B, listing):
+def _detect_entry_early(program, func, listing):
     """ENTRY_EARLY: entry sits in alignment padding ahead of the real code.
 
     Returns (correct_addr, refs_to_correct, joins) or None; `joins` is True when
     the code before the padding falls into the corrected entry (see _falls_into).
     """
-    E = B.getEntryPoint()
-    if (E.getOffset() & 0xf) == 0:
+    entry = func.getEntryPoint()
+    if (entry.getOffset() & 0xf) == 0:
         return None  # already aligned -> entry is where the linker put it
 
-    body = B.getBody()
-    cur = E
-    run = 0
-    while run < MAX_NOP_RUN:
+    body = func.getBody()
+    cur = entry
+    nops = 0
+    while nops < MAX_NOP_RUN:
         ins = listing.getInstructionAt(cur)
         if ins is None:
             return None  # data/undefined inside the body -> not our shape
         if not is_alignment_nop(ins):
             break
         cur = ins.getAddress().add(ins.getLength())
-        run += 1
-    if run == 0:
+        nops += 1
+    if nops == 0:
         return None  # entry is real code, just unaligned (tail-merged helper etc.)
     if (cur.getOffset() & 0xf) != 0:
         return None  # NOP run doesn't land on an alignment boundary
@@ -289,13 +289,13 @@ def _detect_entry_early(program, B, listing):
         return None  # the whole function is padding? leave it alone
 
     # A real entry gets called; alignment padding does not. Any incoming
-    # reference to E means this is a genuine (if unaligned) entry point.
-    if _ref_count_to(program, E) > 0:
+    # reference to `entry` means this is a genuine (if unaligned) entry point.
+    if _ref_count_to(program, entry) > 0:
         return None
     return cur, _ref_count_to(program, cur), _falls_into(listing, cur)
 
 
-def _detect_entry_misaligned(program, B, listing, fm, pseudo):
+def _detect_entry_misaligned(program, func, listing, fm, pseudo):
     """ENTRY_MISALIGNED: the entry is not on a real instruction boundary.
 
     ENTRY_EARLY can only see an entry sitting exactly ON the first byte of a
@@ -327,27 +327,27 @@ def _detect_entry_misaligned(program, B, listing, fm, pseudo):
 
     Returns (correct_addr, refs_to_correct, direction, joins) or None.
     """
-    E = B.getEntryPoint()
-    if (E.getOffset() & 0xf) == 0:
+    entry = func.getEntryPoint()
+    if (entry.getOffset() & 0xf) == 0:
         return None          # aligned entries are where the linker put them
 
     # Neither FunctionManager nor Listing exposes getFunctionBefore here; walk
-    # the backward function iterator instead and take the first entry below E.
-    prev = next((f for f in fm.getFunctions(E, False)
-                 if f.getEntryPoint().getOffset() < E.getOffset()), None)
+    # the backward function iterator instead and take the first entry below `entry`.
+    prev = next((f for f in fm.getFunctions(entry, False)
+                 if f.getEntryPoint().getOffset() < entry.getOffset()), None)
     if prev is None or prev.isExternal():
         return None
     anchor = step(prev.getBody().getMaxAddress(), 1)
-    if anchor is None or anchor.getOffset() >= E.getOffset():
+    if anchor is None or anchor.getOffset() >= entry.getOffset():
         return None          # bodies overlap; a different pathology
-    if E.getOffset() - anchor.getOffset() > MAX_SWEEP:
+    if entry.getOffset() - anchor.getOffset() > MAX_SWEEP:
         return None          # too far to trust a linear sweep
 
     # Linear sweep: instruction starts from the anchor. Sweep PAST the entry --
     # when the entry sits inside padding the real start is *after* it, so a
-    # sweep bounded at E would never collect the target.
+    # sweep bounded at `entry` would never collect the target.
     starts, cur, steps = [], anchor, 0
-    limit = E.getOffset() + MAX_OVERSHOOT
+    limit = entry.getOffset() + MAX_OVERSHOOT
     while cur.getOffset() <= limit and steps < MAX_CHAIN:
         ins = decode(pseudo, cur)
         if ins is None:
@@ -355,11 +355,11 @@ def _detect_entry_misaligned(program, B, listing, fm, pseudo):
         starts.append((cur, ins))
         cur = cur.add(ins.getLength())
         steps += 1
-    if any(a.getOffset() == E.getOffset() for a, _ in starts):
+    if any(a.getOffset() == entry.getOffset() for a, _ in starts):
         return None          # entry IS a boundary -> not this bug
 
-    # The instruction containing E is the last start below it; the anchor is one.
-    idx = max(i for i, (a, _) in enumerate(starts) if a.getOffset() < E.getOffset())
+    # The instruction containing `entry` is the last start below it; the anchor is one.
+    idx = max(i for i, (a, _) in enumerate(starts) if a.getOffset() < entry.getOffset())
 
     # Watcom aligns function entries to 16 bytes, so the true start is a
     # 16-aligned, non-padding instruction start. Anchoring on alignment (rather
@@ -390,7 +390,7 @@ def _detect_entry_misaligned(program, B, listing, fm, pseudo):
 
     # A real entry gets called (or sits in a vtable); padding and
     # mid-instruction addresses do not.
-    if _ref_count_to(program, E) > 0:
+    if _ref_count_to(program, entry) > 0:
         return None
 
     # What precedes the corrected entry: the swept padding run, then the swept
@@ -404,7 +404,7 @@ def _detect_entry_misaligned(program, B, listing, fm, pseudo):
     return correct, _ref_count_to(program, correct), direction, joins
 
 
-def _detect_overlap(program, B, listing, fm, vtable_targets):
+def _detect_overlap(program, func, listing, fm, vtable_targets):
     """OVERLAP: phase-shifted / misaligned hallucinated function.
 
     B's entry sits after a run of UNDEFINED bytes that a *preceding* function V
@@ -428,10 +428,10 @@ def _detect_overlap(program, B, listing, fm, vtable_targets):
     Returns dict(victim, gap_start) or None. The action is a DELETE of B (then the
     victim's tail is rebuilt by validate_function_ranges --fix).
     """
-    E = B.getEntryPoint()
+    entry = func.getEntryPoint()
     # walk back through contiguous undefined bytes to the start of the gap;
-    # detect() only asks when no instruction holds the byte before E
-    g_start = E
+    # detect() only asks when no instruction holds the byte before `entry`
+    g_start = entry
     for _ in range(MAX_CHAIN):
         pb = _before(g_start)
         if pb is None or listing.getDefinedDataContaining(pb) is not None:
@@ -443,16 +443,16 @@ def _detect_overlap(program, B, listing, fm, vtable_targets):
     vlast = listing.getInstructionContaining(_before(g_start))
     if vlast is None:
         return None
-    V = fm.getFunctionContaining(vlast.getAddress())
-    if V is None or V.getEntryPoint().getOffset() == E.getOffset():
+    victim = fm.getFunctionContaining(vlast.getAddress())
+    if victim is None or victim.getEntryPoint().getOffset() == entry.getOffset():
         return None
     if _ft_offset(vlast) != g_start.getOffset():
         return None  # V ends in ret/jmp-away -> gap is padding, B is legit-after-pad
-    if E.getOffset() in vtable_targets:
+    if entry.getOffset() in vtable_targets:
         return None  # vtable slot -> real virtual method
-    if _ref_count_to(program, E) > 0:
+    if _ref_count_to(program, entry) > 0:
         return None  # referenced -> real function, not a hallucination
-    return {"victim": V, "gap_start": g_start}
+    return {"victim": victim, "gap_start": g_start}
 
 
 def detect(program, vtable_targets: Set = frozenset()):
@@ -464,31 +464,31 @@ def detect(program, vtable_targets: Set = frozenset()):
 
     funcs = [f for f in fm.getFunctions(True)
              if not f.isThunk() and not f.isExternal()]
-    for B in funcs:
-        E = B.getEntryPoint()
+    for func in funcs:
+        entry = func.getEntryPoint()
 
-        mis = _detect_entry_misaligned(program, B, listing, fm, pseudo)
+        mis = _detect_entry_misaligned(program, func, listing, fm, pseudo)
         if mis is not None:
             correct, nrefs, direction, joins = mis
             findings.append({
-                "kind": "ENTRY_MISALIGNED", "entry": E, "correct": correct,
-                "other": None, "name": B.getName(), "func": B, "joins": joins,
+                "kind": "ENTRY_MISALIGNED", "entry": entry, "correct": correct,
+                "other": None, "name": func.getName(), "func": func, "joins": joins,
                 "note": "entry is mid-instruction; true start lies %s (%d ref(s) "
                         "to corrected entry)%s" % (direction, nrefs, JOIN_NOTE if joins else ""),
             })
             continue
 
-        early = _detect_entry_early(program, B, listing)
+        early = _detect_entry_early(program, func, listing)
         if early is not None:
             correct, nrefs, joins = early
             findings.append({
-                "kind": "ENTRY_EARLY", "entry": E, "correct": correct,
-                "other": None, "name": B.getName(), "func": B, "joins": joins,
+                "kind": "ENTRY_EARLY", "entry": entry, "correct": correct,
+                "other": None, "name": func.getName(), "func": func, "joins": joins,
                 "note": "%d ref(s) to corrected entry%s" % (nrefs, JOIN_NOTE if joins else ""),
             })
             continue
 
-        prev_byte = _before(E)
+        prev_byte = _before(entry)
         if prev_byte is None:
             continue
         pinstr = listing.getInstructionContaining(prev_byte)
@@ -496,40 +496,40 @@ def detect(program, vtable_targets: Set = frozenset()):
             # Data / undefined / padding before entry - usually a clean boundary.
             # But an UNDEFINED gap that a preceding function flows into means B was
             # defined mid-instruction inside that function's stolen tail (OVERLAP).
-            ov = _detect_overlap(program, B, listing, fm, vtable_targets)
+            ov = _detect_overlap(program, func, listing, fm, vtable_targets)
             if ov is not None:
                 findings.append({
-                    "kind": "OVERLAP", "entry": E,
+                    "kind": "OVERLAP", "entry": entry,
                     "correct": ov["victim"].getEntryPoint(),
-                    "other": ov["victim"], "name": B.getName(), "func": B,
+                    "other": ov["victim"], "name": func.getName(), "func": func,
                     "note": "0-ref entry inside %s's tail (it flows into undefined "
                             "%s); delete B, then validate --fix rebuilds the victim"
                             % (ov["victim"].getName(), ov["gap_start"]),
                 })
             continue  # data / undefined / padding before entry -> clean boundary
         # the instruction just before must fall through *into* this entry
-        if _ft_offset(pinstr) != E.getOffset():
+        if _ft_offset(pinstr) != entry.getOffset():
             continue  # prev ends in ret/jmp/noreturn -> boundary is legit
 
         owner = fm.getFunctionContaining(pinstr.getAddress())
         if owner is not None:
-            if owner.getEntryPoint().getOffset() == E.getOffset():
+            if owner.getEntryPoint().getOffset() == entry.getOffset():
                 continue  # same function (shouldn't happen before entry)
-            if E.getOffset() in vtable_targets:
+            if entry.getOffset() in vtable_targets:
                 # B occupies a vtable slot -> it is a virtual method, however
                 # small. Absorbing it blanks that slot to a raw address.
                 continue
-            nrefs, _kinds = _external_ref_count_to(program, E, owner.getBody())
+            nrefs, _kinds = _external_ref_count_to(program, entry, owner.getBody())
             if nrefs:
                 # Anything referencing B from outside A - a CALL, or a DATA ref
                 # from a vtable/function-pointer table - means B is a real
                 # function and A merely runs into it (usually because A's body
                 # ends in alignment padding). Absorbing B would destroy it.
                 continue
-            spans = owner.getBody().getMaxAddress().getOffset() > E.getOffset()
+            spans = owner.getBody().getMaxAddress().getOffset() > entry.getOffset()
             findings.append({
-                "kind": "SPLIT", "entry": E, "correct": owner.getEntryPoint(),
-                "other": owner, "name": B.getName(), "func": B,
+                "kind": "SPLIT", "entry": entry, "correct": owner.getEntryPoint(),
+                "other": owner, "name": func.getName(), "func": func,
                 "spans": spans,
                 "note": "no external refs; A %s" % (
                     "fragmented around B" if spans else "fallthrough only"),
@@ -550,8 +550,8 @@ def detect(program, vtable_targets: Set = frozenset()):
             continue
 
         # Walk the fall-through chain back to a boundary. pinstr is an orphan,
-        # non-padding instruction falling into E, so the walk always moves.
-        cur = E
+        # non-padding instruction falling into `entry`, so the walk always moves.
+        cur = entry
         steps = 0
         while steps < MAX_CHAIN:
             pb = _before(cur)
@@ -567,8 +567,8 @@ def detect(program, vtable_targets: Set = frozenset()):
             cur = ins.getAddress()
             steps += 1
         findings.append({
-            "kind": "ENTRY_LATE", "entry": E, "correct": cur,
-            "other": None, "name": B.getName(), "func": B,
+            "kind": "ENTRY_LATE", "entry": entry, "correct": cur,
+            "other": None, "name": func.getName(), "func": func,
         })
     return findings
 
@@ -582,13 +582,13 @@ def parse_manual(program, fix_args):
         wrong_s, _, correct_s = spec.partition("=")
         wrong = space.getAddress(int(wrong_s, 16))
         correct = space.getAddress(int(correct_s, 16))
-        B = fm.getFunctionAt(wrong)
+        func = fm.getFunctionAt(wrong)
         other = fm.getFunctionAt(correct)
         kind = "SPLIT" if (other is not None and correct.getOffset() != wrong.getOffset()) else "ENTRY_LATE"
         out.append({
             "kind": kind + "(manual)", "entry": wrong, "correct": correct,
             "other": other if kind == "SPLIT" else None,
-            "name": B.getName() if B else "<none>", "func": B,
+            "name": func.getName() if func else "<none>", "func": func,
         })
     return out
 
@@ -747,7 +747,7 @@ def retarget_name(name, entry):
     return m.group(1) + new_hex, True
 
 
-def restore_function(program, nf, snap):
+def restore_function(nf, snap):
     """Re-apply a snapshot onto a freshly-rebuilt function.
 
     Returns (problems, renamed_to_or_None).
@@ -869,12 +869,12 @@ def apply(program, findings, preserve):
                 # validate_function_ranges --fix (it disassembles the freed bytes and
                 # re-absorbs them). We do not rebuild here to avoid duplicating that
                 # tool's flow-disassembly logic.
-                B = f.get("func") or fm.getFunctionAt(f["entry"])
-                if B is None:
+                func = f.get("func") or fm.getFunctionAt(f["entry"])
+                if func is None:
                     continue
                 body_ranges = [(r.getMinAddress(), r.getMaxAddress())
-                               for r in B.getBody().getAddressRanges()]
-                if fm.removeFunction(B.getEntryPoint()):
+                               for r in func.getBody().getAddressRanges()]
+                if fm.removeFunction(func.getEntryPoint()):
                     stale_cleared += clear_vacated_symbol(program, f["entry"], name)
                     for lo, hi in body_ranges:
                         listing.clearCodeUnits(lo, hi, False)
@@ -885,27 +885,27 @@ def apply(program, findings, preserve):
                 continue
 
             if f["kind"].startswith("SPLIT"):
-                A = f["other"]
-                B = f.get("func") or fm.getFunctionAt(f["entry"])
+                owner = f["other"]
+                func = f.get("func") or fm.getFunctionAt(f["entry"])
                 # B is absorbed into A; A keeps its own signature, so only B's
                 # annotations are at risk and they describe a non-function.
-                if B is not None:
-                    fm.removeFunction(B.getEntryPoint())
-                CreateFunctionCmd.fixupFunctionBody(program, A, monitor)
-                nf = fm.getFunctionAt(A.getEntryPoint())
-                if f["entry"].getOffset() != A.getEntryPoint().getOffset():
+                if func is not None:
+                    fm.removeFunction(func.getEntryPoint())
+                CreateFunctionCmd.fixupFunctionBody(program, owner, monitor)
+                nf = fm.getFunctionAt(owner.getEntryPoint())
+                if f["entry"].getOffset() != owner.getEntryPoint().getOffset():
                     stale_cleared += clear_vacated_symbol(program, f["entry"], name)
                 changed = True
                 print("  SPLIT  removed %s, re-absorbed into %s -> body[%s-%s]" % (
-                    f["entry"], A.getEntryPoint(),
+                    f["entry"], owner.getEntryPoint(),
                     nf.getEntryPoint() if nf else "?",
                     nf.getBody().getMaxAddress() if nf else "?"))
             else:  # ENTRY_LATE / ENTRY_EARLY - same rebuild, different direction
-                B = f.get("func") or fm.getFunctionAt(f["entry"])
-                snap = snapshot_function(program, B) if (preserve and B is not None) else None
-                old_body = B.getBody() if B is not None else None
-                if B is not None:
-                    fm.removeFunction(B.getEntryPoint())
+                func = f.get("func") or fm.getFunctionAt(f["entry"])
+                snap = snapshot_function(program, func) if (preserve and func is not None) else None
+                old_body = func.getBody() if func is not None else None
+                if func is not None:
+                    fm.removeFunction(func.getEntryPoint())
                 # removeFunction drops the FUNCTION but leaves its INSTRUCTIONS.
                 # For a wrong entry those instructions are decoded at the wrong
                 # phase, so the corrected entry can land in the middle of one --
@@ -943,7 +943,7 @@ def apply(program, findings, preserve):
                     stale_cleared += clear_vacated_symbol(program, f["entry"], name)
 
                 if snap is not None:
-                    problems, renamed_to = restore_function(program, nf, snap)
+                    problems, renamed_to = restore_function(nf, snap)
                     if problems:
                         lossy.append((f["entry"], name, problems))
                     restored = "  (restored: name+signature%s%s)" % (

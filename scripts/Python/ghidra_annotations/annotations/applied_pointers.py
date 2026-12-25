@@ -2,10 +2,10 @@ from ghidra.program.model.data import Pointer, PointerDataType
 
 from ghidra_annotations.annotations.tracked import (
     applied_kind, delete_tracked, export_tracked, import_tracked, known_type)
-from ghidra_annotations.util import resolve_data_type_name
+from ghidra_annotations.util.data_type import resolve_data_type_name
 
 
-def record(program, data, dt):
+def record(program, _data, dt):
     pointee = dt.getDataType()
     return {"to": resolve_data_type_name(program, pointee) if pointee else "void",
             "type": resolve_data_type_name(program, dt)}
@@ -23,13 +23,13 @@ def rebuild(program, entry):
 KIND = applied_kind("pointers", lambda dt: isinstance(dt, Pointer), record, rebuild)
 
 
-def delete_applied_pointers(currentProgram, path):
-    delete_tracked(KIND, currentProgram, path)
+def delete_applied_pointers(current_program, path):
+    delete_tracked(KIND, current_program, path)
 
 
-def import_applied_pointers(currentProgram, path):
-    import_tracked(KIND, currentProgram, path)
+def import_applied_pointers(current_program, path):
+    import_tracked(KIND, current_program, path)
 
 
-def export_applied_pointers(currentProgram, path):
-    export_tracked(KIND, currentProgram, path)
+def export_applied_pointers(current_program, path):
+    export_tracked(KIND, current_program, path)

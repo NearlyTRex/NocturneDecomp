@@ -44,12 +44,12 @@ def _call_signature(function_manager, instr, line, eol_comments):
     return line
 
 
-def generate_assembly_code_rich(currentProgram, func, symbol_table, reference_manager,
+def generate_assembly_code_rich(current_program, func, symbol_table, reference_manager,
                                 program_listing, string_map, global_symbols):
     """Generate richly annotated assembly code for a function.
 
     Args:
-        currentProgram: The Ghidra program
+        current_program: The Ghidra program
         func: The function to process
         symbol_table: The program's symbol table
         reference_manager: The program's reference manager
@@ -60,7 +60,7 @@ def generate_assembly_code_rich(currentProgram, func, symbol_table, reference_ma
     Returns:
         Assembly code as a string with rich annotations
     """
-    function_manager = currentProgram.getFunctionManager()
+    function_manager = current_program.getFunctionManager()
     asm_lines = []
 
     for instr in list(program_listing.getInstructions(func.getBody(), True)):

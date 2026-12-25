@@ -43,7 +43,6 @@ from collections import Counter, defaultdict
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import sibling_match as sm
 
@@ -92,7 +91,7 @@ def _displacements(op_str, frame=("esp", "ebp")):
     return out
 
 
-def _insns_at(image, addr):
+def insns_at(image, addr):
     """Linear disassembly of a function as [(address, mnemonic, op_str)], or None."""
     func = image.by_addr.get(addr)
     if not func:
@@ -110,7 +109,7 @@ def _insns_at(image, addr):
 
 def _insns(image, addr):
     """Linear disassembly of a function as [(mnemonic, op_str)], or None."""
-    out = _insns_at(image, addr)
+    out = insns_at(image, addr)
     return None if out is None else [(m, o) for _, m, o in out]
 
 
@@ -260,10 +259,10 @@ def observe_sizes(a_img, b_img, pairs, uses):
     the call that load its argument. Only instructions of the same shape are read."""
     seen = defaultdict(Counter)
     for p in pairs:
-        A, B = _insns_at(a_img, p["a"]), _insns_at(b_img, p["b"])
-        if not A or not B:
+        insns_a, insns_b = insns_at(a_img, p["a"]), insns_at(b_img, p["b"])
+        if not insns_a or not insns_b:
             continue
-        paired = aligned(A, B)
+        paired = aligned(insns_a, insns_b)
         index = {a[0]: i for i, (a, _) in enumerate(paired)}
         for va, found in ((va, uses[va]) for va in index if va in uses):
             i = index[va]
@@ -290,11 +289,11 @@ def observe_typed(a_img, b_img, pairs, typed, sizes, include_unshifted=False, al
     obs = defaultdict(Counter)
     pairs_seen, compared = Counter(), Counter()
     for p in pairs:
-        A, B = _insns_at(a_img, p["a"]), _insns_at(b_img, p["b"])
-        if not A or not B:
+        insns_a, insns_b = insns_at(a_img, p["a"]), insns_at(b_img, p["b"])
+        if not insns_a or not insns_b:
             continue
         touched = set()
-        for (va, m1, o1), (_, m2, o2) in aligned(A, B, align):
+        for (va, m1, o1), (_, m2, o2) in aligned(insns_a, insns_b, align):
             roots = typed.get(va)
             if not roots or m1 != m2 or m1 in ("call", "jmp") or _NUM.sub("#", o1) != _NUM.sub("#", o2):
                 continue
@@ -331,13 +330,13 @@ def observe(a_img, b_img, pairs, include_unshifted=False):
             continue
         cls = m.group(1)
         methods[cls] += 1
-        A, B = _insns(a_img, p["a"]), _insns(b_img, p["b"])
+        insns_a, insns_b = _insns(a_img, p["a"]), _insns(b_img, p["b"])
         # Only position-aligned streams are safe to zip; a length difference
         # means the code itself changed and the alignment would be fiction.
-        if not A or not B or len(A) != len(B):
+        if not insns_a or not insns_b or len(insns_a) != len(insns_b):
             continue
         compared[cls] += 1
-        for (m1, o1), (m2, o2) in zip(A, B):
+        for (m1, o1), (m2, o2) in zip(insns_a, insns_b):
             if m1 != m2:
                 continue
             # An identical operand is normally nothing to say, but it is the only
