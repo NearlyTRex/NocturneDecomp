@@ -68,7 +68,9 @@ Until then:
 
 ## Recreation additions
 
-None yet. Each block the recreation adds goes after the last section, framed:
+Two: [`Automap`](../../research/30-save_games/extensions.md#automap), what the automap has shown,
+and [`Walks`](../../research/30-save_games/extensions.md#walks), where scripts have sent
+characters. Each block the recreation adds goes after the last section, framed:
 
 ```
 //-- BEGIN <Label> <lines>

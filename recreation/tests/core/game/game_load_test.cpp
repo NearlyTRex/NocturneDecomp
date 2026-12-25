@@ -1,4 +1,6 @@
 #include "common/text/textscanner.h"
+#include "core/actor/actor_functions.h"
+#include "core/actor/demonactor.h"
 #include "core/actor/savetext.h"
 #include "core/dlight/demonlight.h"
 #include "core/dtrace/demonraytrace.h"
@@ -11,8 +13,12 @@
 #include "core/hero/heroplaceholder.h"
 #include "core/level/levelloader.h"
 #include "core/mission/demonmission.h"
+#include "core/npc/npc.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
+#include "core/skeleton/deformablemodel.h"
+#include "core/skeleton/deformablemodelinstance.h"
+#include "core/skeleton/deformablemodelmanager.h"
 #include "engine/font/bitfont.h"
 #include "engine/ini/ini.h"
 #include "engine/keys/inputcodetype.h"
@@ -22,6 +28,7 @@
 #include "shape/edittool/fileselection.h"
 #include "shape/edittool/strlist.h"
 #include "tests/mocks/common/required.h"
+#include "tests/mocks/core/deformablemodelfixture.h"
 #include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/missionfixture.h"
 #include "tests/mocks/core/mockloadingscreen.h"
@@ -42,6 +49,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <vector>
 
 namespace nocturne::core {
@@ -310,6 +318,60 @@ TEST_F(CGameLoadTest, TheSavesLightsAreSetAsItsSessionStarts) {
     const std::optional<bool> after_lit = lampOnFirstFrame("old.noc");
     ASSERT_TRUE(after_dark.has_value());
     EXPECT_EQ(after_dark, after_lit);
+}
+
+// A priest saved in its walk's motion, as the original kept it, stands (the decomp's
+// LOAD_WALK) unless the save says where a script had sent it, which it goes on to.
+TEST_F(CGameLoadTest, AWalkerGoesOnWhereItWasSentOrStands) {
+    givenFile("data\\TEST.SKL",
+              "// v\n3\n// counts\n6,1\n// bones\n\"root\",-1\n\"one\",0\n\"two\",1\n\"three\",2\n"
+              "\"four\",3\n\"five\",0\n// angles\n1,0,0,0\n1,0,0,0\n1,0,0,0\n1,0,0,0\n1,0,0,0\n"
+              "1,0,0,0\n// roots\n0,0,0\n// canceled\n0,0,0\n// motion list version\n2\n"
+              "// states\n2\nSTAND\nWALK\n// motions\n2\n"
+              "// m\n\"stand\",30,0,0,1\n// exit\n1,0,0\n// cmd\n1,0,0\n// back\n0,0\n"
+              "// transitions\n0\n// signals\n0\n// markers\n0\n"
+              "// m\n\"walk\",30,1,0,1\n// exit\n1,1,0\n// cmd\n1,0,0\n// back\n0,0\n"
+              "// transitions\n0\n// signals\n0\n// markers\n0\n"
+              "// origins\n0,0,0\n0,0,0\n0,0,0\n0,0,0\n0,0,0\n0,0,0\n");
+    givenFile("models\\priest.dfm", SDfmFile{}.text());
+    for (const char *texture : {"SKIN.RAW", "FACE.RAW", "SKIN2.RAW", "FACE2.RAW"}) {
+        givenFile(std::format("art\\{}", texture), std::string(std::size_t{32} * 32, '\x01'));
+    }
+    CDeformableModelManager models{dosio_, demon_renderer_};
+    ON_CALL(models_, getDeformableModel)
+        .WillByDefault([&models](std::string_view name) -> CDeformableModel & {
+            return models.getDeformableModel(name);
+        });
+    auto priest = std::make_unique<CNPC>(actor_);
+    priest->setActorName("Priest");
+    priest->getModel().preCache();
+    priest->getModel().jumpToMotionByName("walk", 0.0F);
+    priest->setLocation({.position = {.z = 10.0F}, .area_id = 0});
+    mission_.addActorToList(std::move(priest));
+    const std::string plain = saveText(9);
+    givenSave("plain.noc", plain);
+    givenSave("sent.noc", plain + "//-- BEGIN Walks 1\n\"Priest\",\"Hero\",\"(none)\",1,1,15,9,0\n"
+                                  "//-- END Walks\n");
+    constexpr int kStand = 0;
+    for (const auto &[name, stands, target] :
+         {std::tuple{"plain.noc", true, ""}, std::tuple{"sent.noc", false, "Hero"}}) {
+        std::optional<bool> told_to_stand;
+        std::string played_target;
+        on_frame_ = [&] {
+            auto *walker = castToClass<CNPC>(mission_.findActorByName("Priest"));
+            if (frames_ == 1 && walker != nullptr) {
+                told_to_stand = walker->getModel().getStateIndex() == kStand;
+                if (const CDemonActor *sent_to = walker->getWalkTarget(); sent_to != nullptr) {
+                    played_target = sent_to->getActorName();
+                }
+            }
+        };
+        game_.loadGame(owners_, name);
+        on_frame_ = nullptr;
+        EXPECT_EQ(told_to_stand, stands) << name;
+        EXPECT_EQ(played_target, target) << name;
+    }
+    mission_.removeAllActors();
 }
 
 // The block after the last section is read once the mission has started on the save's set, framed

@@ -23,6 +23,8 @@ public:
     virtual void releaseSpeaker(const CDemonActor &actor) = 0;
     // Takes the actor among its own, naming it first if it has no name.
     virtual void addActorToList(std::unique_ptr<CDemonActor> actor) = 0;
+    // Has the actor destroyed as the next frame starts, so one may ask it for itself.
+    virtual void markActorToDelete(CDemonActor &actor) = 0;
 };
 
 } // namespace nocturne::core

@@ -260,4 +260,19 @@ bool CNPC::hasLeftBloodPool() const {
     return left_blood_pool_;
 }
 
+// A save keeps its motion but not where a script sent it, so loaded it would walk on for ever (the
+// decomp's loaded_walkers.h, NOCTURNE_AUTHENTIC_LOAD_WALK).
+void CNPC::standUnlessSent() {
+    CDeformableModelInstance &model = getModel();
+    const CMotionList *motions = model.getMotionList();
+    if (motions == nullptr || isScriptedWalk()) {
+        return;
+    }
+    const int state = model.getCurrentMotion().state_index;
+    if (state == motions->findStateIndex("WALK", false) ||
+        state == motions->findStateIndex("RUN", false)) {
+        model.setDesiredState(motions->findStateIndex("STAND", false), true);
+    }
+}
+
 } // namespace nocturne::core

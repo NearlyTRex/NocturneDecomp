@@ -9,6 +9,7 @@
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
 #include "core/game/saveblocks.h"
+#include "core/game/savedwalks.h"
 #include "core/game/savefile.h"
 #include "core/game/saveslots.h"
 #include "core/hero/hero.h"
@@ -78,10 +79,11 @@ void CGame::loadGameStats(common::CTextScanner &scanner) {
 // The original wrote the text to save\$$SAVE$$.TMP and compressed that into the save; here the
 // text is compressed from where it is held. A hero no longer there is written as none. What the
 // automap has seen follows the last section as a framed block (the decomp's
-// NOCTURNE_AUTHENTIC_AUTOMAP, unframed). The save is the shipped compressed one, the decomp's
-// default; decompressSave reads a plain-text save as well. The overload below picks the file from
-// the save list, Ctrl giving the typed name (the decomp's NOCTURNE_AUTHENTIC_SAVE_SLOTS; the
-// NOCTURNE_AUTHENTIC_MENU its header also names gates the main menu's PLAY page, not the list).
+// NOCTURNE_AUTHENTIC_AUTOMAP, unframed), then where scripts have sent characters. The save is the
+// shipped compressed one, the decomp's default; decompressSave reads a plain-text save as well.
+// The overload below picks the file from the save list, Ctrl giving the typed name (the decomp's
+// NOCTURNE_AUTHENTIC_SAVE_SLOTS; the NOCTURNE_AUTHENTIC_MENU its header also names gates the main
+// menu's PLAY page, not the list).
 // deferred: a setting to write the save as plain, uncompressed text, to read and compare while
 //   debugging (the decomp's NOCTURNE_AUTHENTIC_SAVE at 0), with a developer save-format setting
 // dropped: CLZWDictionary::dtor and CCodec::dtor, the temporary file's codec stream, which
@@ -109,6 +111,9 @@ bool CGame::saveGame(const SGameSessionOwners &session, std::string_view filenam
     session.set.saveStateInfo(save);
     if (const std::optional<SSaveBlock> map = session.automap.save()) {
         writeSaveBlock(save, *map);
+    }
+    if (const std::optional<SSaveBlock> walks = saveWalks(session.mission)) {
+        writeSaveBlock(save, *walks);
     }
     if (!writeCompressed(owners_.dosio, filename, save.getText())) {
         session.editor_tools.showError(

@@ -34,7 +34,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 62 | 1 | 98.4% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 41 | 12 | 73.2% | 28 | 14 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 34 | 7 | 80.9% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 339 | 86 | 58.5% | 268 | 140 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 340 | 86 | 58.7% | 268 | 141 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 21 | 5 | 80.7% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 18 | 3 | 66.6% | 7 | 2 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 34 | 10 | 66.6% | 19 | 15 |
@@ -54,9 +54,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 69 | 18 | 23.2% | 132 | 30 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 103 | 20 | 34.7% | 161 | 63 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 61 | 29 | 20.3% | 162 | 35 |
-| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 89 | 19 | 80.1% | 68 | 44 |
+| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 93 | 17 | 83.7% | 68 | 46 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4407** | **397152** | **1860** | **387** | **42.2%** | **2019** | **716** |
+| | **All** | | **4407** | **397152** | **1865** | **385** | **42.3%** | **2019** | **719** |
 
 ## Step 0: Math value types
 
@@ -615,7 +615,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CDemonMission`
   - [~] `reset` 0x00522c80 (23)
     - deferred: clearing the pending teleport to area -1 at the origin, with setTeleportTarget
-    - deferred: emptying the queue of actors to delete, with markActorToDelete
     - deferred: clearing actor_lookup_count, with a script's numbered marker
     - BW: [ ] bw1 0x0051a2d0 = bw3 0x004f5aa0 (logic-change); [ ] bw2 0x004fb380 (logic-change)
 
@@ -1269,7 +1268,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `removeActor` 0x00523f20 (18)
     - deferred: clearing what the player heroes hold of the actor (the weapon in hand, both carry hands, the inventory's selected weapon and item), which the original left dangling (the decomp's actor_delete.h nocturne_actor_delete_unbind_heroes, NOCTURNE_AUTHENTIC_ACTOR_DELETE), with CStranger's weapon in hand and CInventory's selection
   - [~] `removeAllActors` 0x00523f50 (32)
-    - deferred: clearing the delete queue, with markActorToDelete
     - deferred: committing the raytracer's shadow voxels (CDemonSet::commitVoxelBuffer) and resetting the path maps, with the raytracer and the path maps
     - deferred: rewinding the path lookup cache and forgetting which hero set each trigger off, so a network game's next mission starts in step (the decomp's nocturne_net_pathcache_rewind and nocturne_net_sim_forget_trigger_hero, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame and the path maps
     - BW: [x] bw1 0x0051b5a0 = bw2 0x004fc640 = bw3 0x004f6d70 (logic-change)
@@ -1903,10 +1901,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `getItemDescription` 0x004fcf70 (43)
     - deferred: a hero's own item's description ahead of the list (the decomp's hero_weapon.h, NOCTURNE_AUTHENTIC_HERO_WEAPON), with the network game's heroes' weapons
 
-### `core/mission.cpp` (5 functions, 217 instructions, 2 done, 0 partial)
+### `core/mission.cpp` (5 functions, 217 instructions, 3 done, 0 partial)
 - class `CDemonMission`
-  - [ ] `markActorToDelete` 0x005240a0 (35)
-    - BW: [ ] bw1 0x0051b740 = bw2 0x004fc7b0 = bw3 0x004f6f10 (logic-change)
+  - [x] `markActorToDelete` 0x005240a0 (35)
+    - BW: [x] bw1 0x0051b740 = bw2 0x004fc7b0 = bw3 0x004f6f10 (logic-change)
   - [ ] `setTeleportTarget` 0x00524070 (11)
     - BW: [ ] bw1 0x0051b700 = bw3 0x004f6ed0 (logic-change)
   - [x] `loadActor` 0x00523990 (111)
@@ -3062,7 +3060,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 ### `core/mission.cpp` (1 functions, 92 instructions, 0 done, 1 partial)
 - class `CDemonMission`
   - [~] `process` 0x00524250 (92)
-    - deferred: the actors queued for deletion removed first, with markActorToDelete
     - deferred: a pending teleport putting the local hero at its place and, in another set, "Changing sets..." shown while that set loads with its lights and scene and the script's focus marked changed; BW1 and BW3 blank the frames instead and BW2 shows nothing, with setTeleportTarget; the enhanced game teleports every placed hero, not only the local one (the decomp's NOCTURNE_AUTHENTIC_NETPLAY)
     - BW: [x] bw1 0x0051b8d0 = bw3 0x004f70a0 (logic-change); [x] bw2 0x004fc940 (logic-change)
 
@@ -3666,7 +3663,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004d8a90 = bw3 0x004bfee0 (logic-change); [x] bw2 0x004bdfb0 (logic-change)
   - [~] `loadGame` 0x004e12b0 (645)
     - deferred: the light filters the script added before its first wait put back (the decomp's NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD), with the shim's nocturne_light_filter_load_replay
-    - deferred: each NPC with no walk under way whose motion is in its WALK or RUN state told to stand, as the save keeps the motion but not where a script sent it (the decomp's loaded_walkers.h, NOCTURNE_AUTHENTIC_LOAD_WALK), with CCharacter::setWalkTarget and CNPC::process's walking
     - deferred: BW1-3's field notes cleared before and after, and read at version 10, with CFieldNotes
     - deferred: BW3's .sav saves, their longer stats and the JustLoadedGame event raised before the mission runs, with a manifest key for the save's layout
     - BW: [x] bw1 0x004d6990 (logic-change); [x] bw2 0x004bbf70 (logic-change); [x] bw3 0x004bdfb0 (logic-change)
@@ -8907,25 +8903,23 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the 200 particle positions, with update and renderParticles
     - BW: [ ] bw3 0x0057bd20 (logic-change)
 
-### `core/werewolf.cpp` (16 functions, 2629 instructions, 11 done, 3 partial)
+### `core/werewolf.cpp` (16 functions, 2629 instructions, 15 done, 1 partial)
 - class `CWerewolf`
-  - [~] `ctor` 0x005efc10 (31)
-    - deferred: chasing the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for), with CWerewolf::process
+  - [x] `ctor` 0x005efc10 (31)
     - BW: [x] bw2 0x0058b780 (operand-change)
   - [x] `getActorType` 0x005efc00 (2)
   - [x] `playHowl` 0x005f11e0 (20)
-  - [ ] `processChainConstraint` 0x005f1e40 (166)
-    - BW: [ ] bw1 0x005b1850 = bw2 0x0058dd00 = bw3 0x0057fad0 (logic-change)
+  - [x] `processChainConstraint` 0x005f1e40 (166)
+    - BW: [x] bw1 0x005b1850 = bw2 0x0058dd00 = bw3 0x0057fad0 (logic-change)
   - [~] `process` 0x005efde0 (1387)
-    - deferred: stopping its eating sound while it waits, its phase, motion's signals, chase, pounces, bites, howls and blood pool, with CCharacter::processMotion and CCharacter::processWalking: its victim (updateVictim), its bite's reach (testAttackRadius), its patrol (updatePatrol), blood (CGore::spawnBloodBurst, createBloodPool), its body deleted (CDemonMission::markActorToDelete), its howl (playHowl) and its chain (processChainConstraint); it quits until then
-    - deferred: chasing the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
+    - deferred: hunting the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
+    - deferred: BW3's frame's start by class (processCharacter), with BW's characters
     - BW: [x] bw1 0x005af4a0 (logic-change); [x] bw2 0x0058b950 (logic-change); [x] bw3 0x0057d720 (logic-change)
   - [x] `setWalkTarget` 0x005f11a0 (18)
     - BW: [x] bw2 0x0058d020 (const-change)
   - [x] `renderEyeGlow` 0x005f1230 (337)
     - BW: [x] bw1 0x005b0c00 = bw2 0x0058d0b0 = bw3 0x0057ee80 (logic-change)
-  - [~] `renderTransparent` 0x005f1820 (131)
-    - deferred: the phase taken back by one once past 1, here before the glow, with CWerewolf::process, which alone takes it past
+  - [x] `renderTransparent` 0x005f1820 (131)
     - BW: [x] bw1 0x005b11c0 = bw2 0x0058d670 = bw3 0x0057f440 (logic-change)
   - [x] `archive` 0x005f1980 (82)
     - BW: [x] bw1 0x005b1330 (operand-change); [x] bw2 0x0058d7e0 (operand-change); [x] bw3 0x0057f5b0 (operand-change)
@@ -8933,8 +8927,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005b1470 = bw3 0x0057f6f0 (logic-change); [x] bw2 0x0058d920 (logic-change)
   - [x] `getDeathState` 0x005f1db0 (22)
     - BW: [x] bw2 0x0058dc50 (const-change)
-  - [ ] `getTargetPoints` 0x005f1df0 (28)
-    - BW: [ ] bw1 0x005b17e0 = bw3 0x0057fa60 (logic-change); [ ] bw2 0x0058dc90 (logic-change)
+  - [x] `getTargetPoints` 0x005f1df0 (28)
+    - BW: [x] bw1 0x005b17e0 = bw3 0x0057fa60 (logic-change); [x] bw2 0x0058dc90 (logic-change)
   - [x] `dtor` 0x005f2220 (62)
     - BW: [x] bw1 0x005b1a40 (logic-change); [x] bw2 0x0058def0 (logic-change); [x] bw3 0x0057fcc0 (logic-change)
   - [x] `setup` 0x005efcc0 (72)
@@ -11373,7 +11367,7 @@ second binary.
 
 | Flags | Carried | Pending | Not carried | Not started |
 |---|---|---|---|---|
-| 83 | 38 | 29 | 0 | 16 |
+| 83 | 39 | 28 | 0 | 16 |
 
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_CULL` (defect): actors appear in mirrors
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_PROJECTION` (defect): accelerated geometry lines up with the backdrop
@@ -11491,8 +11485,9 @@ second binary.
   - [~] `core/game/game_session.cpp`
 - [~] `NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD` (defect): the HQ projector keeps its briefing slides after a save load
   - [~] `core/game/game_load.cpp`
-- [~] `NOCTURNE_AUTHENTIC_LOAD_WALK` (defect): an NPC saved mid-walk stands when the save loads instead of walking on for ever
-  - [~] `core/game/game_load.cpp`
+- [x] `NOCTURNE_AUTHENTIC_LOAD_WALK` (defect): an NPC saved mid-walk stands when the save loads instead of walking on for ever
+  - [x] `core/game/game_load.cpp`
+  - [x] `core/npc/npc.cpp`
 - [~] `NOCTURNE_AUTHENTIC_HELPER_DEATH` (defect): a companion's death holds the hero still and ends on Game Over
   - [~] `core/game/game_input.cpp`
   - [~] `core/game/game_session.cpp`
@@ -11645,7 +11640,7 @@ second binary.
   - [~] `core/svetlana/svetlana_process.cpp`
   - [~] `core/trigger/trigger_process.cpp`
   - [~] `core/weapon/weapon.cpp`
-  - [~] `core/werewolf/werewolf.cpp`
+  - [~] `core/werewolf/werewolf_process.cpp`
   - [~] `core/zombie/zombie_process.cpp`
   - [~] `shape/edittool/picklist_dialog.cpp`
   - [~] `wincore/winrun/winrun_input.cpp`

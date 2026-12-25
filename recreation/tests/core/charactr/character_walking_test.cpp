@@ -2,6 +2,7 @@
 #include "common/math/vector3f.h"
 #include "core/actor/demonactortype.h"
 #include "core/charactr/character.h"
+#include "core/charactr/scriptedwalk.h"
 #include "core/charactr/walkstate.h"
 #include "core/door/door.h"
 #include "core/path/path.h"
@@ -17,6 +18,7 @@
 #include <cmath>
 #include <limits>
 #include <numbers>
+#include <optional>
 
 namespace nocturne::core {
 namespace {
@@ -163,6 +165,20 @@ TEST_F(CWalkTest, GivenATargetAtOnceItTurnsToIt) {
     }
     EXPECT_EQ(character_.getWalkState(), EWalkState::kIdle);
     EXPECT_EQ(character_.getLocation().position.z, kStart.z);
+}
+
+TEST_F(CWalkTest, AWalkIsTakenUpWhereItWasLeft) {
+    EXPECT_FALSE(character_.getScriptedWalk().has_value());
+    character_.setWalkTargetImmediate(&target_);
+    const std::optional<SScriptedWalk> walk = character_.getScriptedWalk();
+    ASSERT_TRUE(walk.has_value());
+    CWalker other{classes_.get()};
+    other.resumeWalk(*walk);
+    EXPECT_EQ(other.getWalkTarget(), &target_);
+    EXPECT_EQ(other.getWalkState(), EWalkState::kWalking);
+    EXPECT_EQ(other.getWalkTimeout(), character_.getWalkTimeout());
+    EXPECT_TRUE(walk->is_turn);
+    EXPECT_EQ(character_.getTurnStep(), kTurn);
 }
 
 TEST_F(CWalkTest, ClearingNoDoorDoesNothing) {

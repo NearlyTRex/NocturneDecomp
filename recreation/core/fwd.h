@@ -341,6 +341,7 @@ struct SQuadVertices;
 struct SSaveBlock;
 struct SSceneInventory;
 struct SScriptScreen;
+struct SScriptedWalk;
 struct SSetVehicle;
 struct SSimFrame;
 struct SSoundScene;

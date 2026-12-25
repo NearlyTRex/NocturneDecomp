@@ -6,6 +6,7 @@
 #include "core/actor/actormission.h"
 #include "core/actor/notported.h"
 #include "core/charactr/character.h"
+#include "core/charactr/scriptedwalk.h"
 #include "core/charactr/walkstate.h"
 #include "core/door/door.h"
 #include "core/game/game.h"
@@ -272,9 +273,36 @@ float CCharacter::getWalkTimeout() const {
     return walk_timeout_;
 }
 
+std::optional<SScriptedWalk> CCharacter::getScriptedWalk() const {
+    if (!isScriptedWalk()) {
+        return std::nullopt;
+    }
+    return SScriptedWalk{.target = walk_to_target_,
+                         .door = door_target_,
+                         .state = walk_state_,
+                         .min_distance = walk_min_distance_,
+                         .max_distance = walk_max_distance_,
+                         .timeout = walk_timeout_,
+                         .is_turn = walk_immediate_};
+}
+
+void CCharacter::resumeWalk(const SScriptedWalk &walk) {
+    walk_to_target_ = walk.target;
+    door_target_ = walk.door;
+    walk_state_ = walk.state;
+    walk_min_distance_ = walk.min_distance;
+    walk_max_distance_ = walk.max_distance;
+    walk_timeout_ = walk.timeout;
+    walk_immediate_ = walk.is_turn;
+}
+
 void CCharacter::setWalkSteps(float walk_step, float turn_step) {
     walk_step_ = walk_step;
     turn_step_ = turn_step;
+}
+
+float CCharacter::getTurnStep() const {
+    return turn_step_;
 }
 
 bool CCharacter::isScriptedWalk() const {

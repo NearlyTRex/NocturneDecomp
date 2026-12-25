@@ -1,3 +1,4 @@
+#include "common/error/error.h"
 #include "common/text/ascii.h"
 #include "common/text/scan.h"
 #include "core/actor/actor_functions.h"
@@ -10,6 +11,7 @@
 #include "core/script/script.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
 #include <memory>
 #include <optional>
@@ -72,8 +74,22 @@ void CDemonMission::removeActor(const CDemonActor &actor) {
     }
 }
 
+// The original's flag to keep the actor once it is off the list, which only an item picked up
+// asked for, is the inventory's to do here. The original failed once its hundredth was marked.
+// nocedit 0x005240a0
+// nocturne 0x004d9110
+// bw1 0x0051b740
+// bw2 0x004fc7b0
+// bw3 0x004f6f10
+void CDemonMission::markActorToDelete(CDemonActor &actor) {
+    constexpr std::size_t kTooMany = 100;
+    delete_queue_.push_back(&actor);
+    if (delete_queue_.size() >= kTooMany) {
+        common::displayErrorAndQuit("CDemonMission::markActorToDelete - Too many of them!");
+    }
+}
+
 // The set's list is rebuilt, so it holds none of them.
-// deferred: clearing the delete queue, with markActorToDelete
 // deferred: committing the raytracer's shadow voxels (CDemonSet::commitVoxelBuffer) and resetting
 //   the path maps, with the raytracer and the path maps
 // deferred: rewinding the path lookup cache and forgetting which hero set each trigger off, so a
@@ -85,6 +101,7 @@ void CDemonMission::removeActor(const CDemonActor &actor) {
 // bw2 0x004fc640
 // bw3 0x004f6d70
 void CDemonMission::removeAllActors() {
+    delete_queue_.clear();
     while (!actors_.empty()) {
         removeActor(*actors_.front());
     }

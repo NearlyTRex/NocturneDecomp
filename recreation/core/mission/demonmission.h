@@ -88,7 +88,7 @@ public:
     [[nodiscard]] CDemonActor *findActorByName(std::string_view name) const override;
     void releaseSpeaker(const CDemonActor &actor) override;
     void setTeleportTarget(CLocation *teleport_target);
-    void markActorToDelete(CDemonActor *actor, std::uint32_t flags);
+    void markActorToDelete(CDemonActor &actor) override;
     void process();
     // Loads the set the hero is in, gives it the actors created so far, and plays the session, then
     // each mission it chains to; the act the script ended is finished once they end.
@@ -165,6 +165,8 @@ private:
     std::string mission_name_;
     std::string pending_mission_name_;
     std::vector<std::unique_ptr<CDemonActor>> actors_;
+    // Those to destroy as the next frame starts.
+    std::vector<const CDemonActor *> delete_queue_;
     std::vector<std::string> set_names_;
     // Zero, as the original's began, until a mission file is read.
     int current_set_index_ = 0;

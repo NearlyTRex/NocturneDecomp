@@ -1,3 +1,4 @@
+#include "common/error/fatalerror.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/flies/flies.h"
@@ -5,6 +6,7 @@
 #include "tests/mocks/core/missionfixture.h"
 #include "tests/mocks/core/testactor.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <memory>
@@ -56,7 +58,7 @@ TEST(CDemonMission, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonMission::setTeleportTarget),
                                  void (CDemonMission::*)(CLocation *)>);
     static_assert(std::is_same_v<decltype(&CDemonMission::markActorToDelete),
-                                 void (CDemonMission::*)(CDemonActor *, std::uint32_t)>);
+                                 void (CDemonMission::*)(CDemonActor &)>);
     static_assert(std::is_same_v<decltype(&CDemonMission::process), void (CDemonMission::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonMission::run),
                                  void (CDemonMission::*)(CGame &, const SGameSessionOwners &)>);
@@ -207,6 +209,28 @@ TEST_F(CDemonMissionActorsTest, RemovingAnActorDestroysIt) {
     mission_.removeActor(b);
     EXPECT_EQ(names(), (std::vector<std::string>{"a"}));
     EXPECT_EQ(destroyed_, 1);
+}
+
+TEST_F(CDemonMissionActorsTest, AnActorMarkedToDeleteGoesAsTheNextFrameStarts) {
+    add("a");
+    CDemonActor &b = add("b");
+    mission_.markActorToDelete(b);
+    EXPECT_EQ(destroyed_, 0);
+    mission_.process();
+    EXPECT_EQ(names(), (std::vector<std::string>{"a"}));
+    EXPECT_EQ(destroyed_, 1);
+    mission_.process();
+    EXPECT_EQ(destroyed_, 1);
+}
+
+TEST_F(CDemonMissionActorsTest, TheHundredthActorMarkedToDeleteIsFatal) {
+    CDemonActor &actor = add("a");
+    for (int marked = 1; marked < 100; ++marked) {
+        mission_.markActorToDelete(actor);
+    }
+    EXPECT_THAT([&] { mission_.markActorToDelete(actor); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CDemonMission::markActorToDelete - Too many of them!")));
 }
 
 TEST_F(CDemonMissionActorsTest, FliesForgetAnActorThatIsRemoved) {

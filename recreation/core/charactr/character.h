@@ -267,9 +267,14 @@ public:
     [[nodiscard]] CDemonActor *getWalkTarget() const;
     [[nodiscard]] EWalkState getWalkState() const;
     [[nodiscard]] float getWalkTimeout() const;
+    // The walk a script has it on, there or not; none for none. And one taken up where a save
+    // left it.
+    [[nodiscard]] std::optional<SScriptedWalk> getScriptedWalk() const;
+    void resumeWalk(const SScriptedWalk &walk);
     // How far its motion steps it this frame and how far it may turn, which its walk goes by;
     // each character's frame gives them before it walks.
     void setWalkSteps(float walk_step, float turn_step);
+    [[nodiscard]] float getTurnStep() const;
 
     // How near a hero must come for a character standing on nothing to move: within max across,
     // and min above or below.
@@ -324,6 +329,8 @@ protected:
     };
     // One of the layer actions added, in the order they were.
     [[nodiscard]] const SLayerAction &getLayerAction(int index) const;
+    // Whether it has somewhere, or a door, a script sent it to.
+    [[nodiscard]] bool isScriptedWalk() const;
     // The nearest hero's time in its way started over.
     void resetHeroProximityTimer();
     // The part whose loss makes the hand drop what it holds.
@@ -485,7 +492,6 @@ private:
     // near it steps straight onto its point.
     [[nodiscard]] float scaleScriptedStep(float heading_error) const;
     [[nodiscard]] float getArrivalWindow() const;
-    [[nodiscard]] bool isScriptedWalk() const;
     SWalkPin walk_pin_;
 
     // Another waypoint to wander to, one of those the pattern names that are some way off.

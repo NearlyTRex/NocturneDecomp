@@ -87,8 +87,8 @@ void CDemonMission::buildSetActorList() {
     giveSetActors(std::move(in_set));
 }
 
-// The set's actors are listed again each frame, so one whose creation event comes appears.
-// deferred: the actors queued for deletion removed first, with markActorToDelete
+// The actors marked to delete go, then the set's are listed again, so one whose creation event
+// comes appears.
 // deferred: a pending teleport putting the local hero at its place and, in another set,
 //   "Changing sets..." shown while that set loads with its lights and scene and the script's
 //   focus marked changed; BW1 and BW3 blank the frames instead and BW2 shows nothing, with
@@ -99,6 +99,9 @@ void CDemonMission::buildSetActorList() {
 // bw2 0x004fc940
 // bw3 0x004f70a0
 void CDemonMission::process() {
+    for (const CDemonActor *actor : std::exchange(delete_queue_, {})) {
+        removeActor(*actor);
+    }
     buildActiveSetActorList();
 }
 
