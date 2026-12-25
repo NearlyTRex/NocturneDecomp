@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <string_view>
 
 namespace nocturne::core {
@@ -259,8 +260,6 @@ int CCharacter::isInMotion() {
 //   CCharacter::initGesture, which starts one
 // deferred: the head turned toward what the character looks at (applyLookAt), with
 //   CCharacter::setLookAtTarget and findSomethingToLookAt, which give it something
-// deferred: carried objects moved with the bones holding them (updateCarriedObjects; it quits
-//   here while anything is carried), with CCharacter::updateCarriedObjects
 // nocedit 0x0042dfc0
 // nocturne 0x0042a150
 // bw1 0x00433e80
@@ -269,9 +268,7 @@ int CCharacter::isInMotion() {
 void CCharacter::applyGestureLookAt(float delta_time) {
     model_.computeBoneTransforms();
     computeBoundingBox();
-    if (isCarryingAnything()) {
-        quitNotPorted("CCharacter", "updateCarriedObjects");
-    }
+    updateCarriedObjects(delta_time);
     if (!was_rendered_opaque_ && getDeathState() != EDeathState::DEATH_STATE_DYING) {
         cloth_list_.follow(getLocation().position, getOrientation(), delta_time, ground_height_,
                            classes_.getSet().getActiveFog().scroll);

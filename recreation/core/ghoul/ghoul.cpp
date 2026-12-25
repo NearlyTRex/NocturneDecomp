@@ -1,12 +1,10 @@
 #include "core/ghoul/ghoul.h"
 
-#include "common/math/extendedfloat.h"
 #include "common/math/fixed.h"
 #include "common/math/matrix3x4f.h"
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
-#include "core/actor/actorsounds.h"
 #include "core/actor/demonactortype.h"
 #include "core/enemy/bipedbones.h"
 #include "core/ghoul/ghoulstates.h"
@@ -17,17 +15,13 @@
 
 #include <array>
 #include <cstddef>
-#include <cstdint>
 #include <memory>
 #include <span>
-#include <string>
 #include <string_view>
 
 namespace nocturne::core {
 
 namespace {
-
-using common::CExtendedFloat;
 
 // Of the class's fields, as save files write them.
 constexpr int kVersion = 7;
@@ -46,32 +40,8 @@ constexpr int kMostLives = 3;
 constexpr float kGhoulRadius = 1.5F;
 constexpr float kGhoulGroundProbeRadius = 0.75F;
 
-// A place a hero may aim at while its part shows; an arm's is drawn toward the spine.
-struct STargetLimb {
-    std::size_t part = 0;
-    int SBipedBones::*bone = nullptr;
-    bool toward_spine = false;
-};
-
-// The arms' parts each aim at the bone of the other side's name.
-constexpr std::array<STargetLimb, 4> kTargetLimbs = {{
-    {.part = ghoul::kRightUpperArmPart, .bone = &SBipedBones::left_upper_arm, .toward_spine = true},
-    {.part = ghoul::kLeftUpperArmPart, .bone = &SBipedBones::right_upper_arm, .toward_spine = true},
-    {.part = ghoul::kHeadPart, .bone = &SBipedBones::head, .toward_spine = false},
-    {.part = ghoul::kUpperTorsoPart, .bone = &SBipedBones::spine2, .toward_spine = false},
-}};
-constexpr std::size_t kMostTargetPoints = kTargetLimbs.size() + 1;
-// An arm's point is drawn halfway across to the spine, and three tenths of the way down.
-constexpr double kArmAcross = 0.5;
-constexpr double kArmHeight = 0.7;
-constexpr double kSpineHeight = 0.3;
 // Where its eyes are in its head.
 constexpr common::CVector3f kEyes{.x = 0.0F, .y = 0.7F, .z = 0.3F};
-
-common::CVector3f findMiddle(const common::CVector3f &a, const common::CVector3f &b) {
-    constexpr float kHalf = 0.5F;
-    return {.x = (a.x + b.x) * kHalf, .y = (a.y + b.y) * kHalf, .z = (a.z + b.z) * kHalf};
-}
 
 } // namespace
 
@@ -150,61 +120,27 @@ int CGhoul::countForearms() {
            (isPartShown(ghoul::kLeftForearmPart) ? 1 : 0);
 }
 
-void CGhoul::sendTo(int state) {
-    getModel().setDesiredState(state, true);
-}
-
-void CGhoul::say(std::string_view sound_name) {
-    std::string sound(sound_name);
-    static_cast<void>(playSound(sound.data()));
-}
-
-void CGhoul::sayOnce(std::uint32_t &handle, std::string_view sound_name) {
-    if (!classes_.getSounds().isSoundPlaying(handle)) {
-        std::string sound(sound_name);
-        handle = playSound(sound.data());
-    }
-}
-
 std::span<const int> CGhoul::getParts() const {
     return parts_;
 }
 
-// Its spine, then whichever of its upper arms, head and upper torso still show, the first looked
-// at turning with its place in the set's list, so ghouls side by side are aimed at differently.
+CEnemy::SLimbs CGhoul::getLimbs() const {
+    return {.left_arm = parts_[ghoul::kRightUpperArmPart],
+            .left_forearm = parts_[ghoul::kRightForearmPart],
+            .right_arm = parts_[ghoul::kLeftUpperArmPart],
+            .right_forearm = parts_[ghoul::kLeftForearmPart],
+            .waist = parts_[ghoul::kLowerTorsoPart],
+            .torso = parts_[ghoul::kUpperTorsoPart],
+            .head = parts_[ghoul::kHeadPart]};
+}
+
 // nocedit 0x004e8bc0
 // nocturne 0x004ab830
 // bw1 0x004e0c50
 // bw2 0x004c44d0
 // bw3 0x004c97e0
 int CGhoul::getTargetPoints(common::CVector3f *out_points_array) {
-    const std::span<common::CVector3f, kMostTargetPoints> points(out_points_array,
-                                                                 kMostTargetPoints);
-    CDeformableModelInstance &model = getModel();
-    common::CVector3f spine;
-    model.getBoneCachedModelPosition(&spine, bones_.spine);
-    points[0] = spine;
-    std::size_t count = 1;
-    constexpr int kLimbs = static_cast<int>(kTargetLimbs.size());
-    for (int i = 0; i < kLimbs; ++i) {
-        const STargetLimb &limb =
-            kTargetLimbs.at(static_cast<std::size_t>((i + getListIndex()) % kLimbs));
-        if (!isPartShown(limb.part)) {
-            continue;
-        }
-        common::CVector3f point;
-        model.getBoneCachedModelPosition(&point, bones_.*limb.bone);
-        if (limb.toward_spine) {
-            point.y = ((CExtendedFloat(spine.y) * CExtendedFloat(kSpineHeight)) +
-                       (CExtendedFloat(point.y) * CExtendedFloat(kArmHeight)))
-                          .toFloat();
-            point.x = ((CExtendedFloat(spine.x) * CExtendedFloat(kArmAcross)) +
-                       (CExtendedFloat(point.x) * CExtendedFloat(kArmAcross)))
-                          .toFloat();
-        }
-        points[count++] = point;
-    }
-    return static_cast<int>(count);
+    return takeTargetPoints(out_points_array, getLimbs(), bones_);
 }
 
 // nocedit 0x004e84a0

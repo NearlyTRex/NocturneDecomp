@@ -3456,6 +3456,46 @@ TomlResult<SBlood> readBlood(const toml::table &table) {
     return blood;
 }
 
+// A walk's three numbers all or none, and each number more than 0. An empty table is of walks that
+// never give up, as a package over a game whose walks do may want.
+TomlResult<SWalkTimeout> readWalkTimeout(const toml::table &table) {
+    constexpr std::string_view kWhere = "walk_timeout: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            table, kWhere, {"seconds_per_unit", "least_seconds", "most_seconds", "turn_seconds"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    std::optional<double> per_unit;
+    std::optional<double> least;
+    std::optional<double> most;
+    SWalkTimeout timeout;
+    for (const auto &[key, field] :
+         {std::pair{"seconds_per_unit", &per_unit}, std::pair{"least_seconds", &least},
+          std::pair{"most_seconds", &most}, std::pair{"turn_seconds", &timeout.turn_seconds}}) {
+        const TomlResult<std::optional<double>> given = readOptionalReal(table, kWhere, key);
+        if (!given) {
+            return std::unexpected(given.error());
+        }
+        if (given->has_value() && **given <= 0.0) {
+            return std::unexpected(std::format("{}{}: not more than 0", kWhere, key));
+        }
+        *field = *given;
+    }
+    if (per_unit.has_value() != least.has_value() || least.has_value() != most.has_value()) {
+        return std::unexpected(std::format(
+            "{}seconds_per_unit, least_seconds, most_seconds: some without the others", kWhere));
+    }
+    if (least > most) {
+        return std::unexpected(std::format("{}most_seconds: less than least_seconds", kWhere));
+    }
+    timeout.walk = per_unit.transform([&](double seconds) {
+        return SWalkTime{.seconds_per_unit = seconds,
+                         .least_seconds = least.value_or(0.0),
+                         .most_seconds = most.value_or(0.0)};
+    });
+    return timeout;
+}
+
 TomlResult<SChapterTitle> readChapterTitle(const toml::table &table) {
     constexpr std::string_view kWhere = "chapter_title: ";
     if (TomlResult<void> keys = rejectUnknownKeys(
@@ -4824,7 +4864,7 @@ TomlResult<void> readHudSection(const toml::table &table, SGameContent &content)
 
 // [features]: how the game's own features behave.
 TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &content) {
-    return readSteps<12>({
+    return readSteps<13>({
         [&] { return readInto<SBattery>(table, "battery", readBattery, content.battery); },
         [&] {
             return readInto<SFlashlight>(table, "flashlight", readFlashlight, content.flashlight);
@@ -4850,6 +4890,10 @@ TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &con
                                           content.bullet_holes);
         },
         [&] { return readInto<SBlood>(table, "blood", readBlood, content.blood); },
+        [&] {
+            return readInto<SWalkTimeout>(table, "walk_timeout", readWalkTimeout,
+                                          content.walk_timeout);
+        },
     });
 }
 
@@ -5143,6 +5187,16 @@ std::string formatFeatures(const SGameContent &content) {
     if (const std::optional<SBlood> &blood = content.blood) {
         text += std::format("\n[features.blood]\nichor_colour = {}\nsplat_opacity = 0x{:x}\n",
                             formatTint(blood->ichor_colour), blood->splat_opacity);
+    }
+    if (const std::optional<SWalkTimeout> &timeout = content.walk_timeout) {
+        text += "\n[features.walk_timeout]\n";
+        if (const std::optional<SWalkTime> &walk = timeout->walk) {
+            text += std::format("seconds_per_unit = {}\nleast_seconds = {}\nmost_seconds = {}\n",
+                                walk->seconds_per_unit, walk->least_seconds, walk->most_seconds);
+        }
+        if (timeout->turn_seconds) {
+            text += std::format("turn_seconds = {}\n", *timeout->turn_seconds);
+        }
     }
     return text;
 }

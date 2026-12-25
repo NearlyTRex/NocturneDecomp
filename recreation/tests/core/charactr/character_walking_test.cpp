@@ -7,6 +7,7 @@
 #include "core/path/path.h"
 #include "core/path/pathmap.h"
 #include "core/waypoint/waypoint.h"
+#include "engine/package/gamecontent.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/testclasses.h"
 
@@ -94,6 +95,20 @@ protected:
         return 0;
     }
 
+    // Half a walk's distance in seconds, 5 to 60.
+    void setWalksTimeOut() {
+        classes_.getContent().walk_timeout =
+            engine::SWalkTimeout{.walk = engine::SWalkTime{.seconds_per_unit = 0.5,
+                                                           .least_seconds = 5.0,
+                                                           .most_seconds = 60.0},
+                                 .turn_seconds = {}};
+    }
+
+    void setTurnsTimeOut(double seconds) {
+        classes_.getContent().walk_timeout =
+            engine::SWalkTimeout{.walk = {}, .turn_seconds = seconds};
+    }
+
     [[nodiscard]] MockEventConditions &events() {
         return classes_.getEvents();
     }
@@ -131,8 +146,14 @@ TEST_F(CWalkTest, OnAWalkItIsNotCompleteUntilItStandsWithNoDoor) {
     EXPECT_EQ(character_.isWalkComplete(), 1);
 }
 
-// Turning to it at once, it turns on the spot, given 2 seconds.
+// Turning to it at once, it turns on the spot, given the game's time where its turns time out.
 TEST_F(CWalkTest, GivenATargetAtOnceItTurnsToIt) {
+    character_.setWalkTargetImmediate(&target_);
+    EXPECT_EQ(character_.getWalkTimeout(), -1.0F);
+    setTurnsTimeOut(3.5);
+    character_.setWalkTargetImmediate(&target_);
+    EXPECT_EQ(character_.getWalkTimeout(), 3.5F);
+    setTurnsTimeOut(2.0);
     character_.setWalkTargetImmediate(&target_);
     EXPECT_EQ(character_.getWalkTarget(), &target_);
     EXPECT_EQ(character_.getWalkState(), EWalkState::kWalking);
@@ -338,6 +359,7 @@ TEST_F(CWalkTest, TurningOnTheSpotItStartsPastTenDegreesAndStopsWithinTwo) {
 
 // A walk to a character has no timeout, and none to nothing.
 TEST_F(CWalkTest, AWalkToACharacterOrNothingHasNoTimeout) {
+    setWalksTimeOut();
     CWayPoint waypoint(classes_.get());
     waypoint.setLocation({.position = off(0.0F, 30.0F)});
     character_.setWalkTarget(&target_, 3.0F, 30.0F);
@@ -347,8 +369,31 @@ TEST_F(CWalkTest, AWalkToACharacterOrNothingHasNoTimeout) {
     EXPECT_EQ(character_.getWalkTimeout(), -1.0F);
 }
 
-// A walk to what isn't a character is given half its distance in seconds, 5 to 60, BW's fallback.
-TEST_F(CWalkTest, AWalkToWhatIsNotACharacterIsGivenHalfItsDistance) {
+// A walk far slower than half its distance in seconds still gets there step by step, in a game
+// whose walks never time out.
+TEST_F(CWalkTest, ASlowWalkIsNeverPutOnItsTarget) {
+    constexpr int kFrames = 400;
+    constexpr float kSlowStep = 0.1F;
+    CWayPoint waypoint(classes_.get());
+    waypoint.setLocation({.position = off(0.0F, 30.0F)});
+    character_.setWalkSteps(kSlowStep, kTurn);
+    character_.setWalkTarget(&waypoint, 0.5F, 30.0F);
+    EXPECT_EQ(character_.getWalkTimeout(), -1.0F);
+    for (int frame = 1; frame <= kFrames && character_.isWalkComplete() == 0; ++frame) {
+        common::CVector3f place = character_.getLocation().position;
+        EXPECT_EQ(character_.processWalking(kFrame), 1);
+        EXPECT_EQ(character_.getLocation().position.z, place.z) << frame;
+        place.z += moved().z;
+        character_.setLocation({.position = place});
+        character_.setPositionDelta({});
+    }
+    EXPECT_EQ(character_.isWalkComplete(), 1);
+    EXPECT_NEAR(character_.getLocation().position.z, waypoint.getLocation().position.z, 1.0F);
+}
+
+// Elsewhere one to what isn't a character is given a time by its distance, held to the game's.
+TEST_F(CWalkTest, AWalkToWhatIsNotACharacterIsGivenTimeByItsDistance) {
+    setWalksTimeOut();
     CWayPoint waypoint(classes_.get());
     const auto timeoutTo = [&](common::CVector3f place) {
         waypoint.setLocation({.position = place});
@@ -386,6 +431,7 @@ TEST_F(CWalkTest, AWalkThatTimesOutPutsItOnItsTarget) {
 
 // A turn whose time runs out ends where it stands.
 TEST_F(CWalkTest, ATurnThatTimesOutEndsWhereItStands) {
+    setTurnsTimeOut(2.0);
     target_.setLocation({.position = off(-10.0F, 0.0F)});
     character_.setWalkTargetImmediate(&target_);
     for (int frame = 0; frame < 7; ++frame) {

@@ -3,9 +3,12 @@
 #include "common/fwd.h"
 #include "core/charactr/character.h"
 #include "core/charactr/damageinfo.h"
+#include "core/enemy/bipedbones.h"
 #include "core/fwd.h"
 
+#include <cstdint>
 #include <string>
+#include <string_view>
 
 namespace nocturne::core {
 
@@ -100,6 +103,29 @@ protected:
     // Its victim, which only a character is; null for none.
     [[nodiscard]] CCharacter *getVictimCharacter() const;
     void clearVictim();
+    // The character its victim, whatever it would choose itself.
+    void turnOn(CCharacter &victim);
+    void setGuardDistance(float guard_distance);
+
+    // Its motion taken to the state at once.
+    void sendTo(int state);
+    void say(std::string_view sound_name);
+    // Unless the handle's sound still plays, the sound, its handle kept.
+    void sayOnce(std::uint32_t &handle, std::string_view sound_name);
+    // The points it is aimed at: its spine, then whichever of its upper arms, head and torso
+    // still show, the first turning with its place in the set's list, so those side by side are
+    // aimed at differently. How many there are.
+    int takeTargetPoints(common::CVector3f *out_points_array, const SLimbs &limbs,
+                         const SBipedBones &bones);
+    [[nodiscard]] static common::CVector3f findMiddle(const common::CVector3f &a,
+                                                      const common::CVector3f &b);
+    // Moved by its motion, its steps and its fall, passing by the victim it holds.
+    void moveForFrame(float delta_time);
+    // From where each part it lost was, an arm's stump only once.
+    void bleedFromStumps(const SLimbs &limbs, const SBipedBones &bones);
+    // Whether its cylinder, moved a little each of four ways, meets nothing.
+    [[nodiscard]] bool hasRoomToRise();
+
     // Dead, a pool of red blood left under its root bone, once, unless it lies on a platform.
     void leaveBloodPool();
     // The seconds before it attacks again.

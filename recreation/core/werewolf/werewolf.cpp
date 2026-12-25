@@ -71,6 +71,7 @@ constexpr int kGlowAlpha = 0x4000;
 // The werewolf's motion states for falling dead and lying dead; any before them is alive.
 constexpr int kDyingState = 12;
 constexpr int kDeadState = 13;
+constexpr int kEatingState = 19;
 
 } // namespace
 
@@ -93,6 +94,18 @@ void CWerewolf::process(float delta_time) {
         return;
     }
     quitNotPorted("CWerewolf", "process");
+}
+
+// Eating, it isn't sent anywhere, nor stopped.
+// nocedit 0x005f11a0
+// nocturne 0x00557020
+// bw1 0x005b0b70
+// bw2 0x0058d020
+// bw3 0x0057edf0
+void CWerewolf::setWalkTarget(CDemonActor *target, float min_distance, float max_distance) {
+    if (getModel().getCurrentMotion().state_index != kEatingState) {
+        CCharacter::setWalkTarget(target, min_distance, max_distance);
+    }
 }
 
 // From its motion's state, by number rather than a character's by name; destroyed, it is dead.

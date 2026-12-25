@@ -1034,8 +1034,7 @@ TEST_F(CStrangerArmsTest, SittingOrHurtHisArmsRest) {
     }
 }
 
-// Taking something up ends once his right hand has nothing in it. He finds his ground first, which
-// carrying anything he would need computePickup to.
+// Taking something up ends once his right hand has nothing in it.
 TEST_F(CStrangerArmsTest, HisTakingUpEndsWithNothingInHisRightHand) {
     standIn(kStand);
     givenInHisRightHand("\"Box\"");

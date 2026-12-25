@@ -82,8 +82,8 @@ private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
     [[nodiscard]] bool isPartShown(std::size_t part);
     [[nodiscard]] int countForearms();
-    void sendTo(int state);
-    void say(std::string_view sound_name);
+    // Its arms' parts go by the bones of the other side's name.
+    [[nodiscard]] SLimbs getLimbs() const;
     void leaveDark();
 
     // The frame's motion played on, each signal it gives acted on.
@@ -97,10 +97,8 @@ private:
     // What its state has it do. The states that attack give how far off its victim it is to keep.
     void act(float delta_time, int state);
     void keepReach(float reach);
-    void moveForFrame(float delta_time);
     void poseForFrame(float delta_time);
     void soundWalk();
-    void bleed();
     // Stuck on its way to the dark, it gives up.
     void noticeStuck(float delta_time, int state);
 
@@ -121,13 +119,10 @@ private:
     void spasm();
     void tryToRise(float delta_time);
     void rise();
-    [[nodiscard]] bool hasRoomToRise();
 
     void processDismemberment(SDamageInfo &damage_info);
     void collapse();
     void flinch();
-    // Unless the handle's sound still plays, the sound, its handle kept.
-    void sayOnce(std::uint32_t &handle, std::string_view sound_name);
 
     CActor &classes_;
     SBipedBones bones_;

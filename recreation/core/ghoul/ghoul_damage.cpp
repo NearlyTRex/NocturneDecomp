@@ -69,13 +69,7 @@ void CGhoul::processDamage(SDamageInfo *damage_info) {
 // bw3 0x004c9140
 void CGhoul::processDismemberment(SDamageInfo &damage_info) {
     constexpr float kTorsoChance = 0.02F;
-    const SLimbs limbs{.left_arm = parts_[ghoul::kRightUpperArmPart],
-                       .left_forearm = parts_[ghoul::kRightForearmPart],
-                       .right_arm = parts_[ghoul::kLeftUpperArmPart],
-                       .right_forearm = parts_[ghoul::kLeftForearmPart],
-                       .waist = parts_[ghoul::kLowerTorsoPart],
-                       .torso = parts_[ghoul::kUpperTorsoPart],
-                       .head = parts_[ghoul::kHeadPart]};
+    const SLimbs limbs = getLimbs();
     chooseHitPart(damage_info, limbs);
     static_cast<void>(loseHitPart(damage_info, limbs, kTorsoChance));
     weighHitPart(damage_info, limbs);

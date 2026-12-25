@@ -2,7 +2,6 @@
 #include "common/math/fixed.h"
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
-#include "core/actor/actorset.h"
 #include "core/actor/actorsounds.h"
 #include "core/box/boundingbox3d.h"
 #include "core/charactr/character.h"
@@ -33,16 +32,10 @@ using ghoul::kDeadState;
 using ghoul::kEatOneArmedState;
 using ghoul::kEatState;
 using ghoul::kGrabState;
-using ghoul::kHeadPart;
-using ghoul::kLeftForearmPart;
 using ghoul::kLeftSwipeState;
-using ghoul::kLeftUpperArmPart;
-using ghoul::kRightForearmPart;
 using ghoul::kRightSwipeState;
-using ghoul::kRightUpperArmPart;
 using ghoul::kRunState;
 using ghoul::kStandState;
-using ghoul::kUpperTorsoPart;
 using ghoul::kWalkState;
 
 // The signals of its motions: a grab closing and its bites, the hands that dig as it eats, its
@@ -62,8 +55,6 @@ constexpr std::string_view kEatSound = "ghoul-eat-?.wav @1.3";
 constexpr double kWalkRate = 3.0;
 constexpr double kTurnRate = 1.57079632675;
 constexpr double kRunRate = 8.0;
-// How fast its fall quickens, in units a second each second.
-constexpr float kGravity = 32.0F;
 // A blow spills a drop for each four of its gore.
 constexpr double kDropsPerGore = 0.25;
 
@@ -108,7 +99,8 @@ void CGhoul::process(float delta_time) {
     poseForFrame(delta_time);
     soundWalk();
     if (!hasLeftBloodPool()) {
-        bleed();
+        bleedFromStumps(getLimbs(), bones_);
+        processDamageDecals();
     }
     noticeStuck(delta_time, state);
     prev_position_ = getLocation().position;
@@ -305,25 +297,6 @@ void CGhoul::keepReach(float reach) {
     }
 }
 
-void CGhoul::moveForFrame(float delta_time) {
-    CCharacter *victim = getVictimCharacter();
-    if (victim != nullptr && victim->getGrabber() == this) {
-        classes_.getSet().ignore(victim);
-    }
-    CDeformableModelInstance &model = getModel();
-    common::CVector3f velocity = getVelocity();
-    velocity.y -= delta_time * kGravity;
-    setVelocity(velocity);
-    const common::CVector3f &delta = getPositionDelta();
-    const common::CVector3f &root = model.getAccumulatedRootMotion();
-    const common::CVector3f move{.x = (velocity.x * delta_time) + delta.x + root.x,
-                                 .y = (velocity.y * delta_time) + delta.y + root.y,
-                                 .z = (velocity.z * delta_time) + delta.z + root.z};
-    setPositionDelta({});
-    model.setAccumulatedRootMotion({});
-    moveAndCollide(move);
-}
-
 // A flinch plays its motion through over seven tenths of a second, up its spine, and fades.
 void CGhoul::poseForFrame(float delta_time) {
     constexpr float kFlinchSeconds = 0.7F;
@@ -355,27 +328,6 @@ void CGhoul::soundWalk() {
         std::string sound = std::format("ghoul-walk-?.wav *{:f}", getSpeed());
         walk_sound_ = playAmbientSound(sound.data());
     }
-}
-
-// From where each part it lost was, an arm's stump only once.
-void CGhoul::bleed() {
-    constexpr float kArmChance = 0.2F;
-    constexpr float kHeadChance = 0.7F;
-    constexpr float kTorsoChance = 0.5F;
-    if (!isPartShown(kUpperTorsoPart)) {
-        spawnBloodAtBone(parts_[kUpperTorsoPart], bones_.spine2, kTorsoChance);
-    } else {
-        spawnGoreAtBone(parts_[kRightUpperArmPart], bones_.left_upper_arm, kArmChance);
-        if (isPartShown(kRightUpperArmPart)) {
-            spawnGoreAtBone(parts_[kRightForearmPart], bones_.left_forearm, kArmChance);
-        }
-        spawnGoreAtBone(parts_[kLeftUpperArmPart], bones_.right_upper_arm, kArmChance);
-        if (isPartShown(kLeftUpperArmPart)) {
-            spawnGoreAtBone(parts_[kLeftForearmPart], bones_.right_forearm, kArmChance);
-        }
-        spawnBloodAtBone(parts_[kHeadPart], bones_.head, kHeadChance);
-    }
-    processDamageDecals();
 }
 
 void CGhoul::noticeStuck(float delta_time, int state) {

@@ -19,9 +19,4 @@ int CWerewolf::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }
 
-void CWerewolf::setWalkTarget(CDemonActor * /*target*/, float /*min_distance*/,
-                              float /*max_distance*/) {
-    notPorted("setWalkTarget");
-}
-
 } // namespace nocturne::core

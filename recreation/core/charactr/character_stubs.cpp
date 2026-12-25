@@ -24,18 +24,4 @@ void CCharacter::calculateChecksum(std::uint32_t * /*out_crc*/) {
     notPorted("calculateChecksum");
 }
 
-int CCharacter::attractActorToward(CDemonActor * /*actor*/,
-                                   common::CVector3f * /*target_local_point*/) {
-    notPorted("attractActorToward");
-}
-
-int CCharacter::canBeAttracted(common::CVector3f * /*out_attract_position*/) {
-    notPorted("canBeAttracted");
-}
-
-common::CMatrix3x4f *CCharacter::getCarryObjToBodyXForm(int /*hand_index*/,
-                                                        common::CMatrix3x4f * /*out_matrix*/) {
-    notPorted("getCarryObjToBodyXForm");
-}
-
 } // namespace nocturne::core

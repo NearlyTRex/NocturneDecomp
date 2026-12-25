@@ -184,6 +184,14 @@ void CEnemy::clearVictim() {
     victim_ = nullptr;
 }
 
+void CEnemy::turnOn(CCharacter &victim) {
+    victim_ = &victim;
+}
+
+void CEnemy::setGuardDistance(float guard_distance) {
+    guard_distance_ = guard_distance;
+}
+
 void CEnemy::leaveBloodPool() {
     if (left_blood_pool_ || getStandingPlatform() != nullptr) {
         return;

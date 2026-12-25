@@ -1,5 +1,5 @@
+#include "common/math/vector3f.h"
 #include "core/actor/actor.h"
-#include "core/actor/actorset.h"
 #include "core/chain/chain_functions.h"
 #include "core/charactr/character.h"
 #include "core/game/game.h"
@@ -7,8 +7,6 @@
 #include "core/ghoul/ghoulstates.h"
 #include "core/hero/herosteering.h"
 #include "core/skeleton/deformablemodelinstance.h"
-
-#include <cmath>
 
 namespace nocturne::core {
 
@@ -89,39 +87,6 @@ void CGhoul::rise() {
     setHitPoints(classes_.getRandomFloatFromRange(
         kFewestHitPoints, static_cast<float>((lives_left_ + 1) * kHitPointsPerLife)));
     sendTo(ghoul::kRiseState);
-}
-
-// Its cylinder, moved a little each of four ways, meets nothing.
-bool CGhoul::hasRoomToRise() {
-    constexpr int kWays = 4;
-    constexpr double kFullTurn = 6.283185307;
-    constexpr double kTurnPerWay = 0.25;
-    constexpr double kALittle = 0.05;
-    constexpr float kLeastHeight = 0.5F;
-    const SCollisionCylinder &cylinder = getCollisionCylinder();
-    float top = cylinder.top;
-    if (top < cylinder.bottom) {
-        top = getModel().getBoundingBox().max.y;
-    }
-    if (top < cylinder.bottom) {
-        top = cylinder.bottom + kLeastHeight;
-    }
-    IActorSet &set = classes_.getSet();
-    const common::CVector3f &here = getLocation().position;
-    for (int way = 0; way < kWays; ++way) {
-        const auto angle = static_cast<float>(way * kFullTurn * kTurnPerWay);
-        set.init();
-        set.ignore(this);
-        const float along = set.testCylinderCollision(
-            here.x, here.z, static_cast<float>(std::sin(static_cast<double>(angle)) * kALittle),
-            static_cast<float>(std::cos(static_cast<double>(angle)) * kALittle), cylinder.radius,
-            here.y + cylinder.bottom, here.y + top);
-        set.init();
-        if (along < 1.0F) {
-            return false;
-        }
-    }
-    return true;
 }
 
 } // namespace nocturne::core

@@ -1,22 +1,27 @@
+#include "common/math/vector3f.h"
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
 #include "core/actor/demonactortype.h"
+#include "core/charactr/character.h"
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
 #include "core/tentacle/tentacle.h"
 #include "core/zombie/zombie.h"
+#include "core/zombie/zombiestates.h"
 #include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/drawncharacterfixture.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/core/testhero.h"
+#include "tests/mocks/core/zombiefixture.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <array>
 #include <format>
 #include <memory>
 #include <string>
@@ -171,20 +176,6 @@ TEST_F(CZombieArchiveTest, AVersionSixZombieCarriesInItsRightHandAndWearsCloth) 
     EXPECT_FALSE(zombie_.isMinerZombie());
 }
 
-TEST(CZombie, TheFunctionsNotPortedYetQuit) {
-    CTestClasses classes;
-    CZombie zombie(classes.get());
-    const NotPortedCalls calls = {
-        {"getTargetPoints", [&] { static_cast<void>(zombie.getTargetPoints(nullptr)); }},
-        {"canBeGrabbed", [&] { static_cast<void>(zombie.canBeGrabbed(nullptr, 0)); }},
-        {"getGrabbed", [&] { static_cast<void>(zombie.getGrabbed(nullptr, 0)); }},
-        {"canBeAttracted", [&] { static_cast<void>(zombie.canBeAttracted(nullptr)); }},
-        {"getCarryObjToBodyXForm",
-         [&] { static_cast<void>(zombie.getCarryObjToBodyXForm(0, nullptr)); }},
-    };
-    expectEachQuitsNotPorted("CZombie", calls);
-}
-
 TEST(CZombie, OnlyATentacleHuntsAZombie) {
     CTestClasses classes;
     CZombie zombie(classes.get());
@@ -194,28 +185,60 @@ TEST(CZombie, OnlyATentacleHuntsAZombie) {
     EXPECT_EQ(zombie.isGrabbable(&other), 0);
 }
 
-// A zombie at the origin over ground two below, as its first frame finds it.
-class CZombieProcessTest : public ::testing::Test {
-protected:
-    CZombieProcessTest() {
-        classes_.getSet().setGround(-2.0F, nullptr, {.y = 1.0F});
-        classes_.getMission().setHeroes({&hero_});
-    }
-
-    CTestClasses classes_;
-    CZombie zombie_{classes_.get()};
-    CTestHero hero_{classes_.get()};
-};
-
-TEST_F(CZombieProcessTest, AZombieWithNoHeroNearWaitsHavingFoundItsGround) {
-    hero_.setLocation({.position = {.x = 1000.0F}});
-    zombie_.process(0.1F);
-    EXPECT_EQ(classes_.getSet().getGroundProbes().size(), 1U);
-    EXPECT_EQ(zombie_.getGroundHeight(), -2.0F);
+TEST(CZombie, AZombieWithNoHeroNearWaitsHavingFoundItsGround) {
+    CTestClasses classes;
+    CZombie zombie(classes.get());
+    CTestHero hero(classes.get());
+    classes.getSet().setGround(-2.0F, nullptr, {.y = 1.0F});
+    classes.getMission().setHeroes({&hero});
+    hero.setLocation({.position = {.x = 1000.0F}});
+    zombie.process(0.1F);
+    EXPECT_EQ(classes.getSet().getGroundProbes().size(), 1U);
+    EXPECT_EQ(zombie.getGroundHeight(), -2.0F);
 }
 
-TEST_F(CZombieProcessTest, AZombieWithAHeroNearMovesOn) {
-    expectEachQuitsNotPorted("CZombie", {{"process", [&] { zombie_.process(0.1F); }}});
+class CZombieGrabTest : public CZombieFixture {
+protected:
+    CZombieGrabTest() {
+        givenZombie();
+    }
+};
+
+// Not as other characters are grabbed. It lets go of its own victim.
+TEST_F(CZombieGrabTest, ItIsGrabbedOnlyToBeDragged) {
+    givenVictim({.z = 1.0F});
+    EXPECT_EQ(zombie_.canBeGrabbed(&thing_, CCharacter::kOrdinaryGrab), 0);
+    EXPECT_EQ(zombie_.canBeGrabbed(&thing_, CZombie::kDraggingGrab), 1);
+    hero_.grabber = &zombie_;
+    EXPECT_EQ(zombie_.getGrabbed(&thing_, CCharacter::kOrdinaryGrab), 0);
+    EXPECT_EQ(zombie_.getGrabber(), nullptr);
+    EXPECT_EQ(hero_.grabber, &zombie_);
+    EXPECT_EQ(zombie_.getGrabbed(&thing_, CZombie::kDraggingGrab), 1);
+    EXPECT_EQ(zombie_.getGrabber(), &thing_);
+    EXPECT_EQ(hero_.grabber, nullptr);
+    hero_.grabber = &thing_;
+    zombie_.getGrabbed(&thing_, CZombie::kDraggingGrab);
+    EXPECT_EQ(hero_.grabber, &thing_) << "held by something else";
+    givenNoVictim();
+    EXPECT_EQ(zombie_.getGrabbed(&thing_, CZombie::kDraggingGrab), 1);
+}
+
+TEST_F(CZombieGrabTest, GrabbingItDrawsToBetweenItsHands) {
+    common::CVector3f point;
+    EXPECT_EQ(zombie_.canBeAttracted(&point), 0);
+    play(zombie_, zombie::kGrabState);
+    zombie_.setLocation({.position = {.x = 5.0F}});
+    EXPECT_EQ(zombie_.canBeAttracted(&point), 1);
+    EXPECT_THAT(point, isAt({.x = 5.0F, .y = 2.0F, .z = 1.5F}));
+}
+
+TEST_F(CZombieGrabTest, ItIsAimedAtByWhatItHasLeft) {
+    std::array<common::CVector3f, 5> points{};
+    EXPECT_EQ(zombie_.getTargetPoints(points.data()), 5);
+    EXPECT_THAT(points[0], isAt({.y = 1.0F}));
+    lose(kTorso);
+    lose(kHeadPart);
+    EXPECT_EQ(zombie_.getTargetPoints(points.data()), 3);
 }
 
 class CZombieDrawTest : public CActorRenderFixture {

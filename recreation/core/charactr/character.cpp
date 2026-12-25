@@ -11,7 +11,6 @@
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
-#include "core/actor/notported.h"
 #include "core/box/boundingbox3d.h"
 #include "core/charactr/damageinfo.h"
 #include "core/charactr/deathstate.h"
@@ -578,8 +577,6 @@ void CCharacter::runDownSpeech(float delta_time) {
 //   with igniteBone
 // deferred: the gesture played on (advanceGesture), with initGesture
 // deferred: the stagger run down, with CCharacter::setStaggerAmount
-// deferred: what it carries put in its hands when its ground is unknown (computePickup; it quits
-//   here until then), with CCharacter::computePickup
 // deferred: a hero's bar recorded at its most hit points (the decomp's status_bar.h,
 //   NOCTURNE_AUTHENTIC_STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths and
 //   CCharacter::processDamage
@@ -606,8 +603,8 @@ bool CCharacter::processCharacter(float delta_time) {
     if (render_active_) {
         return false;
     }
-    if (ground_height_ == kNoFloor && isCarryingAnything()) {
-        quitNotPorted("CCharacter", "computePickup");
+    if (ground_height_ == kNoFloor) {
+        takeInHand();
     }
     CLocation location = getLocation();
     location.position.y = getPlatformPositionDelta().y + location.position.y;

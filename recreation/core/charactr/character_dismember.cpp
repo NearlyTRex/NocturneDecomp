@@ -55,10 +55,6 @@ bool CCharacter::hasPart(int part_index) const {
                EPartVisibility::kHidden;
 }
 
-void CCharacter::setCarryPart(std::size_t hand, int part_index) {
-    carry_parts_.at(hand) = part_index;
-}
-
 // nocedit 0x0042a3f0
 // nocturne 0x00426570
 // bw1 0x0042f390
@@ -284,7 +280,7 @@ void CCharacter::dismemberPartInternal(CBodyPart &body_part, int part_index,
         }
     }
     for (std::size_t hand = 0; hand < kCarryHands; ++hand) {
-        if (carry_parts_.at(hand) == part_index) {
+        if (carry_grips_.at(hand).part == part_index) {
             dropCarriedObject(static_cast<int>(hand), nullptr);
         }
     }

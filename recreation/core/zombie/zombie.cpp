@@ -7,8 +7,8 @@
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
-#include "core/actor/notported.h"
 #include "core/box/boundingbox3d.h"
+#include "core/charactr/character.h"
 #include "core/dlight/dlight.h"
 #include "core/enemy/bipedbones.h"
 #include "core/motion/motionlist.h"
@@ -18,6 +18,7 @@
 #include "core/tentacle/tentacle.h"
 #include "core/vecdir/vecdir.h"
 #include "core/xform/xform.h"
+#include "core/zombie/zombiestates.h"
 
 #include <algorithm>
 #include <array>
@@ -48,8 +49,6 @@ constexpr int kCharacterClothVersion = 9;
 constexpr int kChaseFastVersion = 10;
 // From this version the guard distance is CEnemy's alone to save.
 constexpr int kEnemyGuardVersion = 11;
-constexpr std::size_t kLeftHand = 0;
-constexpr std::size_t kRightHand = 1;
 // How far it reaches for things to pick up, as a fraction of the most.
 constexpr float kNearestReach = 0.3F;
 constexpr float kFarthestReach = 1.0F;
@@ -59,8 +58,6 @@ constexpr std::array<std::string_view, 3> kFemaleModels = {"newzchik.dfm", "zomb
 constexpr float kZombieRadius = 1.0F;
 constexpr float kZombieGroundProbeRadius = 0.5F;
 constexpr float kBelowModelTop = -0.75F;
-// The state of a zombie still in its grave, waiting to rise.
-constexpr int kInGraveState = 14;
 // A miner's lamp, on his head, and the way it shines, along the head's z.
 constexpr common::CVector3f kLampOnHead{.x = 0.0F, .y = 0.5F, .z = 0.5F};
 constexpr common::CVector3f kAhead{.x = 0.0F, .y = 0.0F, .z = 1.0F};
@@ -75,10 +72,6 @@ constinit const CDemonActorType CZombie::kType =
 
 // deferred: being a miner when the set's geometry is mine.geo, with CActor::createActorByName
 //   given the set
-// deferred: what it is picking up and how far it has come, the door it heads for, the
-//   rising and burial timers, and the pain cooldown running down, with CZombie::process
-// deferred: chasing the hero netplay gives it rather than the local one (the decomp's
-//   nocturne_net_sim_target_for), with CZombie::process
 // nocedit 0x005f8fe0
 // bw1 0x005bab10
 // bw2 0x00595a90
@@ -102,8 +95,6 @@ CZombie::~CZombie() = default;
 // newzomb1.dfm's arms are named the other way about. A miner is drawn as transparent. A zombie
 // with a waist collides up to 0.75 below its model's top. The original set that only while its
 // cylinder had no top, which setting it again from the same model leaves the same.
-// deferred: each hand's bone as where it carries, with getCarryObjToBodyXForm
-// deferred: no bleeding out, and no sound of its own playing, with CZombie::process
 // nocedit 0x005f9140
 // bw1 0x005bac80
 void CZombie::setup() {
@@ -125,9 +116,13 @@ void CZombie::setup() {
         std::swap(parts_[kLeftArm], parts_[kRightArm]);
         std::swap(parts_[kLeftForearm], parts_[kRightForearm]);
     }
+    setCarryBone(kLeftHand, bones_.left_hand);
     setCarryPart(kLeftHand, parts_[kLeftForearm]);
+    setCarryBone(kRightHand, bones_.right_hand);
     setCarryPart(kRightHand, parts_[kRightForearm]);
     CEnemy::setup();
+    bleedout_timer_ = 0.0F;
+    alert_sound_ = 0;
     female_ = std::ranges::any_of(kFemaleModels, [&model](std::string_view name) {
         return common::equalsIgnoringAsciiCase(model.getModelName(), name);
     });
@@ -136,29 +131,6 @@ void CZombie::setup() {
     if (parts_[kWaist] >= 0) {
         setCollisionTop(model.getBoundingBox().max.y + kBelowModelTop);
     }
-}
-
-// A zombie with no hero near, standing on nothing, waits.
-// deferred: being dragged, its motion's signals, chasing, grabbing, swinging and throwing what it
-//   carries, bashing doors, bleeding out and its blood pool, with CCharacter::processMotion,
-//   CCharacter::processWalking, CZombie::processPickup and CZombie::resetChaseState: its victim
-//   (updateVictim), its damage decals (processDamageDecals), gore and blood at its bones
-//   (spawnGoreAtBone, spawnBloodAtBone, CGore::spawnBloodBurst, leaveBloodPool), picking up what
-//   it throws (pickupObjectNow, getPickupHandIndex), its patrol (updatePatrol), its grave rising
-//   (CGrave::startAnimation) and its motion's markers (frameToMarkerPosition); it quits until then
-// deferred: chasing the hero netplay gives it rather than the local one (the decomp's
-//   nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
-// deferred: BW3's letting go of its victim when bound, with CCharacter::releaseVictim
-// nocedit 0x005f9470
-// nocturne 0x0055ef50
-// bw1 0x005bafb0
-// bw2 0x00595f30
-// bw3 0x00588ee0
-void CZombie::process(float delta_time) {
-    if (!processCharacter(delta_time)) {
-        return;
-    }
-    quitNotPorted("CZombie", "process");
 }
 
 // nocedit 0x005f8fd0
@@ -255,7 +227,7 @@ float CZombie::getRiseDelay() const {
 // bw1 0x005bdfe0
 // bw2 0x00598f60
 int CZombie::renderOpaque(const SActorRenderOwners &owners) {
-    if (getModel().getCurrentMotion().state_index == kInGraveState) {
+    if (getModel().getCurrentMotion().state_index == zombie::kInGraveState) {
         return 0;
     }
     return CCharacter::renderOpaque(owners);
@@ -267,7 +239,7 @@ int CZombie::renderOpaque(const SActorRenderOwners &owners) {
 // bw1 0x005bed50
 // bw2 0x00599cd0
 int CZombie::shouldIgnoreForTargeting() {
-    if (getModel().getCurrentMotion().state_index == kInGraveState) {
+    if (getModel().getCurrentMotion().state_index == zombie::kInGraveState) {
         return 1;
     }
     return CCharacter::shouldIgnoreForTargeting();
@@ -283,6 +255,72 @@ int CZombie::shouldIgnoreForTargeting() {
 int CZombie::isGrabbable(CDemonActor *grabber) {
     return isOfClassHash(grabber, CTentacle::kType.name_hash) ? 1
                                                               : CCharacter::isGrabbable(grabber);
+}
+
+// nocedit 0x005fc960
+// nocturne 0x00562430
+// bw1 0x005becd0
+// bw2 0x00599c50
+// bw3 0x0058cb30
+int CZombie::canBeGrabbed(CDemonActor * /*grabber*/, int grab_type) {
+    return grab_type == kDraggingGrab ? 1 : 0;
+}
+
+// It lets go of its own victim.
+// nocedit 0x005fc970
+// nocturne 0x00562440
+// bw1 0x005bece0
+// bw2 0x00599c60
+// bw3 0x0058cb40
+int CZombie::getGrabbed(CDemonActor *grabber, int grab_type) {
+    if (grab_type != kDraggingGrab) {
+        return 0;
+    }
+    if (CCharacter *victim = getVictimCharacter();
+        victim != nullptr && victim->getGrabber() == this) {
+        victim->releaseFromGrab();
+    }
+    setGrabbedBy(grabber, kDraggingGrab);
+    return 1;
+}
+
+// deferred: BW3's grab state, 5, with BW3's zombie states
+// nocedit 0x005fc120
+// nocturne 0x00561bf0
+// bw1 0x005be330
+// bw2 0x005992b0
+// bw3 0x0058c1e0
+int CZombie::canBeAttracted(common::CVector3f *out_attract_position) {
+    CDeformableModelInstance &model = getModel();
+    if (model.getStateBlendWeight(zombie::kGrabState) <= 0.0F) {
+        return 0;
+    }
+    common::CVector3f left;
+    common::CVector3f right;
+    model.getBoneCachedModelPosition(&left, bones_.left_hand);
+    model.getBoneCachedModelPosition(&right, bones_.right_hand);
+    common::CVector3f middle = findMiddle(left, right);
+    localToWorldPoint(out_attract_position, &middle);
+    return 1;
+}
+
+CEnemy::SLimbs CZombie::getLimbs() const {
+    return {.left_arm = parts_[kLeftArm],
+            .left_forearm = parts_[kLeftForearm],
+            .right_arm = parts_[kRightArm],
+            .right_forearm = parts_[kRightForearm],
+            .waist = parts_[kWaist],
+            .torso = parts_[kTorso],
+            .head = parts_[kHead]};
+}
+
+// nocedit 0x005fc720
+// nocturne 0x005621f0
+// bw1 0x005be980
+// bw2 0x00599900
+// bw3 0x0058c7e0
+int CZombie::getTargetPoints(common::CVector3f *out_points_array) {
+    return takeTargetPoints(out_points_array, getLimbs(), bones_);
 }
 
 // A miner the opaque pass drew shines his lamp: a cone from half a unit up and forward of his

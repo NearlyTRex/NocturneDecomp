@@ -2,9 +2,7 @@
 
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
-#include "core/box/boundingbox3d.h"
 #include "core/charactr/character.h"
-#include "core/charactr/damageinfo.h"
 #include "core/enemy/enemy.h"
 #include "core/ghoul/ghoul.h"
 #include "core/ghoul/ghoulstates.h"
@@ -13,7 +11,7 @@
 #include "core/waypoint/waypoint.h"
 #include "tests/mocks/core/damagefixture.h"
 #include "tests/mocks/core/testfieldsarchive.h"
-#include "tests/mocks/core/testhero.h"
+#include "tests/mocks/core/testprey.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -23,7 +21,6 @@
 #include <cstddef>
 #include <format>
 #include <string_view>
-#include <vector>
 
 namespace nocturne::core {
 
@@ -35,50 +32,6 @@ inline constexpr auto kGhoulBones = std::to_array<std::string_view>(
 inline constexpr auto kGhoulParts = std::to_array<std::string_view>(
     {"head01", "high torso01", "lo torso01", "r high arm01", "r lo arm01", "l high arm01",
      "l lo arm01", "r thigh01", "r shin01", "l thigh01", "l shin01"});
-
-// A hero the ghoul may hunt, held or refusing it as the test says, that keeps the blows it takes
-// and is harmed no more than the test lets it.
-class CGhoulPrey : public CTestHero {
-public:
-    using CTestHero::CTestHero;
-
-    CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override {
-        *out_box = {.min = {.x = -1.0F, .z = -1.0F}, .max = {.x = 1.0F, .y = 6.0F, .z = 1.0F}};
-        return out_box;
-    }
-
-    int canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) override {
-        return can_be_grabbed ? 1 : 0;
-    }
-
-    int getGrabbed(CDemonActor *new_grabber, int /*grab_type*/) override {
-        if (!lets_itself_be_grabbed) {
-            return 0;
-        }
-        grabber = new_grabber;
-        return 1;
-    }
-
-    CDemonActor *getGrabber() override {
-        return grabber;
-    }
-
-    void releaseFromGrab() override {
-        grabber = nullptr;
-    }
-
-    void processDamage(SDamageInfo *damage_info) override {
-        blows.push_back(*damage_info);
-        damage_info->damage_amount = std::min(damage_info->damage_amount, most_harm);
-        setHitPoints(getHitPoints() - damage_info->damage_amount);
-    }
-
-    bool can_be_grabbed = true;
-    bool lets_itself_be_grabbed = true;
-    CDemonActor *grabber = nullptr;
-    float most_harm = 1000.0F;
-    std::vector<SDamageInfo> blows;
-};
 
 // A ghoul whose attacks and cylinder the test may set.
 class CTestGhoul : public CGhoul {
@@ -242,7 +195,7 @@ protected:
     }
 
     CTestGhoul ghoul_{classes_};
-    CGhoulPrey hero_{classes_};
+    CTestPrey hero_{classes_};
     CWayPoint dark_waypoint_{classes_};
 };
 

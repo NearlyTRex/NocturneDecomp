@@ -151,7 +151,6 @@ TEST(CWerewolf, TheFunctionsNotPortedYetQuit) {
     CWerewolf werewolf(classes.get());
     const NotPortedCalls calls = {
         {"getTargetPoints", [&] { static_cast<void>(werewolf.getTargetPoints(nullptr)); }},
-        {"setWalkTarget", [&] { werewolf.setWalkTarget(nullptr, 0.0F, 0.0F); }},
     };
     expectEachQuitsNotPorted("CWerewolf", calls);
 }
@@ -180,11 +179,12 @@ TEST_F(CWerewolfProcessTest, AWerewolfWithAHeroNearMovesOn) {
     expectEachQuitsNotPorted("CWerewolf", {{"process", [&] { werewolf_.process(0.1F); }}});
 }
 
-// A werewolf whose motions each take the state of their number, from 1 to 14, past the dead one.
+// A werewolf whose motions each take the state of their number, from 1 to 19, past the dead one.
 class CWerewolfDeathStateTest : public CCharacterModelFixture {
 protected:
     static constexpr auto kMotions = std::to_array<std::string_view>(
-        {"m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14"});
+        {"m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14",
+         "m15", "m16", "m17", "m18", "m19"});
 
     CWerewolfDeathStateTest() {
         givenCharacterModel("wolfbrn.dfm", kWerewolfBones, kOnePart, "", kMotions);
@@ -205,6 +205,18 @@ TEST_F(CWerewolfDeathStateTest, ItsMotionsStateNumberSaysHowFarThroughDyingItIs)
     EXPECT_EQ(deathStateIn(12), EDeathState::DEATH_STATE_DYING);
     EXPECT_EQ(deathStateIn(13), EDeathState::DEATH_STATE_DEAD);
     EXPECT_EQ(deathStateIn(14), EDeathState::DEATH_STATE_ALIVE);
+}
+
+// State 19 is of eating.
+TEST_F(CWerewolfDeathStateTest, EatingItIsSentNowhere) {
+    constexpr int kEating = 19;
+    CTestActor target(kTestBaseType);
+    werewolf_.getModel().jumpToMotion(kEating - 1, 0.0F);
+    werewolf_.setWalkTarget(&target, 1.0F, 5.0F);
+    EXPECT_EQ(werewolf_.getWalkTarget(), nullptr);
+    werewolf_.getModel().jumpToMotion(0, 0.0F);
+    werewolf_.setWalkTarget(&target, 1.0F, 5.0F);
+    EXPECT_EQ(werewolf_.getWalkTarget(), &target);
 }
 
 TEST_F(CWerewolfDeathStateTest, ADestroyedWerewolfIsDeadWhateverItsMotion) {

@@ -598,12 +598,13 @@ TEST_F(CCharacterDamageTest, ABlowWithNoGoreDrawsNone) {
     character_.processDamage(&damage_);
 }
 
-TEST_F(CCharacterProcessTest, ACharacterCarryingSomethingBeforeItKnowsItsGroundQuits) {
+// Finding its ground, it takes what it carries in hand.
+TEST_F(CCharacterProcessTest, ACharacterCarryingSomethingWithNoHandIsFatal) {
     readAs(6, kCarryingFields);
     character_.setup();
-    expectEachQuitsNotPorted(
-        "CCharacter",
-        {{"computePickup", [this] { static_cast<void>(character_.processCharacter(0.1F)); }}});
+    EXPECT_THAT(
+        [this] { static_cast<void>(character_.processCharacter(0.1F)); },
+        ThrowsMessage<common::CFatalError>(StrEq("CCharacter::computePickup - invalid bone!")));
 }
 
 // Its ground is looked for a unit about its place, once.
@@ -723,13 +724,7 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"drop", [&] { character.drop(nullptr, nullptr); }},
         {"calculateChecksum", [&] { character.calculateChecksum(nullptr); }},
-        {"attractActorToward",
-         [&] { static_cast<void>(character.attractActorToward(nullptr, nullptr)); }},
-        {"canBeAttracted", [&] { static_cast<void>(character.canBeAttracted(nullptr)); }},
-        {"getCarryObjToBodyXForm",
-         [&] { static_cast<void>(character.getCarryObjToBodyXForm(0, nullptr)); }},
     };
-    EXPECT_EQ(calls.size(), 5U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 

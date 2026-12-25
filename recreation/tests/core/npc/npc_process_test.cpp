@@ -239,24 +239,5 @@ TEST_F(CNPCRunningWalkTest, FallingBehindItRuns) {
     EXPECT_EQ(walkTo(0.0F, 1.0F, 2.0F, "stand"), kRun);
 }
 
-// Carrying something, it can't be posed yet.
-TEST_F(CNPCProcessTest, AnNPCCarryingSomethingQuits) {
-    character_.process(kFrame);
-    CTestActor crate(kTestBaseType);
-    crate.setActorName("Crate");
-    CTestFieldsArchive archive(
-        character_, CNPC::kType, 5,
-        "50\n2\n1\n\"Crate\"\n0\n\"(none)\"\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1.5\n"
-        "2\n\"The Mob\"\n80\n\"priest.dfm\"\n{\n0,0\n}\n0\n0\n");
-    archive.getClasses().setSavedVersion(CCharacter::kType, 6);
-    archive.addActor(crate);
-    character_.archive(archive.get());
-    ASSERT_TRUE(character_.isCarryingAnything());
-    character_.getModel().preCache();
-    character_.setLocation({});
-    expectEachQuitsNotPorted("CCharacter",
-                             {{"updateCarriedObjects", [this] { character_.process(kFrame); }}});
-}
-
 } // namespace
 } // namespace nocturne::core
