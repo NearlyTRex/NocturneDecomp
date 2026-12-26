@@ -1,9 +1,11 @@
-# EAX reverb: the original algorithm and a proposed implementation
+# EAX reverb: the original algorithm and the port's
 
-**Status:** proposal. The decomp and the recreation both play dry.
+**Status:** implemented in both, on by default: the decomp's shim (`shims/directx/reverb.{h,cpp}`,
+heard with hardware mixing on) and the recreation (`sound/sndmain/reverb.{h,cpp}`). The overall
+trim, `kLevel` in each, is 1 and has not been tuned by ear.
 
 [eax.md](eax.md) covers what the game sends and when. This page covers what the sound card does with
-it, and a design for the same reverb in the decomp's DirectSound shim and the recreation, with an
+it, and the design of the same reverb in the decomp's DirectSound shim and the recreation, with an
 on/off line in Sound Options.
 
 ## Summary
@@ -178,7 +180,7 @@ GENERIC and so gets GENERIC's 12 kHz reference.
 - A ratio above 1 (CAVE, on more Nocturne cameras than any other preset) asks for highs that
   outlast lows. Creative's program can't do that, so treat it as 1.
 
-## The proposed reverb
+## The port's reverb
 
 One small class with no dependencies and the structure above: mono in, stereo out. Every preset is
 sent as GENERIC, so its fixed parts are GENERIC's and only the level, decay and damping change.
@@ -270,14 +272,14 @@ is the deviation. The menu line is an addition, and belongs to the existing
 
 1. **`CReverb`** in `recreation/sound/sndmain/`: the class above, on `std::span<float>`, with no
    miniaudio in it, so its tests need no device.
-2. **`CSfxMixer`** owns it as a miniaudio node. Each `CSfxVoice` goes through a splitter: one output
-   to the mix, the other to the reverb with its own send gain.
+2. **`CSfxMixer`** mixes one channel more than it plays. Each `CSfxVoice` goes through a `CSfxSend`,
+   which puts the sound's middle on that channel at the voice's send gain; the mixer takes the
+   channel off again and runs the reverb on it.
 3. **`CSfxSlot`** works out the send gain where it works out its channel volumes, with
    0.316 of the channel volume when `isPositional()` is false.
 4. **The original's three calls:** `CSndMain::setReverb` (`0x005ab6e0`), `CSound::setReverb`
    (`0x005b3c90`) and the body of `CSound::setReverbPreset`, with the preset table. These carry the
-   usual address tags, and the itinerary's `deferred:` notes in `sound.cpp` and
-   `demonset_director.cpp` go as each is done.
+   usual address tags.
 5. **All output formats.** The recreation can run at 11,050 Hz and in mono. Scale the delay lengths
    by the rate, and average the two outputs for mono.
 
@@ -316,13 +318,8 @@ By ear: the temple and mine (CAVE), the mansion (CONCERTHALL), the castle (STONE
 and without music. Only the overall trim is open to tuning. A recording from a Sound Blaster Live!
 would fix it, as would running Creative's reverb and mixer programs together in the DSP emulator.
 
-## Order of work
-
-1. `CReverb` and its tests in the recreation.
-2. The mixer send, the three ported calls and the menu line there. Tune by ear.
-3. The same algorithm, with the tuned constants, in the shim, with its menu line.
-
-The shim needs its own copy, as the two codebases share no source.
+The shim has its own copy of the reverb, as the two codebases share no source. A new trim goes in
+both.
 
 ## Sources
 

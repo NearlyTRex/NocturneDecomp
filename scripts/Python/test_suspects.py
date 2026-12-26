@@ -44,7 +44,8 @@ def _load_suspects_module():
     `suspects` is a package (suspects/__init__.py re-exports its theme
     submodules — _common, _structtypes, content, assembly, stack). Its
     submodules import `...pseudocode.pass_by_value` (pure Python) and each
-    other via relative imports. We stub the parent package modules, load
+    other via relative imports. We stub the parent package modules, giving each
+    its directory so that their pure Python submodules still import, load
     pass_by_value by path, then load the suspects package with its
     submodule_search_locations set so the relative `from ._common import …`
     imports resolve to the files in suspects/.
@@ -55,7 +56,9 @@ def _load_suspects_module():
         'ghidra_annotations.annotations.pseudocode',
     ):
         if pkg_name not in sys.modules:
-            sys.modules[pkg_name] = types.ModuleType(pkg_name)
+            stub = types.ModuleType(pkg_name)
+            stub.__path__ = [os.path.join(REPO_ROOT, 'scripts', 'Python', *pkg_name.split('.'))]
+            sys.modules[pkg_name] = stub
 
     load_module('ghidra_annotations.annotations.pseudocode.pass_by_value',
                 os.path.join(PSEUDOCODE_DIR, 'pass_by_value.py'), register=True)

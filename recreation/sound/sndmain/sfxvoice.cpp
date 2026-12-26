@@ -10,7 +10,7 @@
 
 namespace nocturne::sound {
 
-CSfxVoice::CSfxVoice(CSfxMixer &mixer, CSfxSample &sample) : mixer_(mixer) {
+CSfxVoice::CSfxVoice(CSfxMixer &mixer, CSfxSample &sample) : mixer_(mixer), send_(mixer) {
     const auto channels = static_cast<std::size_t>(std::max(sample.sample_info.num_channels, 1));
     ma_audio_buffer_ref_init(ma_format_f32, static_cast<ma_uint32>(sample.sample_info.num_channels),
                              sample.sample_data.data(), sample.sample_data.size() / channels,
@@ -19,8 +19,12 @@ CSfxVoice::CSfxVoice(CSfxMixer &mixer, CSfxSample &sample) : mixer_(mixer) {
     ma_data_source *const source = sample.stream != nullptr
                                        ? static_cast<ma_data_source *>(&sample.stream->getDecoder())
                                        : static_cast<ma_data_source *>(&data_);
-    if (ma_sound_init_from_data_source(&mixer.getEngine(), source, MA_SOUND_FLAG_NO_SPATIALIZATION,
-                                       nullptr, &sound_) != MA_SUCCESS) {
+    ma_sound_config config = ma_sound_config_init_2(&mixer.getEngine());
+    config.pDataSource = source;
+    config.flags = MA_SOUND_FLAG_NO_SPATIALIZATION;
+    config.channelsOut = static_cast<ma_uint32>(mixer.getChannelCount());
+    config.pInitialAttachment = send_.getNode();
+    if (ma_sound_init_ex(&mixer.getEngine(), &config, &sound_) != MA_SUCCESS) {
         ma_audio_buffer_ref_uninit(&data_);
         common::displayErrorAndQuit(std::format("Can't play {}", sample.sample_info.name));
     }
@@ -59,6 +63,10 @@ void CSfxVoice::setGains(std::span<const float> channel_volumes) {
     } else {
         ma_sound_set_pan(&sound_, 1.0F - (left / right));
     }
+}
+
+void CSfxVoice::setReverbSend(float gain) {
+    send_.setGain(gain);
 }
 
 void CSfxVoice::setPitch(float pitch) {

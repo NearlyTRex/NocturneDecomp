@@ -74,6 +74,7 @@ struct Stand {
     int channel_on[3] = {1, 1, 1};
     float channel_level[3] = {0.25f, 0.25f, 1.0f}; // effects, music, dialog
     float movie_level = 1.0f;
+    int reverb = 1; // nocturne_reverb_enabled
     int rate = 22050;
     int bits = 16;
     int channels = 2;

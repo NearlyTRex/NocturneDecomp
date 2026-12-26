@@ -1,6 +1,7 @@
 #include "sound/sndmain/sfxslot.h"
 
 #include "common/math/vector3f.h"
+#include "sound/sndmain/reverbsettings.h"
 #include "sound/sndmain/sfxmixer.h"
 #include "sound/sndmain/sfxsample.h"
 #include "sound/sndmain/sfxvoice.h"
@@ -39,18 +40,19 @@ double length(const common::CVector3d &v) {
     return std::sqrt(dot(v, v));
 }
 
-// Nothing called it; computeChannelVolumes had its own copy. Nearer than the minimum, or NaN,
-// takes the minimum.
+// Nearer than the minimum, or NaN, takes the minimum.
+float clampDistance(float distance, float min_distance, float max_distance) {
+    return !(distance >= min_distance) ? min_distance : std::min(distance, max_distance);
+}
+
+// Nothing called it; computeChannelVolumes had its own copy.
 // nocedit 0x005a56c0
 // bw1 0x0056f400
 // bw2 0x0054cd90
 // bw3 0x00552900
 float calculateDistanceGain(float distance, float reference_distance, float min_distance,
                             float max_distance) {
-    if (!(distance >= min_distance)) {
-        distance = min_distance;
-    }
-    distance = std::min(distance, max_distance);
+    distance = clampDistance(distance, min_distance, max_distance);
     return distance > reference_distance * kNearShare ? reference_distance / distance : kNearGain;
 }
 
@@ -89,16 +91,22 @@ bool CSfxSlot::compute(float delta_time) {
     }
     computeDistancesToSpeakers();
     computeChannelVolumes();
+    computeReverbSend();
     // Below the least, or NaN, takes the least.
     if (!(effective_frequency >= kMinimumFrequency)) {
         effective_frequency = kMinimumFrequency;
     }
     effective_frequency = std::min(effective_frequency, kMaximumFrequency);
     if (voice_ != nullptr) {
-        voice_->setGains(getChannelVolumes());
-        voice_->setPitch(effective_frequency);
+        updateVoice();
     }
     return true;
+}
+
+void CSfxSlot::updateVoice() {
+    voice_->setGains(getChannelVolumes());
+    voice_->setReverbSend(reverb_send);
+    voice_->setPitch(effective_frequency);
 }
 
 // The original's step, rounded to float only where it stores.
@@ -159,6 +167,17 @@ void CSfxSlot::computeChannelVolumes() {
     }
 }
 
+// The sound card's work: the game gives a sound no share of its own.
+void CSfxSlot::computeReverbSend() {
+    if (!isPositional()) {
+        reverb_send = kPlainReverbSend;
+        return;
+    }
+    const auto distance =
+        static_cast<float>(length(subtract(options.position, sound_main_.getListenerPosition())));
+    reverb_send = getReverbSend(clampDistance(distance, min_distance, max_distance));
+}
+
 // nocedit 0x005a7e60
 void CSfxSlot::kill() {
     voice_.reset();
@@ -216,8 +235,7 @@ void CSfxSlot::play(CSfxMixer &mixer) {
     voice_ = std::make_unique<CSfxVoice>(mixer, *sample);
     voice_->setLooping(sample->loop_marker_count);
     voice_->seek(static_cast<std::uint64_t>(options.playback_position));
-    voice_->setGains(getChannelVolumes());
-    voice_->setPitch(effective_frequency);
+    updateVoice();
     // The original never waited out a delay. A delay the game asks for is honoured; the automatic
     // one, the sound's travel time, isn't, as it would put every distant sound behind what makes
     // it.

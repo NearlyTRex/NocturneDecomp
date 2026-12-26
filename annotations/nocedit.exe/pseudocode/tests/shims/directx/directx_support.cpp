@@ -4,6 +4,7 @@
 
 #include "directx_support.h"
 
+#include "game/reverb_setting.h"
 #include "gl/gl_present.h"
 #include "gl/window_mode.h"
 
@@ -49,6 +50,10 @@ void nocturne_window_mode_apply(struct SDL_Window *) {
 
 int nocturne_vsync_get(void) {
     return stand.vsync;
+}
+
+int nocturne_reverb_enabled(void) {
+    return stand.reverb;
 }
 
 int g_nocturne_fixed_display = 0;

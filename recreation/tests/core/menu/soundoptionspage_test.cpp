@@ -26,10 +26,11 @@ constexpr int kEffects = 1;
 constexpr int kDialog = 2;
 constexpr int kMusic = 3;
 constexpr int kMovie = 4;
-constexpr int kRate = 5;
-constexpr int kQuality = 6;
-constexpr int kType = 7;
-constexpr int kDevice = 8;
+constexpr int kReverb = 5;
+constexpr int kRate = 6;
+constexpr int kQuality = 7;
+constexpr int kType = 8;
+constexpr int kDevice = 9;
 
 TEST(CSoundOptionsPage, PublicInterface) {
     static_assert(std::is_base_of_v<CMenuPage, CSoundOptionsPage>);
@@ -94,8 +95,9 @@ TEST_F(CSoundOptionsPageTest, TheLinesShowTheSettings) {
     }
     EXPECT_EQ(texts, (std::vector<std::string>{
                          "Sound : On", "Sound effects : 60%.", "Dialog : 40%.", "Music Vol : 100%.",
-                         "Movie Vol : 80%.", "Output rate : 22050hz", "Output quality : 16bit",
-                         "Output type : STEREO", "Device : pipewire: Default Device"}));
+                         "Movie Vol : 80%.", "Reverb : On", "Output rate : 22050hz",
+                         "Output quality : 16bit", "Output type : STEREO",
+                         "Device : pipewire: Default Device"}));
 }
 
 TEST_F(CSoundOptionsPageTest, ASwitchedOffChannelAndNoMovieVolumeReadOff) {
@@ -178,6 +180,14 @@ TEST_F(CSoundOptionsPageTest, TheMovieVolumeStepsInFifthsWithOffBelowTheLowest) 
     sound_main_.setMovieVolume(0.6F);
     choose(kMovie, EMenuStep::Back);
     EXPECT_EQ(sound_main_.getMovieVolume(), 0.4F);
+}
+
+TEST_F(CSoundOptionsPageTest, TheReverbTogglesEitherWay) {
+    choose(kReverb);
+    EXPECT_FALSE(sound_main_.isReverbEnabled());
+    EXPECT_EQ(text(kReverb), "Reverb : Off");
+    choose(kReverb, EMenuStep::Back);
+    EXPECT_TRUE(sound_main_.isReverbEnabled());
 }
 
 // The lowest rate is the original's 11050, not 11025.

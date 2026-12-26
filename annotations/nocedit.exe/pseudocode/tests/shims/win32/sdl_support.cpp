@@ -12,6 +12,7 @@
 #include "debug/focus_trace.h"
 #include "game/gamepad.h"
 #include "game/movie_audio.h"
+#include "game/reverb_setting.h"
 #include "gl/gl_present.h"
 #include "win32/mouse_capture.h"
 
@@ -47,6 +48,10 @@ void nocturne_gl_present_picture(const void *pixels, int width, int height, int 
 
 float nocturne_movie_audio_gain(void) {
     return stand.movie_gain;
+}
+
+int nocturne_reverb_enabled(void) {
+    return 1;
 }
 
 // DirectDraw's, which shim_init links and no case here sets a mode through.

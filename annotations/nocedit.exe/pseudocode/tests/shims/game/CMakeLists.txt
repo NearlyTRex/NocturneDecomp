@@ -1,6 +1,7 @@
 nocturne_test_suite(shims_game
     TESTS test_walk_turn.cpp test_walk_arrive.cpp test_walk_unpin.cpp test_platform_loop.cpp
           test_pad_tuning.cpp test_movie_audio.cpp test_movie_audio_saved.cpp
+          test_reverb_setting.cpp test_reverb_setting_saved.cpp
     SUBJECTS
         # Arithmetic on two arguments; no engine state.
         shims/game/walk_turn.cpp
@@ -13,6 +14,7 @@ nocturne_test_suite(shims_game
         # Read nocturne.ini through a stand-in for the engine's CIni.
         shims/game/pad_tuning.cpp
         shims/game/movie_audio.cpp
+        shims/game/reverb_setting.cpp
         shims/core/ini_setting.cpp
         shims/watcom/path.cpp
         shims/core/file_search.cpp

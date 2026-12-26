@@ -46,6 +46,5 @@ the 27 presets, and how a preset is chosen per camera.
 
 - nocedit named all of this as a listener orientation: `set3DListenerOrientRight`,
   `g_DeferredOrientRight`, `SSoundModeEntry.listener_orient`.
-- **The DirectSound shim refuses `IKsPropertySet`**, so reverb is never heard in the port. The
-  decomp's `enableSoundSystem` keep used to call the slot with no arguments. That was harmless
-  only because of this.
+- **The DirectSound shim provides `IKsPropertySet`** and the reverb behind it
+  ([eax_reverb_implementation.md](eax_reverb_implementation.md)).

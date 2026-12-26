@@ -7,15 +7,18 @@
 //
 // Only the methods the game calls are implemented (snddx.cpp: the device and
 // its caps, the primary buffer's format and 3D listener, secondary buffers and
-// their duplicates, and their 3D views); the rest of each vtable is null. The
-// game never adds a reference to anything, so each object's one Release frees
-// it.
+// their duplicates, their 3D views, and the EAX property set asked of one); the
+// rest of each vtable is null. The game never adds a reference to anything, so
+// each object's one Release frees it.
 //
 
 #include "system/dsound.h"
 
 #include "core/debug_log.h"
+#include "directx/reverb.h"
 #include "directx/sound_hold.h"
+#include "game/reverb_setting.h"
+#include "system/ksproxy.h"
 
 #include <SDL.h>
 #include <cmath>
@@ -70,7 +73,9 @@ struct DSound_ShimData {
     IDirectSound_vtable *vtable;
     IDirectSound_vtable vtable_data;
     SDL_AudioDeviceID device_id;
-    std::vector<int> mix; // the accumulator, a device buffer's worth of samples
+    std::vector<int> mix;    // the accumulator, a device buffer's worth of samples
+    std::vector<float> sent; // and what goes to the reverb, one a frame
+    nocturne_reverb::Reverb reverb{kDeviceRate};
 };
 
 struct DSoundBuffer_ShimData {
@@ -114,10 +119,31 @@ struct DSound3DListener_ShimData {
     DSound_ShimData *dsound; // whose mixer reads it
 };
 
+struct KsPropertySet_ShimData {
+    IKsPropertySet_vtable *vtable;
+    IKsPropertySet_vtable vtable_data;
+    DSound_ShimData *dsound; // whose reverb it sets
+};
+
 // The one 3D listener the game creates, remembered at QueryInterface time.
 static DSound3DListener_ShimData *g_ds3d_listener = nullptr;
 
-// DirectSound's distance attenuation for a 3D buffer, as a linear gain.
+// How loud a voice is heard, and how much louder or quieter than that it goes
+// to the reverb.
+struct VoiceGains {
+    float direct;
+    float send;
+};
+
+// DS3DMODE_DISABLE: no 3D processing at all.
+#define DS3DMODE_DISABLE 2
+
+// The listener's units are feet.
+const float kMetresPerUnit = 0.3048f;
+
+// DirectSound's distance attenuation for a 3D buffer, as a linear gain, and the
+// card's reverb send. A buffer with no 3D view has no effects either: it is the
+// engine's own mix.
 //
 // The engine leans on this entirely for positional sounds. CDirectSoundDevice::
 // applySfxChanges divides the channel volume back OUT of the value it passes to
@@ -134,15 +160,15 @@ static DSound3DListener_ShimData *g_ds3d_listener = nullptr;
 // The game never sets the rolloff, so it is DirectSound's default of 1.
 // Positions and min/max distances share the application's vector unit, so the
 // listener's distance factor (metres per unit, 0.3048 here) does not enter.
-static float ds3d_distance_gain(const DSoundBuffer_ShimData *buf) {
+static VoiceGains ds3d_gains(const DSoundBuffer_ShimData *buf) {
     const DSound3DBuffer_ShimData *d3d = buf->d3d;
     if (d3d == nullptr)
-        return 1.0f;
+        return {1.0f, 0.0f};
 
-    // DS3DMODE_DISABLE (2): no 3D processing at all. The engine sets this for
-    // non-positional sounds, which carry their volume in SetVolume instead.
-    if (d3d->params.dwMode == 2)
-        return 1.0f;
+    // The engine sets this for non-positional sounds, which carry their volume
+    // in SetVolume instead.
+    if (d3d->params.dwMode == DS3DMODE_DISABLE)
+        return {1.0f, nocturne_reverb::kPlainSend};
 
     // DS3DMODE_HEADRELATIVE (1): the position is already relative to the
     // listener, so do not subtract it again.
@@ -168,7 +194,7 @@ static float ds3d_distance_gain(const DSoundBuffer_ShimData *buf) {
                 "listener=(%g,%g,%g) mode=%u",
                 d3d->params.vPosition.x, d3d->params.vPosition.y, d3d->params.vPosition.z, lx, ly,
                 lz, d3d->params.dwMode);
-        return 1.0f;
+        return {1.0f, nocturne_reverb::kPlainSend};
     }
 
     const float dmin = (d3d->params.flMinDistance > 0.0f) ? d3d->params.flMinDistance : 1.0f;
@@ -179,7 +205,7 @@ static float ds3d_distance_gain(const DSoundBuffer_ShimData *buf) {
         dist = dmax;
 
     // dist is at least dmin, so the gain is within (0, 1].
-    return dmin / dist;
+    return {dmin / dist, nocturne_reverb::send_at(dist * kMetresPerUnit)};
 }
 
 // =============================================================================
@@ -245,8 +271,9 @@ static DWORD frame_bytes_of(const WAVEFORMATEX &format) {
     return (DWORD)format.nChannels * ((format.wBitsPerSample == 8) ? 1 : 2);
 }
 
-// Sum one voice into the accumulator, converting rate/depth/channels.
-static void mix_voice(DSoundBuffer_ShimData *buf, int *acc, int frames) {
+// Sum one voice into the accumulator and into what the reverb is sent,
+// converting rate/depth/channels.
+static void mix_voice(DSoundBuffer_ShimData *buf, int *acc, float *sent, int frames) {
     if (!buf->is_playing)
         return;
 
@@ -260,7 +287,9 @@ static void mix_voice(DSoundBuffer_ShimData *buf, int *acc, int frames) {
     float gain = 1.0f;
     if (buf->volume < 0)
         gain = powf(10.0f, (float)buf->volume / 2000.0f);
-    gain *= ds3d_distance_gain(buf);
+    const VoiceGains gains = ds3d_gains(buf);
+    gain *= gains.direct;
+    const float send = gain * gains.send * 0.5f; // of the two sides' sum
 
     const double step = (double)buf->frequency / (double)kDeviceRate;
     double pos = buf->play_pos_frames;
@@ -281,6 +310,7 @@ static void mix_voice(DSoundBuffer_ShimData *buf, int *acc, int frames) {
         read_source_frame(buf, (size_t)pos, src_ch, src_bytes, &l, &r);
         acc[i * kDeviceChannels + 0] += (int)((float)l * gain);
         acc[i * kDeviceChannels + 1] += (int)((float)r * gain);
+        sent[i] += (float)(l + r) * send;
         pos += step;
     }
 
@@ -310,6 +340,8 @@ static void dsound_mix_callback(void *userdata, Uint8 *stream, int len) {
     const int frames = slots / kDeviceChannels;
     int *acc = ds->mix.data();
     memset(acc, 0, sizeof(acc[0]) * (size_t)slots);
+    float *sent = ds->sent.data();
+    memset(sent, 0, sizeof(sent[0]) * (size_t)frames);
 
     int active = 0;
     for (int i = 0; i < g_voice_count; i++) {
@@ -318,8 +350,9 @@ static void dsound_mix_callback(void *userdata, Uint8 *stream, int len) {
             continue;
         if (buf->is_playing)
             active++;
-        mix_voice(buf, acc, frames);
+        mix_voice(buf, acc, sent, frames);
     }
+    ds->reverb.mix(sent, acc, frames);
 
     // Saturate, as DirectSound's mixer does — summed voices clip rather than
     // wrapping round.
@@ -352,6 +385,7 @@ static void dsound_ensure_device(DSound_ShimData *ds) {
     want.userdata = ds;
 
     ds->mix.assign((size_t)want.samples * kDeviceChannels, 0);
+    ds->sent.assign((size_t)want.samples, 0.0f);
     ds->device_id = SDL_OpenAudioDevice(nullptr, 0, &want, nullptr, 0);
     DLOG("sound", "mixer device: dev=%u", (unsigned)ds->device_id);
     if (ds->device_id)
@@ -516,7 +550,7 @@ static HRESULT dsbuf_QueryInterface(IDirectSoundBuffer *this_ptr, void *riid, vo
     d3d->params.flMaxDistance = 1000000000.0f;
     // Wire both directions so the mixer can find these parameters. Without this
     // the 3D interface is write-only and every positional sound plays at full
-    // volume — see ds3d_distance_gain().
+    // volume — see ds3d_gains().
     d3d->parent = buf;
     buf->d3d = d3d;
     *ppv = d3d;
@@ -710,22 +744,72 @@ static HRESULT dsbuf_Unlock(LPDIRECTSOUNDBUFFER this_ptr, LPVOID pvAudioPtr1, DW
 }
 
 // =============================================================================
+// IKsPropertySet methods (EAX 1.0, and DirectSound's voice manager)
+// =============================================================================
+
+// The sets' GUIDs differ in Data1.
+#define PROPSET_EAX_REVERB 0x4A4E6FC1
+#define PROPSET_VOICE_MANAGER 0x62A69BAE
+#define IID_DATA1_KSPROPERTYSET 0x31EFAC30
+
+// The EAX set's property 0, all of it at once, as the game sends it. The
+// environment is always 0; the other three are the room.
+struct EaxReverb {
+    DWORD environment;
+    nocturne_reverb::Settings settings;
+};
+
+static ULONG ksprop_Release(IKsPropertySet *this_ptr) {
+    delete reinterpret_cast<KsPropertySet_ShimData *>(this_ptr);
+    return 0;
+}
+
+// The voice manager's one property says who picks hardware voices, of which
+// there is no shortage here.
+static HRESULT ksprop_Set(IKsPropertySet *this_ptr, LPGUID set, ulong id, LPVOID instance,
+                          ulong instance_length, LPVOID data, ulong length) {
+    (void)id;
+    (void)instance;
+    (void)instance_length;
+    if (set->Data1 == PROPSET_VOICE_MANAGER)
+        return DS_OK;
+    if (set->Data1 != PROPSET_EAX_REVERB || length != sizeof(EaxReverb))
+        return DSERR_UNSUPPORTED;
+    EaxReverb eax;
+    memcpy(&eax, data, sizeof(eax));
+    if (nocturne_reverb_enabled() == 0)
+        eax.settings.volume = 0.0f;
+    DLOG("sound", "reverb: volume=%.3f decay=%.3f damping=%.3f", (double)eax.settings.volume,
+         (double)eax.settings.decay_time, (double)eax.settings.damping);
+    DSound_ShimData *ds = reinterpret_cast<KsPropertySet_ShimData *>(this_ptr)->dsound;
+    SDL_LockAudioDevice(ds->device_id);
+    ds->reverb.set(eax.settings);
+    SDL_UnlockAudioDevice(ds->device_id);
+    return DS_OK;
+}
+
+// =============================================================================
 // IDirectSound3DBuffer methods (the parameters the mixer attenuates by)
 // =============================================================================
 
-// The game asks a 3D buffer for IKsPropertySet, for EAX, and plays on
-// without it.
+// The game asks a 3D buffer for IKsPropertySet, and keeps that after it has
+// released the buffer.
 static HRESULT ds3d_QueryInterface(IDirectSound3DBuffer *this_ptr, void *riid, void **ppv) {
-    (void)this_ptr;
-    (void)riid;
-    (void)ppv;
-    return DSERR_UNSUPPORTED;
+    if (reinterpret_cast<const GUID *>(riid)->Data1 != IID_DATA1_KSPROPERTYSET)
+        return DSERR_UNSUPPORTED;
+    KsPropertySet_ShimData *set = new KsPropertySet_ShimData();
+    set->vtable_data.Release = (IUnknown_Release *)ksprop_Release;
+    set->vtable_data.Set = ksprop_Set;
+    set->vtable = &set->vtable_data;
+    set->dsound = reinterpret_cast<DSound3DBuffer_ShimData *>(this_ptr)->parent->dsound;
+    *ppv = set;
+    return DS_OK;
 }
 
 static ULONG ds3d_Release(IDirectSound3DBuffer *this_ptr) {
     DSound3DBuffer_ShimData *s = reinterpret_cast<DSound3DBuffer_ShimData *>(this_ptr);
     // Clear the buffer's back-pointer before freeing. The mixer reads
-    // buf->d3d on every callback (ds3d_distance_gain), so leaving it set is a
+    // buf->d3d on every callback (ds3d_gains), so leaving it set is a
     // use-after-free in the audio thread for any buffer that outlives its 3D
     // interface. Under the audio lock, as in dsbuf_Release, so the callback
     // cannot be part-way through reading it.

@@ -23,6 +23,7 @@ extern int muted;           // isSoundMuted
 extern int rate;            // getAudioSampleRate
 extern bool start_fails;    // startSfx returns 0 and takes no slot
 extern int start_elsewhere; // >= 0: startSfx takes this slot instead
+extern float reverb;        // setReverb's three values summed; -1 if not sent
 extern double position;     // getSfxPlaybackPosition, for every handle
 extern int lock_depth;      // lockSound less unlockSound
 extern int next_serial;     // the serial startSfx hands out next

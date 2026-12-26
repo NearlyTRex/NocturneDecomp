@@ -117,14 +117,13 @@ the SDK's `EAX_PRESET_*` macros:
 
 ## In the port
 
-The DirectSound shim returns `DSERR_UNSUPPORTED` when asked for `IKsPropertySet`
-(`ds3d_QueryInterface`). So `g_DirectSoundPropertySet` stays null and the port plays every set
-dry, as the original did on a card without EAX. The voice-manager call is skipped for the same
-reason.
+The DirectSound shim answers for `IKsPropertySet` (`ds3d_QueryInterface`), feeds the three values to
+a reverb of its own, and accepts the voice-manager call without doing anything. Without hardware
+mixing the game still sends them, but its one mixed stream has no 3D view, so every set is dry. The
+recreation has the same reverb, always available. Both have a Reverb line in Sound Options.
 
-To hear it, the shim or the recreation needs a reverb of its own, fed the three values per camera.
 [eax_reverb_implementation.md](eax_reverb_implementation.md) covers how the Sound Blaster Live!
-driver converts them, and proposes one. The usual mapping to OpenAL's EFX reverb (volume to gain,
+driver converts the values, and the reverb. The usual mapping to OpenAL's EFX reverb (volume to gain,
 damping to the high-frequency decay ratio) differs from the driver's for damping, and people have
 reported it as sounding different ([GameDev.net][gamedev]).
 

@@ -22,6 +22,7 @@ struct Stand {
     int preferred_height = 0;
     int mode_applies = 0; // nocturne_window_mode_apply
     int vsync = 1;        // nocturne_vsync_get
+    int reverb = 1;       // nocturne_reverb_enabled
 
     // nocturne_gl_present_framebuffer
     int presents = 0;

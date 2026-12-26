@@ -15,7 +15,7 @@
 namespace nocturne::core {
 
 // The original constructor's scene setup arrives with the fields it fills.
-CDemonSet::CDemonSet(const SDemonSetOwners &owners) : owners_(owners) {}
+CDemonSet::CDemonSet(SDemonSetOwners owners) : owners_(std::move(owners)) {}
 
 void CDemonSet::setLightDirection(const common::CVector3i &light_direction) {
     light_direction_ = light_direction;

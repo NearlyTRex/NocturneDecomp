@@ -11,7 +11,7 @@
 namespace nocturne::core {
 
 // Sound Options over the spectrum of what plays: the mute, the effects, dialog and music
-// channels, the enhanced game's movie volume, the output's rate, depth and channels, and the
+// channels, the enhanced game's movie volume and reverb, the output's rate, depth and channels, and the
 // device.
 class CSoundOptionsPage final : public CMenuPage {
 public:

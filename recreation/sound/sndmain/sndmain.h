@@ -6,6 +6,7 @@
 #include "platform/audiodevice.h"
 #include "platform/fwd.h"
 #include "sound/fwd.h"
+#include "sound/sndmain/reverbsettings.h"
 #include "sound/sndmain/sampleinfo.h"
 #include "sound/sndmain/sfxanalyzer.h"
 #include "sound/sndmain/sfxoptions.h"
@@ -122,6 +123,12 @@ public:
     // sound is speech, score and effects mixed together.
     [[nodiscard]] float getMovieVolume() const;
     void setMovieVolume(float volume);
+    // The reverb every sound is heard in, kept over the output's restarts.
+    void setReverb(const SReverbSettings &settings);
+    [[nodiscard]] const SReverbSettings &getReverb() const;
+    // The enhanced game's switch for it; off, the reverb asked for is still kept.
+    [[nodiscard]] bool isReverbEnabled() const;
+    void enableReverb(bool enable_state);
 
     // The listener, in feet; front, up and right are its axes.
     void set3DListenerPos(double pos_x, double pos_y, double pos_z);
@@ -194,6 +201,7 @@ private:
     };
 
     void calculateVirtualSpeakerPositions();
+    void updateMixerReverb();
     // Gives the slot the options and the sample, at the options' position and unfaded; false,
     // reported, when the sample can't be had.
     bool loadSfx(std::size_t index, std::string_view filename, const CSfxOptions &options);
@@ -239,6 +247,8 @@ private:
     // As the INI's MovieVolume stores it.
     static constexpr int kFullMovieVolumePercent = 100;
     int movie_volume_percent_ = kFullMovieVolumePercent;
+    SReverbSettings reverb_;
+    bool reverb_enabled_ = true;
 
     common::CVector3d cached_3d_listener_pos_;
     common::CVector3d cached_3d_listener_orient_front_;

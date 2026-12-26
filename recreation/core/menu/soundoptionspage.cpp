@@ -27,6 +27,7 @@ enum class ESoundLine : std::uint8_t {
     Dialog,
     Music,
     Movie,
+    Reverb,
     Rate,
     Quality,
     Type,
@@ -93,7 +94,7 @@ std::string_view CSoundOptionsPage::getLayoutId() const {
     return "sound";
 }
 
-// The Movie Vol line is the enhanced game's. The original also checked the current device against
+// The Movie Vol and Reverb lines are the enhanced game's. The original also checked the current device against
 // the count, which selectSoundDevice keeps it under.
 void CSoundOptionsPage::build(std::vector<SMenuLine> &lines) {
     const sound::CSndMain &sound_main = owners_.sound_main;
@@ -103,6 +104,8 @@ void CSoundOptionsPage::build(std::vector<SMenuLine> &lines) {
     addLine(lines, ESoundLine::Dialog, getChannelText(kDialog));
     addLine(lines, ESoundLine::Music, getChannelText(kMusic));
     addLine(lines, ESoundLine::Movie, getMovieText());
+    addLine(lines, ESoundLine::Reverb,
+            label(sound_main.isReverbEnabled() ? "sound_reverb" : "sound_reverb_off"));
     addLine(lines, ESoundLine::Rate,
             std::format("{}{}{}", label("sound_rate"), sound_main.getAudioSampleRate(),
                         label("sound_rate_unit")));
@@ -146,6 +149,9 @@ EMenuOutcome CSoundOptionsPage::choose(int id, EMenuStep step) {
         break;
     case ESoundLine::Movie:
         stepMovieVolume(step);
+        break;
+    case ESoundLine::Reverb:
+        sound_main.enableReverb(!sound_main.isReverbEnabled());
         break;
     case ESoundLine::Rate:
         stepSampleRate(step);

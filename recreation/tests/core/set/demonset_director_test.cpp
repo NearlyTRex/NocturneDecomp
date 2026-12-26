@@ -258,6 +258,19 @@ TEST_F(CDemonSetDirectorTest, TheSceneCameraTakesTheCameraShownAndItsFog) {
     EXPECT_EQ(set_.getActiveFog().color_index, (CColor3i{.r = 10, .g = 20, .b = 30}));
 }
 
+// The file gives both cameras a reverb of 7, and the set one of 6.
+TEST_F(CDemonSetDirectorTest, ACamerasReverbIsHeardOnlyWithItsOwnFog) {
+    std::string own_fog = cameraAt("fogged", "0,0,-10", kWideBox);
+    own_fog.replace(own_fog.find("\n1\nbox"), 6,
+                    "\n0\nfogR,fogG,fogB\n10,20,30\nfogVel\n1,2,3\n4,5\n6\nbox");
+    givenCameras(cameraAt("sees", "0,0,-10", kWideBox) + own_fog, 2);
+    chooseTheFirstCamera();
+    EXPECT_EQ(set_parts_.reverb_preset, 6);
+    set_.setPendingCamera(1, 1.0F);
+    expectSwitch(0);
+    EXPECT_EQ(set_parts_.reverb_preset, 7);
+}
+
 // The scene camera is made again at the height given, still showing the camera shown.
 TEST_F(CDemonSetDirectorTest, ReinitingTheCameraKeepsTheCameraShownAtTheNewHeight) {
     givenCameras(cameraAt("sees", "0,0,-10", kWideBox) + cameraAt("other", "5,0,0", kWideBox), 2);

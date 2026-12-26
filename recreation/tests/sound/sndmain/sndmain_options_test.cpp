@@ -1,11 +1,13 @@
 #include "common/error/fatalerror.h"
 #include "common/math/vector3f.h"
+#include "sound/sndmain/reverbsettings.h"
 #include "tests/mocks/sound/sndmainfixture.h"
 #include "tests/mocks/sound/wavfile.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <utility>
 #include <vector>
 
@@ -246,6 +248,44 @@ TEST_F(CSndMainOptionsTest, AChannelOutsideTheThirtyTwoIsFatal) {
                 fatal("enableSfxChannel - invalid channel index: 40"));
     EXPECT_THAT([this] { (void)sound_.isSfxChannelEnabled(-2); },
                 fatal("isSfxChannelEnabled - invalid channel index: -2"));
+}
+
+constexpr SReverbSettings kCave{.volume = 0.5F, .decay_time = 2.886F, .damping = 1.304F};
+
+class CSndMainReverbTest : public CSndMainOptionsTest {
+protected:
+    // Whether anything rings on after a sound cut off.
+    bool isRingingOn() {
+        sound_.setNextSfxFlags(kSfxNonPositional);
+        const std::uint32_t handle = sound_.startSfx("tone.wav");
+        (void)mix(2000);
+        sound_.killSfx(handle);
+        (void)mix(2000);
+        return std::ranges::any_of(mix(2000), [](float sample) { return sample != 0.0F; });
+    }
+};
+
+TEST_F(CSndMainReverbTest, TheReverbRingsOnAfterASound) {
+    EXPECT_FALSE(isRingingOn());
+    sound_.setReverb(kCave);
+    EXPECT_EQ(sound_.getReverb(), kCave);
+    EXPECT_TRUE(isRingingOn());
+}
+
+TEST_F(CSndMainReverbTest, SwitchedOffTheReverbIsKeptButNotHeard) {
+    sound_.enableReverb(false);
+    sound_.setReverb(kCave);
+    EXPECT_FALSE(isRingingOn());
+    EXPECT_EQ(sound_.getReverb(), kCave);
+    sound_.enableReverb(true);
+    EXPECT_TRUE(isRingingOn());
+}
+
+TEST_F(CSndMainReverbTest, AnOutputOpenedLaterHasIt) {
+    sound_.resetSoundDevice();
+    sound_.setReverb(kCave);
+    ASSERT_TRUE(sound_.enableSoundSystem());
+    EXPECT_TRUE(isRingingOn());
 }
 
 TEST_F(CSndMainOptionsTest, TheIniKeepsUpToThirtyTwoChannels) {

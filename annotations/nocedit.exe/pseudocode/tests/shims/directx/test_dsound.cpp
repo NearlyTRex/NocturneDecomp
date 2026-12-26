@@ -10,14 +10,17 @@
 // writes the output to a file, so each case reads back what was heard.
 
 #include "directx/sound_hold.h"
+#include "directx_support.h"
 #include "globals/globals_610000.h"
 #include "nocturne_test.h"
 #include "system/dsound.h"
+#include "system/ksproxy.h"
 #include "win32/shim_init.h"
 
 // The test's own main(), which SDL would otherwise rename on Windows.
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -47,6 +50,10 @@ GUID iid_3d_listener = {
     0x279AFA84, 0x4981, 0x11CE, {0xA5, 0x21, 0x00, 0x20, 0xAF, 0x0B, 0xE5, 0x60}};
 GUID iid_property_set = {
     0x31EFAC30, 0x515C, 0x11D0, {0xA9, 0xAA, 0x00, 0xAA, 0x00, 0x61, 0xBE, 0x93}};
+// The property sets it sends to.
+GUID propset_eax = {0x4A4E6FC1, 0xC341, 0x11D1, {0xB7, 0x3A, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
+GUID propset_voice_manager = {
+    0x62A69BAE, 0xDF9D, 0x11D1, {0x99, 0xA6, 0x00, 0xC0, 0x4F, 0xC9, 0x9D, 0x46}};
 
 void set_env(const char *name, const char *value) {
 #if defined(_WIN32)
@@ -554,10 +561,6 @@ NOCTURNE_TEST(a_positioned_voice_falls_off_with_distance) {
         (*d3d->vtable->SetMode)(d3d, c.mode, 0);
         (*d3d->vtable->SetPosition)(d3d, c.x, 0, 0, 0);
         (*d3d->vtable->SetVelocity)(d3d, 0, 0, 0, 0);
-        // The game's EAX query, which it plays on without.
-        void *property_set = nullptr;
-        CHECK_EQ((*d3d->vtable->QueryInterface)((IUnknown *)d3d, &iid_property_set, &property_set),
-                 kUnsupported);
         (*buf->vtable->Play)(buf, 0, 0, 0);
         wait_until_played(buf);
         release(d3d);
@@ -614,6 +617,107 @@ NOCTURNE_TEST(a_nan_position_held_is_ignored_throughout) {
     release(d3d);
     release(buf);
     CHECK_EQ(what_was_heard(sound.heard()).left, 1000);
+}
+
+// -----------------------------------------------------------------------------
+// The reverb
+// -----------------------------------------------------------------------------
+
+namespace {
+
+// What setReverb sends: the environment, always 0, and the room.
+struct EaxReverb {
+    DWORD environment;
+    float volume;
+    float decay_time;
+    float damping;
+};
+
+const EaxReverb kCave = {0, 0.5f, 2.886f, 1.304f};
+
+// The property set as setMode gets it, from a 3D view it then releases.
+IKsPropertySet *property_set_of(Sound &sound) {
+    IDirectSoundBuffer *buf = sound.buffer(0x400, pcm(1, 16, 22050));
+    IDirectSound3DBuffer *d3d = nullptr;
+    CHECK_EQ((*buf->vtable->QueryInterface)((IUnknown *)buf, &iid_3d_buffer, (void **)&d3d), kOk);
+    void *nothing = nullptr;
+    CHECK_EQ((*d3d->vtable->QueryInterface)((IUnknown *)d3d, &iid_3d_listener, &nothing),
+             kUnsupported);
+    CHECK(nothing == nullptr);
+    IKsPropertySet *set = nullptr;
+    CHECK_EQ((*d3d->vtable->QueryInterface)((IUnknown *)d3d, &iid_property_set, (void **)&set),
+             kOk);
+    release(buf);
+    release(d3d);
+    return set;
+}
+
+HRESULT set_reverb(IKsPropertySet *set, EaxReverb eax, ulong length = sizeof(EaxReverb)) {
+    return (*set->vtable->Set)(set, &propset_eax, 0, nullptr, 0, &eax, length);
+}
+
+// The loudest sample heard after a short voice ends, 3D or not, with the
+// room asked for.
+int loudest_after(const EaxReverb &eax, bool view, DWORD mode, float x) {
+    const int frames = 4410;
+    Sound sound;
+    IKsPropertySet *set = property_set_of(sound);
+    CHECK_EQ(set_reverb(set, eax), kOk);
+    IDirectSoundBuffer *buf = sound.buffer(frames * 2, pcm(1, 16, 44100));
+    fill(buf, frames * 2, 16, 1, 10000, 10000);
+    IDirectSound3DBuffer *d3d = nullptr;
+    if (view) {
+        (*buf->vtable->QueryInterface)((IUnknown *)buf, &iid_3d_buffer, (void **)&d3d);
+        (*d3d->vtable->SetMinDistance)(d3d, 1000.0f, 0);
+        (*d3d->vtable->SetMaxDistance)(d3d, 2000.0f, 0);
+        (*d3d->vtable->SetMode)(d3d, mode, 0);
+        (*d3d->vtable->SetPosition)(d3d, x, 0, 0, 0);
+    }
+    (*buf->vtable->Play)(buf, 0, 0, 0);
+    wait_until_played(buf);
+    SDL_Delay(100);
+    if (view)
+        release(d3d);
+    release(buf);
+    CHECK_EQ(release(set), 0u);
+    const std::vector<int16_t> out = sound.heard();
+    size_t first = 0;
+    while (first < out.size() && out[first] == 0)
+        first++;
+    int loudest = 0;
+    for (size_t i = first + frames * 2; i < out.size(); i++)
+        loudest = std::max(loudest, std::abs((int)out[i]));
+    return loudest;
+}
+
+} // namespace
+
+// A voice with a 3D view rings on in the room asked for, whether or not it is
+// positioned; the engine's own mix, which has none, stays dry, as does
+// everything in no room or with the reverb turned off.
+NOCTURNE_TEST(a_voice_rings_on_in_the_room_asked_for) {
+    const int plain = loudest_after(kCave, true, kModeDisable, 0);
+    const int placed = loudest_after(kCave, true, 0, 10);
+    CHECK(plain > 0);
+    // Sent at nearly three times its own level rather than 0.316.
+    CHECK_AT(placed > plain * 4, std::to_string(plain) + ", placed " + std::to_string(placed));
+    CHECK_EQ(loudest_after(kCave, false, 0, 0), 0);
+    CHECK_EQ(loudest_after({0, 0.0f, 0.0f, 0.0f}, true, kModeDisable, 0), 0);
+    directx_support::stand.reverb = 0;
+    CHECK_EQ(loudest_after(kCave, true, kModeDisable, 0), 0);
+    directx_support::stand.reset();
+}
+
+// The property set takes the voice manager's property too, which does
+// nothing, and refuses any other, or a room of another size.
+NOCTURNE_TEST(the_property_set_takes_what_the_game_sends) {
+    Sound sound;
+    IKsPropertySet *set = property_set_of(sound);
+    DWORD mode = 1;
+    CHECK_EQ((*set->vtable->Set)(set, &propset_voice_manager, 0, nullptr, 0, &mode, 4), kOk);
+    CHECK_EQ((*set->vtable->Set)(set, &iid_3d_buffer, 0, nullptr, 0, &mode, 4), kUnsupported);
+    CHECK_EQ(set_reverb(set, kCave, 4), kUnsupported);
+    CHECK_EQ(release(set), 0u);
 }
 
 // -----------------------------------------------------------------------------

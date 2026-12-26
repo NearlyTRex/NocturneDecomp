@@ -14,6 +14,7 @@
 CSfxSlot g_SfxSlots[64];
 CSfxOptions g_SfxOptions[8];
 int g_SfxLastSlot = 0;
+SReverbSettings g_SoundReverb = {};
 IDirectSoundBuffer *g_DirectSoundHardwareSfxBuffers[31];
 
 namespace pause_sound_support {
@@ -23,6 +24,7 @@ int muted = 0;
 int rate = 22050;
 bool start_fails = false;
 int start_elsewhere = -1;
+float reverb = -1.0f;
 double position = 0.0;
 int lock_depth = 0;
 int next_serial = 100;
@@ -54,6 +56,7 @@ void reset() {
     rate = 22050;
     start_fails = false;
     start_elsewhere = -1;
+    reverb = -1.0f;
     position = 0.0;
     lock_depth = 0;
     next_serial = 100;
@@ -130,6 +133,11 @@ int __cdecl sound_sndmain_cpp_getAudioSampleRate_FUN_005ab260(void) {
 
 int __cdecl sound_sndmain_cpp_isSoundMuted_FUN_005a96b0(void) {
     return muted;
+}
+
+void __cdecl sound_sndmain_cpp_setReverb_FUN_005ab6e0(float volume, float decay_time,
+                                                      float damping) {
+    reverb = volume + decay_time + damping;
 }
 
 int __cdecl sound_sndmain_cpp_enableSoundSystem_FUN_005aaef0(void) {

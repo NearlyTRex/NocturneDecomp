@@ -26,7 +26,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 0 | Math value types | 3 | 13 | 791 | 13 | 0 | 100.0% | 4 | 4 |
 | 1 | File system: `dosio`, pods | 5 | 44 | 2518 | 44 | 0 | 100.0% | 11 | 5 |
 | 2 | `doNothing`, `readMessageFile`, `getLocalizedString`, `initializeTrigTables`, `initTextureCache`, `initGraphicsSystem` | 8 | 30 | 2804 | 30 | 0 | 100.0% | 19 | 5 |
-| 3 | Sound system: `sndmain`, `CSound` lifetime, `readIniData` | 7 | 124 | 8365 | 120 | 3 | 96.7% | 76 | 41 |
+| 3 | Sound system: `sndmain`, `CSound` lifetime, `readIniData` | 7 | 124 | 8365 | 121 | 3 | 97.5% | 76 | 41 |
 | 4 | `initFonts`, `CEditorTools::showWarning` | 11 | 46 | 4804 | 45 | 1 | 97.8% | 16 | 5 |
 | 5 | `showCalibrationTest`, `playMovie`, `CAlphaBitmap::ctor`, `CAlphaBitmap::dtor`, `CSound::findAllSoundFiles`, `CDemonMission::reset`, `CDemonFilter::init`, `CMouse::load`, `CNetGame::init` | 14 | 50 | 4789 | 32 | 3 | 64.0% | 27 | 10 |
 | 6 | `initializeGameSystems`, `CAlphaBitmap::scale`, `clearTextureCache`, `CMoon::init`, `CGame::saveClockTime`, `CGame::updateDT` | 11 | 25 | 2988 | 23 | 2 | 92.0% | 16 | 11 |
@@ -34,12 +34,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 62 | 1 | 98.4% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 41 | 12 | 73.2% | 28 | 14 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 34 | 7 | 80.9% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 342 | 86 | 59.0% | 268 | 143 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 344 | 86 | 59.4% | 268 | 143 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 22 | 4 | 84.6% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 18 | 3 | 66.6% | 7 | 2 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 34 | 10 | 66.6% | 19 | 15 |
 | 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 72 | 34 | 38.0% | 69 | 29 |
-| 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 14 | 6 | 56.0% | 14 | 4 |
+| 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 15 | 5 | 60.0% | 14 | 4 |
 | 17 | `CGame::finishAct`, `CDemonMission::run`, `CGame::loadGame`, `CGame::showChapterSelect`, `showDeveloperToolsMenu` | 12 | 26 | 3707 | 12 | 3 | 46.1% | 13 | 5 |
 | 18 | `enterMainGameMenu`, `finalizeGameSystems` | 11 | 13 | 539 | 3 | 0 | 23.0% | 5 | 0 |
 | 19 | Not reached from startup: `engine/` | 23 | 198 | 14227 | 36 | 2 | 18.1% | 37 | 5 |
@@ -56,7 +56,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 62 | 32 | 20.6% | 162 | 36 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 93 | 17 | 83.7% | 68 | 46 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 5 | 0 | 41.6% | 3 | 3 |
-| | **All** | | **4407** | **397152** | **1888** | **389** | **42.8%** | **2019** | **725** |
+| | **All** | | **4407** | **397152** | **1892** | **388** | **42.9%** | **2019** | **725** |
 
 ## Step 0: Math value types
 
@@ -296,7 +296,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `getTime` 0x005f2dc0 (48)
     - BW: [x] bw1 0x005b2420 = bw2 0x0058e9e0 = bw3 0x005806a0 (logic-change)
 
-### `sound/sndmain.cpp` (101 functions, 6141 instructions, 99 done, 1 partial)
+### `sound/sndmain.cpp` (101 functions, 6141 instructions, 100 done, 1 partial)
 - free functions
   - [x] `isSoundMuted` 0x005a96b0 (2)
   - [x] `ensureSoundMemoryAvailable` 0x005a4450 (75)
@@ -423,7 +423,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `pollAllSfxSlots` 0x005acdb0 (63)
     - BW: [ ] bw1 0x00576f40 = bw2 0x00554510 = bw3 0x0055a0b0 (logic-change)
   - [x] `initializeSoundDevice` 0x005ab5b0 (56)
-  - [ ] `setReverb` 0x005ab6e0 (19)
+  - [x] `setReverb` 0x005ab6e0 (19)
   - [~] `analyzeFrequencyBand` 0x005ac400 (370)
     - unverified: the band's bin bounds and sums, by running nocedit's own code on spectra poked into its transform buffers
     - unverified: the transform's float stores and its pi of 3.1415926535, which the double-precision transform doesn't keep, by running nocedit's transform on the same window
@@ -2431,7 +2431,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `render` 0x004ecce0 (243)
     - BW: [x] bw2 0x004c88a0 (logic-change); [x] bw3 0x004cdd30 (logic-change)
 
-### `core/sound.cpp` (14 functions, 825 instructions, 11 done, 0 partial)
+### `core/sound.cpp` (14 functions, 825 instructions, 13 done, 0 partial)
 - class `CSound`
   - [x] `findRandomSoundFile` 0x005b1ed0 (89)
     - BW: [x] bw1 0x0057be00 = bw2 0x005593d0 = bw3 0x0055ef30 (logic-change)
@@ -2446,8 +2446,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `isSoundPlaying` 0x005b3b80 (5)
   - [ ] `setVolumeFade` 0x005b3dc0 (5)
   - [x] `getSoundDuration` 0x005b3ba0 (53)
-  - [ ] `setReverb` 0x005b3c90 (12)
-  - [ ] `setReverbPreset` 0x005b3cc0 (25)
+  - [x] `setReverb` 0x005b3c90 (12)
+  - [x] `setReverbPreset` 0x005b3cc0 (25)
 - free functions
   - [x] `playSfxInternal` 0x005b1fd0 (505)
     - BW: [x] bw1 0x0057bef0 = bw2 0x005594c0 = bw3 0x0055f020 (logic-change)
@@ -2530,7 +2530,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: each actor drawn again into a dynamic light's map through each mirror glass, with setupMirrorRendering and restoreCameraAfterMirror (no mirror is drawn anywhere yet)
   - [x] `process` 0x0056f940 (100)
   - [~] `setCameraView` 0x0056ae50 (639)
-    - deferred: checking the camera's or the set's reverb preset, with CSound::setReverbPreset (the preset's EAX volume, decay time and damping went only to DirectSound)
     - deferred: the weather's origin and turn at the camera, with CWeather::setOriginAndRotation's readers
     - BW: [ ] bw1 0x0054f0d0 = bw2 0x0052ddf0 = bw3 0x00534890 (logic-change)
   - [x] `setCameraEnabled` 0x00570ea0 (5)
@@ -2946,7 +2945,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x0057b780 = bw2 0x00558d50 = bw3 0x0055e8b0 (logic-change)
 - class `CSound`
   - [~] `init` 0x005b2dd0 (110)
-    - deferred: the reverb the set's director last chose, with CSound::setReverb and the output's reverb
     - deferred: the volume fade's multipliers back to 1, with fadeAmbientSound
     - deferred: BW2's leaving the set's ambient sound unstarted, with a manifest key for it
     - deferred: the event list's looping sounds started again where they were, with the events' playSfx and CEventList::restartSfxEntries
@@ -3518,10 +3516,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CMoon`
   - [ ] `renderJoystickCalibration` 0x0052a2c0 (84)
 
-### `core/sound.cpp` (1 functions, 112 instructions, 0 done, 1 partial)
+### `core/sound.cpp` (1 functions, 112 instructions, 1 done, 0 partial)
 - class `CSound`
-  - [~] `configure` 0x005b3830 (112)
-    - deferred: the reverb turned off for the menus, with setReverb and the output's reverb
+  - [x] `configure` 0x005b3830 (112)
     - BW: [x] bw1 0x0057d6a0 = bw2 0x0055ac50 = bw3 0x005607d0 (logic-change)
 
 ### `core/menu.cpp` (9 functions, 4659 instructions, 5 done, 3 partial)

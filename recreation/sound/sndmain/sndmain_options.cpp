@@ -1,4 +1,5 @@
 #include "common/error/error.h"
+#include "sound/sndmain/sfxmixer.h"
 #include "sound/sndmain/sndmain.h"
 
 #include <algorithm>
@@ -207,6 +208,36 @@ void CSndMain::setMovieVolume(float volume) {
     movie_volume_percent_ =
         std::clamp(static_cast<int>(std::lround(volume * kFullMovieVolumePercent)), 0,
                    kFullMovieVolumePercent);
+}
+
+// The original sent it to the sound card, whose EAX the mixer's reverb stands in for.
+// nocedit 0x005ab6e0
+// nocturne 0x00528630
+// bw1 0x005756f0
+// bw2 0x00552cc0
+// bw3 0x00558860
+void CSndMain::setReverb(const SReverbSettings &settings) {
+    reverb_ = settings;
+    updateMixerReverb();
+}
+
+const SReverbSettings &CSndMain::getReverb() const {
+    return reverb_;
+}
+
+bool CSndMain::isReverbEnabled() const {
+    return reverb_enabled_;
+}
+
+void CSndMain::enableReverb(bool enable_state) {
+    reverb_enabled_ = enable_state;
+    updateMixerReverb();
+}
+
+void CSndMain::updateMixerReverb() {
+    if (mixer_ != nullptr) {
+        mixer_->setReverb(reverb_enabled_ ? reverb_ : SReverbSettings{});
+    }
 }
 
 } // namespace nocturne::sound

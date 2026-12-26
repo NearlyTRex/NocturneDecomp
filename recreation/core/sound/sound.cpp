@@ -207,7 +207,6 @@ void CSound::reset() {
 // PAUSE_SOUND), the game's levels and listener are theirs, and only the menu's own sounds stop,
 // so the music never plays twice. The music's length goes to the music handler, which arms
 // CAttractMovies for the end of each pass (the decomp's NOCTURNE_AUTHENTIC_ATTRACT_MOVIES).
-// deferred: the reverb turned off for the menus, with setReverb and the output's reverb
 // nocedit 0x005b3830
 // bw1 0x0057d6a0
 // bw2 0x0055ac50
@@ -223,6 +222,7 @@ void CSound::configure() {
         return;
     }
     reset();
+    sound_main_.setReverb({});
     if (!sounds_held_) {
         sound_main_.set3DListenerPos(0.0, 0.0, 0.0);
         sound_main_.set3DListenerOrient(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
@@ -285,8 +285,6 @@ void CSound::playAmbientSound(std::string_view sound_name) {
 }
 
 // The output's rate is set as the menus left it.
-// deferred: the reverb the set's director last chose, with CSound::setReverb and the output's
-//   reverb
 // deferred: the volume fade's multipliers back to 1, with fadeAmbientSound
 // deferred: BW2's leaving the set's ambient sound unstarted, with a manifest key for it
 // deferred: the event list's looping sounds started again where they were, with the events'
@@ -303,6 +301,7 @@ void CSound::init(const SSoundScene &scene) {
     listener_previous_ = {.x = kFarAway, .y = kFarAway, .z = kFarAway};
     sound_main_.set3DListenerVelocity(0.0, 0.0, 0.0);
     updateListeners(scene);
+    sound_main_.setReverb(reverb_);
     static_cast<void>(sound_main_.enableSoundSystem());
     if (!sound_main_.isSoundBusy()) {
         return;
@@ -353,6 +352,7 @@ void CSound::resumeSounds(const SSoundScene &scene) {
         init(scene);
         return;
     }
+    sound_main_.setReverb(reverb_);
     sound_main_.releaseHeldSfx();
     sounds_held_ = false;
 }

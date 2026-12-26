@@ -51,7 +51,8 @@ int nocturne_pause_sound_held(void);
 // 1 for a slot the hold keeps still: CSfxSlot::compute and mix leave it be.
 int nocturne_pause_sound_slot_held(const struct CSfxSlot *slot);
 
-// The menu music CSound::configure plays, without its reset. Nothing when
+// The menu music CSound::configure plays, without its reset, and like it
+// without the session's reverb, which closing the menu puts back. Nothing when
 // muted.
 void nocturne_pause_sound_menu_music(void);
 

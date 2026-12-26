@@ -89,8 +89,12 @@ public:
                 .sky_dome = *sky_dome,
                 .events = events,
                 .console = console,
-                .automap = automap};
+                .automap = automap,
+                .set_reverb_preset = [this](int index) { reverb_preset = index; }};
     }
+
+    // The last a camera shown asked for.
+    int reverb_preset = -1;
 
     ::testing::NiceMock<MockLoadingScreen> loading_screen;
     support::CNewMsg messages;

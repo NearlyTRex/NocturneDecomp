@@ -10,6 +10,7 @@
 
 #include "core/front_end_layout.h"
 #include "core/menu_page.h"
+#include "game/reverb_setting.h"
 #include "nocturne.h"
 
 #include <cmath>
@@ -31,6 +32,7 @@ enum SoundLine {
     SOUND_DIALOG,
     SOUND_MUSIC,
     SOUND_MOVIE,
+    SOUND_REVERB,
     SOUND_RATE,
     SOUND_QUALITY,
     SOUND_TYPE,
@@ -372,6 +374,10 @@ public:
         add_channel(lines, SOUND_DIALOG, kDialog);
         add_channel(lines, SOUND_MUSIC, kMusic);
         add_movie(lines);
+        // Only a card's own mixing has a reverb.
+        if (hardware_3d())
+            lines.add_localized(SOUND_REVERB,
+                                nocturne_reverb_enabled() != 0 ? "Reverb : On" : "Reverb : Off");
         lines.add(SOUND_RATE, "%s%d%s", localized("Output rate : "),
                   sound_sndmain_cpp_getAudioSampleRate_FUN_005ab260(), localized("hz"));
         lines.add(SOUND_QUALITY, "%s%d%s", localized("Output quality : "),
@@ -418,6 +424,9 @@ public:
             break;
         case SOUND_MOVIE:
             step_movie(step);
+            break;
+        case SOUND_REVERB:
+            nocturne_reverb_enable((int)(nocturne_reverb_enabled() == 0));
             break;
         case SOUND_RATE:
             step_rate(step);

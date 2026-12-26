@@ -5,6 +5,7 @@ nocturne_test_suite(shims_directx
     SUBJECTS
         shims/directx/ddraw.cpp
         shims/directx/dsound.cpp
+        shims/directx/reverb.cpp
         src/globals/globals_610000.cpp
         # Where the debug log goes.
         shims/watcom/path.cpp

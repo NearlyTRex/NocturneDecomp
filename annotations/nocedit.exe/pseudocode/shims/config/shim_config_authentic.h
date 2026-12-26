@@ -2759,7 +2759,9 @@
 //          subtitles and the rating, with Text font picking bitmap or system
 //          text from the next launch (shims/core/os_font.h) and Menu text the
 //          menus' font.
-//        - Sound Options (game/sound_options). A Movie Vol line.
+//        - Sound Options (game/sound_options). A Movie Vol line, and with
+//          hardware mixing a Reverb line, which turns off the rooms' echo
+//          (game/reverb_setting.h, directx/reverb.h).
 //        - Control Options (game/control_options). Movement picks tank
 //          controls or movement relative to the camera (game/movement.h,
 //          applied in CGame::playerControls as the controls SPlayerInput

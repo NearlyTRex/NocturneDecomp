@@ -33,6 +33,9 @@ TEST(CSfxMixer, AFormatTheEngineCantRunIsFatal) {
     EXPECT_THAT([] { const CSfxMixer mixer(0, 22050); },
                 ::testing::ThrowsMessage<common::CFatalError>(
                     ::testing::StrEq("Unable to mix 0 channels at 22050 Hz")));
+    EXPECT_THAT([] { const CSfxMixer mixer(2, 0); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("Unable to mix 2 channels at 0 Hz")));
 }
 
 } // namespace

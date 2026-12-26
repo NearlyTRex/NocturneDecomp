@@ -174,6 +174,7 @@ extern "C" void nocturne_pause_sound_menu_music(void) {
     if (sound_sndmain_cpp_isSoundMuted_FUN_005a96b0() != 0) {
         return;
     }
+    sound_sndmain_cpp_setReverb_FUN_005ab6e0(0.0f, 0.0f, 0.0f);
     sound_sndmain_cpp_enableSoundSystem_FUN_005aaef0();
     sound_sndmain_cpp_pushSfxOptions_FUN_005a8c30();
     sound_sndmain_cpp_setNextSfxChannel_FUN_005a8af0(kMusicChannel);
@@ -205,6 +206,9 @@ extern "C" void nocturne_pause_sound_resume(CGame *game, CSound *sound) {
         core_sound_cpp_CSound_init_FUN_005b2dd0(sound);
         return;
     }
+    // The session's, which the menu music went without and init would send.
+    sound_sndmain_cpp_setReverb_FUN_005ab6e0(g_SoundReverb.volume, g_SoundReverb.decay_time,
+                                             g_SoundReverb.damping);
     sound_sndmain_cpp_lockSound_FUN_005abd30();
     nocturne_pause_sound_quiet();
     std::vector<const HeldSound *> lost;

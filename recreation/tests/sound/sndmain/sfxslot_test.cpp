@@ -1,4 +1,5 @@
 #include "common/math/vector3f.h"
+#include "sound/sndmain/reverbsettings.h"
 #include "sound/sndmain/sfxmixer.h"
 #include "sound/sndmain/sfxslot.h"
 #include "sound/sndmain/sfxstream.h"
@@ -96,6 +97,21 @@ TEST_F(CSfxSlotTest, BeyondTheMaximumItGetsNoQuieter) {
     placeAt(1000.0);
     ASSERT_TRUE(slot_.compute(0.0F));
     EXPECT_THAT(slot_.getChannelVolumes(), ElementsAre(FloatEq(0.2F), FloatEq(0.2F)));
+}
+
+// -10 dB without a position, wherever its options leave it.
+TEST_F(CSfxSlotTest, TheReverbIsSentMoreOfASoundTheFurtherItIs) {
+    slot_.max_distance = 100.0F;
+    const auto sendAt = [this](double x) {
+        placeAt(x);
+        EXPECT_TRUE(slot_.compute(0.0F));
+        return slot_.reverb_send;
+    };
+    EXPECT_EQ(sendAt(20.0), getReverbSend(20.0F));
+    EXPECT_EQ(sendAt(0.0), getReverbSend(5.0F));
+    EXPECT_EQ(sendAt(500.0), getReverbSend(100.0F));
+    slot_.options.flags = kSfxNonPositional;
+    EXPECT_EQ(sendAt(500.0), 0.316F);
 }
 
 TEST_F(CSfxSlotTest, WithinATwentiethOfTheReferenceDistanceTheGainIsTwenty) {
