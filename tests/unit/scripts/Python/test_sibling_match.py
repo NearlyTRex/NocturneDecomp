@@ -360,3 +360,9 @@ def test_without_capstone_it_says_how_to_get_it(monkeypatch):
     finally:
         monkeypatch.undo()
         importlib.reload(sm)
+
+
+@pytest.mark.parametrize("confidence, band", [
+    (1.0, "0.95+"), (0.95, "0.95+"), (0.94, "0.90+"), (0.8, "0.80+"), (0.6, "0.60+"), (0.59, "<0.60"), (0.0, "<0.60")])
+def test_a_confidence_falls_in_the_band_whose_least_it_reaches(confidence, band):
+    assert sm.confidence_band(confidence) == band

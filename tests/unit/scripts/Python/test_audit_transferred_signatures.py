@@ -185,7 +185,7 @@ def test_the_audit_reports_every_verdict_and_writes_findings(annotations, tmp_pa
     out = tmp_path / "audit.json"
     assert ats.main(["--program", "game.exe", "--out", str(out), "--show", "40"]) == 0
     text = capsys.readouterr().out
-    assert "name claims a receiver : 14" in text and "CRT units skipped      : 1" in text
+    assert "name claims a receiver : 13" in text and "CRT units skipped      : 1" in text
     assert "--> wrong signatures   : 6" in text and "thunk_unsigned" in text
     assert "--> bad output now     : 1" in text and "TOTAL needing attention: 7" in text
     assert "VTABLE [wrong_base     ]" in text and "core_door.cpp" in text

@@ -116,6 +116,18 @@ def test_a_class_whose_code_did_not_move_is_stable(mapping, tmp_path, capsys):
     assert "1 show NO field-offset drift" in capsys.readouterr().out
 
 
+def test_a_class_seen_only_where_nothing_moved_is_stable(typed, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(dsd, "nest", lambda obs, members: ({"CSame": Counter({(4, 4): 9}), "COdd": Counter(
+        {(4, 8): 1, (4, 12): 1, (8, 8): 9}), "CMoved": Counter({(4, 4): 9, (8, 12): 9})}, {}))
+    out = tmp_path / "drift.json"
+    run(tmp_path, typed["mapping"], "--typed-accesses", typed["path"], "--out", str(out))
+    doc = json.loads(out.read_text())
+    # Its segments stay: they say how far nothing moved
+    assert doc["drift"]["CSame"]["segments"][0]["delta"] == 0 and doc["drift"]["CSame"]["verdict"] == "unmoved"
+    assert (doc["drifting"], doc["weak"]) == (["CMoved", "COdd"], []) and "CSame" in doc["stable"]
+    assert "   2 show drift with >= 8 observations" in capsys.readouterr().out
+
+
 def test_one_class_is_detailed_segment_by_segment(mapping, tmp_path, capsys):
     assert run(tmp_path, mapping, "--class", "CFoo") == 0
     printed = capsys.readouterr().out

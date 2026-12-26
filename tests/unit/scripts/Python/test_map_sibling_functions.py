@@ -357,11 +357,14 @@ def test_main_reports_the_mapping_and_writes_it(programs, tmp_path, capsys):
     assert "carrying a real name from a.exe: 6" in captured.out
     assert "sample of 2 matches:" in captured.out
     doc = json.loads(out.read_text())
-    assert (doc["from"], doc["to"], doc["unmatched_a"], doc["unmatched_b"]) == ("a.exe", "b.exe", [], [])
+    assert (doc["from"], doc["to"]) == ("a.exe", "b.exe")
     pair = next(p for p in doc["pairs"] if p["a"] == "00001000")
     assert pair["shape_agreement"] == "identical" and pair["confidence"] == 0.99
     assert all(p["confidence"] >= 0.9 for p in doc["pairs"])
-    assert len(doc["pairs"]) < 7
+    assert 0 < len(doc["pairs"]) < 7
+    # A pair dropped for its confidence leaves its functions on the lists of what is unmatched
+    assert len(doc["pairs"]) + len(doc["unmatched_a"]) == len(doc["pairs"]) + len(doc["unmatched_b"]) == 7
+    assert not {p["a"] for p in doc["pairs"]} & set(doc["unmatched_a"])
 
 
 def test_main_quietly_with_the_old_rules(programs, capsys):

@@ -40,6 +40,8 @@ import os
 import re
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Mapping
+from typing import NamedTuple
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
@@ -311,6 +313,16 @@ def observe_typed(images, pairs, typed, sizes, include_unshifted=False, align=Fa
     return obs, defaultdict(Counter), pairs_seen, compared
 
 
+def _untyped_sightings(insns_a, insns_b):
+    """(mnemonic, source offset, target offset) of each displacement two aligned streams share."""
+    for (m1, o1), (m2, o2) in zip(insns_a, insns_b):
+        # Same instruction shape, differing only in literals -- which also
+        # means both operands hold their displacements in the same places.
+        if m1 == m2 and _NUM.sub("#", o1) == _NUM.sub("#", o2):
+            for vx, vy in zip(_displacements(o1), _displacements(o2)):
+                yield m1, vx, vy
+
+
 def observe(a_img, b_img, pairs, include_unshifted=False):
     """class -> Counter of (nocedit_offset, nocturne_offset) sightings.
 
@@ -321,10 +333,9 @@ def observe(a_img, b_img, pairs, include_unshifted=False):
     shift is real, but it is seven virtual methods dropped from the actor vtable,
     not twenty-eight bytes removed from the struct.
     """
-    obs = defaultdict(Counter)
-    vobs = defaultdict(Counter)
-    methods = Counter()
-    compared = Counter()
+    obs, vobs = defaultdict(Counter), defaultdict(Counter)
+    sinks = {"call": vobs, "jmp": vobs}
+    methods, compared = Counter(), Counter()
     for p in pairs:
         m = _CLASS.search(p["name"])
         if not m:
@@ -337,26 +348,16 @@ def observe(a_img, b_img, pairs, include_unshifted=False):
         if not insns_a or not insns_b or len(insns_a) != len(insns_b):
             continue
         compared[cls] += 1
-        for (m1, o1), (m2, o2) in zip(insns_a, insns_b):
-            if m1 != m2:
-                continue
-            # An identical operand is normally nothing to say, but it is the only
+        for mnemonic, vx, vy in _untyped_sightings(insns_a, insns_b):
+            # An unmoved offset is normally nothing to say, but it is the only
             # evidence that an offset did *not* move -- and without a "did not
             # move" bound every boundary is open-ended on the low side.
-            if o1 == o2 and not include_unshifted:
+            if vx == vy and not include_unshifted:
                 continue
-            # Same instruction shape, differing only in literals -- which also
-            # means both operands hold their displacements in the same places.
-            if _NUM.sub("#", o1) != _NUM.sub("#", o2):
-                continue
-            for vx, vy in zip(_displacements(o1), _displacements(o2)):
-                if vx == vy and not include_unshifted:
-                    continue
-                if a_img.is_mapped_va(vx) and b_img.is_mapped_va(vy):
-                    continue                      # relocated absolute address
-                if 0 < vx < MAX_FIELD_OFFSET:
-                    sink = vobs if m1 in ("call", "jmp") else obs
-                    sink[cls][(vx, vy)] += 1
+            if a_img.is_mapped_va(vx) and b_img.is_mapped_va(vy):
+                continue                      # relocated absolute address
+            if 0 < vx < MAX_FIELD_OFFSET:
+                sinks.get(mnemonic, obs)[cls][(vx, vy)] += 1
     return obs, vobs, methods, compared
 
 
@@ -404,7 +405,129 @@ def segment(counter, min_support=2):
     return segs, purity
 
 
-def main(argv=None):
+class Sightings(NamedTuple):
+    """What the matched code of the two builds shows of each class."""
+    # Class -> Counter of (nocedit offset, nocturne offset), of its fields and of its vtable
+    fields: Mapping
+    vtable: Mapping
+    # Class -> its matched methods, and how many of them could be compared
+    methods: Counter
+    compared: Counter
+    # Struct -> {the sibling's size of it, as allocations and array strides spell it: sightings}
+    sizes: dict
+
+
+def gather(args, mapping):
+    """The Sightings of a mapping's pairs."""
+    a_img, b_img, pairs = sm.Image(mapping["from"]), sm.Image(mapping["to"]), mapping["pairs"]
+    if not args.typed_accesses:
+        return Sightings(*observe(a_img, b_img, pairs, include_unshifted=args.include_unshifted), {})
+    typed, sizes, uses = load_typed(args.typed_accesses)
+    obs, vobs, methods, compared = observe_typed((a_img, b_img), pairs, typed, sizes,
+                                                 include_unshifted=args.include_unshifted, align=args.align)
+    obs, element_sizes = nest(obs, by_value_members(mapping["from"]))
+    spelled = observe_sizes(a_img, b_img, pairs, uses)
+    for name, c in element_sizes.items():
+        spelled[name].update(c)
+    return Sightings(obs, vobs, methods, compared,
+                     {name: {str(size): n for size, n in sorted(c.items())}
+                      for name, c in sorted(spelled.items())})
+
+
+def model(seen, min_observations):
+    """Class -> its measured shifts and how far to trust them."""
+    results = {}
+    for cls, counter in seen.fields.items():
+        segs, purity = segment(counter)
+        n = sum(counter.values())
+        if segs and not any(s["delta"] for s in segs):
+            verdict = "unmoved"
+        else:
+            # A handful of sightings is not evidence of a layout difference: a
+            # single displacement can just as easily be a global array base that
+            # happened to move. Only a well-supported class is called drifting.
+            verdict = "drifting" if n >= min_observations else "weak"
+        results[cls] = {"segments": segs, "purity": round(purity, 3),
+                        "observations": n, "verdict": verdict,
+                        "methods": seen.methods[cls], "compared": seen.compared[cls]}
+    return results
+
+
+def with_verdict(results, verdict):
+    return sorted(c for c, r in results.items() if r["verdict"] == verdict)
+
+
+def write_observations(path, mapping, seen):
+    def spelled(sightings):
+        return {cls: {"%d,%d" % pair: n for pair, n in counter.items()} for cls, counter in sightings.items()}
+
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"from": mapping["from"], "to": mapping["to"],
+                   "observations": spelled(seen.fields), "vtable_observations": spelled(seen.vtable)}, fh)
+    print("wrote %s (%d classes, %d distinct sightings)"
+          % (path, len(seen.fields), sum(len(c) for c in seen.fields.values())))
+
+
+def print_class(cls, r, compared):
+    if not r:
+        print(f"{cls}: no drift observed ({compared} comparable methods)")
+        return
+    print(f"{cls}: {r['observations']} observations across "
+          f"{r['compared']}/{r['methods']} comparable methods, "
+          f"purity {r['purity']:.2f}\n")
+    print(f"  {'nocedit offsets':<26} {'delta':>9}  {'support':>7}  boundary")
+    for s in r["segments"]:
+        b = (f"between {s['boundary_before'][0]:#x} and {s['boundary_before'][1]:#x}"
+             if s["boundary_before"] else "-")
+        print(f"  {s['from_lo']:#08x} .. {s['from_hi']:#08x}      "
+              f"{s['delta']:+#9x}  {s['support']:>7}  {b}")
+
+
+def print_report(results, stable, n_compared, args):
+    strong = with_verdict(results, "drifting")
+    print(f"{n_compared} classes had comparable matched methods\n"
+          f"  {len(stable):4d} show NO field-offset drift  -> layout is transferable as-is\n"
+          f"  {len(strong):4d} show drift with >= {args.min_observations} observations\n"
+          f"  {len(with_verdict(results, 'weak')):4d} show drift but too few observations to model\n")
+
+    print("classes needing layout correction, by evidence:")
+    print(f"  {'class':<20}{'obs':>6}{'meth':>6}{'pure':>6}  dominant shift(s)")
+    for cls in sorted(strong, key=lambda c: -results[c]["observations"])[:30]:
+        r = results[cls]
+        by_delta = Counter()
+        for s in r["segments"]:
+            by_delta[s["delta"]] += s["support"]
+        top = ", ".join(f"{d:+#x} ({n} obs)" for d, n in by_delta.most_common(2))
+        print(f"  {cls:<20}{r['observations']:>6}{r['compared']:>6}"
+              f"{r['purity']:>6.2f}  {top}")
+        for s in r["segments"] if args.verbose else ():
+            print(f"        {s['from_lo']:#08x}..{s['from_hi']:#08x} "
+                  f"{s['delta']:+#x} x{s['support']}")
+
+    print(f"\ndrift-free classes ({len(stable)}), safe to import verbatim:")
+    print("  " + ", ".join(stable[:24]) + (" ..." if len(stable) > 24 else ""))
+
+
+def write_drift(path, mapping, results, stable, sizes):
+    payload = {
+        "from": mapping["from"], "to": mapping["to"],
+        "note": ("Offsets are nocedit's. nocturne_offset = nocedit_offset + "
+                 "delta. Segment boundaries are only known to lie within "
+                 "boundary_before, since unobserved offsets are invisible."),
+        "stable": stable,
+        "drifting": with_verdict(results, "drifting"),
+        "weak": with_verdict(results, "weak"),
+        "drift": dict(sorted(results.items())),
+        # With --typed-accesses: the sibling's size of each struct, as its
+        # allocations and array strides spell it, {struct: {size: sightings}}
+        "sizes": sizes,
+    }
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=1)
+    print(f"\nwrote {path}")
+
+
+def parse_args(argv):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mapping")
@@ -427,116 +550,28 @@ def main(argv=None):
     ap.add_argument("--class", dest="only", help="detail one class")
     ap.add_argument("-v", "--verbose", action="store_true",
                     help="list every segment, not just the dominant drift")
-    args = ap.parse_args(argv)
+    return ap.parse_args(argv)
 
+
+def main(argv=None):
+    args = parse_args(argv)
     with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
-    a_img = sm.Image(mapping["from"])
-    b_img = sm.Image(mapping["to"])
-
-    measured = {}
-    if args.typed_accesses:
-        typed, sizes, uses = load_typed(args.typed_accesses)
-        obs, vobs, methods, compared = observe_typed((a_img, b_img), mapping["pairs"], typed, sizes,
-                                                     include_unshifted=args.include_unshifted, align=args.align)
-        obs, element_sizes = nest(obs, by_value_members(mapping["from"]))
-        spelled = observe_sizes(a_img, b_img, mapping["pairs"], uses)
-        for name, c in element_sizes.items():
-            spelled[name].update(c)
-        measured = {name: {str(size): n for size, n in sorted(c.items())}
-                    for name, c in sorted(spelled.items())}
-    else:
-        obs, vobs, methods, compared = observe(a_img, b_img, mapping["pairs"],
-                                               include_unshifted=args.include_unshifted)
-
+    seen = gather(args, mapping)
     if args.dump_observations:
-        with open(args.dump_observations, "w", encoding="utf-8") as fh:
-            json.dump({"from": mapping["from"], "to": mapping["to"],
-                       "observations": {cls: {"%d,%d" % pair: n
-                                              for pair, n in counter.items()}
-                                        for cls, counter in obs.items()},
-                       "vtable_observations": {cls: {"%d,%d" % pair: n
-                                                     for pair, n in counter.items()}
-                                               for cls, counter in vobs.items()}}, fh)
-        print("wrote %s (%d classes, %d distinct sightings)"
-              % (args.dump_observations, len(obs), sum(len(c) for c in obs.values())))
+        write_observations(args.dump_observations, mapping, seen)
 
-    results = {}
-    for cls, counter in obs.items():
-        segs, purity = segment(counter)
-        n = sum(counter.values())
-        # A handful of sightings is not evidence of a layout difference: a
-        # single displacement can just as easily be a global array base that
-        # happened to move. Only a well-supported class is called drifting.
-        verdict = "drifting" if n >= args.min_observations else "weak"
-        results[cls] = {"segments": segs, "purity": round(purity, 3),
-                        "observations": n, "verdict": verdict,
-                        "methods": methods[cls], "compared": compared[cls]}
-
-    # Classes that had matched methods but produced no differing displacement
-    # at all: their layout is identical as far as the matched code reaches.
-    stable = sorted(c for c in compared if compared[c] and not obs.get(c))
-
+    results = model(seen, args.min_observations)
+    # Classes whose matched methods show no field that moved: their layout is
+    # identical as far as the matched code reaches.
+    unmoved = set(with_verdict(results, "unmoved"))
+    stable = sorted(unmoved | {c for c in seen.compared if seen.compared[c] and not seen.fields.get(c)})
     if args.only:
-        r = results.get(args.only)
-        if not r:
-            print(f"{args.only}: no drift observed "
-                  f"({compared.get(args.only, 0)} comparable methods)")
-            return 0
-        print(f"{args.only}: {r['observations']} observations across "
-              f"{r['compared']}/{r['methods']} comparable methods, "
-              f"purity {r['purity']:.2f}\n")
-        print(f"  {'nocedit offsets':<26} {'delta':>9}  {'support':>7}  boundary")
-        for s in r["segments"]:
-            b = (f"between {s['boundary_before'][0]:#x} and {s['boundary_before'][1]:#x}"
-                 if s["boundary_before"] else "-")
-            print(f"  {s['from_lo']:#08x} .. {s['from_hi']:#08x}      "
-                  f"{s['delta']:+#9x}  {s['support']:>7}  {b}")
+        print_class(args.only, results.get(args.only), seen.compared.get(args.only, 0))
         return 0
-
-    strong = {c: r for c, r in results.items()
-              if r["observations"] >= args.min_observations}
-    print(f"{len(compared)} classes had comparable matched methods\n"
-          f"  {len(stable):4d} show NO field-offset drift  -> layout is transferable as-is\n"
-          f"  {len(strong):4d} show drift with >= {args.min_observations} observations\n"
-          f"  {len(results) - len(strong):4d} show drift but too few observations to model\n")
-
-    print("classes needing layout correction, by evidence:")
-    print(f"  {'class':<20}{'obs':>6}{'meth':>6}{'pure':>6}  dominant shift(s)")
-    for cls, r in sorted(strong.items(), key=lambda kv: -kv[1]["observations"])[:30]:
-        by_delta = Counter()
-        for s in r["segments"]:
-            by_delta[s["delta"]] += s["support"]
-        top = ", ".join(f"{d:+#x} ({n} obs)" for d, n in by_delta.most_common(2))
-        print(f"  {cls:<20}{r['observations']:>6}{r['compared']:>6}"
-              f"{r['purity']:>6.2f}  {top}")
-        if args.verbose:
-            for s in r["segments"]:
-                print(f"        {s['from_lo']:#08x}..{s['from_hi']:#08x} "
-                      f"{s['delta']:+#x} x{s['support']}")
-
-    print(f"\ndrift-free classes ({len(stable)}), safe to import verbatim:")
-    print("  " + ", ".join(stable[:24]) + (" ..." if len(stable) > 24 else ""))
-
+    print_report(results, stable, len(seen.compared), args)
     if args.out:
-        payload = {
-            "from": mapping["from"], "to": mapping["to"],
-            "note": ("Offsets are nocedit's. nocturne_offset = nocedit_offset + "
-                     "delta. Segment boundaries are only known to lie within "
-                     "boundary_before, since unobserved offsets are invisible."),
-            "stable": stable,
-            "drifting": sorted(c for c, r in results.items()
-                               if r["verdict"] == "drifting"),
-            "weak": sorted(c for c, r in results.items()
-                           if r["verdict"] == "weak"),
-            "drift": dict(sorted(results.items())),
-            # With --typed-accesses: the sibling's size of each struct, as its
-            # allocations and array strides spell it, {struct: {size: sightings}}
-            "sizes": measured,
-        }
-        with open(args.out, "w", encoding="utf-8") as fh:
-            json.dump(payload, fh, indent=1)
-        print(f"\nwrote {args.out}")
+        write_drift(args.out, mapping, results, stable, seen.sizes)
     return 0
 
 

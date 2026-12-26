@@ -38,6 +38,7 @@ import argparse
 import json
 import re
 from collections import Counter, defaultdict
+from typing import NamedTuple
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
@@ -192,6 +193,79 @@ def classify(image, func, refs, entries):
 JUNK = ("EMPTY", "PADDING", "NOOP", "MISALIGNED", "STUB", "UNREADABLE")
 
 
+class Row(NamedTuple):
+    """A graded function."""
+    addr: str
+    name: str
+    refs: int
+    matched: bool
+    text: str
+
+    @property
+    def is_unused(self):
+        """Neither referenced nor matched: safe to delete, when its body is junk."""
+        return self.refs == 0 and not self.matched
+
+
+def reference_counts(xrefs):
+    """Address -> how many references it has."""
+    refs = Counter()
+    for x in xrefs:
+        try:
+            refs[int(x["to"], 16)] += 1
+        except ValueError:
+            continue                          # a stack reference, Stack[0x4]
+    return refs
+
+
+def matched_functions(mapping_path):
+    """The target's functions a mapping pairs, none without a mapping."""
+    if not mapping_path:
+        return set()
+    with open(mapping_path, encoding="utf-8") as fh:
+        return {p["b"].lower() for p in json.load(fh).get("pairs", [])}
+
+
+def grade(image, matched):
+    """Verdict -> the Row of each function that has it."""
+    refs = reference_counts(image.xrefs)
+    entries = {int(f["addr"], 16): f for f in image.functions}
+    rows = defaultdict(list)
+    for f in image.functions:
+        addr = f["addr"].lower()
+        verdict, nrefs, text = classify(image, f, refs, entries)
+        rows[verdict].append(Row(addr, f.get("name", ""), nrefs, addr in matched, text))
+    return rows
+
+
+def print_verdict(verdict, rows, shown):
+    print("\n===== %s (%d, showing %d) =====" % (verdict, len(rows), len(shown)))
+    for row in sorted(shown):
+        print("  %s  refs=%-4d matched=%-5s %s" % (row.addr, row.refs, row.matched, row.name[:44]))
+        if row.text:
+            print("        %s" % row.text[:88])
+
+
+def print_report(program, rows, safe, include_referenced):
+    print("%s: %d functions" % (program, sum(map(len, rows.values()))))
+    print("\nbody classification:")
+    for verdict, found in sorted(rows.items(), key=lambda kv: -len(kv[1])):
+        print("  %-16s %d" % (verdict, len(found)))
+
+    for verdict in JUNK + ("FALLS_THROUGH",):
+        found = rows.get(verdict, [])
+        shown = [r for r in found
+                 if include_referenced or verdict == "FALLS_THROUGH" or r.is_unused]
+        if shown:
+            print_verdict(verdict, found, shown)
+
+    print("\n%d junk-shaped functions have no references and no sibling match."
+          % len(safe))
+    if safe:
+        print("Those are the deletion candidates; re-run with --addresses-only "
+              "to feed delete_function.py.")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -203,64 +277,13 @@ def main(argv=None):
                     help="print bare addresses, for delete_function.py")
     args = ap.parse_args(argv)
 
-    image = sm.Image(args.program)
-
-    refs = Counter()
-    for x in image.xrefs:
-        try:
-            refs[int(x["to"], 16)] += 1
-        except ValueError:
-            continue                          # a stack reference, Stack[0x4]
-
-    matched = set()
-    if args.mapping:
-        with open(args.mapping, encoding="utf-8") as fh:
-            matched = {p["b"].lower() for p in json.load(fh).get("pairs", [])}
-
-    entries = {int(f["addr"], 16): f for f in image.functions}
-
-    counts = Counter()
-    rows = defaultdict(list)
-    for f in image.functions:
-        addr = f["addr"].lower()
-        verdict, nrefs, text = classify(image, f, refs, entries)
-        counts[verdict] += 1
-        rows[verdict].append((addr, f.get("name", ""), nrefs,
-                              addr in matched, text))
-
-    safe = [r for v in JUNK for r in rows.get(v, [])
-            if r[2] == 0 and not r[3]]
-
+    rows = grade(sm.Image(args.program), matched_functions(args.mapping))
+    safe = sorted(row for verdict in JUNK for row in rows.get(verdict, []) if row.is_unused)
     if args.addresses_only:
-        for addr, *_ in sorted(safe):
-            print(addr)
+        for row in safe:
+            print(row.addr)
         return
-
-    print("%s: %d functions" % (args.program, len(image.functions)))
-    print("\nbody classification:")
-    for verdict, n in counts.most_common():
-        print("  %-16s %d" % (verdict, n))
-
-    for verdict in JUNK + ("FALLS_THROUGH",):
-        rs = rows.get(verdict)
-        if not rs:
-            continue
-        shown = rs if (args.include_referenced or verdict == "FALLS_THROUGH") \
-            else [r for r in rs if r[2] == 0 and not r[3]]
-        if not shown:
-            continue
-        print("\n===== %s (%d, showing %d) =====" % (verdict, len(rs), len(shown)))
-        for addr, name, nrefs, is_matched, text in sorted(shown):
-            print("  %s  refs=%-4d matched=%-5s %s" % (addr, nrefs, is_matched,
-                                                       name[:44]))
-            if text:
-                print("        %s" % text[:88])
-
-    print("\n%d junk-shaped functions have no references and no sibling match."
-          % len(safe))
-    if safe:
-        print("Those are the deletion candidates; re-run with --addresses-only "
-              "to feed delete_function.py.")
+    print_report(args.program, rows, safe, args.include_referenced)
 
 
 if __name__ == "__main__":

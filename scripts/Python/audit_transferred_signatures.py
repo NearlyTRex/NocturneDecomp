@@ -75,6 +75,8 @@ ERROR_VERDICTS = ("wrong_base", "wrong_derived", "wrong_unrelated",
 UNSIGNED_BAD = ("unsigned_wrong_base", "unsigned_wrong_derived",
                 "unsigned_wrong_unrelated", "unsigned_wrong_nonclass")
 UNSIGNED_ALL = UNSIGNED_BAD + ("unsigned_ok", "unsigned")
+# The verdicts that need attention
+INTERESTING = ERROR_VERDICTS + UNSIGNED_BAD
 
 
 # --------------------------------------------------------------------------
@@ -452,7 +454,104 @@ def run_mapping_check(mapping_path, show):
 
 # --------------------------------------------------------------------------
 
-def main(argv=None):
+def audit_receivers(program, funcs, include_crt):
+    """(the functions whose receiver is not right, how many have each verdict, the same per unit)."""
+    base_of, type_names = load_types(program)
+    effective = load_effective_signatures(program)
+    vtable_members = load_vtable_members(program)
+    findings, counts = [], Counter()
+    per_tu = defaultdict(Counter)
+    for func in funcs:
+        tu, _ = split_qualified_name(func["name"])
+        if is_crt(tu) and not include_crt:
+            counts["crt_skipped"] += 1
+            continue
+        result = classify(func, base_of, type_names, effective)
+        if result is None:
+            counts["not_a_method"] += 1
+            continue
+        verdict, cls, method, actual = result
+        counts[verdict] += 1
+        per_tu[tu or "?"][verdict] += 1
+        if verdict in ("ok", "unsigned_ok"):
+            continue
+        virtual = str(func.get("addr", "")).lower() in vtable_members
+        if virtual:
+            counts["in_vtable"] += 1
+        findings.append({"addr": func.get("addr"), "name": func.get("name"),
+                         "tu": tu, "class": cls, "method": method,
+                         "verdict": verdict, "first_param": actual,
+                         "expected": f"{cls} *", "in_vtable": virtual})
+    return findings, counts, per_tu
+
+
+def total_of(counts, verdicts):
+    return sum(counts[v] for v in verdicts)
+
+
+def print_verdicts(counts, verdicts):
+    for verdict in verdicts:
+        if counts[verdict]:
+            print(f"  {verdict:23}: {counts[verdict]}")
+
+
+def print_receivers(program, n_funcs, counts):
+    methods = total_of(counts, ("ok", "thunk_unsigned") + ERROR_VERDICTS + UNSIGNED_ALL)
+    errors, unsigned_bad = total_of(counts, ERROR_VERDICTS), total_of(counts, UNSIGNED_BAD)
+    print("=" * 78)
+    print(f"RECEIVER TYPE AUDIT  ({program})")
+    print("=" * 78)
+    print(f"  functions exported     : {n_funcs}")
+    print(f"  name claims a receiver : {methods}")
+    print(f"  not a class method     : {counts['not_a_method']}")
+    if counts["crt_skipped"]:
+        print(f"  CRT units skipped      : {counts['crt_skipped']}   "
+              f"(Watcom iostreams keep void* receivers; --include-crt to grade them)")
+    print("\n  -- signature applied --")
+    print(f"  ok                     : {counts['ok']}")
+    print_verdicts(counts, ERROR_VERDICTS)
+    print(f"  --> wrong signatures   : {errors}")
+    if counts["thunk_unsigned"]:
+        print(f"  {'thunk_unsigned':23}: {counts['thunk_unsigned']}   "
+              f"(thunk with no signature override -- cannot carry a this_ptr yet)")
+    print(f"\n  -- no signature applied ({total_of(counts, UNSIGNED_ALL)}) --")
+    print(f"  {'unsigned_ok':23}: {counts['unsigned_ok']}   "
+          f"(decompiler guessed the right class anyway)")
+    print_verdicts(counts, UNSIGNED_BAD)
+    if counts["unsigned"]:
+        print(f"  {'unsigned':23}: {counts['unsigned']}   (no pseudocode to grade)")
+    print(f"  --> bad output now     : {unsigned_bad}")
+    print(f"\n  TOTAL needing attention: {errors + unsigned_bad}")
+
+
+def print_worst_units(per_tu, limit=12):
+    worst = [(tu, c) for tu, c in per_tu.items() if total_of(c, INTERESTING)]
+    if not worst:
+        return
+    print("\n  worst translation units:")
+    for tu, c in sorted(worst, key=lambda kv: -total_of(kv[1], INTERESTING))[:limit]:
+        detail = ", ".join(f"{k}={v}" for k, v in c.items() if k in INTERESTING)
+        print(f"    {tu:24} {total_of(c, INTERESTING):4}  ({detail})")
+
+
+def print_examples(findings, wanted, show):
+    """List the findings a --verdict asks for."""
+    verdicts = {"all": INTERESTING, "applied": ERROR_VERDICTS, "unsigned": UNSIGNED_BAD}.get(wanted, (wanted,))
+    # A vtable slot cannot be a free function, so those are certain.
+    rows = sorted((f for f in findings if f["verdict"] in verdicts), key=lambda f: not f["in_vtable"])
+    if not rows:
+        return
+    n_virtual = sum(1 for f in rows if f["in_vtable"])
+    print(f"\n  examples ({min(show, len(rows))} of {len(rows)}; "
+          f"{n_virtual} in a vtable = certain bug, rest may be free "
+          f"functions named after a class):")
+    for f in rows[:show]:
+        mark = "VTABLE " if f["in_vtable"] else "       "
+        print(f"    {mark}[{f['verdict']:15}] {f['name']}")
+        print(f"            expected {f['expected']:28} got {f['first_param']}")
+
+
+def parse_args(argv):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--program", default="nocturne.exe",
@@ -474,107 +573,16 @@ def main(argv=None):
                          "Watcom iostream receivers are void* by design)")
     ap.add_argument("--show", type=int, default=20, help="examples to list (default: 20)")
     ap.add_argument("--out", help="write full findings as JSON")
-    args = ap.parse_args(argv)
+    return ap.parse_args(argv)
 
+
+def main(argv=None):
+    args = parse_args(argv)
     funcs = load_functions(args.program)
-    base_of, type_names = load_types(args.program)
-    effective = load_effective_signatures(args.program)
-    vtable_members = load_vtable_members(args.program)
-
-    findings, counts = [], Counter()
-    per_tu = defaultdict(Counter)
-    for func in funcs:
-        tu, _ = split_qualified_name(func["name"])
-        if is_crt(tu) and not args.include_crt:
-            counts["crt_skipped"] += 1
-            continue
-        result = classify(func, base_of, type_names, effective)
-        if result is None:
-            counts["not_a_method"] += 1
-            continue
-        verdict, cls, method, actual = result
-        counts[verdict] += 1
-        per_tu[tu or "?"][verdict] += 1
-        if verdict not in ("ok", "unsigned_ok"):
-            virtual = str(func.get("addr", "")).lower() in vtable_members
-            if virtual:
-                counts["in_vtable"] += 1
-            findings.append({"addr": func.get("addr"), "name": func.get("name"),
-                             "tu": tu, "class": cls, "method": method,
-                             "verdict": verdict, "first_param": actual,
-                             "expected": f"{cls} *", "in_vtable": virtual})
-
-    total_methods = sum(v for k, v in counts.items()
-                        if k not in ("not_a_method", "crt_skipped"))
-    errors = sum(counts[v] for v in ERROR_VERDICTS)
-    unsigned_bad = sum(counts[v] for v in UNSIGNED_BAD)
-    unsigned_all = sum(counts[v] for v in UNSIGNED_ALL)
-
-    print("=" * 78)
-    print(f"RECEIVER TYPE AUDIT  ({args.program})")
-    print("=" * 78)
-    print(f"  functions exported     : {len(funcs)}")
-    print(f"  name claims a receiver : {total_methods}")
-    print(f"  not a class method     : {counts['not_a_method']}")
-    if counts["crt_skipped"]:
-        print(f"  CRT units skipped      : {counts['crt_skipped']}   "
-              f"(Watcom iostreams keep void* receivers; --include-crt to grade them)")
-    print()
-    print("  -- signature applied --")
-    print(f"  ok                     : {counts['ok']}")
-    for verdict in ERROR_VERDICTS:
-        if counts[verdict]:
-            print(f"  {verdict:23}: {counts[verdict]}")
-    print(f"  --> wrong signatures   : {errors}")
-    if counts["thunk_unsigned"]:
-        print(f"  {'thunk_unsigned':23}: {counts['thunk_unsigned']}   "
-              f"(thunk with no signature override -- cannot carry a this_ptr yet)")
-    print()
-    print(f"  -- no signature applied ({unsigned_all}) --")
-    print(f"  {'unsigned_ok':23}: {counts['unsigned_ok']}   "
-          f"(decompiler guessed the right class anyway)")
-    for verdict in UNSIGNED_BAD:
-        if counts[verdict]:
-            print(f"  {verdict:23}: {counts[verdict]}")
-    if counts["unsigned"]:
-        print(f"  {'unsigned':23}: {counts['unsigned']}   (no pseudocode to grade)")
-    print(f"  --> bad output now     : {unsigned_bad}")
-    print()
-    print(f"  TOTAL needing attention: {errors + unsigned_bad}")
-
-    interesting = ERROR_VERDICTS + UNSIGNED_BAD
-    if errors + unsigned_bad:
-        worst = sorted(per_tu.items(),
-                       key=lambda kv: -sum(kv[1][v] for v in interesting))
-        print()
-        print("  worst translation units:")
-        for tu, c in worst[:12]:
-            n = sum(c[v] for v in interesting)
-            if not n:
-                break
-            detail = ", ".join(f"{k}={v}" for k, v in c.items() if k in interesting)
-            print(f"    {tu:24} {n:4}  ({detail})")
-
-    if args.verdict == "all":
-        wanted = [f for f in findings if f["verdict"] in interesting]
-    elif args.verdict == "applied":
-        wanted = [f for f in findings if f["verdict"] in ERROR_VERDICTS]
-    elif args.verdict == "unsigned":
-        wanted = [f for f in findings if f["verdict"] in UNSIGNED_BAD]
-    else:
-        wanted = [f for f in findings if f["verdict"] == args.verdict]
-    if wanted:
-        print()
-        # A vtable slot cannot be a free function, so those are certain.
-        wanted.sort(key=lambda f: not f.get("in_vtable"))
-        n_virtual = sum(1 for f in wanted if f.get("in_vtable"))
-        print(f"  examples ({min(args.show, len(wanted))} of {len(wanted)}; "
-              f"{n_virtual} in a vtable = certain bug, rest may be free "
-              f"functions named after a class):")
-        for f in wanted[:args.show]:
-            mark = "VTABLE " if f.get("in_vtable") else "       "
-            print(f"    {mark}[{f['verdict']:15}] {f['name']}")
-            print(f"            expected {f['expected']:28} got {f['first_param']}")
+    findings, counts, per_tu = audit_receivers(args.program, funcs, args.include_crt)
+    print_receivers(args.program, len(funcs), counts)
+    print_worst_units(per_tu)
+    print_examples(findings, args.verdict, args.show)
 
     by_core = run_name_core_compare(args.program, args.compare, args.show) \
         if args.compare else None
