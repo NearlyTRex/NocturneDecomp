@@ -118,6 +118,40 @@ def test_the_scan_places_stores_reads_and_escapes_in_frame_offsets(tmp_path):
     assert escapes == [(-64, 21), (-64, 21), (-40, 28)]
 
 
+def scan(tmp_path, *instructions):
+    path = tmp_path / "f.pcode"
+    path.write_text("".join(f"@{0x401000 + i:08x} [ESP:-100]  # {asm}\n" for i, asm in enumerate(instructions)))
+    return dsr.scan(str(path))
+
+
+@pytest.mark.parametrize("asm, written", [
+    ("FSTP float ptr [ESP + 0x10]", (-84, 4)), ("FSTP double ptr [ESP]", (-100, 8)),
+    ("FISTP dword ptr [ESP + 0x8]", (-92, 4)), ("SETZ byte ptr [ESP + 0x4]", (-96, 1)),
+    # the value stays on the x87 stack: a copy, and no read either
+    ("FST float ptr [ESP + 0x10]", None), ("FIST dword ptr [ESP + 0x10]", None),
+])
+def test_a_store_without_a_second_operand_is_a_store(tmp_path, asm, written):
+    writes, reads, _ = scan(tmp_path, asm)
+    assert [w[:2] for w in writes] == ([written] if written else []) and reads == []
+
+
+def test_a_push_reads_its_operand_where_esp_was_before_it(tmp_path):
+    path = tmp_path / "f.pcode"
+    path.write_text("@00401000 [ESP:-52]  # FSTP float ptr [ESP + 0x20]\n"
+                    "@00401004 [ESP:-56](-4)  # PUSH dword ptr [ESP + 0x20]\n")
+    writes, reads, _ = dsr.scan(str(path))
+    assert ([w[0] for w in writes], reads) == ([-20], [(-20, 4)])
+
+
+@pytest.mark.parametrize("asm, known", [
+    ("NOP", True), ("CMP EDI, 0x1", True), ("TEST EDI, EDI", True), ("MOV dword ptr [EAX], EDI", True),
+    ("LEA EDI, [EAX + 0x4]", False), ("MOV DI, 0x1", False), ("SHL EDI, 0x2", False), ("MOVSD.REP ES:EDI, ESI", False),
+])
+def test_a_register_points_into_the_frame_until_it_is_written(tmp_path, asm, known):
+    _, reads, _ = scan(tmp_path, "LEA EDI, [ESP + 0x10]", asm, "MOV EDX, dword ptr [EDI]")
+    assert reads == ([(-84, 4)] if known else [])
+
+
 def test_only_a_written_unread_field_of_an_object_escaping_afterwards_is_a_hit(tmp_path):
     json_path = write_function(tmp_path / "netgame.cpp", "send")
     hits = dsr.analyse(json_path)

@@ -17,7 +17,7 @@ void __cdecl engine_font_cpp_CBitFont_render3DCharacter_FUN_004ce2d0(CBitFont *t
   int iVar8;
   int iVar11;
   int iVar12;
-  SMRGLPrimitiveTriangleIndex SStack_54;
+  SMRGLPrimitiveQuadIndex SStack_54;
   uint uVar2;
   uint uVar3;
 
@@ -119,6 +119,7 @@ LAB_004ce397:
     g_RenderVertexBuffer[0x4e1e].u = g_RenderVertexBuffer[0x4e1e].u + 0x8000;
   }
   SStack_54.vertices[2] = 0x4e1e;
+  SStack_54.vertices[3] = 19999;
   SStack_54.base.surface_normal.D.i = 0;
   SStack_54.base.base.count = 4;
   SStack_54.base.surface_normal.C.i = 0;

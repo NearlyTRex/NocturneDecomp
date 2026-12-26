@@ -399,135 +399,50 @@ def get_prologue_offset(pcode_data):
 
 
 
-def identify_param_count_mismatch(param_estimates, vtable_info, func_signature=None):
-    """Detect parameter count mismatch for non-vtable functions.
-
-    Compares declared parameter count against estimated count from call sites.
-    Only applies to direct calls (non-vtable) since indirect call analysis
-    is unreliable for determining push counts.
-
-    Args:
-        param_estimates: Dict with 'declared_params', 'estimated_params',
-                        'call_site_count', 'confidence',
-                        and 'declared_stack_bytes' (for multi-slot param
-                        detection — doubles and structs take multiple slots).
-        vtable_info: Dict with 'in_vtable' bool
-        func_signature: Optional function signature string. Used to skip
-                        variadic functions (trailing `...`) whose call sites
-                        legitimately push more args than declared.
-
-    Returns:
-        A suspect dict if mismatch found, None otherwise
-    """
-    if not param_estimates:
-        return None
-
-    # Skip vtable functions - indirect call analysis is unreliable
-    if vtable_info and vtable_info.get('in_vtable', False):
-        return None
-
-    # Skip variadic — callers push format-string + arbitrary extras; any
-    # "too few" count is expected and not actionable.
-    if func_signature and '...' in func_signature:
-        return None
-
-    declared = param_estimates.get('declared_params')
-    estimated = param_estimates.get('estimated_params')
-    call_site_count = param_estimates.get('call_site_count', 0)
-
-    # Need both values and at least one call site to compare
-    if declared is None or estimated is None or call_site_count == 0 or declared == estimated:
-        return None
-
-    # `estimate_call_site_params` computes a `matches_declared` flag that
-    # already accounts for multi-slot params (doubles, structs) and
-    # register-passed params. If it says the call sites agree with the
-    # signature, trust it and skip the mismatch.
-    if param_estimates.get('matches_declared', False):
-        return None
-    # Backstop for JSONs written before `matches_declared` was stored: skip
-    # when estimated stack bytes match declared stack bytes (double/struct
-    # multi-slot case).
-    declared_stack_bytes = param_estimates.get('declared_stack_bytes')
-    if declared_stack_bytes is not None and estimated * 4 == declared_stack_bytes:
-        return None
-    delta = estimated - declared
-    call_sites = param_estimates.get('call_sites', [])
-
-    if delta < 0:
-        # For the "too many" case, one truncated `push_count` run at a single
-        # call site is enough to drag the most-common estimate below the
-        # declared count even when other call sites confirm the signature.
-        # Two truncation modes are common:
-        #   1. The site's analyzer hit a basic-block boundary, prior CALL, or
-        #      prologue marker before walking back over all the PUSHes — the
-        #      JSON shows method='push_count' with low `instructions_analyzed`.
-        #   2. A different site uses method='add_esp' and reports the full
-        #      count, but the aggregator's `most_common` picked the smaller
-        #      value because the two methods tied 1:1 in frequency.
-        # Any single site whose own estimate meets the declared count
-        # corroborates the signature.
-        if any(cs.get('estimated_params', 0) >= declared for cs in call_sites):
-            return None
-        # If *every* call site used the push_count fallback and stopped short
-        # (`instructions_analyzed` below `2 * declared`), the analyzer didn't
-        # see enough of the caller body to count the PUSHes. That's not
-        # evidence the signature is wrong. Suppress.
-        short_limit = max(2 * declared, 8)
-    else:
-        # For the "too few" case, push_count overcounts are common when Watcom
-        # pre-pushes args for a SUBSEQUENT call before the current CALL, or
-        # when caller saved-register PUSHes at a deferred prologue landing get
-        # counted as args. An `add_esp` site (the ground-truth caller-cleanup
-        # byte count) that matches or undershoots declared corroborates the
-        # signature.
-        if any(cs.get('method') == 'add_esp' and cs.get('estimated_params', 0) <= declared
-               for cs in call_sites):
-            return None
-        # Every site push_count with short context: the count is unreliable.
-        # The threshold follows `estimated` so a high count gets more scrutiny.
-        short_limit = max(2 * estimated, 8)
-    if call_sites and all(
-        cs.get('method') == 'push_count' and cs.get('instructions_analyzed', 0) < short_limit
-        for cs in call_sites
-    ):
-        return None
-
-    if delta > 0:
-        # Call sites push MORE than declared - missing params in signature
-        return {
-            'type': 'param_count_too_few',
-            'match': 'declared:%d vs estimated:%d' % (declared, estimated),
-            'text': 'Function declares %d params but call sites push %d (%d missing)' % (
-                declared, estimated, delta),
-            'description': 'Signature has too few params - likely missing this ptr or other params',
-            'fix_type': 'add_params',
-            'declared_params': declared,
-            'estimated_params': estimated,
-            'call_site_count': call_site_count,
-            'param_delta': delta
-        }
-    # Call sites push FEWER than declared - extra params in signature
-    return {
-        'type': 'param_count_too_many',
-        'match': 'declared:%d vs estimated:%d' % (declared, estimated),
-        'text': 'Function declares %d params but call sites push %d (%d extra)' % (
-            declared, estimated, abs(delta)),
-        'description': 'Signature has too many params - likely wrong calling convention',
-        'fix_type': 'remove_params',
-        'declared_params': declared,
-        'estimated_params': estimated,
-        'call_site_count': call_site_count,
-        'param_delta': delta
-    }
-
-
-
-
 def _variadic_addrs(func_calls):
     """Normalized address -> name of the variadic functions among func_calls."""
     return {_norm_addr(call.get('addr', '')): call.get('name', 'unknown')
             for call in func_calls or () if call.get('is_variadic', False)}
+
+
+def _variadic_fix(func_name, call_addr, frame, add_esp):
+    """How to keep ESP known across a variadic call: the fields of its suspect that depend on the frame.
+
+    `frame` is _frame()'s answer for the caller, `add_esp` the ADD ESP after the call or None.
+    """
+    prologue_offset, has_ebp_frame, frame_offset = frame
+    call = 'Call to variadic function %s at %s' % (func_name, call_addr)
+    if not has_ebp_frame or frame_offset is None:
+        return {
+            'type': 'variadic_preserve',
+            'text': '%s (no EBP frame)' % call,
+            'description': 'Variadic call in non-EBP-frame function; fix by preserving ESP across CALL',
+            'prologue_offset': prologue_offset,
+        }
+    if add_esp and add_esp.get('address', ''):
+        return {
+            'type': 'variadic_anchor',
+            'text': '%s (EBP frame + ADD ESP)' % call,
+            'description': 'Variadic call in EBP-frame function; fix by anchoring ESP at ADD ESP',
+            'fix_address': add_esp['address'],
+            'frame_offset': frame_offset,
+            'add_esp_value': _parse_add_esp_value(add_esp['assembly']),
+        }
+    return {
+        'type': 'variadic_preserve_ebp',
+        'text': '%s (EBP frame, no ADD ESP)' % call,
+        'description': 'Variadic call in EBP-frame function without ADD ESP; fix by preserving ESP across CALL',
+        'frame_offset': frame_offset,
+    }
+
+
+def _variadic_targets(pcode_data, variadic_funcs):
+    """(index of the instruction, target address) of each direct call to one of the variadic functions."""
+    for i, entry in enumerate(pcode_data):
+        for line in entry.get('pcode', []):
+            match = _DIRECT_CALL_RE.search(line)
+            if match and _norm_addr(match.group(1)) in variadic_funcs:
+                yield i, _norm_addr(match.group(1))
 
 
 def identify_variadic_calls(pcode_data, func_calls=None, has_stack_issues=False, existing_overrides=None, stack_frame=None):
@@ -560,66 +475,29 @@ def identify_variadic_calls(pcode_data, func_calls=None, has_stack_issues=False,
     if not pcode_data or not variadic_funcs:
         return suspects, resolved_suspects
 
-    prologue_offset, has_ebp_frame, frame_offset = _frame(
-        pcode_data, (stack_frame or {}).get('local_size'))
+    frame = _frame(pcode_data, (stack_frame or {}).get('local_size'))
     fixed_addresses = _override_addrs(existing_overrides)
 
-    for i, entry in enumerate(pcode_data):
+    for i, target_addr in _variadic_targets(pcode_data, variadic_funcs):
+        entry = pcode_data[i]
+        after = pcode_data[i + 1] if i + 1 < len(pcode_data) else {}
         call_addr = entry.get('address', '')
-        for line in entry.get('pcode', []):
-            match = _DIRECT_CALL_RE.search(line)
-            if not match:
-                continue
-            target_addr = _norm_addr(match.group(1))
-            if target_addr not in variadic_funcs:
-                continue
-            func_name = variadic_funcs[target_addr]
-            next_certainty = (pcode_data[i + 1].get('esp_certainty', 'unknown')
-                              if i + 1 < len(pcode_data) else 'unknown')
-            suspect = {
-                'match': 'CALL %s' % func_name,
-                'call_address': call_addr,
-                'return_address': _next_address(pcode_data, i),
-                'target_address': '0x%s' % target_addr,
-                'target_function': func_name,
-                'esp_certainty_at_call': entry.get('esp_certainty', 'unknown'),
-                'esp_certainty_after': next_certainty,
-                'caller_has_stack_issues': has_stack_issues,
-            }
-
-            # For EBP-frame functions, anchor ESP at the ADD ESP after the call
-            j = _add_esp_after(pcode_data, i) if has_ebp_frame else None
-            add_esp_address = pcode_data[j].get('address', '') if j is not None else ''
-            if has_ebp_frame and frame_offset is not None and add_esp_address:
-                suspect.update({
-                    'type': 'variadic_anchor',
-                    'text': 'Call to variadic function %s at %s (EBP frame + ADD ESP)' % (func_name, call_addr),
-                    'description': 'Variadic call in EBP-frame function; fix by anchoring ESP at ADD ESP',
-                    'fix_address': add_esp_address,
-                    'frame_offset': frame_offset,
-                    'add_esp_value': _parse_add_esp_value(pcode_data[j]['assembly']),
-                })
-                check_addr = add_esp_address
-            elif has_ebp_frame and frame_offset is not None:
-                suspect.update({
-                    'type': 'variadic_preserve_ebp',
-                    'text': 'Call to variadic function %s at %s (EBP frame, no ADD ESP)' % (func_name, call_addr),
-                    'description': 'Variadic call in EBP-frame function without ADD ESP; fix by preserving ESP across CALL',
-                    'frame_offset': frame_offset,
-                })
-                check_addr = call_addr
-            else:
-                suspect.update({
-                    'type': 'variadic_preserve',
-                    'text': 'Call to variadic function %s at %s (no EBP frame)' % (func_name, call_addr),
-                    'description': 'Variadic call in non-EBP-frame function; fix by preserving ESP across CALL',
-                    'prologue_offset': prologue_offset,
-                })
-                check_addr = call_addr
-            if _norm_addr(check_addr) in fixed_addresses:
-                resolved_suspects.append(suspect)
-            else:
-                suspects.append(suspect)
+        func_name = variadic_funcs[target_addr]
+        j = _add_esp_after(pcode_data, i)
+        suspect = {
+            'match': 'CALL %s' % func_name,
+            'call_address': call_addr,
+            'return_address': _next_address(pcode_data, i),
+            'target_address': '0x%s' % target_addr,
+            'target_function': func_name,
+            'esp_certainty_at_call': entry.get('esp_certainty', 'unknown'),
+            'esp_certainty_after': after.get('esp_certainty', 'unknown'),
+            'caller_has_stack_issues': has_stack_issues,
+            **_variadic_fix(func_name, call_addr, frame, None if j is None else pcode_data[j]),
+        }
+        # The fix goes at the ADD ESP when there is one to anchor at, else at the call
+        fixed = _norm_addr(suspect.get('fix_address', call_addr)) in fixed_addresses
+        (resolved_suspects if fixed else suspects).append(suspect)
 
     return suspects, resolved_suspects
 
@@ -802,111 +680,5 @@ def identify_lea_esp_stack_addr(pcode_data, json_data=None):
                 'instruction': asm,
                 'esp_offset': _imm(offset_match.group(1)) if offset_match else None,
             })
-
-    return suspects
-
-
-
-
-def identify_special_functions(json_data, func_addr):
-    """Identify special functions that have expected BADSPACEBASE issues.
-
-    Categories:
-    - Entry point: Program entry has no caller, unusual stack state
-    - CRT functions: C runtime with unusual stack manipulation
-    - Math intrinsics: Math library functions with unusual patterns
-
-    Args:
-        json_data: The function JSON data
-        func_addr: Function entry address
-
-    Returns:
-        List of suspect dictionaries (detection only)
-    """
-    suspects = []
-
-    if not json_data:
-        return suspects
-
-    func_name = json_data.get('function', {}).get('name', '')
-
-    # Check for entry point
-    if func_name == 'entry' or func_name.endswith('_entry'):
-        suspects.append({
-            'type': 'special_entry_point',
-            'match': 'entry',
-            'text': 'Program entry point at %s' % func_addr,
-            'description': 'Entry point has no caller; stack state is OS-provided',
-            'address': func_addr,
-            'function_name': func_name,
-        })
-        return suspects  # Entry point is unique
-
-    # Check for math intrinsics FIRST (before generic CRT check)
-    # Math functions may have crt_math prefix but are distinct
-    math_patterns = [
-        'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2',
-        'sqrt', 'pow', 'exp', 'log', 'log10', 'log2',
-        'floor', 'ceil', 'round', 'fabs', 'fmod',
-        'sinh', 'cosh', 'tanh', 'ldexp', 'frexp', 'modf'
-    ]
-    func_lower = func_name.lower()
-    for pattern in math_patterns:
-        # Match _pattern_ or ending with _pattern or crt_math containing the pattern
-        if (('_' + pattern + '_') in func_lower or
-            func_lower.endswith('_' + pattern) or
-            ('crt_math' in func_lower and pattern in func_lower)):
-            suspects.append({
-                'type': 'special_math_intrinsic',
-                'match': pattern,
-                'text': 'Math intrinsic (%s) at %s' % (pattern, func_addr),
-                'description': 'Math library function with FPU stack or unusual patterns',
-                'address': func_addr,
-                'function_name': func_name,
-                'math_function': pattern,
-            })
-            return suspects
-
-    # Check for CRT functions by path or name (after math check)
-    if 'crt_' in func_lower or '/crt/' in func_lower:
-        # Categorize CRT function type
-        if 'stack' in func_lower:
-            crt_type = 'stack manipulation'
-        elif 'except' in func_lower or 'seh' in func_lower:
-            crt_type = 'exception handling'
-        elif 'security' in func_lower or 'cookie' in func_lower:
-            crt_type = 'security cookie'
-        else:
-            crt_type = 'runtime support'
-
-        suspects.append({
-            'type': 'special_crt_function',
-            'match': 'crt_',
-            'text': 'CRT function (%s) at %s' % (crt_type, func_addr),
-            'description': 'C runtime function with non-standard stack patterns',
-            'address': func_addr,
-            'function_name': func_name,
-            'crt_type': crt_type,
-        })
-        return suspects
-
-    # Check for CPU detection/intrinsic functions (CPUID, MMX detection, etc.)
-    cpu_patterns = [
-        'cpuid', 'detectintel', 'detectamd', 'detectcpu', 'getcpuinfo',
-        'checkmmx', 'checksse', 'detectmmx', 'detectsse', 'cpufeature',
-        'processorinfo', 'cpucaps', 'cpuident'
-    ]
-    for pattern in cpu_patterns:
-        if pattern in func_lower:
-            suspects.append({
-                'type': 'special_cpu_detection',
-                'match': pattern,
-                'text': 'CPU detection function at %s' % func_addr,
-                'description': 'CPU detection code with EFLAGS/CPUID manipulation - expected unusual patterns',
-                'address': func_addr,
-                'function_name': func_name,
-                'cpu_function': pattern,
-            })
-            return suspects
 
     return suspects

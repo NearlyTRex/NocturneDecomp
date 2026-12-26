@@ -95,7 +95,7 @@ def test_this_is_followed_through_loads_adds_leas_and_returned_this(tmp_path):
 
 @pytest.mark.parametrize("clobber", [
     "MOV EBX,dword ptr [EBX + 0x4]", "MOV EBX,0x0", "XOR EBX,EBX", "INC EBX", "MOV BL,0x1",
-    "LEA EBX,[EBX + EAX*0x4]", "LEA EBX,[ECX + 0x4]", "ADD EBX,ECX", "POP EBX", "CDQ",
+    "LEA EBX,[EBX + EAX*0x4]", "ADD BL,0x1", "XCHG BL,BH", "XCHG dword ptr [ESP],EBX", "LEA EBX,[ECX + 0x4]", "ADD EBX,ECX", "POP EBX", "CDQ",
 ])
 def test_a_write_the_tracker_does_not_model_leaves_the_register_unknown(tmp_path, clobber):
     dest = "EDX" if clobber == "CDQ" else "EBX"

@@ -5,7 +5,6 @@ import os
 import re
 import json
 import glob
-from collections import Counter
 from ghidra_annotations.util.data_type import resolve_data_type_name
 
 
@@ -41,6 +40,38 @@ def get_function_xrefs(current_program, function):
     return xrefs
 
 
+_UNDEFINED_TYPES = ('undefined', 'undefined1', 'undefined2', 'undefined4', 'undefined8')
+# The labels Ghidra gives to code, not to a variable
+_CODE_LABELS = ("FUN_", "LAB_", "LOOP_", "SWITCH_")
+
+
+def _initializer(data):
+    """The text of a defined datum's value; None for a string, undefined bytes or no value."""
+    if data.hasStringValue() or data.getDataType().getName() in _UNDEFINED_TYPES:
+        return None
+    value = data.getValue()
+    return None if value is None else str(value)
+
+
+def _global_at(current_program, addr):
+    """The global at an address, or None when it holds neither typed data nor a variable's label."""
+    symbol = current_program.getSymbolTable().getPrimarySymbol(addr)
+    data = current_program.getListing().getDefinedDataAt(addr)
+    if data:
+        data_type = data.getDataType()
+        if not data_type:
+            return None
+        return {
+            'type': resolve_data_type_name(current_program, data_type),
+            'name': symbol.getName() if symbol else "DAT_%s" % str(addr).replace("0x", "").upper(),
+            'addr': str(addr),
+            'value': _initializer(data)
+        }
+    if not symbol or symbol.isExternal() or symbol.getName().startswith(_CODE_LABELS):
+        return None
+    return {'type': 'undefined4', 'name': symbol.getName(), 'addr': str(addr), 'value': None}
+
+
 def get_function_globals(current_program, function):
     """Get global variables referenced by a function.
 
@@ -51,81 +82,22 @@ def get_function_globals(current_program, function):
     Returns:
         A list of dictionaries with global info (type, name, addr, value)
     """
-    globals_refs = []
-    seen_globals = set()
+    found = {}
     function_body = function.getBody()
-    listing = current_program.getListing()
     ref_manager = current_program.getReferenceManager()
     func_manager = current_program.getFunctionManager()
-    symbol_table = current_program.getSymbolTable()
 
     # Iterate through instructions instead of every byte - MUCH faster
-    for instr in listing.getInstructions(function_body, True):
-        current_addr = instr.getAddress()
-        refs = ref_manager.getReferencesFrom(current_addr)
-
-        for ref in refs:
+    for instr in current_program.getListing().getInstructions(function_body, True):
+        for ref in ref_manager.getReferencesFrom(instr.getAddress()):
             to_addr = ref.getToAddress()
-            to_addr_str = str(to_addr)
-
-            # Skip already seen globals
-            if to_addr_str in seen_globals:
+            # The function's own code and the functions it calls are not globals
+            if str(to_addr) in found or function_body.contains(to_addr) or func_manager.getFunctionAt(to_addr):
                 continue
-
-            # Skip internal function addresses
-            if function_body.contains(to_addr):
-                continue
-
-            # Skip function references (these are calls, not globals)
-            if func_manager.getFunctionAt(to_addr):
-                continue
-
-            data = listing.getDefinedDataAt(to_addr)
-            if data:
-                data_type = data.getDataType()
-                if data_type:
-                    type_name = resolve_data_type_name(current_program, data_type)
-                    symbol = symbol_table.getPrimarySymbol(to_addr)
-                    if symbol:
-                        global_name = symbol.getName()
-                    else:
-                        global_name = "DAT_%s" % to_addr_str.replace("0x", "").upper()
-
-                    initializer_value = None
-                    if data.hasStringValue():
-                        pass
-                    elif data_type.getName() in ['undefined', 'undefined1', 'undefined2', 'undefined4', 'undefined8']:
-                        pass
-                    else:
-                        value = data.getValue()
-                        if value is not None:
-                            initializer_value = str(value)
-                    globals_refs.append({
-                        'type': type_name,
-                        'name': global_name,
-                        'addr': to_addr_str,
-                        'value': initializer_value
-                    })
-                    seen_globals.add(to_addr_str)
-
-            else:
-                symbol = symbol_table.getPrimarySymbol(to_addr)
-                if symbol and not symbol.isExternal():
-                    global_name = symbol.getName()
-                    if (not global_name.startswith("FUN_") and
-                        not global_name.startswith("LAB_") and
-                        not global_name.startswith("LOOP_") and
-                        not global_name.startswith("SWITCH_")):
-                        globals_refs.append({
-                            'type': 'undefined4',
-                            'name': global_name,
-                            'addr': to_addr_str,
-                            'value': None
-                        })
-                        seen_globals.add(to_addr_str)
-
-    globals_refs.sort(key=lambda x: int(x['addr'].replace("0x", ""), 16))
-    return globals_refs
+            entry = _global_at(current_program, to_addr)
+            if entry:
+                found[str(to_addr)] = entry
+    return sorted(found.values(), key=lambda x: int(x['addr'].replace("0x", ""), 16))
 
 
 def get_function_calls(current_program, function):
@@ -269,7 +241,34 @@ def extract_cpp_function_name(func_name):
     return function_part
 
 
-def _detect_format_attribute(params_str, func_name):
+def split_parameters(params_str):
+    """The parameters of a C parameter list; a comma inside parentheses separates nothing."""
+    params = ['']
+    depth = 0
+    for ch in params_str:
+        if ch == ',' and depth == 0:
+            params.append('')
+            continue
+        depth += {'(': 1, ')': -1}.get(ch, 0)
+        params[-1] += ch
+    return [param.strip() for param in params]
+
+
+# What the name of a printf-like function has in it
+_PRINTF_WORDS = ('print', 'log', 'error', 'trace', 'message', 'warning')
+
+
+def _format_kind(param_name, func_name):
+    """'scanf' or 'printf' by the names of a variadic function and its last parameter, or None."""
+    param_name, func_name = param_name.lower(), func_name.lower()
+    if 'scanf' in func_name or 'scan' in param_name:
+        return 'scanf'
+    if 'format' in param_name or 'fmt' in param_name or any(word in func_name for word in _PRINTF_WORDS):
+        return 'printf'
+    return None
+
+
+def detect_format_attribute(params_str, func_name):
     """Detect if a variadic function is printf/scanf-like and return the attribute string.
 
     Args:
@@ -279,69 +278,17 @@ def _detect_format_attribute(params_str, func_name):
     Returns:
         Attribute string like ' __attribute__((format(printf, 1, 2)))' or empty string.
     """
-    if '...' not in params_str:
+    params = split_parameters(params_str)
+    # The format is the parameter before the ..., counted from 1 in the attribute
+    fmt_idx = params.index('...') if '...' in params else 0
+    if not fmt_idx:
         return ''
-
-    # Split parameters and find the last named one before ...
-    params = []
-    depth = 0
-    current = ''
-    for ch in params_str:
-        if ch == '(':
-            depth += 1
-            current += ch
-        elif ch == ')':
-            depth -= 1
-            current += ch
-        elif ch == ',' and depth == 0:
-            params.append(current.strip())
-            current = ''
-        else:
-            current += ch
-    params.append(current.strip())
-
-    # Find index of ... and the param before it
-    variadic_idx = None
-    for i, p in enumerate(params):
-        if p == '...':
-            variadic_idx = i
-            break
-    if variadic_idx is None or variadic_idx == 0:
-        return ''
-
-    format_param = params[variadic_idx - 1]
-
-    # Check if the format param is char * (a char ** is no format string)
+    format_param = params[fmt_idx - 1]
+    # A char ** is no format string
     if not re.search(r'\bchar\s*\*(?!\s*\*)', format_param):
         return ''
-
-    # Extract the parameter name (last word)
-    param_parts = format_param.split()
-    param_name = param_parts[-1].lstrip('*') if param_parts else ''
-
-    # Determine format type from param name or function name
-    is_scanf = ('scanf' in func_name.lower() or
-                'scan' in param_name.lower())
-    is_printf = ('format' in param_name.lower() or
-                 'fmt' in param_name.lower() or
-                 'printf' in func_name.lower() or
-                 'print' in func_name.lower() or
-                 'log' in func_name.lower() or
-                 'error' in func_name.lower() or
-                 'trace' in func_name.lower() or
-                 'message' in func_name.lower() or
-                 'warning' in func_name.lower() or
-                 'sprintf' in func_name.lower())
-
-    if not is_scanf and not is_printf:
-        return ''
-
-    # Parameter index is 1-based, variadic_idx is the position of the format param
-    fmt_idx = variadic_idx  # 0-based index of format param, 1-based = variadic_idx
-    va_idx = fmt_idx + 1
-    fmt_type = 'scanf' if is_scanf else 'printf'
-
-    return ' __attribute__((format(%s, %d, %d)))' % (fmt_type, fmt_idx, va_idx)
+    kind = _format_kind(format_param.split()[-1].lstrip('*'), func_name)
+    return ' __attribute__((format(%s, %d, %d)))' % (kind, fmt_idx, fmt_idx + 1) if kind else ''
 
 
 def generate_function_prototype(func_signature, original_func_name, cpp_func_name):
@@ -374,451 +321,9 @@ def generate_function_prototype(func_signature, original_func_name, cpp_func_nam
         return "// Invalid signature format for %s" % original_func_name
 
     params_str = func_signature[params_start:params_end].strip()
-    format_attr = _detect_format_attribute(params_str, cpp_func_name)
+    format_attr = detect_format_attribute(params_str, cpp_func_name)
     prototype = "%s %s(%s)%s;" % (return_type, cpp_func_name, params_str, format_attr)
     return prototype
-
-
-def _call_cleanup(add_esp, caller_func, listing):
-    """The bytes an ADD ESP,N after a call removes as its arguments, or None if it is not a cleanup."""
-    src = add_esp.getDefaultOperandRepresentation(1)
-    try:
-        val = int(src, 16) if src.lower().startswith('0x') else int(src)
-    except (ValueError, TypeError):
-        return None
-    # Sanity cap: more than 64 args (256 bytes) is essentially never
-    # a real call cleanup. The cap was 64 historically but Watcom
-    # `REP MOVSD`-based struct pass-by-value can legitimately push
-    # large structs (e.g. 2x SRenderVertex = 96 bytes for
-    # `clipAndDrawLine2D`/`3D`), so allow up to 256.
-    if val > 256 or _could_undo_frame(add_esp, val, caller_func, listing):
-        return None
-    return val
-
-
-def _scan_forward_for_add_esp(listing, call_addr, caller_func):
-    """Scan forward from a CALL instruction for ADD ESP,N to determine stack cleanup.
-
-    For __cdecl functions, the caller cleans the stack with ADD ESP,N after the call.
-    This gives us the exact number of stack bytes used for parameters, including any
-    early-pushed params that were pushed before intervening calls.
-
-    Args:
-        listing: Program listing
-        call_addr: Address of the CALL instruction
-        caller_func: The function containing the call
-
-    Returns:
-        Number of stack bytes cleaned, or None if no ADD ESP found
-    """
-    caller_body = caller_func.getBody()
-    call_instr = listing.getInstructionAt(call_addr)
-    if not call_instr:
-        return None
-
-    current_instr = call_instr.getNext()
-    instructions_checked = 0
-    max_forward = 15  # ADD ESP is usually within a few instructions
-
-    while current_instr and instructions_checked < max_forward:
-        if not caller_body.contains(current_instr.getAddress()):
-            break
-
-        mnemonic = current_instr.getMnemonicString().upper()
-        instructions_checked += 1
-
-        # Found ADD ESP,N
-        if mnemonic == 'ADD' and current_instr.getDefaultOperandRepresentation(0).upper() == 'ESP':
-            return _call_cleanup(current_instr, caller_func, listing)
-
-        # Stop if we hit another CALL, RET, PUSH, or any branch, conditional or
-        # not (meaning cleanup didn't happen immediately — could be batched or
-        # callee-cleaned, or we'd be crossing into an unrelated basic block).
-        if mnemonic in ('CALL', 'RET', 'RETN', 'PUSH') or mnemonic.startswith('J'):
-            break
-
-        current_instr = current_instr.getNext()
-
-    return None
-
-
-def _could_undo_frame(add_esp, added, func, listing):
-    """Whether this `ADD ESP,added` could undo the function's own stack frame.
-
-    `SUB ESP,N ; ... ; CALL X ; ... ; ADD ESP,N ; RET` passes X nothing. (See
-    `generateRandomValue`, `invertTransformMatrix`.) That takes a RET/RETN/POP
-    after it, and an ADD no smaller than the frame; any other is cleaning up
-    arguments. The frame is the function's first `SUB ESP,N`: a later one makes
-    room for an argument, as for a double. A SUB of anything but a plain number
-    could be of any size.
-    """
-    after = add_esp.getNext()
-    if not after or after.getMnemonicString().upper() not in ('RET', 'RETN', 'POP'):
-        return False
-    for instr in listing.getInstructions(func.getBody(), True):
-        if instr.getMnemonicString().upper() != 'SUB':
-            continue
-        if (instr.getDefaultOperandRepresentation(0) or '').upper() != 'ESP':
-            continue
-        try:
-            return added >= int(instr.getDefaultOperandRepresentation(1), 0)
-        except (ValueError, TypeError):
-            return True
-    return False
-
-
-_CALLEE_SAVED_REGS = ('EBX', 'ESI', 'EDI', 'EBP')
-
-
-def _get_caller_prologue_save_regs(caller_func, listing):
-    """Return the set of callee-saved registers the caller spills as prologue.
-
-    Combines two sources:
-    - Entry-PUSH chain: PUSHes of EBX/ESI/EDI/EBP at the function's first
-      instruction, walked forward until any non-PUSH-of-callee-saved-reg.
-    - Pre-RET POP chain: POPs of those same regs immediately before each RET
-      in the function, walked backward.
-
-    The pre-RET source catches *deferred prologues* — functions whose entry
-    starts with a CMP/branch and only spills callee-saved regs at a later
-    basic-block landing (e.g. `reinitializeGraphicsSystem` does
-    `CMP ; JNZ LAB ; RET ; LAB: PUSH EDI ; PUSH ESI ; PUSH EBX ; ...`).
-    Without the epilogue check, the entry walk sees CMP and stops empty,
-    so the deferred PUSHes look like real arg pushes to backward scans.
-
-    Returns:
-        Set of register names (upper-case strings) that are spilled at
-        prologue and restored at epilogue. Used to filter out prologue-spill
-        PUSHes from the per-callsite arg estimate.
-    """
-    saves = set()
-    callee_saved = set(_CALLEE_SAVED_REGS)
-
-    # Source 1: entry-PUSH chain.
-    instr = listing.getInstructionAt(caller_func.getEntryPoint())
-    while instr:
-        mnemonic = instr.getMnemonicString().upper()
-        if mnemonic != 'PUSH':
-            break
-        operand = instr.getDefaultOperandRepresentation(0)
-        if not operand:
-            break
-        op_upper = operand.upper()
-        if op_upper not in callee_saved:
-            break
-        saves.add(op_upper)
-        instr = instr.getNext()
-
-    # Source 2: any POP of a callee-saved register anywhere in the function.
-    # Watcom emits epilogue POPs interleaved with the return-value setup
-    # (e.g. `POP EBX ; POP ESI ; MOV EAX,1 ; POP EBP ; POP EDI ; RET`),
-    # so a strict pre-RET-POP-chain walk breaks at the MOV and misses the
-    # earlier POPs. Since callee-saved POPs in compiled code are virtually
-    # always epilogue restores of values the function spilled, scanning the
-    # whole body catches deferred prologues without false positives.
-    body = caller_func.getBody()
-    addr_iter = body.getAddresses(True)
-    for addr in addr_iter:
-        ri = listing.getInstructionAt(addr)
-        if not ri:
-            continue
-        if ri.getMnemonicString().upper() != 'POP':
-            continue
-        pop_op = ri.getDefaultOperandRepresentation(0)
-        if pop_op:
-            pu = pop_op.upper()
-            if pu in callee_saved:
-                saves.add(pu)
-
-    return saves
-
-
-def _compute_declared_stack_bytes(params):
-    """Compute the expected stack bytes from declared parameter types.
-
-    Only counts stack parameters (skips register params like ESI in __stack_esi).
-    Each stack parameter takes at least 4 bytes (dword-aligned).
-    Doubles and long longs take 8 bytes.
-
-    Args:
-        params: List of Ghidra Parameter objects
-
-    Returns:
-        Total expected stack bytes
-    """
-    total = 0
-    for param in params:
-        # Skip register parameters (e.g. ESI in __stack_esi conventions)
-        if param.isRegisterVariable():
-            continue
-        size = param.getDataType().getLength()
-        # Stack params are dword-aligned (minimum 4 bytes)
-        aligned_size = max(4, ((size + 3) // 4) * 4)
-        total += aligned_size
-    return total
-
-
-def _call_site_estimate(method, stack_params=0, reg_params=(), instructions_analyzed=0):
-    """What a call site shows of its callee's parameters, each stack one a dword."""
-    return {
-        'estimated_params': len(reg_params) + stack_params,
-        'reg_params': sorted(reg_params),
-        'stack_params': stack_params,
-        'stack_bytes': stack_params * 4,
-        'method': method,
-        'instructions_analyzed': instructions_analyzed
-    }
-
-
-def _ends_prologue(instr, mnemonic):
-    """Whether this instruction comes after a prologue's register saves.
-
-    `SUB ESP,N` makes the frame, `AND ESP,0xfffffff8` aligns it for doubles
-    (Watcom's) and `MOV EBP,ESP` sets the frame pointer.
-    """
-    dest = (instr.getDefaultOperandRepresentation(0) or '').upper()
-    if mnemonic in ('SUB', 'AND'):
-        return dest == 'ESP'
-    if mnemonic == 'MOV':
-        return dest == 'EBP' and (instr.getDefaultOperandRepresentation(1) or '').upper() == 'ESP'
-    return False
-
-
-# FPU register conventions don't use stack for params
-FPU_REG_CONVENTIONS = {'__fpustack', '__fpustack_safe', '__fpureg', '__fpureg_safe',
-                       '__fpu_thunk'}
-NO_PARAM_CONVENTIONS = {'__mathinternal', '__stk_probe'}
-# Default Watcom register-param order: EAX, EDX, EBX, ECX.
-WATCOM_REG_PARAMS = {'EAX', 'EDX', 'EBX', 'ECX', 'eax', 'edx', 'ebx', 'ecx'}
-# Per-convention register set. Conventions not listed here use
-# WATCOM_REG_PARAMS when register-params are enabled. Each entry maps a
-# convention to the registers it loads parameters into BEFORE the CALL.
-# Without this mapping, call-site analysis for these conventions misses
-# the register loads and reports spurious param-count mismatches.
-CONVENTION_REG_PARAMS = {
-    '__esi': {'ESI'},
-    '__edx': {'EDX'},
-    '__edi_esi_ebx': {'EDI', 'ESI', 'EBX'},
-    '__stack_esi': {'ESI'},
-    '__stack2_esi': {'ESI'},
-    '__stack3_esi': {'ESI'},
-    '__stack4_esi': {'ESI'},
-    '__stack5_esi': {'ESI'},
-    '__stackdbl_esi': {'ESI'},
-    '__stack_esi_edi': {'ESI', 'EDI'},
-    '__stack2_esi_edi': {'ESI', 'EDI'},
-}
-# Conventions where the CALLER cleans up with ADD ESP (extrapop="unknown")
-CALLER_CLEANUP_CONVENTIONS = {'__cdecl', '__crtmath', '__fastcall',
-                              '__stack_esi', '__stackdbl_esi', '__stack2_esi', '__stack3_esi',
-                              '__stack4_esi', '__stack5_esi',
-                              '__stack_esi_edi', '__stack2_esi_edi',
-                              None, 'unknown', ''}
-
-
-def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True,
-                      calling_convention=None):
-    """Analyze a single call site to estimate parameter count.
-
-    Primary method: For __cdecl functions, scans FORWARD from the CALL for ADD ESP,N
-    to determine the exact stack cleanup bytes. This naturally handles early-pushed
-    parameters that were pushed before intervening function calls.
-
-    Fallback method: Walks backward from the CALL counting PUSH instructions.
-
-    Args:
-        listing: Program listing
-        call_addr: Address of the CALL instruction
-        caller_func: The function containing the call
-        uses_register_params: If True, count register params (Watcom).
-                              If False, only count stack params (__cdecl/__stdcall).
-        calling_convention: The calling convention name of the target function
-
-    Returns:
-        Dictionary with analysis results or None on failure
-    """
-
-    if calling_convention in FPU_REG_CONVENTIONS:
-        return _call_site_estimate('fpu_register')
-
-    if calling_convention in NO_PARAM_CONVENTIONS:
-        return _call_site_estimate('no_params')
-
-    # Pick the register set to scan for. Explicit mapping wins over the
-    # coarse WATCOM_REG_PARAMS default.
-    if calling_convention in CONVENTION_REG_PARAMS:
-        reg_set = CONVENTION_REG_PARAMS[calling_convention]
-    elif uses_register_params:
-        reg_set = WATCOM_REG_PARAMS
-    else:
-        reg_set = set()
-
-    # === Primary method: forward scan for ADD ESP ===
-    # This is the most reliable method for caller-cleanup conventions because it
-    # captures the total stack bytes including early-pushed parameters
-    if calling_convention in CALLER_CLEANUP_CONVENTIONS or not calling_convention:
-        stack_bytes = _scan_forward_for_add_esp(listing, call_addr, caller_func)
-        if stack_bytes is not None and stack_bytes > 0:
-            # For register-param conventions, also scan backward for register params
-            reg_params_found = set()
-            if reg_set:
-                reg_params_found = _scan_backward_for_reg_params(
-                    listing, call_addr, caller_func, reg_set)
-
-            return _call_site_estimate('add_esp', stack_bytes // 4, reg_params_found)
-
-    # === Fallback: backward PUSH counting ===
-    reg_params_found = set()
-    stack_params = 0
-    instructions_checked = 0
-    max_instructions = 30
-
-    call_instr = listing.getInstructionAt(call_addr)
-    if not call_instr:
-        return None
-
-    caller_body = caller_func.getBody()
-    caller_entry = caller_func.getEntryPoint()
-    # Identify the caller's prologue-save registers — PUSHes of these regs
-    # immediately before the CALL with no intervening compute are prologue
-    # spills, not args. (Catches both standard prologues and deferred
-    # prologues at basic-block landings.)
-    prologue_save_regs = _get_caller_prologue_save_regs(caller_func, listing)
-    # Track a trailing run of distinct PUSHes that match the caller's
-    # prologue-save set. Reset whenever we see a non-PUSH instruction
-    # (any compute breaks the chain — args usually have a load before
-    # the push). Excluded from `stack_params` at scan termination.
-    trailing_prologue_pushes = 0
-    trailing_pushed_regs = set()
-    # POPs passed on the way back whose PUSH is still to come: that pair saved
-    # a register before the call (`PUSH EBX ; XOR EBX,EBX ; ... ; POP EBX`)
-    unmatched_pops = 0
-    current_instr = call_instr.getPrevious()
-    while current_instr and instructions_checked < max_instructions:
-
-        if not caller_body.contains(current_instr.getAddress()):
-            break
-
-        mnemonic = current_instr.getMnemonicString().upper()
-        instructions_checked += 1
-        if mnemonic in ('CALL', 'RET', 'RETN', 'JMP'):
-            break
-
-        if mnemonic.startswith('J') and mnemonic not in ('JMP',):
-            # A jump that is itself jumped to starts a block: pushes before it
-            # belong to only one of the ways here
-            if any(r.getReferenceType().isJump() for r in current_instr.getReferenceIteratorTo()):
-                break
-
-        # The PUSHes before the end of the prologue saved registers
-        if _ends_prologue(current_instr, mnemonic):
-            break
-        # Also stop when we reach the caller's entry instruction — catches
-        # leaf callers with no SUB ESP (pure register-save prologues).
-        if current_instr.getAddress() == caller_entry:
-            break
-
-        if mnemonic == 'POP':
-            unmatched_pops += 1
-
-        if mnemonic == 'PUSH' and unmatched_pops == 0:
-            stack_params += 1
-            operand = current_instr.getDefaultOperandRepresentation(0)
-            op_upper = operand.upper() if operand else ''
-            # Build the trailing prologue-spill chain only if this PUSH is
-            # of a callee-saved register the caller is known to spill in
-            # its prologue/epilogue, AND the chain is unbroken so far, AND
-            # the register hasn't already appeared in the chain (real
-            # prologues spill each reg exactly once).
-            if (op_upper in prologue_save_regs
-                    and op_upper not in trailing_pushed_regs):
-                trailing_prologue_pushes += 1
-                trailing_pushed_regs.add(op_upper)
-            else:
-                # Non-prologue PUSH (or a duplicate in the chain) — break
-                # the trailing chain. Anything before this point cannot be
-                # tail-of-prologue.
-                trailing_prologue_pushes = 0
-                trailing_pushed_regs = set()
-        else:
-            if mnemonic == 'PUSH':
-                unmatched_pops -= 1
-            # Any non-PUSH instruction breaks the trailing chain. PUSHes
-            # we've already counted closer to the CALL (above this point
-            # in backward order) are interleaved with compute, so they're
-            # arg-staging, not prologue spills.
-            trailing_prologue_pushes = 0
-            trailing_pushed_regs = set()
-
-        if reg_set:
-            loaded = _loaded_param_register(current_instr, mnemonic, reg_set)
-            if loaded:
-                reg_params_found.add(loaded)
-
-        current_instr = current_instr.getPrevious()
-
-    # Subtract the trailing prologue-spill chain. These are PUSHes of the
-    # caller's callee-saved registers immediately preceding the CALL with no
-    # intervening compute — so they're the function's own prologue, not args.
-    if trailing_prologue_pushes > 0:
-        stack_params -= trailing_prologue_pushes
-
-    return _call_site_estimate('push_count', stack_params, reg_params_found, instructions_checked)
-
-
-def _scan_backward_for_reg_params(listing, call_addr, caller_func, reg_set):
-    """Scan backward from CALL to find register parameter setup.
-
-    Args:
-        listing: Program listing
-        call_addr: Address of the CALL instruction
-        caller_func: The function containing the call
-        reg_set: Set of register names to look for
-
-    Returns:
-        Set of register names found as parameters
-    """
-    reg_params_found = set()
-    caller_body = caller_func.getBody()
-    call_instr = listing.getInstructionAt(call_addr)
-    if not call_instr:
-        return reg_params_found
-
-    current_instr = call_instr.getPrevious()
-    instructions_checked = 0
-
-    while current_instr and instructions_checked < 30:
-        if not caller_body.contains(current_instr.getAddress()):
-            break
-
-        mnemonic = current_instr.getMnemonicString().upper()
-        instructions_checked += 1
-
-        if mnemonic in ('CALL', 'RET', 'RETN', 'JMP'):
-            break
-
-        loaded = _loaded_param_register(current_instr, mnemonic, reg_set)
-        if loaded:
-            reg_params_found.add(loaded)
-
-        current_instr = current_instr.getPrevious()
-
-    return reg_params_found
-
-
-_REG_LOADS = ('MOV', 'LEA', 'XOR', 'MOVSX', 'MOVZX')
-
-
-def _loaded_param_register(instr, mnemonic, reg_set):
-    """The register of `reg_set` this instruction loads, upper-case, or None.
-
-    The destination must be the register itself: EDI is not EDX, EBP is not
-    EBX and ESP is not ESI, though each shares the first two letters.
-    """
-    if mnemonic not in _REG_LOADS:
-        return None
-    dest = (instr.getDefaultOperandRepresentation(0) or '').upper()
-    return dest if dest in {reg.upper() for reg in reg_set} else None
 
 
 def load_vtable_bucket_files(vtables_dir):
@@ -905,189 +410,6 @@ def load_vtable_data(vtables_dir):
                 'func_addr': func_addr,
                 'func_name': func_name
             }
-
-    return result
-
-
-# Determine parameter passing style
-REGISTER_PARAM_CONVENTIONS = {'__watcallRegister', '__softfp_double',
-                               '__esi', '__edx', '__edi_esi_ebx',
-                               '__stack_esi', '__stackdbl_esi', '__stack2_esi',
-                               '__stack3_esi', '__stack4_esi', '__stack5_esi',
-                               '__stack_esi_edi', '__stack2_esi_edi'}
-STACK_ONLY_CONVENTIONS = {'__watcallStack', '__stdcall', '__cdecl', '__syscall', '__crtmath', '__thiscall'}
-
-
-def estimate_call_site_params(current_program, function, vtable_data=None):
-    """Estimate parameter counts by analyzing call sites to this function.
-
-    For Watcom register calling convention, parameters are passed in:
-    - Registers: EAX, EDX, EBX, ECX (first 4 params)
-    - Stack: Additional params via PUSH
-
-    For __cdecl/__stdcall, all parameters are passed via PUSH on the stack.
-
-    Optionally includes vtable membership info if vtable_data is provided.
-    Note: Indirect caller detection is done in a second pass by vtable_calls.py.
-
-    Args:
-        current_program: The Ghidra program
-        function: The function to analyze
-        vtable_data: Optional vtable lookup data from load_vtable_data()
-
-    Returns:
-        Dictionary with parameter estimation results, optionally including vtable info
-    """
-    listing = current_program.getListing()
-    ref_manager = current_program.getReferenceManager()
-    func_manager = current_program.getFunctionManager()
-
-    # Get declared parameter count from function signature
-    params = function.getParameters()
-    declared_params = len(params) if params else 0
-
-    # Get calling convention
-    calling_convention = function.getCallingConventionName()
-
-
-    # Skip conventions where params aren't visible in assembly
-    if calling_convention in NO_PARAM_CONVENTIONS or calling_convention in FPU_REG_CONVENTIONS:
-        result = {
-            'declared_params': declared_params,
-            'estimated_params': declared_params,
-            'call_site_count': 0,
-            'confidence': 'skipped',
-            'call_sites': [],
-            'skip_reason': 'fpu_or_no_param_convention'
-        }
-        if vtable_data:
-            func_addr = str(function.getEntryPoint()).lower().replace('0x', '')
-            vtable_entries = vtable_data.get('func_to_vtables', {}).get(func_addr, [])
-            if vtable_entries:
-                result['vtable_info'] = {
-                    'in_vtable': True,
-                    'vtable_count': len(vtable_entries),
-                    'entries': [{'class_name': e.get('class_name', 'Unknown'),
-                                 'vtable_addr': e.get('vtable_addr', ''),
-                                 'offset': e.get('offset', 0)} for e in vtable_entries[:5]]
-                }
-        return result
-
-    if calling_convention in REGISTER_PARAM_CONVENTIONS:
-        uses_register_params = True
-    elif calling_convention in STACK_ONLY_CONVENTIONS:
-        uses_register_params = False
-    else:
-        uses_register_params = True
-
-    # === Direct call sites (existing logic) ===
-    entry_point = function.getEntryPoint()
-    refs_to = ref_manager.getReferencesTo(entry_point)
-
-    call_sites = []
-    param_counts = []
-    max_call_sites = 50
-
-    for ref in refs_to:
-        if len(call_sites) >= max_call_sites:
-            break
-        ref_type = ref.getReferenceType()
-        if not ref_type.isCall():
-            continue
-
-        from_addr = ref.getFromAddress()
-        caller_func = func_manager.getFunctionContaining(from_addr)
-        if not caller_func or caller_func == function:
-            continue
-
-        site_info = analyze_call_site(listing, from_addr, caller_func, uses_register_params, calling_convention)
-        if site_info:
-            site_info['caller'] = caller_func.getName()
-            site_info['call_addr'] = str(from_addr)
-            site_info['call_type'] = 'direct'
-            call_sites.append(site_info)
-            param_counts.append(site_info['estimated_params'])
-
-    # === Vtable info ===
-    vtable_info = None
-    if vtable_data:
-        func_addr = str(entry_point).lower().replace('0x', '')
-        vtable_entries = vtable_data.get('func_to_vtables', {}).get(func_addr, [])
-        if vtable_entries:
-
-            # Record vtable info for this function
-            vtable_info = {
-                'in_vtable': True,
-                'vtable_count': len(vtable_entries),
-                'entries': [
-                    {
-                        'class_name': e.get('class_name', 'Unknown'),
-                        'vtable_addr': e.get('vtable_addr', ''),
-                        'offset': e.get('offset', 0)
-                    }
-                    for e in vtable_entries[:5]  # Limit to 5 entries
-                ]
-            }
-
-    # Use direct call sites for parameter estimation
-    all_call_sites = call_sites
-
-    # Compute declared stack bytes for comparison with add_esp results
-    # This handles doubles (8 bytes) and structs correctly
-    declared_stack_bytes = _compute_declared_stack_bytes(params) if params else 0
-
-    # Determine most common param count
-    estimated_params = declared_params
-    confidence = 'unknown'
-    # True when call-site estimate is consistent with the declared signature
-    # after accounting for multi-slot params (doubles, by-value structs) and
-    # register-passed params. Used by the mismatch detector to suppress false
-    # positives.
-    matches_declared = True
-    if param_counts:
-        count_freq = Counter(param_counts)
-        most_common = count_freq.most_common(1)[0]
-        estimated_params = most_common[0]
-        agreement_ratio = most_common[1] / len(param_counts)
-
-        # Check if the estimated stack slots match declared stack bytes
-        # This avoids false positives from doubles/structs taking multiple slots
-        estimated_stack_bytes = estimated_params * 4  # each stack slot is 4 bytes
-        if uses_register_params:
-            # For register conventions, subtract register params from stack comparison
-            # Use the most common reg param count from call sites
-            reg_counts = [len(s.get('reg_params', [])) for s in call_sites if s]
-            common_reg = max(set(reg_counts), key=reg_counts.count) if reg_counts else 0
-            estimated_stack_bytes = (estimated_params - common_reg) * 4
-
-        matches_declared = (estimated_params == declared_params) or \
-                           (estimated_stack_bytes == declared_stack_bytes)
-
-        sites = len(param_counts)
-        if matches_declared:
-            if (sites >= 3 and agreement_ratio >= 0.9) or (sites >= 2 and agreement_ratio >= 0.7):
-                confidence = 'high'
-            else:
-                confidence = 'medium'
-        elif agreement_ratio >= 0.9 and sites >= 3:
-            confidence = 'high'
-        elif agreement_ratio >= 0.7 and sites >= 2:
-            confidence = 'medium'
-        else:
-            confidence = 'low'
-
-    result = {
-        'declared_params': declared_params,
-        'estimated_params': estimated_params,
-        'declared_stack_bytes': declared_stack_bytes,
-        'call_site_count': len(all_call_sites),
-        'confidence': confidence,
-        'matches_declared': matches_declared,
-        'call_sites': all_call_sites[:10]
-    }
-
-    if vtable_info:
-        result['vtable_info'] = vtable_info
 
     return result
 

@@ -6,7 +6,7 @@
 # Import order is dependency-safe: _common and _structtypes first, then the
 # theme detector modules that build on them.
 
-from ghidra_annotations.annotations.pseudocode.suspects import cave_copy
+from ghidra_annotations.annotations.pseudocode.suspects import cave_copy, signature
 from ghidra_annotations.annotations.pseudocode.suspects._common import *  # noqa: F401,F403
 from ghidra_annotations.annotations.pseudocode.suspects._structtypes import *  # noqa: F401,F403
 from ghidra_annotations.annotations.pseudocode.suspects.assembly import *  # noqa: F401,F403
@@ -14,3 +14,5 @@ from ghidra_annotations.annotations.pseudocode.suspects.stack import *  # noqa: 
 from ghidra_annotations.annotations.pseudocode.suspects.content import *  # noqa: F401,F403
 
 identify_missing_cave_copy = cave_copy.identify_missing_cave_copy
+identify_param_count_mismatch = signature.identify_param_count_mismatch
+identify_special_functions = signature.identify_special_functions
