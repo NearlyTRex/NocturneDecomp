@@ -128,10 +128,9 @@ def test_the_claimed_class_is_read_with_or_without_a_unit(want, cls):
     assert asa.claimed_class(want) == cls
 
 
-def run_plan(pairs, current, **kwargs):
-    kwargs.setdefault("want_signatures", True)
-    return by_b(asa.plan({"pairs": pairs}, kwargs.pop("crt_wall", None), 0.9,
-                         kwargs.pop("want_signatures"), current, **kwargs))
+def run_plan(pairs, current, params = None, receivers = None, crt_wall = None, ledger = None, **gates):
+    return by_b(asa.plan({"pairs": pairs}, asa.Gates(0.9, **{"signatures": True, **gates}),
+                         asa.TargetFunctions(current, params or {}, receivers or {}), crt_wall, ledger))
 
 
 def test_each_gate_gives_its_own_action():
@@ -174,7 +173,7 @@ def test_each_gate_gives_its_own_action():
 
 def test_without_signatures_a_name_carries_no_detail_and_nothing_is_signatured():
     rows = run_plan([pair("a", "00000001", "core_a.cpp_f_FUN_a", sig_verdict = "agree")], {},
-                    want_signatures = False)
+                    signatures = False)
     assert (rows["00000001"]["action"], rows["00000001"]["detail"]) == ("NAME", "")
 
 
@@ -232,7 +231,7 @@ def test_a_class_name_needs_a_receiver_the_target_has_or_the_signature_brings():
              pair("e", "00000005", "core_a.cpp_CBox_grow_FUN_e")]
     params = {"00000002": 1, "00000003": 2, "00000004": 0, "00000005": 1}
     receiver = {"00000002": "CMoon *", "00000003": "CBox *", "00000005": ""}
-    rows = run_plan(pairs, {}, current_params = params, current_receiver = receiver)
+    rows = run_plan(pairs, {}, params = params, receivers = receiver)
     assert {b: r["action"] for b, r in rows.items()} == {
         "00000001": "SKIP_NO_RECEIVER", "00000002": "SKIP_NO_RECEIVER", "00000003": "NAME",
         "00000004": "NAME_SIG", "00000005": "NAME"}

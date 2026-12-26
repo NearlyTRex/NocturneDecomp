@@ -157,21 +157,17 @@ def field_delta(segments, offset, tail_delta):
     """
     if offset == 0:
         return 0
-    prev = next_ = None
+    if not segments:
+        return None
     for s in segments:
         if s["from_lo"] <= offset <= s["from_hi"]:
             return s["delta"]
-        if s["from_hi"] < offset:
-            prev = s
-        elif next_ is None:
-            next_ = s
-    if prev and next_:
-        return prev["delta"] if prev["delta"] == next_["delta"] else None
-    if next_:
-        return 0 if next_["delta"] == 0 else None
-    if prev:
-        return prev["delta"] if prev["delta"] == tail_delta else None
-    return None
+    # Between two segments, or between one and the struct's start or end
+    before = [s["delta"] for s in segments if s["from_hi"] < offset]
+    after = [s["delta"] for s in segments if s["from_lo"] > offset]
+    below = before[-1] if before else 0
+    above = after[0] if after else tail_delta
+    return below if below == above else None
 
 
 def by_value_members(program):
@@ -278,14 +274,27 @@ def observe_sizes(a_img, b_img, pairs, uses):
     return seen
 
 
-def observe_typed(a_img, b_img, pairs, typed, sizes, include_unshifted=False, align=False):
-    """observe(), crediting each sighting to the struct the reference's decompiler
+def _typed_sightings(insns_a, insns_b, typed, sizes, align):
+    """(struct, reference offset, target offset) of each paired member access whose
+    reference instruction the decompiler typed."""
+    for (va, m1, o1), (_, m2, o2) in aligned(insns_a, insns_b, align):
+        roots = typed.get(va)
+        if not roots or m1 != m2 or m1 in ("call", "jmp") or _NUM.sub("#", o1) != _NUM.sub("#", o2):
+            continue
+        for vx, vy in zip(_displacements(o1, ("esp",)), _displacements(o2, ("esp",))):
+            yield from ((name, vx, vy) for name, offset in roots
+                        if offset == vx and 0 <= offset < sizes.get(name, 0))
+
+
+def observe_typed(images, pairs, typed, sizes, include_unshifted=False, align=False):
+    """observe() on the (reference, target) images, crediting each sighting to the struct the reference's decompiler
     types the access with (`typed`, from load_typed) rather than to the method's
     owner. A displacement is credited only where it is the access's recorded
     offset, which is what makes ebp operands safe to read, and only inside the
     struct's reference size (`sizes`): past it, the pointer held a derived object
     its variable's type does not name. Every matched pair counts, methods or not.
     """
+    a_img, b_img = images
     obs = defaultdict(Counter)
     pairs_seen, compared = Counter(), Counter()
     for p in pairs:
@@ -293,20 +302,12 @@ def observe_typed(a_img, b_img, pairs, typed, sizes, include_unshifted=False, al
         if not insns_a or not insns_b:
             continue
         touched = set()
-        for (va, m1, o1), (_, m2, o2) in aligned(insns_a, insns_b, align):
-            roots = typed.get(va)
-            if not roots or m1 != m2 or m1 in ("call", "jmp") or _NUM.sub("#", o1) != _NUM.sub("#", o2):
-                continue
-            for vx, vy in zip(_displacements(o1, ("esp",)), _displacements(o2, ("esp",))):
-                for name, offset in roots:
-                    if offset != vx or not 0 <= offset < sizes.get(name, 0):
-                        continue
-                    touched.add(name)
-                    if vx != vy or include_unshifted:
-                        obs[name][(vx, vy)] += 1
-        for name in touched:
-            pairs_seen[name] += 1
-            compared[name] += 1
+        for name, vx, vy in _typed_sightings(insns_a, insns_b, typed, sizes, align):
+            touched.add(name)
+            if vx != vy or include_unshifted:
+                obs[name][(vx, vy)] += 1
+        pairs_seen.update(touched)
+        compared.update(touched)
     return obs, defaultdict(Counter), pairs_seen, compared
 
 
@@ -436,9 +437,8 @@ def main(argv=None):
     measured = {}
     if args.typed_accesses:
         typed, sizes, uses = load_typed(args.typed_accesses)
-        obs, vobs, methods, compared = observe_typed(a_img, b_img, mapping["pairs"], typed, sizes,
-                                                     include_unshifted=args.include_unshifted,
-                                                     align=args.align)
+        obs, vobs, methods, compared = observe_typed((a_img, b_img), mapping["pairs"], typed, sizes,
+                                                     include_unshifted=args.include_unshifted, align=args.align)
         obs, element_sizes = nest(obs, by_value_members(mapping["from"]))
         spelled = observe_sizes(a_img, b_img, mapping["pairs"], uses)
         for name, c in element_sizes.items():

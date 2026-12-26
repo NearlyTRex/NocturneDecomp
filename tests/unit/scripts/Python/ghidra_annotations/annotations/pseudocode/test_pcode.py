@@ -45,19 +45,8 @@ class Instruction:
         return self.pcode
 
 
-class Instructions:
-    def __init__(self, instructions):
-        self.pending = list(instructions)
-
-    def hasNext(self):
-        return bool(self.pending)
-
-    def next(self):
-        return self.pending.pop(0)
-
-
 def program(*instructions):
-    listing = SimpleNamespace(getInstructions = lambda body, forward: Instructions(instructions))
+    listing = SimpleNamespace(getInstructions = lambda body, forward: iter(instructions))
     return SimpleNamespace(getListing = lambda: listing)
 
 

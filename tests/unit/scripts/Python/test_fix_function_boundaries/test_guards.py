@@ -91,13 +91,13 @@ def test_skips_name_why_each_finding_is_left():
         finding("ENTRY_LATE"),
         finding("SPLIT(manual)"),
     ]
-    ffb.annotate_skips(findings, False, ["^crt_", "^zzz"], False, ffb.DEFAULT_KINDS, [], [BASE + 1],
-                       split_strong_only = True)
+    ffb.annotate_skips(findings, ffb.SkipRules(excludes = ["^crt_", "^zzz"], split_strong_only = True),
+                       [], [BASE + 1])
     strong_only, patched_skip = "--split-strong-only (A not fragmented around B)", "patched (byte patch @001001)"
     assert [f["skip"] for f in findings] == [
         "--kind", ffb.JOIN_SKIP, strong_only, None, "--exclude /^crt_/", None, patched_skip, patched_skip, None,
         strong_only]
-    ffb.annotate_skips(findings, True, [], True, ffb.ALL_KINDS, [], [BASE + 1])
+    ffb.annotate_skips(findings, ffb.SkipRules(ffb.ALL_KINDS, only_fun = True, allow_patched = True), [], [BASE + 1])
     assert [f["skip"] for f in findings][4:] == ["--only-fun", "--only-fun", None, None, None, None]
 
 

@@ -173,3 +173,11 @@ def strip_type_prefix(name):
     if name.startswith('union '):
         return name[6:]
     return name
+
+
+def type_includes(type_names, type_to_path_map):
+    """The #include lines the types need, basetypes.h first."""
+    basetypes = get_types_needing_basetypes()
+    paths = {"system/basetypes.h"} if any(name in basetypes for name in type_names) else set()
+    paths |= {type_to_path_map[name] for name in type_names if name in (type_to_path_map or {})}
+    return ['#include "%s"' % path for path in sorted(paths, key=lambda path: (path != "system/basetypes.h", path))]

@@ -208,11 +208,11 @@ class FakeImage:
 def test_a_reference_prototype_needs_the_same_method_and_a_receiver():
     tables = {"CDemonActor": {"functions": [{"func_addr": "a"}, {"func_addr": "b"}]}}
     parent = {"CBox": "CDemonActor", "CDemonActor": None}
-    assert nvs.reference_signature(FakeImage(), tables, parent, "CBox", 0, "setup") is None    # not this_ptr
-    assert nvs.reference_signature(FakeImage(), tables, parent, "CBox", 1, "process") is None  # another method
-    assert nvs.reference_signature(FakeImage(), tables, parent, "CBox", 5, "setup") is None    # past the table
-    assert nvs.reference_signature(FakeImage(), tables, parent, "CBox", None, "setup") is None
-    assert nvs.reference_signature(FakeImage(), {}, parent, "CBox", 0, "setup") is None
+    assert nvs.reference_signature(nvs.Reference(FakeImage(), tables, {}), parent, "CBox", 0, "setup") is None    # not this_ptr
+    assert nvs.reference_signature(nvs.Reference(FakeImage(), tables, {}), parent, "CBox", 1, "process") is None  # another method
+    assert nvs.reference_signature(nvs.Reference(FakeImage(), tables, {}), parent, "CBox", 5, "setup") is None    # past the table
+    assert nvs.reference_signature(nvs.Reference(FakeImage(), tables, {}), parent, "CBox", None, "setup") is None
+    assert nvs.reference_signature(nvs.Reference(FakeImage(), {}, {}), parent, "CBox", 0, "setup") is None
 
 
 class FoldedImage:
@@ -233,8 +233,8 @@ def test_a_folded_stubs_prototype_gives_way_to_a_real_implementation():
               "CHero": {"addr": "t3", "functions": [{"func_addr": "s"}, {"func_addr": "g"}]}}
     # The struct names the stub's slots; the function's own name would say returnZero.
     names = {"t1": {0: "isGrabbable", 1: "getGrabbed"}}
-    sig = nvs.reference_signature(FoldedImage(), tables, {"CDoc": "CChar", "CChar": None}, "CDoc", 1,
-                                  "getGrabbed", "CDoc", names)
+    sig = nvs.reference_signature(nvs.Reference(FoldedImage(), tables, names), {"CDoc": "CChar", "CChar": None}, "CDoc", 1,
+                                  "getGrabbed", "CDoc")
     assert sig["params"] == [this_param("CDoc*"), {"name": "grabber", "type": "CDemonActor*"},
                              {"name": "grab_type", "type": "int"}]
 

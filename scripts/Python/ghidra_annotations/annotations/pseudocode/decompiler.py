@@ -4,9 +4,21 @@
 import re
 from typing import Any
 from ghidra.util.task import ConsoleTaskMonitor
+from ghidra_annotations.annotations.pseudocode.strings import replace_symbol
 
 # A string's label, s_<text>_<address>; group 2 is the address
 STRING_LABEL_RE = re.compile(r'\b(s_[^\s\(\),;]*?_([0-9A-Fa-f]{6,}))\b')
+
+
+def _body_start(decompiled_code):
+    """The index right before the brace that opens the function body, or -1."""
+    brace_idx = decompiled_code.find('\n{')
+    if brace_idx == -1:
+        # Without a newline (compact format), after the ')'
+        paren_idx = decompiled_code.find('){')
+        if paren_idx != -1:
+            brace_idx = paren_idx + 1
+    return brace_idx
 
 
 def extract_signature_from_decompiled_code(decompiled_code):
@@ -24,15 +36,8 @@ def extract_signature_from_decompiled_code(decompiled_code):
     if not decompiled_code:
         return None
 
-    # Find the opening brace that starts the function body
-    # The signature is everything on the line(s) before it
-    brace_idx = decompiled_code.find('\n{')
-    if brace_idx == -1:
-        # Try without newline (compact format)
-        brace_idx = decompiled_code.find('){')
-        if brace_idx != -1:
-            brace_idx += 1  # Include the ')'
-
+    # The signature is everything on the line(s) before the function body
+    brace_idx = _body_start(decompiled_code)
     if brace_idx == -1:
         return None
 
@@ -99,8 +104,6 @@ def decompile_function_raw(interface, func, string_map, timeout=60):
     Returns:
         The raw decompiled C code as a string
     """
-    from ghidra_annotations.annotations.pseudocode.strings import replace_symbol
-
     # === JAVA-HEAVY: Main decompilation (GIL released during this call) ===
     res = interface.decompileFunction(func, timeout, ConsoleTaskMonitor())
     if not res.decompileCompleted():
@@ -110,6 +113,14 @@ def decompile_function_raw(interface, func, string_map, timeout=60):
     # address is the pointer's own, which is never a string's.
     decompiled_code = res.getDecompiledFunction().getC()
     return STRING_LABEL_RE.sub(lambda m: replace_symbol(m, string_map), decompiled_code)
+
+
+def _is_numeric(type_name, text):
+    """Whether an initializer is a number, by its constant's type and its own text."""
+    if 'float' in type_name or 'double' in type_name:
+        return True
+    return (any(word in type_name for word in ('int', 'long', 'short', 'byte', 'word', 'undefined'))
+            and (text.startswith(('0x', '-0x')) or text.lstrip('-').isdigit()))
 
 
 def build_constants_map(constants_list):
@@ -131,17 +142,10 @@ def build_constants_map(constants_list):
             continue
 
         init_str = str(initializer)
-        if ('\n' in init_str or init_str.startswith('{') or
-            'Base64' in init_str or init_str == '{}'):
+        if '\n' in init_str or init_str.startswith('{') or 'Base64' in init_str:
             continue
 
-        is_numeric = False
-        if 'float' in type_name or 'double' in type_name:
-            is_numeric = True
-        elif any(word in type_name for word in ('int', 'long', 'short', 'byte', 'word', 'undefined')):
-            if init_str.startswith(('0x', '-0x')) or init_str.lstrip('-').isdigit():
-                is_numeric = True
-        if is_numeric:
+        if _is_numeric(type_name, init_str):
             constants_map[name] = initializer
     return constants_map
 

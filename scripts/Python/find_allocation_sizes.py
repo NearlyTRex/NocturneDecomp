@@ -72,6 +72,19 @@ def stored_vtable(insns, names):
     return None
 
 
+def follow_move(operands, held):
+    """Update the registers holding a value for one mov. Returns the global it stores the value to, or None."""
+    dst, _, src = operands.partition(", ")
+    store = GLOBAL_STORE.match(dst)
+    if src in held and store:
+        return int(store.group(1), 16)
+    if src in held and " " not in dst:
+        held.add(dst)
+    else:
+        held.discard(dst)
+    return None
+
+
 def consumer(insns, i):
     """("ctor", address, index of the call) or ("global", address, index) the result of
     the call at insns[i] goes to, or None.
@@ -87,14 +100,9 @@ def consumer(insns, i):
             if nm == "call" and no.startswith("0x"):
                 return "ctor", int(no, 16), i + j + 2
         if m == "mov":
-            dst, _, src = o.partition(", ")
-            store = GLOBAL_STORE.match(dst)
-            if src in held and store:
-                return "global", int(store.group(1), 16), i + j + 1
-            if src in held and " " not in dst:
-                held.add(dst)
-            elif dst in held:
-                held.discard(dst)
+            stored_to = follow_move(o, held)
+            if stored_to is not None:
+                return "global", stored_to, i + j + 1
         if m == "call":
             return None
     return None
@@ -114,6 +122,22 @@ def ctor_class(img, address, names):
     return found
 
 
+def _allocated_class(img, insns, call, names, pointees):
+    """(class, how it was told) of what the allocation at an instruction is for."""
+    used = consumer(insns, call)
+    if used and used[0] == "ctor":
+        # A class with no constructor of its own calls its base's, then stores its vtable
+        after = stored_vtable(insns[used[2] + 1:used[2] + 4], names)
+        return after or ctor_class(img, used[1], names), f"ctor {used[1]:08x}" + (" + vtable" if after else "")
+    if used:
+        pointee = pointees.get(used[1])
+        return (None if pointee in ("", "void", "undefined1") else pointee,
+                f"global {used[1]:08x} {names.get(used[1]) or ''}".rstrip())
+    # An inlined constructor stores the vtable itself
+    inline = stored_vtable(insns[call + 1:call + 1 + 2 * REACH], names)
+    return inline, "inline vtable" if inline else None
+
+
 def allocations(img, names, pointees, allocator=ALLOCATOR):
     """[{site, size, class, via}] for every call to the allocator in the build's functions."""
     targets = {int(a, 16) for a, f in img.by_addr.items() if allocator.search(f.get("name") or "")}
@@ -121,26 +145,10 @@ def allocations(img, names, pointees, allocator=ALLOCATOR):
     for addr in sorted(img.by_addr):
         insns = dsd.insns_at(img, addr) or []
         for i, (va, m, o) in enumerate(insns):
-            if m != "call" or not o.startswith("0x") or int(o, 16) not in targets:
-                continue
-            row = {"site": f"{va:08x}", "function": img.by_addr[addr].get("name"),
-                   "size": size_pushed(insns, i), "class": None, "via": None}
-            used = consumer(insns, i)
-            if used and used[0] == "ctor":
-                # A class with no constructor of its own calls its base's, then stores its vtable
-                after = stored_vtable(insns[used[2] + 1:used[2] + 4], names)
-                row["class"] = after or ctor_class(img, used[1], names)
-                row["via"] = f"ctor {used[1]:08x}" + (" + vtable" if after else "")
-            elif used:
-                pointee = pointees.get(used[1])
-                label = names.get(used[1])
-                row["class"] = pointee if pointee and pointee not in ("void", "undefined1") else None
-                row["via"] = f"global {used[1]:08x} {label or ''}".rstrip()
-            else:
-                # An inlined constructor stores the vtable itself
-                row["class"] = stored_vtable(insns[i + 1:i + 1 + 2 * REACH], names)
-                row["via"] = "inline vtable" if row["class"] else None
-            out.append(row)
+            if m == "call" and o.startswith("0x") and int(o, 16) in targets:
+                cls, via = _allocated_class(img, insns, i, names, pointees)
+                out.append({"site": f"{va:08x}", "function": img.by_addr[addr].get("name"),
+                            "size": size_pushed(insns, i), "class": cls, "via": via})
     return out
 
 

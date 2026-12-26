@@ -286,8 +286,8 @@ GAP = ["1", "2", "3", "4", "5", "6", "7", "8"]
 def split(starts, classes = None, files = None, labels = None, placeholders = None, actors = frozenset()):
     labels = labels or {"1": "core_a.cpp", "8": "core_z.cpp"}
     placeholders = placeholders if placeholders is not None else {a for a in GAP if a not in labels}
-    return {a: (u, why) for a, u, why in avu.plan(GAP, labels, placeholders, starts, classes, files,
-                                                    actors)[0]}
+    return {a: (u, why) for a, u, why in avu.plan(GAP, labels, placeholders, starts,
+                                                    avu.ClassEvidence(classes or {}, files or {}, actors))[0]}
 
 
 def test_an_unnamed_unit_start_splits_its_gap_and_takes_its_class():

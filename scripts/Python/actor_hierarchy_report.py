@@ -110,7 +110,7 @@ def verdicts(sigs):
             for p in (sigs or {}).get("pairs", [])}
 
 
-def build(reference, programs, trees, contracts, sigs, units=None, slot_names=None):
+def build(reference, programs, trees, contracts, sigs, units=None):
     """-> {"methods": [...], "new_slots": {prog: {(slot, func): ...}}, "classes": {...}}.
 
     `units` is {prog: {function: translation unit}}, which attributes a new
@@ -175,13 +175,18 @@ def build(reference, programs, trees, contracts, sigs, units=None, slot_names=No
                 info["overrides"][prog] = [
                     r["method"] or f"<new slot {r['slot']}>"
                     for r in overrides(tree, contract, cls)]
-    # `slot_names` is {program: load_slot_names()}; a new slot takes the name
-    # its first table's class inherits for it, if one is recorded.
+    return {"methods": methods, "new_slots": new_slots, "classes": classes}
+
+
+def name_new_slots(new_slots, trees, slot_names):
+    """Give each of build()'s new slots the name its first table's class inherits for it, or None.
+
+    `slot_names` is {program: load_slot_names()}.
+    """
     for prog, found in new_slots.items():
         for n in found.values():
-            entry = nvs.named_slot((slot_names or {}).get(prog, {}), trees[prog], n["classes"][0], n["slot"])
+            entry = nvs.named_slot(slot_names[prog], trees[prog], n["classes"][0], n["slot"])
             n["name"] = entry["name"] if entry else None
-    return {"methods": methods, "new_slots": new_slots, "classes": classes}
 
 
 def act_order(tree, contract):
@@ -229,6 +234,35 @@ def _verdict_text(by_func):
     return " ".join(f"{k[0]}{counts[k]}" for k in order if counts.get(k))
 
 
+def new_slot_lines(reference, programs, new_slots):
+    """The section on the slots each build added, {program: {key: slot}}."""
+    lines = ["", "## Slots with no reference method", "",
+              f"Slots a build added to a class's table; nothing in {reference} names them. "
+              "A name shown is from `added_slot_names.json` below.", "",
+              "| build | slot | name | function | unit | tables showing it first |",
+              "|---|---:|---|---|---|---|"]
+    for p in programs:
+        for n in new_slots.get(p, {}).values():
+            lines.append(f"| {_short(p)} | {n['slot']} | {('`%s`' % n['name']) if n.get('name') else '—'} | "
+                         f"`{n['func']}` | {n['unit'] or '?'} | {', '.join(n['classes'])} |")
+    return lines
+
+
+def named_slot_lines(programs, names):
+    """The section on the added-slot names file's entries."""
+    lines = ["", "## Named added slots", "",
+              "From `added_slot_names.json`, the baseline for naming further added slots: "
+              "each entry and the fact that settles it.", "",
+              "| build | class | slot | method | basis |", "|---|---|---:|---|---|"]
+    for e in sorted(names, key=lambda e: (programs.index(e["program"]), e["class"], e["slot"])):
+        args = ", ".join(f"{p['type']} {p['name']}" for p in e.get("params", []))
+        # `<name>` in a basis is text, not an HTML tag for the renderer to drop.
+        basis = e["basis"].replace("<", "&lt;").replace(">", "&gt;")
+        lines.append(f"| {_short(e['program'])} | {e['class']} | {e['slot']} | "
+                     f"`{e.get('ret', 'void')} {e['name']}({args})` | {basis} |")
+    return lines
+
+
 def render_methods(reference, programs, built, ref_img, names=None):
     """`names` is the added-slot names file's entries."""
     lines = ["# Virtual methods by slot", "",
@@ -257,26 +291,9 @@ def render_methods(reference, programs, built, ref_img, names=None):
         lines.append(f"| `{m['method'] or '?'}` | `{signature(ref_img, m['ref_func'], m['method'] or '?')}` | "
                      + " | ".join(cells) + f" | {params or '—'} |")
     if built["new_slots"]:
-        lines += ["", "## Slots with no reference method", "",
-                  f"Slots a build added to a class's table; nothing in {reference} names them. "
-                  "A name shown is from `added_slot_names.json` below.", "",
-                  "| build | slot | name | function | unit | tables showing it first |",
-                  "|---|---:|---|---|---|---|"]
-        for p in programs:
-            for n in built["new_slots"].get(p, {}).values():
-                lines.append(f"| {_short(p)} | {n['slot']} | {('`%s`' % n['name']) if n.get('name') else '—'} | "
-                             f"`{n['func']}` | {n['unit'] or '?'} | {', '.join(n['classes'])} |")
+        lines += new_slot_lines(reference, programs, built["new_slots"])
     if names:
-        lines += ["", "## Named added slots", "",
-                  "From `added_slot_names.json`, the baseline for naming further added slots: "
-                  "each entry and the fact that settles it.", "",
-                  "| build | class | slot | method | basis |", "|---|---|---:|---|---|"]
-        for e in sorted(names, key=lambda e: (programs.index(e["program"]), e["class"], e["slot"])):
-            args = ", ".join(f"{p['type']} {p['name']}" for p in e.get("params", []))
-            # `<name>` in a basis is text, not an HTML tag for the renderer to drop.
-            basis = e["basis"].replace("<", "&lt;").replace(">", "&gt;")
-            lines.append(f"| {_short(e['program'])} | {e['class']} | {e['slot']} | "
-                         f"`{e.get('ret', 'void')} {e['name']}({args})` | {basis} |")
+        lines += named_slot_lines(programs, names)
     return "\n".join(lines) + "\n"
 
 
@@ -326,9 +343,10 @@ def main(argv=None):
     units = {p: {a: sm.tu_of(f.get("name", "")) for a, f in sm.Image(p).by_addr.items()}
              for p in contract_paths}
 
-    built = build(args.reference, programs, trees, contracts, sigs, units,
-                  {p: nvs.load_slot_names(names_path, p) for p in programs})
-    entries = [e for p in programs for e in nvs.load_slot_names(names_path, p).values()]
+    built = build(args.reference, programs, trees, contracts, sigs, units)
+    slot_names = {p: nvs.load_slot_names(names_path, p) for p in programs}
+    name_new_slots(built["new_slots"], trees, slot_names)
+    entries = [e for names in slot_names.values() for e in names.values()]
     os.makedirs(args.out_dir, exist_ok=True)
     outputs = {"hierarchy.md": render_hierarchy(programs, built["classes"]),
                "virtual_methods.md": render_methods(args.reference, programs, built, ref_img, entries),

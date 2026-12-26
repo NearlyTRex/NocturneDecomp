@@ -169,6 +169,18 @@ def format_pcode_op(op):
 _IMMEDIATE = re.compile(r'-?(?:0X[0-9A-F]+|[1-9][0-9]*|0)')
 
 
+def _immediate_adjustment(mnemonic, parts):
+    """The ESP change a SUB/ADD ESP,imm or an ENTER spells out, or None."""
+    if mnemonic in ('SUB', 'ADD') and len(parts) == 2 and parts[0] == 'ESP' and _IMMEDIATE.fullmatch(parts[1]):
+        val = int(parts[1], 0)
+        return -val if mnemonic == 'SUB' else val
+
+    # ENTER size, level: PUSH EBP + allocate
+    if mnemonic == 'ENTER' and parts and _IMMEDIATE.fullmatch(parts[0]):
+        return -4 - int(parts[0], 0)
+    return None
+
+
 def calculate_esp_delta(mnemonic, operands_str):
     """Calculate ESP delta for an instruction.
 
@@ -195,14 +207,9 @@ def calculate_esp_delta(mnemonic, operands_str):
 
     parts = [p.strip().upper() for p in operands_str.split(',')] if operands_str else []
 
-    # SUB ESP, imm / ADD ESP, imm
-    if mnemonic_upper in ('SUB', 'ADD') and len(parts) == 2 and parts[0] == 'ESP' and _IMMEDIATE.fullmatch(parts[1]):
-        val = int(parts[1], 0)
-        return (-val if mnemonic_upper == 'SUB' else val, 'computed')
-
-    # ENTER size, level: PUSH EBP + allocate
-    if mnemonic_upper == 'ENTER' and parts and _IMMEDIATE.fullmatch(parts[0]):
-        return (-4 - int(parts[0], 0), 'computed')
+    adjustment = _immediate_adjustment(mnemonic_upper, parts)
+    if adjustment is not None:
+        return (adjustment, 'computed')
 
     # MOV ESP, EBP (frame pointer restore)
     if mnemonic_upper == 'MOV' and parts == ['ESP', 'EBP']:
@@ -218,6 +225,52 @@ def is_frame_pointer_setup(mnemonic, operands_str):
         if len(parts) == 2 and parts[0].upper() == 'EBP' and parts[1].upper() == 'ESP':
             return True
     return False
+
+
+class _EspTracker:
+    """Follows ESP, relative to its value at the function's entry, through its instructions."""
+
+    def __init__(self):
+        self.offset = 0
+        # Where tracking stopped, at an instruction nothing falls through from
+        self.lost_at = None
+        # Where EBP points: ESP when MOV EBP, ESP was executed (None = not an EBP frame function)
+        self.frame = None
+
+    def step(self, addr, mnemonic, operands_str):
+        """The esp_* fields of the next instruction's entry."""
+        if is_frame_pointer_setup(mnemonic, operands_str):
+            self.frame = self.offset
+
+        if self.lost_at is not None:
+            return {'esp_delta': 0, 'esp_offset': None, 'esp_certainty': 'lost', 'esp_lost_at': self.lost_at}
+
+        delta, certainty = calculate_esp_delta(mnemonic, operands_str)
+        if delta in ('frame_reset', 'leave'):
+            fields = self._restore_frame(4 if delta == 'leave' else 0)
+        else:
+            # For CALL instructions: the -4 for pushing return address is immediately
+            # followed by the callee's RET which pops it (+4). Net effect on ESP after
+            # the call returns is 0. We track this by adding delta, then +4 for RET.
+            self.offset += delta + (4 if _is_call(mnemonic) else 0)
+            fields = {'esp_delta': delta, 'esp_offset': self.offset, 'esp_certainty': certainty}
+
+        # After RET/RETN or unconditional JMP, the next instruction in address
+        # order is NOT a continuation - it's either dead code or a jump target
+        # from elsewhere. Reset ESP tracking to avoid polluting subsequent instructions.
+        if mnemonic.upper() in ('RET', 'RETN', 'JMP'):
+            self.lost_at = addr
+        return fields
+
+    def _restore_frame(self, popped):
+        """MOV ESP, EBP, or LEAVE, which pops EBP after it."""
+        if self.frame is None:
+            # No frame pointer was set, so only what is popped is known: mark uncertain
+            self.offset += popped
+            return {'esp_delta': popped, 'esp_offset': self.offset, 'esp_certainty': 'computed'}
+        delta = self.frame + popped - self.offset
+        self.offset += delta
+        return {'esp_delta': delta, 'esp_offset': self.offset, 'esp_certainty': 'known', 'esp_frame_restore': True}
 
 
 def extract_function_pcode(program, func, track_esp=True):
@@ -238,111 +291,27 @@ def extract_function_pcode(program, func, track_esp=True):
             - esp_offset: (if track_esp) cumulative ESP offset from function entry
             - esp_certainty: (if track_esp) 'known', 'computed', or 'lost'
     """
-
-    # ESP tracking state
     listing = program.getListing()
-    body = func.getBody()
+    tracker = _EspTracker()
     result = []
-    instr_iter = listing.getInstructions(body, True)
-    esp_offset = 0  # Cumulative offset from function entry (ESP at entry = 0)
-    esp_tracking_lost = False
-    lost_at_addr = None
-
-    # EBP frame tracking - track where EBP points relative to function entry
-    # When MOV EBP, ESP is executed, ebp_value = current esp_offset
-    # When MOV ESP, EBP or LEAVE is executed, esp_offset = ebp_value
-    ebp_frame_value = None  # ESP offset when EBP was set (None = not an EBP frame function)
-
-    while instr_iter.hasNext():
-        instr = instr_iter.next()
+    for instr in listing.getInstructions(func.getBody(), True):
         addr = str(instr.getAddress())
 
         # Get assembly representation
         mnemonic = instr.getMnemonicString()
-        asm_parts = [mnemonic]
-        num_operands = instr.getNumOperands()
-        operands_str = ""
-        if num_operands > 0:
-            operands = []
-            for i in range(num_operands):
-                operands.append(instr.getDefaultOperandRepresentation(i))
-            operands_str = ", ".join(operands)
-            asm_parts.append(" ")
-            asm_parts.append(operands_str)
-        assembly = "".join(asm_parts)
+        operands_str = ", ".join(instr.getDefaultOperandRepresentation(i) for i in range(instr.getNumOperands()))
+        assembly = "%s %s" % (mnemonic, operands_str) if operands_str else mnemonic
 
         # Get P-code
-        pcode_ops = instr.getPcode()
-        pcode_lines = []
-        if pcode_ops is not None:
-            for op in pcode_ops:
-                pcode_lines.append(format_pcode_op(op))
+        pcode_lines = [format_pcode_op(op) for op in instr.getPcode() or []]
         entry = {
             'address': addr,
             'assembly': assembly,
             'pcode': pcode_lines,
             'pcode_count': len(pcode_lines)
         }
-
-        # ESP tracking
         if track_esp:
-            # Check if this instruction sets up EBP frame pointer (MOV EBP, ESP)
-            if is_frame_pointer_setup(mnemonic, operands_str):
-                ebp_frame_value = esp_offset  # EBP now points to current ESP
-
-            if esp_tracking_lost:
-                entry['esp_delta'] = 0
-                entry['esp_offset'] = None
-                entry['esp_certainty'] = 'lost'
-                entry['esp_lost_at'] = lost_at_addr
-            else:
-                delta, certainty = calculate_esp_delta(mnemonic, operands_str)
-
-                # Handle special frame restore instructions
-                if delta == 'frame_reset':
-                    # MOV ESP, EBP - restore ESP to frame pointer value
-                    if ebp_frame_value is not None:
-                        entry['esp_delta'] = ebp_frame_value - esp_offset  # Actual change
-                        esp_offset = ebp_frame_value
-                        entry['esp_offset'] = esp_offset
-                        entry['esp_certainty'] = 'known'
-                        entry['esp_frame_restore'] = True
-                    else:
-                        # No frame pointer was set - can't determine ESP
-                        entry['esp_delta'] = 0
-                        entry['esp_offset'] = esp_offset  # Keep current, mark uncertain
-                        entry['esp_certainty'] = 'computed'
-                elif delta == 'leave':
-                    # LEAVE = MOV ESP, EBP then POP EBP
-                    if ebp_frame_value is not None:
-                        entry['esp_delta'] = (ebp_frame_value + 4) - esp_offset
-                        esp_offset = ebp_frame_value + 4  # Frame restore + POP EBP
-                        entry['esp_offset'] = esp_offset
-                        entry['esp_certainty'] = 'known'
-                        entry['esp_frame_restore'] = True
-                    else:
-                        # No frame pointer - estimate LEAVE as +4 (just the POP EBP effect)
-                        entry['esp_delta'] = 4
-                        esp_offset += 4
-                        entry['esp_offset'] = esp_offset
-                        entry['esp_certainty'] = 'computed'
-                else:
-                    # For CALL instructions: the -4 for pushing return address is immediately
-                    # followed by the callee's RET which pops it (+4). Net effect on ESP after
-                    # the call returns is 0. We track this by adding delta, then +4 for RET.
-                    entry['esp_delta'] = delta
-                    esp_offset += delta
-                    if _is_call(mnemonic):
-                        esp_offset += 4
-                    entry['esp_offset'] = esp_offset
-                    entry['esp_certainty'] = certainty
-
-                # After RET/RETN or unconditional JMP, the next instruction in address
-                # order is NOT a continuation - it's either dead code or a jump target
-                # from elsewhere. Reset ESP tracking to avoid polluting subsequent instructions.
-                if mnemonic.upper() in ('RET', 'RETN', 'JMP'):
-                    esp_tracking_lost = True
-                    lost_at_addr = addr
+            entry.update(tracker.step(addr, mnemonic, operands_str))
         result.append(entry)
     return result
 
@@ -357,6 +326,18 @@ _CERTAINTY_MARKERS = {
     'unreachable': "??",
     'lost': "!!",
 }
+
+
+def _esp_annotation(entry):
+    """The [ESP:offset] marker of one instruction, for a file that shows ESP tracking."""
+    offset = entry['esp_offset']
+    delta = entry.get('esp_delta', 0)
+    # None = lost tracking
+    text = " [ESP:???]" if offset is None else " [ESP:%+d]" % offset
+    # Add delta indicator for non-zero deltas
+    if delta != 0:
+        text += "(%+d)" % delta
+    return text + _CERTAINTY_MARKERS.get(entry.get('esp_certainty', 'unknown'), "")
 
 
 def generate_pcode_file_content(func_name, func_addr, func_signature, pcode_data,
@@ -412,33 +393,14 @@ def generate_pcode_file_content(func_name, func_addr, func_signature, pcode_data
         # Build ESP tracking annotation
         esp_annotation = ""
         if include_esp_tracking and has_esp_data and 'esp_offset' in entry:
-            offset = entry.get('esp_offset')
-            delta = entry.get('esp_delta', 0)
-            certainty = entry.get('esp_certainty', 'unknown')
-
-            # Format offset (None = lost tracking)
-            if offset is None:
-                esp_str = "[ESP:???]"
-            else:
-                esp_str = "[ESP:%+d]" % offset
-
-            # Add delta indicator for non-zero deltas
-            if delta != 0:
-                esp_str += "(%+d)" % delta
-
-            # Certainty marker. An ebp_frame_conflict is expected in EBP-frame
-            # functions, so only conflict and lost count as uncertain.
-            esp_str += _CERTAINTY_MARKERS.get(certainty, "")
-            if certainty in ('conflict', 'lost'):
+            esp_annotation = _esp_annotation(entry)
+            # An ebp_frame_conflict is expected in EBP-frame functions, so only
+            # conflict and lost count as uncertain.
+            if entry.get('esp_certainty') in ('conflict', 'lost'):
                 uncertain_esp_count += 1
-            esp_annotation = " " + esp_str
         lines.append("@%s%s  # %s" % (entry['address'], esp_annotation, entry['assembly']))
-        if entry['pcode']:
-            for pcode_line in entry['pcode']:
-                lines.append(pcode_line)
-                total_pcode += 1
-        else:
-            lines.append("# (no p-code)")
+        lines += entry['pcode'] or ["# (no p-code)"]
+        total_pcode += len(entry['pcode'])
         lines.append("")
 
     # Footer

@@ -52,6 +52,7 @@ Usage:
 
 import argparse
 import glob
+import itertools
 import json
 import os
 import re
@@ -99,6 +100,27 @@ def load_functions(program):
     return out
 
 
+# The lines of an exported .cpp's header that name its address and signature
+EXPORT_ADDRESS_RE = re.compile(r"^// Address:\s*([0-9a-fA-F]+)\s*$")
+EXPORT_SIGNATURE_RE = re.compile(r"^// Signature:\s*(.+)$")
+
+
+def exported_signature(path):
+    """(address, signature) from the header of an exported .cpp; None for one it lacks."""
+    addr = sig = None
+    with open(path, encoding="utf-8", errors="ignore") as fh:
+        for line in itertools.islice(fh, 12):
+            m = EXPORT_ADDRESS_RE.match(line)
+            if m:
+                addr = m.group(1).lower()
+            m = EXPORT_SIGNATURE_RE.match(line)
+            if m:
+                sig = m.group(1)
+            if addr and sig:
+                break
+    return addr, sig
+
+
 def load_effective_signatures(program):
     """addr -> first parameter type *as the decompiler actually used it*.
 
@@ -108,8 +130,6 @@ def load_effective_signatures(program):
     so it is the thing worth reporting -- the annotation database looks empty
     and innocent at exactly these addresses.
     """
-    sig_re = re.compile(r"^// Signature:\s*(.+)$")
-    addr_re = re.compile(r"^// Address:\s*([0-9a-fA-F]+)\s*$")
     first_re = re.compile(r"\(\s*([^,()]*?)\s*\b\w+\s*(?:,|\))")
     out = {}
     root = os.path.join(annotations_dir(program), "pseudocode", "src")
@@ -117,20 +137,7 @@ def load_effective_signatures(program):
         for fn in filenames:
             if not fn.endswith(".cpp") or fn.endswith(".keep.cpp"):
                 continue
-            addr = sig = None
-            with open(os.path.join(dirpath, fn), encoding="utf-8", errors="ignore") as fh:
-                for _ in range(12):
-                    line = fh.readline()
-                    if not line:
-                        break
-                    m = addr_re.match(line)
-                    if m:
-                        addr = m.group(1).lower()
-                    m = sig_re.match(line)
-                    if m:
-                        sig = m.group(1)
-                    if addr and sig:
-                        break
+            addr, sig = exported_signature(os.path.join(dirpath, fn))
             if not (addr and sig):
                 continue
             m = first_re.search(sig)

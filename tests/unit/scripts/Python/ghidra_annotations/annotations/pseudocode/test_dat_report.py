@@ -8,12 +8,6 @@ import pytest
 from ghidra_annotations.annotations.pseudocode import dat_report as dr
 
 
-@pytest.fixture(autouse = True)
-def fixture_fresh_size_cache(monkeypatch):
-    monkeypatch.setattr(dr, "_struct_size_cache", None)
-    monkeypatch.setattr(dr, "_struct_size_cache_dir", None)
-
-
 def write_tree(root, files, data_types = None):
     """An exported program at root/exe: files maps paths under pseudocode/src to text or JSON."""
     src = root / "exe" / "pseudocode" / "src"
@@ -46,35 +40,6 @@ def section(lines, title):
     start = next(i for i, line in enumerate(lines) if line.startswith(title))
     end = next((i for i in range(start + 2, len(lines)) if lines[i].startswith("-" * 80)), len(lines))
     return lines[start + 2:end]
-
-
-# =============================================================================
-# Struct sizes
-# =============================================================================
-
-def test_struct_sizes_come_from_the_programs_data_types(tmp_path):
-    src = write_tree(tmp_path, {}, {"structs": [{"name": "CA", "len": 12}, {"name": "", "len": 4},
-                                                {"name": "CNoLen"}, {"name": "CZero", "len": 0}],
-                                    "unions": [{"name": "UB", "len": 8}]})
-    cache = dr.build_struct_size_cache(src)
-    assert cache == {"CA": 12, "UB": 8}
-    assert dr.build_struct_size_cache(src) is cache
-
-
-@pytest.mark.parametrize("make_src", [
-    lambda root: "src",                                     # relative, no pseudocode/ above it
-    lambda root: str(root / "nowhere" / "src"),             # absolute: the walk stops at the root
-    lambda root: write_tree(root, {}),                      # no data_types.json
-])
-def test_no_sizes_without_a_data_types_file(tmp_path, make_src):
-    assert dr.build_struct_size_cache(make_src(tmp_path)) == {}
-
-
-def test_a_broken_data_types_file_is_an_error(tmp_path):
-    src = write_tree(tmp_path, {}, {})
-    (tmp_path / "exe" / "data_types" / "data_types.json").write_text("{not json")
-    with pytest.raises(ValueError, match = "Could not read struct sizes"):
-        dr.build_struct_size_cache(src)
 
 
 # =============================================================================
@@ -149,9 +114,8 @@ def test_a_globals_size_comes_from_its_type(gtype, sizes, expected):
     assert dr.estimate_global_size(gtype, sizes) == expected
 
 
-def test_without_sizes_the_cached_program_sizes_are_used(monkeypatch):
-    monkeypatch.setattr(dr, "_struct_size_cache", {"CActor": 0x40})
-    assert dr.estimate_global_size("CActor") == (0x40, True)
+def test_a_struct_without_sizes_is_not_measured():
+    assert dr.estimate_global_size("CActor") == (0, False)
 
 
 @pytest.mark.parametrize("name, base", [

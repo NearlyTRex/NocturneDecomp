@@ -38,7 +38,7 @@ import function_prototypes as prototypes
 import name_vtable_slot_functions as nvs
 import sibling_match as sm
 import watcom_type_info as wti
-from derive_vtable_contract import data_types, slots_of, struct_slot_names, tables_by_class
+from derive_vtable_contract import data_types, slots_of
 from map_vtable_slots import load_labels
 from ghidra_session import open_program, save, transaction
 
@@ -88,6 +88,28 @@ def subtree(parent, cls):
     return [c for c in parent if cls in act.ancestry(parent, c)]
 
 
+def part_name(cls):
+    return f"{wti.type_name(cls)}_vtable"
+
+
+def applications(chain_of, parts, names, table_of, usable):
+    """(the structs made of several classes' parts, which struct goes at each table)."""
+    fulls = {}
+    applied = []
+    for cls, chain in sorted(chain_of.items()):
+        last = chain[-1]
+        if len(chain) == 1:
+            struct = part_name(last)
+        else:
+            struct = f"{wti.type_name(last)}_full_vtable"
+            fulls[struct] = [(names.get(part_name(a)) or "_u" + wti.type_name(a)[1:].lower(), part_name(a))
+                             for a in chain]
+        size = sum(len(parts[a]) for a in chain) * PTR
+        applied.append({"addr": table_of[cls], "class": cls, "struct": struct,
+                        "size": size, "fits": size == usable[cls] * PTR})
+    return fulls, applied
+
+
 def plan(program, contract_path, reference="nocedit.exe", slot_names=None):
     """`slot_names` is name_vtable_slot_functions.load_slot_names() for the program."""
     slot_names = slot_names or {}
@@ -96,9 +118,12 @@ def plan(program, contract_path, reference="nocedit.exe", slot_names=None):
     with open(contract_path, encoding="utf-8") as fh:
         contract = json.load(fh)
     rows = {c: {int(r["slot"]): r for r in v["slots"]} for c, v in contract.items()}
-    ref_img = sm.Image(reference)
-    ref_tables = tables_by_class(ref_img, load_labels(reference))
-    ref_names = struct_slot_names(reference)
+    ref = nvs.load_reference(reference)
+
+    def signature(cls, rep, row):
+        """The reference's prototype for a contract row of `rep`, with `cls` as the receiver."""
+        return nvs.reference_signature(ref, parent, rep, row.get("sibling_slot"), row["method"], wti.type_name(cls))
+
     names = member_names(reference)
 
     tables = {(t.get("addr") or "").lower(): slots_of(t) for t in img.vtables}
@@ -136,39 +161,25 @@ def plan(program, contract_path, reference="nocedit.exe", slot_names=None):
             end = covered(a)
             if end > start:
                 if a not in parts:
-                    parts[a] = [field(a, j, *representative(a, j), ref_img, ref_tables, parent, ref_names,
+                    parts[a] = [field(a, j, *representative(a, j), signature,
                                       slot_names.get((wti.type_name(a), j)))
                                 for j in range(start, end)]
                 chain.append(a)
                 start = end
         chain_of[cls] = chain
 
-    def part_name(cls):
-        return f"{wti.type_name(cls)}_vtable"
-
-    fulls = {}
-    applied = []
-    for cls, chain in sorted(chain_of.items()):
-        last = chain[-1]
-        if len(chain) == 1:
-            struct = part_name(last)
-        else:
-            struct = f"{wti.type_name(last)}_full_vtable"
-            fulls[struct] = [(names.get(part_name(a)) or "_u" + wti.type_name(a)[1:].lower(), part_name(a))
-                             for a in chain]
-        size = sum(len(parts[a]) for a in chain) * PTR
-        applied.append({"addr": table_of[cls], "class": cls, "struct": struct,
-                        "size": size, "fits": size == usable[cls] * PTR})
+    fulls, applied = applications(chain_of, parts, names, table_of, usable)
     return {"program": program, "parts": {part_name(c): f for c, f in sorted(parts.items())},
             "fulls": fulls, "apply": applied, "stale": stale,
             "placeholders": placeholders(program, parent, parts),
             "unlabelled": sorted(c for c in parent if c not in length)}
 
 
-def field(cls, slot, rep, row, ref_img, ref_tables, parent, ref_names=None, named=None):
+def field(cls, slot, rep, row, signature, named=None):
     """One part member: name, its definition's name and prototype.
 
-    `named` is the slot's entry in the added-slot names, for a slot the
+    `rep` and its contract `row` name the slot's method, whose prototype
+    `signature(cls, rep, row)` gives. `named` is the slot's entry in the added-slot names, for a slot the
     reference has no method for.
     """
     kind = wti.type_name(cls)
@@ -179,10 +190,8 @@ def field(cls, slot, rep, row, ref_img, ref_tables, parent, ref_names=None, name
         return {"slot": slot, "name": f"vfunc{slot}", "funcdef": f"{kind}_vfunc{slot}",
                 "sig": {"ret": "void", "conv": "__cdecl", "params": [{"name": "this_ptr", "type": f"{kind}*"}]},
                 "guess": True}
-    sig = nvs.reference_signature(ref_img, ref_tables, parent, rep, row.get("sibling_slot"),
-                                  row["method"], kind, ref_names)
     return {"slot": slot, "name": row["method"], "funcdef": f"{kind}_{row['method']}",
-            "sig": sig, "guess": False}
+            "sig": signature(cls, rep, row), "guess": False}
 
 
 def apply_structs(program, built):

@@ -1,9 +1,5 @@
-# Imports
-import sys
-
 # Local imports
 from plugin_script import run_plugin
-from repo_paths import SCRIPTS_DIR
 from ghidra_annotations.util import label, log
 
 
@@ -22,11 +18,8 @@ def test_a_selection_labels_every_unlabelled_data_item_in_it(monkeypatch, capsys
     assert capsys.readouterr().out == "Created 3 data label(s)\n"
 
 
-def test_without_a_selection_the_cursor_is_labelled_and_the_path_is_added_once(monkeypatch, capsys):
+def test_without_a_selection_the_cursor_is_labelled(monkeypatch, capsys):
     calls = stub_util(monkeypatch)
-    monkeypatch.setattr(sys, "path", [p for p in sys.path if p != SCRIPTS_DIR])
-    for _ in range(2):
-        run_plugin("create_data_label.py", currentProgram = "prog", currentSelection = None, currentAddress = "a")
+    run_plugin("create_data_label.py", currentProgram = "prog", currentSelection = None, currentAddress = "a")
     assert calls[1] == ("at", "prog", "a")
-    assert sys.path.count(SCRIPTS_DIR) == 1
-    assert capsys.readouterr().out == "Created 1 data label(s)\n" * 2
+    assert capsys.readouterr().out == "Created 1 data label(s)\n"

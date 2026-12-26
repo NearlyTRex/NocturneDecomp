@@ -178,10 +178,10 @@ def test_unequal_streams_pair_only_when_asked():
 def test_a_typed_sighting_is_credited_to_its_struct_at_its_recorded_offset(typed):
     a, b = sibling_match.Image("a.exe"), sibling_match.Image("b.exe")
     accesses, sizes, _ = dsd.load_typed(typed["path"])
-    obs, vobs, pairs_seen, compared = dsd.observe_typed(a, b, typed["mapping"]["pairs"], accesses, sizes)
+    obs, vobs, pairs_seen, compared = dsd.observe_typed((a, b), typed["mapping"]["pairs"], accesses, sizes)
     assert obs == {"CFoo": Counter({(8, 12): 1, (0x10, 0x14): 1})} and vobs == {}
     assert pairs_seen == compared == Counter({"CFoo": 1})
-    obs, _, pairs_seen, _ = dsd.observe_typed(a, b, typed["mapping"]["pairs"], accesses, sizes,
+    obs, _, pairs_seen, _ = dsd.observe_typed((a, b), typed["mapping"]["pairs"], accesses, sizes,
                                               include_unshifted = True, align = True)
     assert obs["CFoo"] == Counter({(8, 12): 2, (0x10, 0x14): 1, (0x18, 0x18): 1})
     assert pairs_seen == Counter({"CFoo": 2})

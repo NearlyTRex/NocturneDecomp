@@ -128,6 +128,14 @@ def grown_in(ref, dst, drift, name, min_support=MIN_SUPPORT):
 MIN_CONTAINERS = 2
 
 
+def held_struct(ref, field):
+    """The struct with a layout of its own that a field holds by value, or None."""
+    inner = base_name(field.get("type"))
+    if inner in ref and (ref[inner].get("len") or 0) > 1 and field.get("len"):
+        return inner
+    return None
+
+
 def held_by_value(ref, dst, drift, min_support):
     """(container, struct, elements, growth) for each struct a container holds by value.
 
@@ -139,8 +147,8 @@ def held_by_value(ref, dst, drift, min_support):
         t = dst.get(name) or {}
         tail = t["len"] - ref[name]["len"] if (t.get("len") or 0) > 1 else None
         for f in ref[name].get("fields", []):
-            inner = base_name(f.get("type"))
-            if inner not in ref or (ref[inner].get("len") or 0) <= 1 or not f.get("len"):
+            inner = held_struct(ref, f)
+            if inner is None:
                 continue
             end = f["offset"] + f["len"]
             before = field_delta(segments, f["offset"], tail)
@@ -180,16 +188,23 @@ def agreed_sizes(votes, min_containers=MIN_CONTAINERS):
             if len(v) >= min_containers and len(set(v.values())) == 1}
 
 
-def plan(ref, dst, drift, min_support=MIN_SUPPORT, measured=None, aligned=None, unchanged=()):
+def unchanged_when_aligned(aligned, min_support=MIN_SUPPORT):
+    """The structs a drift measured with --align shows unchanged.
+
+    Such a drift can settle a struct only as unchanged: its sightings from
+    unequal-length code have never said a shifted struct was unchanged, but can
+    pair a run of like stores one slot off and so show a false shift.
+    """
+    return {name for name in aligned if drift_verdict(aligned, name, min_support) == "zero"}
+
+
+def plan(ref, dst, drift, min_support=MIN_SUPPORT, measured=None, unchanged=()):
     """-> (ordered names to copy, {name: reason} for those refused).
 
     `measured` is the drift's "sizes": a struct with no RTTI size whose
     allocations spell another size than the sibling's is not copied verbatim.
-    `aligned` is a drift measured with --align as well. It only settles a
-    struct `drift` does not observe, and only as unchanged: its sightings from
-    unequal-length code have never said a shifted struct was unchanged, but
-    can pair a run of like stores one slot off and so show a false shift.
-    `unchanged` (unchanged_in_arrays) settles a struct no code observes as unchanged too.
+    `unchanged` (unchanged_in_arrays, unchanged_when_aligned) settles a struct
+    `drift` does not observe as unchanged.
     """
     refused, order, placed = {}, [], set()
 
@@ -213,8 +228,6 @@ def plan(ref, dst, drift, min_support=MIN_SUPPORT, measured=None, aligned=None, 
         if unsized(name) and other:
             return f"size {s.get('len')} in the sibling; its allocations spell {other[0]} here"
         verdict = drift_verdict(drift, name, min_support)
-        if verdict == "unobserved" and aligned and drift_verdict(aligned, name, min_support) == "zero":
-            verdict = "zero"
         if verdict == "unobserved" and name in unchanged:
             verdict = "zero"
         if verdict == "shifted":
@@ -274,22 +287,30 @@ def type_length(text, dst, ref_len, ref=None):
     return None
 
 
-def shift_plan(ref, dst, drift, min_support=MIN_SUPPORT, relayout=(), measured=None, known=None):
+def check_added(name, added, spans):
+    """Raise ValueError if a field the build added overlaps one of the placed fields' spans."""
+    for a in added:
+        if any(lo < a["offset"] + a["len"] and a["offset"] < hi for lo, hi in spans):
+            raise ValueError(f"{name}: added field {a['name']} at {a['offset']:#x} overlaps a placed field")
+
+
+def shift_plan(ref, dst, drift, min_support=MIN_SUPPORT, measured=None, relayout=None):
     """{struct: placement} for the classes whose size changed, from their measured drift.
 
     A placement is the struct's size (its RTTI size in the target, else the
     size its allocations spell) and, for each field that can be placed, the
     sibling offset -> the target offset. Fields that cannot are left out, as
     undefined bytes. A class named in `relayout` is planned even if laid out
-    already or the same size: one whose applied layout the code contradicts.
-    A class in `known` (load_known) is always planned, from its hand-read
-    shifts instead of the drift, and its placement lists the fields the
-    build added ("added"), which must not overlap a placed one.
+    already or the same size: one whose applied layout the code contradicts,
+    given as {name: None}, or one read by hand, with its load_known entry. The
+    latter is planned from its hand-read shifts instead of the drift, and its
+    placement lists the fields the build added ("added"), which must not
+    overlap a placed one.
     """
-    known = known or {}
+    relayout = relayout or {}
+    known = {name: k for name, k in relayout.items() if k}
     # An entry with no shifts gives only a size, and leaves the measured drift as it is
     drift = {**drift, **{name: {"segments": k["segments"]} for name, k in known.items() if k["segments"]}}
-    relayout = set(relayout) | set(known)
     sized = {name: k["size"] for name, k in known.items() if k.get("size")}
     measured = {**(measured or {}), **{name: {str(size): KNOWN_SUPPORT} for name, size in sized.items()}}
     out = {}
@@ -327,11 +348,28 @@ def shift_plan(ref, dst, drift, min_support=MIN_SUPPORT, relayout=(), measured=N
         if added:
             spans = [(at, at + (type_length(f.get("type"), dst, f.get("len"), ref) or 0))
                      for f in s.get("fields", []) for at in [place.get(str(f["offset"]))] if at is not None]
-            for a in added:
-                if any(lo < a["offset"] + a["len"] and a["offset"] < hi for lo, hi in spans):
-                    raise ValueError(f"{name}: added field {a['name']} at {a['offset']:#x} overlaps a placed field")
+            check_added(name, added, spans)
             out[name]["added"] = added
     return out
+
+
+def add_allocation_sizes(measured, sizes):
+    """Add the sizes a build's `new`s spell to the measured {struct: {size: sightings}}."""
+    for name, votes in sizes.items():
+        merged = dict(measured.get(name) or {})
+        for size, n in votes.items():
+            # A `new` states the size, it is not a paired sighting: one settles it
+            merged[size] = merged.get(size, 0) + n * MIN_SIZE_SIGHTINGS
+        measured[name] = merged
+
+
+def print_refusals(refused):
+    """The most common reasons structs were refused, with a few of each."""
+    reasons = {}
+    for name, why in refused.items():
+        reasons.setdefault(why.split(" (")[0] if why.startswith("embeds") else why, []).append(name)
+    for why, names in sorted(reasons.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:15]:
+        print(f"  {len(names):4d}  {why}: {', '.join(sorted(names)[:6])}")
 
 
 def main(argv=None):
@@ -363,41 +401,34 @@ def main(argv=None):
 
     with open(args.drift, encoding="utf-8") as fh:
         data = json.load(fh)
-    drift, measured, aligned = data["drift"], dict(data.get("sizes") or {}), None
+    drift, measured = data["drift"], dict(data.get("sizes") or {})
     ref, dst = structs(args.from_program), structs(args.program)
     if args.alloc_sizes:
         with open(args.alloc_sizes, encoding="utf-8") as fh:
-            for name, votes in json.load(fh)["sizes"].items():
-                merged = dict(measured.get(name) or {})
-                for size, n in votes.items():
-                    # A `new` states the size, it is not a paired sighting: one settles it
-                    merged[size] = merged.get(size, 0) + n * MIN_SIZE_SIGHTINGS
-                measured[name] = merged
+            add_allocation_sizes(measured, json.load(fh)["sizes"])
     # Sizes the containers agree on, where allocations spell none
     votes = container_sizes(ref, dst, drift, args.min_support)
     for name, size in agreed_sizes(votes).items():
         measured.setdefault(name, {str(size): len(votes[name])})
+    unchanged = set(unchanged_in_arrays(ref, dst, drift, args.min_support))
     if args.drift_aligned:
         with open(args.drift_aligned, encoding="utf-8") as fh:
-            aligned = json.load(fh)["drift"]
-    unchanged = set(unchanged_in_arrays(ref, dst, drift, args.min_support))
+            unchanged |= unchanged_when_aligned(json.load(fh)["drift"], args.min_support)
     if args.unchanged_users:
         with open(args.unchanged_users, encoding="utf-8") as fh:
             unchanged |= {line.strip() for line in fh if line.strip()}
-    order, refused = plan(ref, dst, drift, args.min_support, measured, aligned, unchanged)
+    order, refused = plan(ref, dst, drift, args.min_support, measured, unchanged)
     print(f"{args.program}: {len(order)} layouts to copy from {args.from_program}, "
           f"{len(refused)} refused")
-    reasons = {}
-    for name, why in refused.items():
-        reasons.setdefault(why.split(" (")[0] if why.startswith("embeds") else why, []).append(name)
-    for why, names in sorted(reasons.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:15]:
-        print(f"  {len(names):4d}  {why}: {', '.join(sorted(names)[:6])}")
+    print_refusals(refused)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write("".join(f"{n}\n" for n in order))
     if args.out_shifts:
-        known = load_known(args.known, args.program) if args.known else None
-        shifts = shift_plan(ref, dst, drift, args.min_support, set(args.relayout), measured, known)
+        relayout = dict.fromkeys(args.relayout)
+        if args.known:
+            relayout.update(load_known(args.known, args.program))
+        shifts = shift_plan(ref, dst, drift, args.min_support, measured, relayout)
         placed = sum(len(p["place"]) for p in shifts.values())
         total = sum(p["fields"] for p in shifts.values())
         print(f"{len(shifts)} resized classes: {placed} of {total} fields placed by their measured shift")

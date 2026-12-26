@@ -5,18 +5,9 @@
 #@menupath File.Annotations.Create or Replace String
 #@toolbar
 
-# Imports
-import os
-import sys
-
-# Add library path
-this_dir = os.path.dirname(getSourceFile().getAbsolutePath())
-if this_dir not in sys.path:
-    sys.path.insert(0, this_dir)
-
-# Imports
-from ghidra_annotations.util.log import setup_logging  # noqa: E402
-from ghidra_annotations.util.string import create_or_replace_string  # noqa: E402
+# PyGhidra puts this script's folder on sys.path while it runs
+from ghidra_annotations.util.log import setup_logging
+from ghidra_annotations.util.string import create_or_replace_string
 
 # Create or replace string
 setup_logging(name="ghidra_string")

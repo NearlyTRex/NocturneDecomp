@@ -203,7 +203,7 @@ def write_gap_report(a_prog, b_prog, mapping_path, out_path, quiet):
     try:
         p = subprocess.run(argv, capture_output=True, text=True,
                            env=dict(os.environ, PYTHONHASHSEED="0"), check=False)
-    except Exception as exc:
+    except OSError as exc:
         print(f"\n[gap-report] WARNING: could not launch report_sibling_gaps.py: {exc}")
         return
     if p.returncode:

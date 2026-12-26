@@ -38,6 +38,36 @@ import sys
 from collections import defaultdict
 
 
+def _actor(fields):
+    """(name, pos, area) of an actor line's fields after its index."""
+    tags = dict(field.split('=', 1) for field in fields if field.startswith(('pos=', 'area=')))
+    return fields[0] if fields else '', tags.get('pos', ''), tags.get('area', '')
+
+
+def _add_line(lines, kind, line):
+    """Keep every line of a kind that repeats within a frame (D damage, B burn
+    lines), numbered in order, not just the last."""
+    key, n = kind, 1
+    while key in lines:
+        n += 1
+        key = f"{kind}#{n}"
+    lines[key] = line
+
+
+def _trace_lines(path):
+    """(sequence number, kind, line) of each line that has them."""
+    with open(path, encoding='utf-8', errors='replace') as fh:
+        for line in fh:
+            parts = line.split(None, 2)
+            if len(parts) < 2:
+                continue
+            try:
+                seq = int(parts[0])
+            except ValueError:
+                continue
+            yield seq, parts[1], line
+
+
 def sim_frames(path):
     """Yield (frame, header, {slot: line}, {actor_index: (name, pos, area)}, [event]).
 
@@ -51,42 +81,19 @@ def sim_frames(path):
     header = ''
     chars = {}
     events = []
-    with open(path, encoding='utf-8', errors='replace') as fh:
-        for line in fh:
-            parts = line.split(None, 3)
-            if len(parts) < 2:
-                continue
-            try:
-                seq = int(parts[0])
-            except ValueError:
-                continue
-
-            if parts[1] == 'F':
-                if frame is not None:
-                    yield frame, header, chars, actors, events
-                frame, header, chars, events = seq, line.rstrip('\n'), {}, []
-            elif parts[1] == 'E':
-                events.append(' '.join(line.split()[2:]))
-            elif parts[1] == 'A':
-                if len(parts) < 4:
-                    continue
-                rest = parts[3].split()
-                name = rest[0] if rest else ''
-                pos = area = ''
-                for tok in rest:
-                    if tok.startswith('pos='):
-                        pos = tok[4:]
-                    elif tok.startswith('area='):
-                        area = tok[5:]
-                actors[parts[2]] = (name, pos, area)
-            elif frame is not None:
-                # A kind that repeats within a frame (D damage, B burn lines)
-                # keeps every line, numbered in order, not just the last
-                key, n = parts[1], 1
-                while key in chars:
-                    n += 1
-                    key = f"{parts[1]}#{n}"
-                chars[key] = line.rstrip('\n')
+    for seq, kind, line in _trace_lines(path):
+        if kind == 'F':
+            if frame is not None:
+                yield frame, header, chars, actors, events
+            frame, header, chars, events = seq, line.rstrip('\n'), {}, []
+        elif kind == 'E':
+            events.append(' '.join(line.split()[2:]))
+        elif kind == 'A':
+            index, *fields = line.split()[2:] or [None]
+            if fields:
+                actors[index] = _actor(fields)
+        elif frame is not None:
+            _add_line(chars, kind, line.rstrip('\n'))
     if frame is not None:
         yield frame, header, chars, actors, events
 

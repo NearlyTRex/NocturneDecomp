@@ -210,56 +210,75 @@ def print_report(planned):
                 program, sum(1 for k in keeps if k[1]), sum(1 for k in keeps if k[2])))
 
 
+def _apply_label(program, row):
+    """Apply a label row; returns what was done, as keys of the counts."""
+    from ghidra.program.model.symbol import SourceType
+    symbols = program.getSymbolTable()
+    at = program.getAddressFactory().getDefaultAddressSpace().getAddress(int(row["addr"], 16))
+    primary = symbols.getPrimarySymbol(at)
+    live = {primary.getName() if primary is not None else None}
+    if primary is not None and primary.isDynamic():
+        # Ghidra's own name for the data there (DAT_, BYTE_ARRAY_...): an
+        # export may list it or not, and it is covered by a label, not renamed
+        primary = None
+        live.add(None)
+    if row["current"] not in live:
+        return ["changed since export"]
+    done = ["labels"]
+    if row.get("type"):
+        done.append("typed" if _apply_type(program, at, row["type"]) else "type not applied")
+    if primary is not None:
+        primary.setName(row["name"], SourceType.USER_DEFINED)
+    else:
+        symbols.createLabel(at, row["name"], SourceType.USER_DEFINED).setPrimary()
+    return done
+
+
+def _apply_type(program, at, type_name):
+    """Whether the data at an address could be given the type."""
+    dt = ac.resolve(program.getDataTypeManager(), type_name)
+    if dt is None or not program.getMemory().contains(at, at.add(dt.getLength() - 1)):
+        return False
+    listing = program.getListing()
+    listing.clearCodeUnits(at, at.add(dt.getLength() - 1), False)
+    listing.createData(at, dt)
+    return True
+
+
+def _apply_function(program, row, cache):
+    """Apply a function row; returns what was done, as keys of the counts.
+
+    The status of a row that could not be applied says why: its keeps stay where they are too.
+    """
+    from ghidra.program.model.symbol import SourceType
+    at = program.getAddressFactory().getDefaultAddressSpace().getAddress(int(row["addr"], 16))
+    func = program.getFunctionManager().getFunctionAt(at)
+    if func is None or func.getName() != row["current"]:
+        row["status"] = "changed since export"
+        return [row["status"]]
+    done = []
+    if row.get("sig"):
+        done.append(apply_prototype(program, func, row["sig"], cache))
+        if done[0] not in ("prototypes", "prototype already matches"):
+            row["status"] = done[0]
+            return done
+    if row["status"] == "rename":
+        func.setName(row["name"], SourceType.USER_DEFINED)
+        done.append("functions")
+    return done
+
+
 def apply_to_program(program, kinds):
     """Apply the rows marked "rename"; returns what changed."""
-    from ghidra.program.model.symbol import SourceType
-    space = program.getAddressFactory().getDefaultAddressSpace()
-    symbols, listing, memory = program.getSymbolTable(), program.getListing(), program.getMemory()
-    fm = program.getFunctionManager()
     done = Counter()
     with transaction(program, "Rename by address"):
-        for row in [r for r in kinds["labels"] if r["status"] == "rename"]:
-            at = space.getAddress(int(row["addr"], 16))
-            primary = symbols.getPrimarySymbol(at)
-            live = {primary.getName() if primary is not None else None}
-            if primary is not None and primary.isDynamic():
-                # Ghidra's own name for the data there (DAT_, BYTE_ARRAY_...): an
-                # export may list it or not, and it is covered by a label, not renamed
-                primary = None
-                live.add(None)
-            if row["current"] not in live:
-                done["changed since export"] += 1
-                continue
-            if row.get("type"):
-                dt = ac.resolve(program.getDataTypeManager(), row["type"])
-                if dt is None or not memory.contains(at, at.add(dt.getLength() - 1)):
-                    done["type not applied"] += 1
-                else:
-                    listing.clearCodeUnits(at, at.add(dt.getLength() - 1), False)
-                    listing.createData(at, dt)
-                    done["typed"] += 1
-            if primary is not None:
-                primary.setName(row["name"], SourceType.USER_DEFINED)
-            else:
-                symbols.createLabel(at, row["name"], SourceType.USER_DEFINED).setPrimary()
-            done["labels"] += 1
-        cache = {}
-        for row in [r for r in kinds["functions"] if r["status"] in ("rename", "retype")]:
-            func = fm.getFunctionAt(space.getAddress(int(row["addr"], 16)))
-            if func is None or func.getName() != row["current"]:
-                # Its keeps stay where they are too
-                row["status"] = "changed since export"
-                done["changed since export"] += 1
-                continue
-            if row.get("sig"):
-                outcome = apply_prototype(program, func, row["sig"], cache)
-                done[outcome] += 1
-                if outcome not in ("prototypes", "prototype already matches"):
-                    row["status"] = outcome
-                    continue
+        for row in kinds["labels"]:
             if row["status"] == "rename":
-                func.setName(row["name"], SourceType.USER_DEFINED)
-                done["functions"] += 1
+                done.update(_apply_label(program, row))
+        cache = {}
+        for row in kinds["functions"]:
+            if row["status"] in ("rename", "retype"):
+                done.update(_apply_function(program, row, cache))
         done["thunks"] = len(name_thunks(program))
     return dict(done)
 

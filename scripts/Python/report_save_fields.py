@@ -83,17 +83,23 @@ def _immediate(text):
     return None
 
 
-def _blocks(instructions):
-    """Basic blocks: {first address: (instructions, [(edge, target)])}."""
-    addresses = [entry[0] for entry in instructions]
-    leaders = {addresses[0]}
+def _leaders(instructions):
+    """The addresses that start a basic block."""
+    leaders = {instructions[0][0]}
     for index, (_, mnemonic, operands, _comment) in enumerate(instructions):
         if _is_jump(mnemonic) or mnemonic == "RET":
             target = _jump_target(operands)
             if target is not None:
                 leaders.add(target)
             if index + 1 < len(instructions):
-                leaders.add(addresses[index + 1])
+                leaders.add(instructions[index + 1][0])
+    return leaders
+
+
+def _blocks(instructions):
+    """Basic blocks: {first address: (instructions, [(edge, target)])}."""
+    addresses = [entry[0] for entry in instructions]
+    leaders = _leaders(instructions)
     blocks = {}
     current = []
     for index, instruction in enumerate(instructions):
@@ -359,6 +365,19 @@ def _entry(operands, description):
     return None
 
 
+def _registration(arguments):
+    """(version global's address, registration) from the (operand, comment) of each of the call's arguments."""
+    parent, latest, version, _factory, name, info = arguments
+    title = STRING_COMMENT.match(name[1])
+    label = VERSION_GLOBAL.match(version[1]) or CLASS_INFO.match(info[1])
+    return _immediate(version[0]), {
+        "name": title.group(1) if title else (label.group(1) if label else None),
+        "latest": _immediate(latest[0]),
+        "info": _immediate(info[0]),
+        "parent": _immediate(parent[0]),
+    }
+
+
 def find_registrations(source_dir):
     """Each registerActorClass call: {version global's address: registration}.
 
@@ -374,16 +393,8 @@ def find_registrations(source_dir):
                 pushes.append((operands, comment))
             elif mnemonic == "CALL":
                 if REGISTER in operands and len(pushes) >= 6:
-                    parent, latest, version, _factory, name, info = pushes[-6:]
-                    title = STRING_COMMENT.match(name[1])
-                    label = VERSION_GLOBAL.match(version[1]) or CLASS_INFO.match(info[1])
-                    registrations[_immediate(version[0])] = {
-                        "name": title.group(1) if title else (label.group(1) if label else None),
-                        "latest": _immediate(latest[0]),
-                        "info": _immediate(info[0]),
-                        "parent": _immediate(parent[0]),
-                        "unit": os.path.dirname(path),
-                    }
+                    version, registration = _registration(pushes[-6:])
+                    registrations[version] = dict(registration, unit=os.path.dirname(path))
                 pushes = []
     return registrations
 

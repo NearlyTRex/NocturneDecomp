@@ -134,6 +134,37 @@ def is_assert_stub(ins):
     return len(stores) >= 2
 
 
+def _spelled(instructions):
+    return " ; ".join(("%s %s" % (i.mnemonic, i.op_str)).strip() for i in instructions)
+
+
+def _junk_kind(image, ins):
+    """What makes the decoded body no function, None when nothing in it does."""
+    if all(i.mnemonic in ("nop", "int3") for i in ins):
+        return "PADDING"
+    body = [i for i in ins if i.mnemonic != "ret"]
+    if body and all(is_noop(i) for i in body):
+        return "NOOP"
+    # One instruction, no terminator, tiny, and its operand is an address in
+    # this image: the decoder almost certainly started mid-instruction.
+    if len(ins) == 1 and ins[0].mnemonic not in TERMINATORS and ins[0].size <= TINY_BYTES:
+        mapped = any(image.is_mapped_va(int(h, 16)) for h in _HEX_RE.findall(ins[0].op_str))
+        return "MISALIGNED" if mapped else "STUB"
+    return None
+
+
+def _open_tail(image, ins, entries):
+    """The last instructions of a body that runs off its end, None when it does not."""
+    if ins[-1].mnemonic in TERMINATORS or is_assert_stub(ins) or falls_into_ret(image, ins, entries):
+        return None
+    # Some instruction is neither a no-op nor a RET, or it was a NOOP body,
+    # so stepping back over trailing padding always stops on one.
+    k = len(ins)
+    while is_noop(ins[k - 1]):
+        k -= 1
+    return None if ins[k - 1].mnemonic in TERMINATORS else _spelled(ins[max(0, k - 2):k])
+
+
 def classify(image, func, refs, entries):
     nrefs = refs.get(int(func["addr"], 16), 0)
     # An import thunk is real by definition, and the export records its body as
@@ -149,34 +180,11 @@ def classify(image, func, refs, entries):
     if not ins:
         return "EMPTY", nrefs, "no decodable instruction"
 
-    body = [i for i in ins if i.mnemonic != "ret"]
-    text = " ; ".join(("%s %s" % (i.mnemonic, i.op_str)).strip() for i in ins[:4])
-    nbytes = sum(i.size for i in ins)
-
-    if all(i.mnemonic in ("nop", "int3") for i in ins):
-        return "PADDING", nrefs, text
-    if body and all(is_noop(i) for i in body):
-        return "NOOP", nrefs, text
-
-    # One instruction, no terminator, tiny, and its operand is an address in
-    # this image: the decoder almost certainly started mid-instruction.
-    if len(ins) == 1 and ins[0].mnemonic not in TERMINATORS and nbytes <= TINY_BYTES:
-        if any(image.is_mapped_va(int(h, 16)) for h in _HEX_RE.findall(ins[0].op_str)):
-            return "MISALIGNED", nrefs, text
-        return "STUB", nrefs, text
-
-    if (ins[-1].mnemonic not in TERMINATORS and not is_assert_stub(ins)
-            and not falls_into_ret(image, ins, entries)):
-        # Some instruction is neither a no-op nor a RET, or NOOP took it above,
-        # so stepping back over trailing padding always stops on one.
-        k = len(ins)
-        while is_noop(ins[k - 1]):
-            k -= 1
-        if ins[k - 1].mnemonic not in TERMINATORS:
-            tail = " ; ".join(("%s %s" % (i.mnemonic, i.op_str)).strip()
-                              for i in ins[max(0, k - 2):k])
-            return "FALLS_THROUGH", nrefs, tail
-    return "OK", nrefs, ""
+    kind = _junk_kind(image, ins)
+    if kind:
+        return kind, nrefs, _spelled(ins[:4])
+    tail = _open_tail(image, ins, entries)
+    return ("OK", nrefs, "") if tail is None else ("FALLS_THROUGH", nrefs, tail)
 
 
 # Verdicts where the bytes alone are damning; the reference and mapping checks

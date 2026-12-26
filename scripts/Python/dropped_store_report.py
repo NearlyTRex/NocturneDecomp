@@ -191,64 +191,74 @@ def scan(pcode_path):
     return writes, reads, arg_escapes
 
 
-def analyse(json_path):
+def _function_files(json_path):
+    """(source path, the function's JSON), None when it has no source, no P-code or no readable JSON."""
     base = json_path[:-5]
     src = next((base + ext for ext in ('.cpp', '.c') if os.path.exists(base + ext)), None)
     if not src or not os.path.exists(base + '.pcode'):
-        return []
+        return None
     try:
         with open(json_path, encoding='utf-8') as f:
-            data = json.load(f)
+            return src, json.load(f)
     except (OSError, ValueError):
-        return []
+        return None
 
+
+def _object_head(variables, i, dead):
+    """Walk down through contiguous slots to the first referenced local.
+
+    A dropped field store only matters when the bytes belong to an object
+    the function hands to someone else, so the run has to bottom out on a
+    named local whose address is passed to a CALL. Arg-staging slots
+    (Watcom's by-value struct pushes, which Ghidra also names local_NN)
+    bottom out on nothing, which is what separates them.
+    """
+    while i > 0:
+        prev = variables[i - 1]
+        if prev['offset'] + (prev.get('size') or 4) != variables[i]['offset']:
+            return None                     # gap: not one object
+        i -= 1
+        if variables[i]['name'] not in dead:
+            return variables[i]
+    return None
+
+
+def _dropped_writes(variable, head, scanned):
+    """The writes to a dead variable that a callee sees through its object, empty without any."""
+    writes, reads, escapes = scanned
+    lo = variable['offset']
+    hi = lo + (variable.get('size') or 4)
+    touching = [w for w in writes if lo <= w[0] < hi]
+    if not touching or head is None:
+        return []                        # never written, or not part of one contiguous object
+    if any(lo <= r[0] < hi or (r[0] < lo < r[0] + r[1]) for r in reads):
+        return []                        # read back in-function: a spill or folded scratch
+    first_store = min(w[4] for w in touching)
+    # Handed to a callee AFTER being written
+    escaped = any(off == head['offset'] and seq > first_store for off, seq in escapes)
+    return touching if escaped else []
+
+
+def analyse(json_path):
+    files = _function_files(json_path)
+    if files is None:
+        return []
+    src, data = files
     variables = [v for v in ((data.get('stack_frame') or {}).get('variables') or [])
                  if not v.get('is_param')]
     dead = unreferenced_locals(src)
     if not variables or not dead:
         return []
 
-    writes, reads, escapes = scan(base + '.pcode')
+    scanned = scan(json_path[:-5] + '.pcode')
     variables.sort(key=lambda v: v['offset'])
-    index_of = {v['name']: i for i, v in enumerate(variables)}
-
-    def struct_base(i):
-        """Walk down through contiguous slots to the first referenced local.
-
-        A dropped field store only matters when the bytes belong to an object
-        the function hands to someone else, so the run has to bottom out on a
-        named local whose address is passed to a CALL. Arg-staging slots
-        (Watcom's by-value struct pushes, which Ghidra also names local_NN)
-        bottom out on nothing, which is what separates them.
-        """
-        while i > 0:
-            prev = variables[i - 1]
-            if prev['offset'] + (prev.get('size') or 4) != variables[i]['offset']:
-                return None                     # gap: not one object
-            i -= 1
-            if variables[i]['name'] not in dead:
-                return variables[i]
-        return None
-
     hits = []
-    for v in variables:
-        if v['name'] not in dead:
-            continue
-        lo, size = v['offset'], v.get('size') or 4
-        hi = lo + size
-        touching = [w for w in writes if lo <= w[0] < hi]
-        if not touching:
-            continue
-        if any(lo <= r[0] < hi or (r[0] < lo < r[0] + r[1]) for r in reads):
-            continue                     # read back in-function: a spill or folded scratch
-        head = struct_base(index_of[v['name']])
-        if head is None:
-            continue                     # not part of one contiguous object
-        first_store = min(w[4] for w in touching)
-        if not any(off == head['offset'] and seq > first_store for off, seq in escapes):
-            continue                     # never handed to a callee AFTER being written
-        hits.append((src, v['name'], v.get('type'), lo, size,
-                     [(w[2], w[3]) for w in touching], head['name']))
+    for i, v in enumerate(variables):
+        head = _object_head(variables, i, dead) if v['name'] in dead else None
+        dropped = _dropped_writes(v, head, scanned)
+        if head is not None and dropped:
+            hits.append((src, v['name'], v.get('type'), v['offset'], v.get('size') or 4,
+                         [(w[2], w[3]) for w in dropped], head['name']))
     return hits
 
 

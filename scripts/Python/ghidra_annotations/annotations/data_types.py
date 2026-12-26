@@ -33,6 +33,34 @@ class DuplicateDataTypeError(Exception):
 # duplicate check can never drift out of sync with what export writes.
 DATA_TYPE_KINDS = ("structs", "unions", "enums", "typedefs", "function_definitions")
 
+def _defined_twice(data_types):
+    """A report line for each name defined more than once within one kind."""
+    reports = []
+    for kind in DATA_TYPE_KINDS:
+        by_name = defaultdict(list)
+        for entry in data_types.get(kind, []):
+            by_name[entry.get("name")].append(entry.get("cat", "<no category>"))
+        for name in sorted(by_name):
+            cats = by_name[name]
+            if len(cats) > 1:
+                reports.append("%s: '%s' defined %d times in %s"
+                               % (kind, name, len(cats), ", ".join(sorted(cats))))
+    return reports
+
+
+def _defined_as_several_kinds(data_types):
+    """A report line for each name more than one kind defines."""
+    kinds_by_name = defaultdict(set)
+    cats_by_name = defaultdict(list)
+    for kind in DATA_TYPE_KINDS:
+        for entry in data_types.get(kind, []):
+            kinds_by_name[entry.get("name")].add(kind)
+            cats_by_name[entry.get("name")].append("%s@%s" % (kind, entry.get("cat", "?")))
+    return ["cross-kind: '%s' is both %s -- %s"
+            % (name, " and ".join(sorted(kinds)), ", ".join(sorted(cats_by_name[name])))
+            for name, kinds in sorted(kinds_by_name.items()) if len(kinds) > 1]
+
+
 def find_duplicate_data_types(data_types):
     """Return report lines for every name defined more than once in this program.
 
@@ -60,31 +88,7 @@ def find_duplicate_data_types(data_types):
       * a Ghidra ".conflict" suffix -- the type manager's own marker for a name
         it could not resolve, which must never reach an export.
     """
-    reports = []
-
-    # Same name twice within one kind
-    for kind in DATA_TYPE_KINDS:
-        by_name = defaultdict(list)
-        for entry in data_types.get(kind, []):
-            by_name[entry.get("name")].append(entry.get("cat", "<no category>"))
-        for name in sorted(by_name):
-            cats = by_name[name]
-            if len(cats) > 1:
-                reports.append("%s: '%s' defined %d times in %s"
-                               % (kind, name, len(cats), ", ".join(sorted(cats))))
-
-    # Same name in more than one kind
-    kinds_by_name = defaultdict(set)
-    cats_by_name = defaultdict(list)
-    for kind in DATA_TYPE_KINDS:
-        for entry in data_types.get(kind, []):
-            kinds_by_name[entry.get("name")].add(kind)
-            cats_by_name[entry.get("name")].append("%s@%s" % (kind, entry.get("cat", "?")))
-    for name in sorted(kinds_by_name):
-        if len(kinds_by_name[name]) > 1:
-            reports.append("cross-kind: '%s' is both %s -- %s"
-                           % (name, " and ".join(sorted(kinds_by_name[name])),
-                              ", ".join(sorted(cats_by_name[name]))))
+    reports = _defined_twice(data_types) + _defined_as_several_kinds(data_types)
 
     # Ghidra's own unresolved-name marker
     for kind in DATA_TYPE_KINDS:

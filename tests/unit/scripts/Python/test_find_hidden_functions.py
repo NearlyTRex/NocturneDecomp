@@ -435,14 +435,14 @@ def test_a_code_pointer_into_a_function_is_low_and_never_its_own():
 
 def test_a_region_of_only_jump_table_relocs_is_low():
     program = scoring_program()
-    assert fhf.score_region(program, None, exec_set(program), at(BASE), 0, 3) == (
+    assert fhf.score_region(program, None, exec_set(program), at(BASE), (0, 3)) == (
         "LOW", "jump table (3 code-target reloc(s), no operand reloc)")
 
 
 def test_a_misaligned_region_is_low_whatever_else_it_has():
     program = scoring_program()
     program.valid = {BASE + 0x10}
-    assert fhf.score_region(program, Pseudo(program), exec_set(program), at(BASE + 0x10), 2, 1, False) == (
+    assert fhf.score_region(program, Pseudo(program), exec_set(program), at(BASE + 0x10), (2, 1), False) == (
         "LOW", "2 operand reloc(s), 1 jump-table reloc(s), RELOC MISALIGNED - start is not an instruction boundary")
 
 
@@ -460,7 +460,7 @@ def test_a_region_scores_by_call_alignment_validity_and_boundary(offset, valid, 
         program.valid = {BASE + offset}
     if called:
         program.getReferenceManager().add(BASE, BASE + offset, call = True)
-    assert fhf.score_region(program, Pseudo(program), exec_set(program), at(BASE + offset), 1, 0,
+    assert fhf.score_region(program, Pseudo(program), exec_set(program), at(BASE + offset), (1, 0),
                             aligned) == expected
 
 
@@ -619,7 +619,7 @@ def test_the_report_lists_each_tier_and_the_data_its_hidden_code_uses(tmp_path):
         rows.append(region)
     stats = fhf.Counter({"site/data-to-code": 2})
     out = tmp_path / "r.txt"
-    fhf.write_report(str(out), "bw1.exe", rows, stats, "API", True, "HIGH", [fhf.TIER_PTR])
+    fhf.write_report(str(out), "bw1.exe", rows, stats, "API", "APPLIED (>= HIGH, tiers RELOC_CODE_PTR)")
     text = out.read_text()
     assert "Mode: APPLIED (>= HIGH, tiers RELOC_CODE_PTR)" in text
     assert "  RELOC_CODE_PTR      2   VERY_HIGH=1  LOW=1" in text
@@ -636,7 +636,7 @@ def test_the_report_lists_each_tier_and_the_data_its_hidden_code_uses(tmp_path):
 
 def test_a_report_only_run_says_so(tmp_path):
     out = tmp_path / "r.txt"
-    fhf.write_report(str(out), "bw1.exe", [], fhf.Counter(), "API", False, "HIGH", fhf.TIERS)
+    fhf.write_report(str(out), "bw1.exe", [], fhf.Counter(), "API")
     assert "Mode: report only" in out.read_text()
 
 

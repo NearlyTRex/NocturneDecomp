@@ -162,6 +162,15 @@ def test_applying_renames_types_and_checks_the_live_names():
     assert program.transactions == [["Rename by address", True]]
 
 
+def test_rows_not_marked_are_left_alone():
+    program = program_for()
+    kinds = {"labels": [{"addr": "00402000", "name": "g_New", "current": "g_Old", "status": "same"}],
+             "functions": [{"addr": "00401000", "name": NEW_F, "current": OLD_F, "status": "collision"}]}
+    assert rba.apply_to_program(program, kinds) == {"thunks": 0}
+    assert program.getSymbolTable().getPrimarySymbol(Address(0x402000)).getName() == "g_Old"
+    assert program.getFunctionManager().getFunctionAt(Address(0x401000)).getName() == OLD_F
+
+
 def test_a_dynamic_dat_name_counts_as_no_label():
     program = program_for()
     symbols = program.getSymbolTable()

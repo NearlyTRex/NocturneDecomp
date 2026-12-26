@@ -94,9 +94,9 @@ def test_a_build_whose_typed_accesses_break_the_reference_layout(tmp_path, monke
 def test_another_reference_object_inside_means_the_layout_changed(tmp_path, monkeypatch):
     # nocedit's 64-byte array would cover where this build put nocedit's next object
     build(tmp_path, monkeypatch, Asm().ret(), b"", [function(CODE, "f", 1)])
-    evidence = [ig.Evidence(BSS, "sibling", type_name = "int", count = 16, size = 64, note = "a", ref = (DATA, 0)),
-                ig.Evidence(BSS + 0x10, "sibling", type_name = "int", size = 4, note = "a2", ref = (DATA, 0)),
-                ig.Evidence(BSS + 0x20, "sibling", type_name = "float", size = 4, note = "b", ref = (DATA + 0x40, 0))]
+    evidence = [ig.Evidence(BSS, "sibling", type = "int", count = 16, size = 64, note = "a", ref = (DATA, 0)),
+                ig.Evidence(BSS + 0x10, "sibling", type = "int", size = 4, note = "a2", ref = (DATA, 0)),
+                ig.Evidence(BSS + 0x20, "sibling", type = "float", size = 4, note = "b", ref = (DATA + 0x40, 0))]
     inferrer = ig.Inferrer(ig.Program("dst.exe"), evidence)
     inferrer.run()
     assert [(c.start, c.note) for c in inferrer.conflicts] == [(BSS, "another reference object maps inside it")]
@@ -105,10 +105,10 @@ def test_another_reference_object_inside_means_the_layout_changed(tmp_path, monk
 
 def test_reference_votes_split_and_size_mismatch(tmp_path, monkeypatch):
     reference_world(tmp_path, monkeypatch)
-    evidence = [ig.Evidence(BSS + 0x200, "sibling", type_name = "float", size = 4, note = "a"),
-                ig.Evidence(BSS + 0x200, "sibling", type_name = "float", size = 4, note = "a"),
-                ig.Evidence(BSS + 0x200, "sibling", type_name = "int", size = 4, note = "b"),
-                ig.Evidence(BSS + 0x300, "sibling", type_name = "float", size = 8, note = "c")]
+    evidence = [ig.Evidence(BSS + 0x200, "sibling", type = "float", size = 4, note = "a"),
+                ig.Evidence(BSS + 0x200, "sibling", type = "float", size = 4, note = "a"),
+                ig.Evidence(BSS + 0x200, "sibling", type = "int", size = 4, note = "b"),
+                ig.Evidence(BSS + 0x300, "sibling", type = "float", size = 8, note = "c")]
     inferrer = ig.Inferrer(ig.Program("dst.exe"), evidence)
     inferrer.run()
     assert [(c.type, c.confidence) for c in inferrer.candidates] == [("float", "medium")]

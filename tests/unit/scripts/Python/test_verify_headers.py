@@ -87,15 +87,15 @@ def test_a_header_compiles_through_a_temporary_file_that_is_then_removed(tmp_pat
 
 
 def test_no_headers_is_nothing_to_verify(tmp_path, capsys):
-    assert vh.verify_headers(str(tmp_path)) == (0, 0, [])
+    assert vh.verify_headers([], str(tmp_path)) == (0, 0, [])
     assert "No header files found" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("jobs", [0, 4])
 def test_failures_are_reported_in_path_order_with_their_issues(tmp_path, compiler, capsys, jobs):
     root = include_tree(tmp_path, {"t/c.h": "BAD", "t/a.h": "", "t/b.h": "BAD"})
-    passed, failed, failed_headers = vh.verify_headers(str(root), verbose = True, compiler = compiler,
-                                                       max_workers = jobs)
+    passed, failed, failed_headers = vh.verify_headers(vh.find_header_files(str(root)), str(root), compiler,
+                                                       verbose = True, max_workers = jobs)
     assert (passed, failed) == (1, 2)
     assert [h for h, _ in failed_headers] == [os.path.join("t", "b.h"), os.path.join("t", "c.h")]
     out = capsys.readouterr().out
@@ -105,7 +105,7 @@ def test_failures_are_reported_in_path_order_with_their_issues(tmp_path, compile
 
 def test_stop_on_error_stops_at_the_first_failure(tmp_path, compiler, capsys):
     root = include_tree(tmp_path, {"a.h": "BAD", "b.h": "BAD"})
-    assert vh.verify_headers(str(root), stop_on_error = True, compiler = compiler)[:2] == (0, 1)
+    assert vh.verify_headers(vh.find_header_files(str(root)), str(root), compiler, stop_on_error = True)[:2] == (0, 1)
     out = capsys.readouterr().out
     assert "Stopping on first error." in out and "      " not in out
 

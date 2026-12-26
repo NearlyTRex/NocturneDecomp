@@ -198,7 +198,9 @@ def apply(program, rows):
 ACTIONS = ("RENAME", "AMBIGUOUS", "EXCLUDED", "FAILED", "NAMED")
 
 
-def write_report(out_path, program_name, rows, literals, skipped, excluded, applied):
+def write_report(out_path, program_name, rows, found, excluded, applied):
+    """Write the plan and its counts; `found` is what collect_file_literals returned."""
+    literals, skipped = found
     counts = Counter(r["action"] for r in rows)
     by_file = Counter(r["files"][0] for r in rows
                       if r["action"] == "RENAME")
@@ -258,8 +260,7 @@ def run(program, args, excluded, out_path):
         print("\n[apply] renaming %d function(s)..." % n_rename)
         renamed = apply(program, rows)
 
-    counts = write_report(out_path, args.program_name, rows, literals,
-                          skipped, sorted(excluded), args.apply)
+    counts = write_report(out_path, args.program_name, rows, (literals, skipped), sorted(excluded), args.apply)
     print("\n=== %s ===" % ("result" if args.apply else "plan"))
     for action in ACTIONS:
         if counts[action]:

@@ -73,6 +73,23 @@ def default_category(kind, category):
     return "%s%s/System/%s" % (ROOT, KIND_FOLDERS[kind], header)
 
 
+def decide(t, name, want, loader, taken, claimed):
+    """(action, wanted category, detail) for type `t`, which belongs in `want` as `name`."""
+    if want is None:
+        if t["cat"] in loader and name == t["name"]:
+            return "keep", None, "loader category"
+        return "leave", None, "no category rule"
+    if want == t["cat"] and name == t["name"]:
+        return "keep", None, ""
+    if (want, name) in taken:
+        return "merge", want, ""
+    if (want, name) in claimed:
+        # Two strays bound for one place: the first moves, and this one is
+        # left for a second run to merge into it.
+        return "leave", None, "%s/%s is taken by %s" % (want, name, claimed[(want, name)])
+    return "move", want, "" if name == t["name"] else "as %s" % name
+
+
 def plan(types, sibling_cats, taken):
     """One action per type outside /Nocturne.
 
@@ -87,26 +104,11 @@ def plan(types, sibling_cats, taken):
         if t["cat"].startswith(ROOT):
             continue
         name = t["name"] + FUNC_SUFFIX if t.get("typedef_alias") else t["name"]
-        row = dict(t, want_name=name, want_cat=None, action="leave", detail="")
         want = sibling_cats.get(name) or default_category(t["kind"], t["cat"])
-        if want is None and t["cat"] in loader and name == t["name"]:
-            row["action"], row["detail"] = "keep", "loader category"
-        elif want is None:
-            row["detail"] = "no category rule"
-        elif want == t["cat"] and name == t["name"]:
-            row["action"] = "keep"
-        elif (want, name) in taken:
-            row["action"], row["want_cat"] = "merge", want
-        elif (want, name) in claimed:
-            # Two strays bound for one place: the first moves, and this one is
-            # left for a second run to merge into it.
-            row["detail"] = "%s/%s is taken by %s" % (want, name, claimed[(want, name)])
-        else:
-            row["action"], row["want_cat"] = "move", want
+        action, want_cat, detail = decide(t, name, want, loader, taken, claimed)
+        if action == "move":
             claimed[(want, name)] = t["cat"]
-            if name != t["name"]:
-                row["detail"] = "as %s" % name
-        rows.append(row)
+        rows.append(dict(t, want_name=name, want_cat=want_cat, action=action, detail=detail))
     return rows
 
 

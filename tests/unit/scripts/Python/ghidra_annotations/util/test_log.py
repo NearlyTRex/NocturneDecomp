@@ -9,7 +9,7 @@ from ghidra_annotations.util import log
 
 
 def test_get_logger_before_setup_is_an_error(monkeypatch):
-    monkeypatch.setattr(log, "logger_instance", None)
+    monkeypatch.setattr(log, "_active", {})
     with pytest.raises(RuntimeError, match = "Call setup_logging"):
         log.get_logger()
 

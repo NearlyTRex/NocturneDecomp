@@ -37,6 +37,13 @@ import subprocess
 import sys
 
 import command_line
+from declared_functions import parameter_key, pointer_join, void_pointer_count
+from scaffold_boundary import (
+    DROPPED_PARAMS, HAND_WRITTEN_CLASSES, HAND_WRITTEN_DIRS, PLATFORM_BOUNDARY, PLATFORM_MODULE, PLATFORM_TYPES,
+    boundary_destination, boundary_keys
+)
+from scaffold_class import ClassHeader, is_destructor
+from scaffold_declarations import CPP_KEYWORDS, Declarations, Unmappable, module_of
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ANNOTATIONS = os.path.join(ROOT, "annotations")
@@ -47,299 +54,10 @@ SKIPPED_MODULES = {"crt", "globals", "entry"}
 # Lowest first. A module may name types from modules before it, never after.
 MODULE_LAYERS = ["common", "platform", "engine", "sound", "support", "cockpit", "shape", "core", "wincore"]
 
-# platform/ is hand-written: interfaces over the OS, implemented by the
-# adapters in platform/sdl/. The scaffold only homes the original types those
-# interfaces name, and never writes into the module.
-PLATFORM_MODULE = "platform"
-PLATFORM_TYPES = {
-    "SNetworkAddr": "platform/udpsocket.cpp",
-    "CExternalRendererBridge": "platform/renderer.cpp",
-    "SInputFace": "platform/renderer.cpp",
-    "SMRGLPrimitiveQuad": "platform/renderer.cpp",
-    "SMRGLTextureBasic": "platform/renderer.cpp",
-    "SRenderVertex": "platform/renderer.cpp",
-    # The members of the types above, which platform holds by value.
-    "SClipPlane": "platform/renderer.cpp",
-    "SMRGLHeaderBasic": "platform/renderer.cpp",
-    "SMRGLHeaderPrimitive": "platform/renderer.cpp",
-    "SMRGLVertex": "platform/renderer.cpp",
-    "SProjectedVertex": "platform/renderer.cpp",
-    "STrianglePackedIndices": "platform/renderer.cpp",
-}
-
-# In-scope originals that are not recreated as game code, keyed by TU, class,
-# "tu:function" or "tu:Class::method", with where each job goes: an OS adapter,
-# a third-party library for a standard format, or the standard library.
-PLATFORM_BOUNDARY = {
-    "sound/snddx.cpp": "platform::IAudioDevice; miniaudio mixes in software",
-    "sound/sndwav.cpp": "platform::IAudioDevice; miniaudio mixes in software",
-    "sound/mp3.cpp": "miniaudio's decoder, which reads MP3",
-    # The winmm poll is the shipped gamepad path; the enhanced one reads platform::IGamepad
-    # and CGame::resetKeyState never reaches these.
-    "wincore/winrun.cpp:initJoystick": "platform::IGamepad",
-    "wincore/winrun.cpp:getJoystickState": "platform::IGamepad",
-    # sndmain keeps its game API, sample loading and 3D math; miniaudio does the mixing,
-    # resampling and streaming, pulled by platform::IAudioDevice, so there is no
-    # pre-mixed queue to delay a new sound.
-    "sound/sndmain.cpp:allocateHwSample": "dropped: no hardware mixing",
-    "sound/sndmain.cpp:CSfxSample::allocateHwSample": "dropped: no hardware mixing",
-    "sound/sndmain.cpp:CSfxSample::releaseBufferId": "dropped: no hardware mixing",
-    "sound/sndmain.cpp:enableHwSoundMixing": "dropped: no hardware mixing",
-    "sound/sndmain.cpp:isHardwareMixingEnabled": "dropped: no hardware mixing",
-    "sound/sndmain.cpp:hasHardware3DSound": "dropped: no hardware mixing",
-    "sound/sndmain.cpp:allocMixBuffers": "miniaudio mixing",
-    "sound/sndmain.cpp:freeMixBuffers": "miniaudio mixing",
-    "sound/sndmain.cpp:nextMixingBuffer": "miniaudio mixing",
-    "sound/sndmain.cpp:getMixBufferCount": "miniaudio mixing",
-    "sound/sndmain.cpp:convertMixBufToOutput": "miniaudio mixing",
-    "sound/sndmain.cpp:generateSilence": "miniaudio mixing",
-    "sound/sndmain.cpp:convertDoubleToFixed": "miniaudio mixing",
-    "sound/sndmain.cpp:mixResampleMonoToStereo": "miniaudio resampling",
-    "sound/sndmain.cpp:mixResampleStereoToStereo": "miniaudio resampling",
-    "sound/sndmain.cpp:pollAndMixSfx": "miniaudio mixing",
-    "sound/sndmain.cpp:CSfxSlot::mix": "miniaudio mixing; compute() sets each voice's gain, pan and pitch",
-    "sound/sndmain.cpp:CSfxSlot::computeChannelDelays": "dropped: panning comes from the per-ear gains",
-    "sound/sndmain.cpp:CSfxSlot::autoCalcDelayRemaining":
-        "dropped: only the delays the game asks for are waited out, not a sound's travel time",
-    # Nothing in either build calls these, or reads what they set.
-    "sound/sndmain.cpp:computeComplexFFT": "dropped: no callers",
-    "sound/sndmain.cpp:computeFFT": "dropped: no callers",
-    "sound/sndmain.cpp:getChannelLevels": "dropped: no callers",
-    "sound/sndmain.cpp:CSfxSample::computeDataSize": "dropped: no callers",
-    "sound/sndmain.cpp:formatActiveSounds": "dropped: no callers",
-    "sound/sndmain.cpp:formatSfxOptionsToString": "dropped: no callers",
-    "sound/sndmain.cpp:freeSampleByName": "dropped: no callers",
-    "sound/sndmain.cpp:killSfxByName": "dropped: only freeSampleByName called it",
-    "sound/sndmain.cpp:getActiveSfxCount": "dropped: no callers",
-    "sound/sndmain.cpp:getSfxOptions": "dropped: no callers",
-    "sound/sndmain.cpp:isSampleLoaded": "dropped: no callers",
-    "sound/sndmain.cpp:resetCurrentSfxOptions": "dropped: no callers",
-    "sound/sndmain.cpp:setMemoryBudget": "dropped: no callers",
-    "sound/sndmain.cpp:setNextSfxStaticVelocity": "dropped: no callers",
-    "sound/sndmain.cpp:setNextSfxTrackedVelocity2": "dropped: no callers",
-    "sound/sndmain.cpp:setSfxVelocity": "dropped: no callers",
-    "sound/sndmain.cpp:setSfxTrackedDoublePosition": "dropped: no callers",
-    "sound/sndmain.cpp:setSfxTrackedDoubleVelocity": "dropped: no callers",
-    "sound/sndmain.cpp:setSfxUserData": "dropped: no callers",
-    "sound/sndmain.cpp:setSfxIsActive": "dropped: no callers; it switched on compute()'s console trace",
-    "sound/sndmain.cpp:clearNextSfxFlagBits": "dropped: only editor code called it",
-    "sound/sndmain.cpp:setNextSfxTrackedDoublePosition": "dropped: only editor code called it",
-    "sound/sndmain.cpp:setNextSfxUserData": "dropped: nothing read the user data",
-    "sound/sndmain.cpp:set3DListenerOrientRight": "dropped: only the DirectSound device read it",
-    "sound/sndmain.cpp:set3DListenerDistanceFactor": "dropped: its only caller passes 1.0, distances stay in feet",
-    "sound/sndmain.cpp:isStreamableFile": "miniaudio streaming",
-    "sound/sndmain.cpp:loadStreamingSoundFile": "miniaudio streaming",
-    "sound/sndmain.cpp:pollAllStreams": "miniaudio streaming",
-    "sound/sndmain.cpp:CSfxSample::getStreamingBufferSizeBytes": "miniaudio streaming",
-    "sound/sndmain.cpp:CSfxSample::lock": "miniaudio streaming",
-    "sound/sndmain.cpp:CSfxSample::releaseSoundBuffer": "miniaudio streaming",
-    "sound/sndmain.cpp:CSfxSample::seek": "miniaudio streaming",
-    "sound/sndmain.cpp:CSfxSample::pollStream": "miniaudio streaming",
-    "sound/sndmain.cpp:audioThreadProc": "platform::IAudioDevice pulls on its own thread",
-    "sound/sndmain.cpp:startSoundThread": "platform::IAudioDevice pulls on its own thread",
-    "sound/sndmain.cpp:killSoundThread": "platform::IAudioDevice pulls on its own thread",
-    "sound/sndmain.cpp:processAudio": "platform::IAudioDevice pulls on its own thread",
-    "sound/sndmain.cpp:lockSound": "dropped: slots are touched only on the game thread",
-    "sound/sndmain.cpp:unlockSound": "dropped: slots are touched only on the game thread",
-    "sound/sndmain.cpp:getMaxSwLatency": "dropped: mixing happens as the device pulls",
-    "sound/sndmain.cpp:setMaxSwSoundLatency": "dropped: mixing happens as the device pulls",
-    "shape/memdbg.cpp": "std::make_unique and containers; the sanitizers cover what it tracked",
-    "CExternalRenderer": "platform::IRenderer adapter; there is no renderer DLL to validate",
-    "engine/special.cpp:bindRequiredDllFunction": "platform::IRenderer adapter; no renderer DLL",
-    "engine/special.cpp:bindDllFunction": "platform::IRenderer adapter; no renderer DLL",
-    "engine/special.cpp:initializeExternalRenderer": "platform::IRenderer adapter; no renderer DLL",
-    "engine/special.cpp:shutdownExternalRenderer": "platform::IRenderer adapter; no renderer DLL",
-    "engine/special.cpp:switchRenderer": "platform::IRenderer adapter; no renderer DLL",
-    "engine/special.cpp:getCurrentRenderer": "platform::IRenderer adapter; no renderer DLL",
-    # The decomp's .keep fixes the CPU as an Intel P6 with MMX, so the enhanced game always
-    # takes the MMX and P6 paths and never quits for want of MMX.
-    "core/mmx.c": "dropped: the MMX and P6 paths are always taken",
-    "engine/2d.c:buildBlendTables": "dropped: its two blend tables have no reader",
-    "engine/font.cpp:CBitFont::render3DCharacter": "dropped: nothing sets use_3d_rendering",
-    "engine/font.cpp:setShadowColor": "dropped: no callers; the shadow colour stays black",
-    "engine/3d.c:initTextureCache":"engine::initTextureCache in texture.cpp; this is a JMP thunk to it",
-    "engine/3d.c:freeTextureCache": "engine::freeTextureCache in texture.cpp; this is a JMP thunk to it",
-    "support/trisock.cpp:startupWinsock": "platform::INetwork adapter lifetime",
-    "support/trisock.cpp:cleanupWinsock": "platform::INetwork adapter lifetime",
-    "support/trisock.cpp:getIPAddress": "platform::IUdpSocket adapter (SOCKADDR_IN conversion)",
-    "support/trisock.cpp:buildSockaddrIn": "platform::IUdpSocket adapter (SOCKADDR_IN conversion)",
-    "support/trisock.cpp:copyIPAddress": "platform::IUdpSocket adapter (SOCKADDR_IN conversion)",
-    "support/trisock.cpp:convertSockAddr": "platform::IUdpSocket adapter (SOCKADDR_IN conversion)",
-    "wincore/wddvmem.cpp:reinitializeDirectDraw": "platform::IDisplay adapter",
-    "wincore/wddvmem.cpp:shutdownDirectDraw": "platform::IDisplay adapter",
-    "wincore/wddvmem.cpp:restoreVideoAndMinimizeWindow": "platform::IDisplay adapter",
-    "wincore/wddvmem.cpp:videoRestore": "platform::IDisplay adapter (surface-lost recovery)",
-    "wincore/wddvmem.cpp:stubFunction": "dropped: empty body",
-    "wincore/wddvmem.cpp:loadLibrary": "dropped: no renderer DLL",
-    "wincore/wddvmem.cpp:getProcAddress": "dropped: no renderer DLL",
-    "wincore/wddvmem.cpp:freeLibrary": "dropped: no renderer DLL",
-    "wincore/winvideo.cpp:openMovie": "platform::IMoviePlayer::openMovie",
-    "wincore/winvideo.cpp:closeMovie": "platform::IMoviePlayer::closeMovie",
-    "wincore/winvideo.cpp:toggleMoviePlayback": "platform::IMoviePlayer::setMoviePlayback",
-    "wincore/winvideo.cpp:positionMovieWindow": "platform::IMoviePlayer adapter",
-    "wincore/winrun.cpp:winMain": "main.cpp",
-    "wincore/winrun.cpp:mainWindowProc": "kept; declared with its first body, taking platform::SWindowEvent",
-    "wincore/winrun.cpp:calibrateCPUSpeed": "platform::IClock adapter; the calibrated speed is never read",
-    "wincore/winrun.cpp:endPeriod": "platform::IClock adapter",
-    "wincore/winrun.cpp:sleep": "platform::IClock::sleep",
-    "wincore/winrun.cpp:createMutex": "std::timed_mutex",
-    "wincore/winrun.cpp:waitForMutex": "std::timed_mutex",
-    "wincore/winrun.cpp:waitForMutexTimeout": "std::timed_mutex",
-    "wincore/winrun.cpp:releaseMutex": "std::timed_mutex",
-    "wincore/winrun.cpp:createThread": "std::thread",
-    "wincore/winrun.cpp:setThreadPriority": "dropped: audio is mixed on the adapter's callback thread",
-    "wincore/winrun.cpp:getRegistryStringValue": "dropped: only reads the Matrox setting below",
-    "wincore/winrun.cpp:setRegistryStringValue": "dropped: only writes a Matrox driver setting",
-    "wincore/winrun.cpp:doNothing2": "dropped: empty body",
-    # Retail reads only version 4 geometry; converting older .GEO files was the editor's, and
-    # these served only that.
-    "core/dtrace.cpp:CDemonRaytrace::allocCubeList": "dropped: old geometry only",
-    "core/dtrace.cpp:CDemonRaytrace::freeCubeList": "dropped: old geometry only",
-    "core/dtrace.cpp:CDemonRaytrace::allocTriList": "dropped: old geometry only",
-    "core/dtrace.cpp:CDemonRaytrace::freeTriList": "dropped: old geometry only",
-    "core/dtrace.cpp:CDemonRaytrace::consolidateTriList": "dropped: old geometry only",
-    "core/dtrace.cpp:CDemonRaytrace::convertCubeIndexToPosition": "dropped: old geometry only",
-    "core/dtri.cpp:CDemonTriangle::readDataBinary": "dropped: old geometry only",
-    "core/dpart.cpp:CDemonPart::ctor": "dropped: old geometry only",
-    "core/dpart.cpp:CDemonPart::free": "dropped: old geometry only",
-    "core/dpart.cpp:CDemonPart::dtor": "dropped: old geometry only",
-}
-
-# 3d.c's MRGL interpreter: its polygon ops and helpers run only from its own handler table,
-# whose one reader, dispatchMRGLBlockChain, is reached from nothing outside the interpreter in
-# nocedit, retail or BW1-3, and the rest of its callers are editor code. The game draws its
-# models, geometry, cloth and water through CDemonRenderer instead.
-MRGL_INTERPRETER = (
-    "abortOldFuncNoOpcode", "badMRGLStruct", "transformAndBufferVertices", "lookupLitColor",
-    "calculatePolygonLighting", "processVertexLighting", "processTextureCoordinates",
-    "renderPolygonGrayscaleLitOp5", "renderPolygonFogColorOp6", "renderPolygonTexturedLitOp7",
-    "renderPolygonFogTexturedWrappedOp8", "abortOldFuncOp9", "processPolygonColor",
-    "abortOldFuncOp11", "abortOldFuncOp12", "renderPolygonTexturedNormalizedUVLitOp14",
-    "renderPolygonTexturedUVLitPlaneMasked", "renderPolygonSolidTexturedOp15", "abortOldFuncOp16",
-    "renderPolygonSolidLitClampedOp17", "abortOldFuncOp18", "setRelativeCoord",
-    "renderPolygonTexturedNormalizedOp21", "setActiveRenderColor", "drawLineStrip2D",
-    "clipAndDrawLine3D", "drawLineStrip3D", "abortOldFuncOp23",
-    "renderPolygonLitAlphaPlaneMaskedUVOp24", "renderPolygonAdaptivePlaneMaskedUVOp34",
-    "renderPolygonLitNearPlaneOp35", "renderPolygonAdaptiveDepthOp25",
-    "renderPolygonLitAlphaPlaneMaskedOp26", "renderPolygonFogColorDepthOp27", "abortOldFuncOp28",
-    "updateAnimatedTexture", "renderPolygonTexturedUVLitOp30", "setVertexTextureU",
-    "renderPolygonDestReadBlendOp33", "renderPolygonTexturedUVLit",
-    "renderPolygonTexturedNormalizedUVLit2", "renderPolygonAlphaTexturedNormalizedLit",
-    "renderPolygonTexturedNormalizedUVLit", "renderPolygonAlphaBlendedPlaneMaskedOp36",
-    "renderPolygonAlphaBlendedPlaneMaskedPerspOp37", "renderPolygonFogTexturedPerspOp39",
-    "renderPolygonDepthWritePass", "renderPolygonTexturedHardwareOp40",
-    "renderPolygonSolidTexturedHardwareOp53", "renderPolygonFogTexturedPlaneMaskedOp41",
-    "renderPolygonFogTexturedDepthOp42", "renderPolygonTexturedDepthWriteOp43",
-    "renderPolygonFogTexturedDepthWriteOp44", "renderPolygonTexturedOp45",
-    "renderPolygonTexturedOp46", "renderPolygonTexturedDepthWriteOp47",
-    "renderPolygonSolidTexturedLitOp48", "renderPolygonTexturedDepthLitOp49",
-    "renderPolygonTexturedNormalizedOp50", "renderPolygonSolidTexturedClampedOp51",
-    "renderPolygonAdaptiveFogTexturedOp52", "renderPolygonGrayscaleLitOp54",
-    "renderPolygonDestReadBlendDepthLitOp55", "renderPolygonLitAlphaPlaneMaskedUVOp56",
-    "renderPolygonSolidLitOp62", "renderPolygonFullEffectsLitOp57",
-    "renderPolygonVertexAlphaLitOp60", "renderPolygonBlendedLitOp63", "setRenderAlphaFromBlock",
-    "renderPolygonAlphaBlendedDepthWritePlaneMaskedOp58",
-    "renderPolygonAlphaBlendedDepthWritePerspOp59", "renderPolygonFullEffectsBufferedOp65",
-    "renderPolygonFullEffectsDirectOp66", "renderPolygonWithRenderFlags",
-    "renderPolygonWithRenderFlagsUV", "dispatchMRGLBlockChain", "flushRenderQueue",
-    "dispatchMRGLToRenderer", "drawLine3DFromIndices",
-)
-PLATFORM_BOUNDARY.update({"engine/3d.c:%s" % method: "dropped: only the MRGL interpreter runs it"
-                          for method in MRGL_INTERPRETER})
-PLATFORM_BOUNDARY["engine/keyframe.c:interpolateCubicKeyframes"] = (
-    "dropped: only the MRGL interpreter runs it")
-
-# Types written by hand in a generated module, each with its forward declaration ({} is
-# the name), declared in its fwd.h with the rest, and the directories holding them, which
-# --prune leaves alone.
-HAND_WRITTEN_CLASSES = {"common": {
-    "CBinaryReader": "class {};",
-    "CBinaryWriter": "class {};",
-    "CFrameConverter": "class {};",
-    "CMovieClock": "class {};",
-    "CPolygonBatch": "class {};",
-    "CTextScanner": "class {};",
-    "EBlendFactor": "enum class {} : std::uint8_t;",
-    "EDepthFunction": "enum class {} : std::uint8_t;",
-    "EMipFilter": "enum class {} : std::uint8_t;",
-    "ETextureFilter": "enum class {} : std::uint8_t;",
-    "SLighting": "struct {};",
-    "SPipelineState": "struct {};",
-    "SRenderStateInput": "struct {};",
-    "SScreenVertex": "struct {};",
-    "SVertexContext": "struct {};",
-    "SVertexInput": "struct {};",
-    "SMovieProgress": "struct {};",
-    "EPixelLayout": "enum class {} : std::uint8_t;",
-    "SExtent": "struct {};",
-    "SFrameUpload": "struct {};",
-    "SPixelFormat": "struct {};",
-    "SPoint": "struct {};",
-    "SPresentation": "struct {};",
-    "SViewport": "struct {};",
-    "SWildcardPath": "struct {};",
-}}
-HAND_WRITTEN_DIRS = {"common/error", "common/input", "common/math", "common/net", "common/render",
-                     "common/serial", "common/text", "common/video", "tests/common/error",
-                     "tests/common/input", "tests/common/math", "tests/common/net",
-                     "tests/common/render", "tests/common/serial", "tests/common/text",
-                     "tests/common/video"}
-
-# Parameters naming an OS handle the adapter owns; the kept function loses them.
-DROPPED_PARAMS = {"engine/special.cpp:loadExternalRenderer": {"window_handle"}}
 MATH_TYPE = re.compile(r"^(C(Vector|Matrix|Quaternion)\d\w*|UOrientationVector)$")
 MATH_HOME = "common/math.cpp"
 ARTIFACT_METHOD = re.compile(r"^arr(c|d)tor\d*$")
 SPECIAL_METHOD = re.compile(r"^(ctor|dtor|copy)\d*$")
-
-BUILTIN_TYPES = {
-    "void": ("void", None), "bool": ("bool", None), "char": ("char", None),
-    "float": ("float", None), "double": ("double", None), "int": ("int", None),
-    "short": ("std::int16_t", "<cstdint>"), "long": ("std::int32_t", "<cstdint>"),
-    "longlong": ("std::int64_t", "<cstdint>"), "sbyte": ("std::int8_t", "<cstdint>"),
-    "schar": ("std::int8_t", "<cstdint>"),
-    "uint": ("std::uint32_t", "<cstdint>"), "ulong": ("std::uint32_t", "<cstdint>"),
-    "dword": ("std::uint32_t", "<cstdint>"), "ushort": ("std::uint16_t", "<cstdint>"),
-    "word": ("std::uint16_t", "<cstdint>"), "uchar": ("std::uint8_t", "<cstdint>"),
-    "byte": ("std::uint8_t", "<cstdint>"), "ulonglong": ("std::uint64_t", "<cstdint>"),
-    "qword": ("std::uint64_t", "<cstdint>"),
-    "int8_t": ("std::int8_t", "<cstdint>"), "int16_t": ("std::int16_t", "<cstdint>"),
-    "int32_t": ("std::int32_t", "<cstdint>"), "int64_t": ("std::int64_t", "<cstdint>"),
-    "uint8_t": ("std::uint8_t", "<cstdint>"), "uint16_t": ("std::uint16_t", "<cstdint>"),
-    "uint32_t": ("std::uint32_t", "<cstdint>"), "uint64_t": ("std::uint64_t", "<cstdint>"),
-}
-
-# Platform-header types with a portable standard equivalent. Anything else
-# from a System header is an OS handle or a Watcom internal and keeps its
-# function out of pass 1.
-SYSTEM_TYPES = {
-    "_FILE": ("std::FILE", "<cstdio>"), "FILE": ("std::FILE", "<cstdio>"),
-    "SIZE_T": ("std::size_t", "<cstddef>"), "size_t": ("std::size_t", "<cstddef>"),
-    "_ostream": ("std::ostream", "<ostream>"), "_istream": ("std::istream", "<istream>"),
-    "ifstream": ("std::ifstream", "<fstream>"), "streambuf": ("std::streambuf", "<streambuf>"),
-    "ios": ("std::ios", "<ios>"), "filebuf": ("std::filebuf", "<fstream>"),
-    "time_t": ("std::time_t", "<ctime>"), "_tm": ("std::tm", "<ctime>"),
-    "va_list_t": ("std::va_list", "<cstdarg>"),
-    "DWORD": ("std::uint32_t", "<cstdint>"), "UINT": ("std::uint32_t", "<cstdint>"),
-    "BOOL": ("int", None), "LPVOID": ("void *", None),
-    "LPSTR": ("char *", None), "LPCSTR": ("const char *", None),
-}
-
-CPP_KEYWORDS = set("""
-alignas alignof and and_eq asm auto bitand bitor bool break case catch char char8_t
-char16_t char32_t class compl concept const consteval constexpr constinit const_cast
-continue co_await co_return co_yield decltype default delete do double dynamic_cast else
-enum explicit export extern false float for friend goto if inline int long mutable
-namespace new noexcept not not_eq nullptr operator or or_eq private protected public
-register reinterpret_cast requires return short signed sizeof static static_assert
-static_cast struct switch template this thread_local throw true try typedef typeid
-typename union unsigned using virtual void volatile wchar_t while xor xor_eq
-""".split())
-
-
-class Unmappable(Exception):
-    """A type with no portable spelling; its function stays out of pass 1."""
-
 
 def load_buckets(program, part):
     items = []
@@ -348,19 +66,6 @@ def load_buckets(program, part):
         with open(path, encoding="utf-8") as f:
             items.extend(json.load(f))
     return items
-
-
-def module_of(tu):
-    return tu.split("/")[0]
-
-
-def boundary_destination(f):
-    cls = f.get("cls")
-    qualified = "%s::%s" % (cls, f["method"]) if cls else f["method"]
-    for key in (f["tu"], cls, "%s:%s" % (f["tu"], qualified)):
-        if key and key in PLATFORM_BOUNDARY:
-            return PLATFORM_BOUNDARY[key]
-    return None
 
 
 def module_layer(module):
@@ -382,54 +87,58 @@ class Model:
         self.functions = {f["addr"]: f for f in load_buckets("nocedit.exe", "functions")}
         self.vtables = load_buckets("nocedit.exe", "vtables")
         self.descriptors = load_buckets("nocedit.exe", "descriptors")
+
+        self.report = collections.defaultdict(list)
+        self.in_scope = {}
+        self.replaced = {}
+        self.assign_scope()
+        for f in self.in_scope.values():
+            dropped = DROPPED_PARAMS.get("%s:%s" % (f["tu"], f["method"]))
+            if dropped:
+                f["params"] = [p for p in f.get("params", []) if p["name"] not in dropped]
+        self.replaced_classes = {f["cls"] for f in self.replaced.values() if f.get("cls")}
+        self.report_unmatched_boundary()
+
+        # Table entries are data references too; they are not address-taken uses.
+        self.slot_addrs = {"%08x" % (int(table["addr"], 16) + slot["offset"])
+                           for table in self.vtables for slot in table["slots"]}
+        self.slot_addrs |= {"%08x" % (int(table["addr"], 16) + 4 * i) for table in self.descriptors for i in range(3)}
+        self.copy_ctors = {d["slots"]["copy"] for d in self.descriptors if "copy" in d["slots"]}
+
+    def is_generated(self, f):
+        """True for the functions the compiler makes: array helpers, and a struct's member-wise specials."""
+        cls = f.get("cls")
+        if not cls:
+            return False
+        is_struct = self.types.get(cls, {}).get("kind") == "struct"
+        return bool(ARTIFACT_METHOD.match(f["method"]) or (is_struct and SPECIAL_METHOD.match(f["method"])))
+
+    def assign_scope(self):
+        """Sort the game's own functions into those recreated and those a platform adapter replaces."""
         game_tus = {f["tu"] for f in load_buckets("nocturne.exe", "functions")}
         mapping_path = os.path.join(ANNOTATIONS, "nocturne.exe", "reports",
                                     "sibling_verified_mapping.json")
         with open(mapping_path, encoding="utf-8") as f:
             paired = {p["a"] for p in json.load(f)["pairs"]}
 
-        self.report = collections.defaultdict(list)
-        self.in_scope = {}
-        self.replaced = {}
         for addr, f in self.functions.items():
-            if module_of(f["tu"]) in SKIPPED_MODULES or f["tu"] not in game_tus:
+            in_game = module_of(f["tu"]) not in SKIPPED_MODULES and f["tu"] in game_tus and addr in paired
+            if not in_game or self.is_generated(f):
                 continue
-            if addr not in paired:
-                continue
-            if ARTIFACT_METHOD.match(f["method"]) and f.get("cls"):
-                continue
-            cls = f.get("cls")
-            if cls and self.types.get(cls, {}).get("kind") == "struct" and SPECIAL_METHOD.match(f["method"]):
-                continue  # compiler-generated member-wise specials
             destination = boundary_destination(f)
             if destination:
                 self.replaced[addr] = f
                 self.report["not recreated as game code (not an error)"].append(
                     "%s -> %s" % (f["name"], destination))
-                continue
-            self.in_scope[addr] = f
-        for f in self.in_scope.values():
-            dropped = DROPPED_PARAMS.get("%s:%s" % (f["tu"], f["method"]))
-            if dropped:
-                f["params"] = [p for p in f.get("params", []) if p["name"] not in dropped]
-        self.replaced_classes = {f["cls"] for f in self.replaced.values() if f.get("cls")}
+            else:
+                self.in_scope[addr] = f
+
+    def report_unmatched_boundary(self):
         matched = set()
         for f in self.replaced.values():
-            cls = f.get("cls")
-            qualified = "%s::%s" % (cls, f["method"]) if cls else f["method"]
-            matched.update({f["tu"], cls, "%s:%s" % (f["tu"], qualified)})
+            matched.update(boundary_keys(f))
         for key in sorted(set(PLATFORM_BOUNDARY) - matched):
             self.report["platform boundary entry matches nothing in scope"].append(key)
-
-        # Table entries are data references too; they are not address-taken uses.
-        self.slot_addrs = set()
-        for table in self.vtables:
-            for slot in table["slots"]:
-                self.slot_addrs.add("%08x" % (int(table["addr"], 16) + slot["offset"]))
-        for table in self.descriptors:
-            for i in range(3):
-                self.slot_addrs.add("%08x" % (int(table["addr"], 16) + 4 * i))
-        self.copy_ctors = {d["slots"]["copy"] for d in self.descriptors if "copy" in d["slots"]}
 
     def parent(self, name):
         return self.types.get(name, {}).get("parent")
@@ -440,6 +149,14 @@ class Model:
             chain.insert(0, p)
             p = self.parent(p)
         return chain
+
+    def type_usage(self):
+        """{type: how many times each TU's signatures use it}."""
+        usage = collections.defaultdict(collections.Counter)
+        for f in self.in_scope.values():
+            for ref in [f["ret"]] + [p["type"] for p in f.get("params", [])]:
+                usage[ref["name"]][f["tu"]] += 1
+        return usage
 
     def is_external_caller(self, caller_addr, f):
         caller = self.functions.get(caller_addr)
@@ -461,121 +178,6 @@ class Model:
         return any(ref not in self.slot_addrs for ref in f.get("data_refs", []))
 
 
-class Declarations:
-    """Collects what one header needs while rendering its signatures."""
-
-    def __init__(self, scaffold, module):
-        self.scaffold = scaffold
-        self.module = module
-        self.system_includes = set()
-        self.fwd_modules = set()
-        self.headers = set()
-
-    def qualify(self, name):
-        home = self.scaffold.type_home.get(name)
-        if home is None:
-            raise Unmappable("%s has no home" % name)
-        module = module_of(home)
-        self.fwd_modules.add(module)
-        return name if module == self.module else "%s::%s" % (module, name)
-
-    def type_ref(self, ref, extra_ptr=0):
-        ptr = ref.get("ptr", 0) + len(ref.get("array", [])) + extra_ptr
-        kind, name = ref.get("kind"), ref["name"]
-        if kind == "builtin":
-            if name not in BUILTIN_TYPES:
-                raise Unmappable("builtin %s" % name)
-            spelled, include = BUILTIN_TYPES[name]
-        elif kind == "system" and name in BUILTIN_TYPES:
-            spelled, include = BUILTIN_TYPES[name]
-        elif kind == "system":
-            if name not in SYSTEM_TYPES:
-                raise Unmappable("platform type %s (%s.h)" % (name, ref.get("header", "?")))
-            spelled, include = SYSTEM_TYPES[name]
-        elif kind == "typedef":
-            target = self.scaffold.model.types.get(name, {}).get("target")
-            if not target:
-                raise Unmappable("typedef %s" % name)
-            return self.type_ref(target, ptr)
-        elif kind in ("class", "struct", "union", "enum"):
-            # A declaration needs only the forward declaration, even by value.
-            spelled, include = self.qualify(name), None
-        elif kind == "funcdef":
-            alias = self.scaffold.funcdef_alias.get(name)
-            if alias is None:
-                raise Unmappable("funcdef %s" % name)
-            spelled, include = alias[0], None
-            self.headers.add(alias[1])
-        else:
-            raise Unmappable("%s type %s" % (kind, name))
-        if include:
-            self.system_includes.add(include)
-        if ptr and spelled.endswith("*"):
-            return spelled + "*" * ptr
-        return spelled + (" " + "*" * ptr if ptr else "")
-
-    def parameters(self, params, variadic):
-        used, out = set(), []
-        for p in params:
-            name = p["name"]
-            if name in CPP_KEYWORDS:
-                name += "_"
-            while name in used:
-                name += "_"
-            used.add(name)
-            spelled = self.type_ref(p["type"])
-            out.append(spelled + name if spelled.endswith("*") else "%s %s" % (spelled, name))
-        if variadic:
-            out.append("...")
-        return out
-
-    def types_only(self, params):
-        return [self.type_ref(p["type"]) for p in params]
-
-    def signature(self, f):
-        """(ret, params, types) for `f`, all or nothing: a function left out as
-        unmappable leaves no include or forward declaration behind."""
-        saved = set(self.system_includes), set(self.fwd_modules), set(self.headers)
-        try:
-            ret = self.type_ref(f["ret"])
-            params = self.parameters(f.get("params", []), f.get("variadic"))
-            types = self.types_only(f.get("params", [])) + (["..."] if f.get("variadic") else [])
-        except Unmappable:
-            self.system_includes, self.fwd_modules, self.headers = saved
-            raise
-        return ret, params, types
-
-
-def void_pointer_count(f):
-    return sum(1 for p in f.get("params", [])
-               if p["type"]["name"] == "void" and p["type"].get("ptr", 0) > 0)
-
-
-def is_trivial(f):
-    """No calls and at most `MOV EAX,[ESP+4]; RET`: the body only returns `this`."""
-    return not f.get("calls") and f.get("instructions", 3) <= 2
-
-
-def is_copy_assignment(f):
-    """An `assign` from its own class that calls nothing: a member-wise operator=."""
-    params = f.get("params", [])
-    return (re.match(r"^assign\d*$", f["method"]) is not None and not f.get("calls")
-            and len(params) == 1 and params[0]["type"]["name"] == f.get("cls"))
-
-
-def parameter_key(f):
-    refs = [p["type"] for p in f.get("params", [])]
-    return json.dumps(refs, sort_keys=True) + str(bool(f.get("variadic")))
-
-
-def signature_key(f):
-    return json.dumps(f["ret"], sort_keys=True) + parameter_key(f)
-
-
-def pointer_join(spelled):
-    return spelled if spelled.endswith("*") else spelled + " "
-
-
 class Scaffold:
     def __init__(self, model):
         self.model = model
@@ -593,6 +195,11 @@ class Scaffold:
         self.type_home = self.assign_homes()
         self.header_files = self.assign_header_files()
         self.funcdef_alias = {}
+        # What plan_virtuals decides, by (introducing class, slot offset): each slot's (name, the
+        # function its signature is from), its implementations, and the slots only the editor has
+        self.virtual_decl = {}
+        self.virtual_impls = {}
+        self.editor_slots = set()
 
     # -- vtables ----------------------------------------------------------
 
@@ -608,6 +215,18 @@ class Scaffold:
                 self.report["secondary vtable ignored"].append(
                     "%s: %s (%d slots) besides %s" % (owner, extra["addr"], len(extra["slots"]), owned[0]["addr"]))
         return primary
+
+    def shared_offsets(self, tables):
+        """The slot offsets all the tables have, their destructors' aside."""
+        shared = []
+        for table in tables:
+            offsets = set()
+            for slot in table["slots"]:
+                f = self.slot_method(slot)
+                if f is None or not is_destructor(f["method"]):
+                    offsets.add(slot["offset"])
+            shared.append(offsets)
+        return set.intersection(*shared)
 
     def add_abstract_tables(self):
         """Give a table-less base the slots all its derived tables share.
@@ -627,14 +246,7 @@ class Scaffold:
         for base, tables in sorted(children.items()):
             if len(tables) < 2:
                 continue
-            shared = None
-            for table in tables:
-                offsets = set()
-                for slot in table["slots"]:
-                    f = self.slot_method(slot)
-                    if f is None or not re.match(r"^dtor\d*$", f["method"]):
-                        offsets.add(slot["offset"])
-                shared = offsets if shared is None else shared & offsets
+            shared = self.shared_offsets(tables)
             if shared:
                 self.vtable_of[base] = {"addr": None, "owner": base, "synthetic": True,
                                         "slots": [{"addr": None, "offset": o, "pure": True} for o in sorted(shared)]}
@@ -660,6 +272,46 @@ class Scaffold:
                     for a in self.model.ancestors(intro))
         return next((s["name"] for s in table if s["offset"] == offset - start), None)
 
+    def slot_implementations(self):
+        """-> (the functions that fill each (introducing class, slot), the names they vote for)."""
+        votes = collections.defaultdict(collections.Counter)
+        impls = collections.defaultdict(list)
+        # Implementations replaced by platform adapters still name and type the
+        # slots they fill.
+        for owner in sorted((self.classes | self.model.replaced_classes) & self.vtable_of.keys()):
+            table = self.vtable_of[owner]
+            filled = collections.Counter(s["addr"] for s in table["slots"])
+            for slot in table["slots"]:
+                f = self.slot_method(slot)
+                if slot.get("pure") or f is None or is_destructor(f["method"]):
+                    continue
+                if f.get("cls") != owner and not slot.get("foreign"):
+                    continue
+                key = (self.introducer(owner, slot["offset"]), slot["offset"])
+                impls[key].append(f)
+                if filled[slot["addr"]] == 1 and not slot.get("foreign"):
+                    votes[key][f["method"]] += 1
+        return impls, votes
+
+    def slot_name(self, key, votes, taken):
+        """The name of a slot, or None. `taken` holds the names each class's slots have so far."""
+        intro, offset = key
+        name = self.struct_slot_name(intro, offset)
+        if name:
+            for method in sorted(votes):
+                if method != name:
+                    renamed = sorted(f["name"] for f in self.virtual_impls[key] if f["method"] == method)
+                    self.report["slot implementation named differently from its vtable field (rename in Ghidra)"].append(
+                        "%s+%d field %s: %s" % (intro, offset, name, ", ".join(renamed)))
+            return name
+        used = set(taken[intro]).union(*(taken[a] for a in self.model.ancestors(intro)))
+        ranked = [n for n, _ in votes.most_common()] or [f["method"] for f in self.virtual_impls[key]]
+        name = next((n for n in ranked if n not in used), None)
+        if len(votes) > 1 or name != ranked[0]:
+            self.report["virtual slot named inconsistently, no vtable struct (rename in Ghidra)"].append(
+                "%s+%d: %s -> %s" % (intro, offset, ", ".join("%s x%d" % kv for kv in votes.most_common()), name))
+        return name
+
     def plan_virtuals(self):
         """One name and one signature per (introducing class, slot).
 
@@ -674,63 +326,22 @@ class Scaffold:
         A slot none of whose implementations is in scope belongs to the
         editor (retail's tables omit it) and is not declared.
         """
-        votes = collections.defaultdict(collections.Counter)
-        impls = collections.defaultdict(list)
-        # Implementations replaced by platform adapters still name and type the
-        # slots they fill.
-        for owner in sorted(self.classes | self.model.replaced_classes):
-            table = self.vtable_of.get(owner)
-            if not table:
-                continue
-            filled = collections.Counter(s["addr"] for s in table["slots"])
-            for slot in table["slots"]:
-                f = self.slot_method(slot)
-                if slot.get("pure") or f is None or re.match(r"^dtor\d*$", f["method"]):
-                    continue
-                if f.get("cls") != owner and not slot.get("foreign"):
-                    continue
-                key = (self.introducer(owner, slot["offset"]), slot["offset"])
-                impls[key].append(f)
-                if filled[slot["addr"]] == 1 and not slot.get("foreign"):
-                    votes[key][f["method"]] += 1
-
-        self.virtual_decl = {}
+        impls, votes = self.slot_implementations()
         self.virtual_impls = impls
         game = self.model.in_scope.keys() | self.model.replaced.keys()
         self.editor_slots = {key for key, fs in impls.items() if not any(f["addr"] in game for f in fs)}
         taken = collections.defaultdict(set)
-        order = sorted(impls, key=lambda k: (len(self.model.ancestors(k[0])), k[0], k[1]))
-        for key in order:
-            if key in self.editor_slots:
-                continue
-            intro, offset = key
-            struct_name = self.struct_slot_name(intro, offset)
-            if struct_name:
-                name = struct_name
-                for method in sorted(votes[key]):
-                    if method != name:
-                        renamed = sorted(f["name"] for f in impls[key] if f["method"] == method)
-                        self.report["slot implementation named differently from its vtable field (rename in Ghidra)"].append(
-                            "%s+%d field %s: %s" % (intro, offset, name, ", ".join(renamed)))
-            else:
-                used = set(taken[intro])
-                for a in self.model.ancestors(intro):
-                    used |= taken[a]
-                ranked = [n for n, _ in votes[key].most_common()] or [f["method"] for f in impls[key]]
-                name = next((n for n in ranked if n not in used), None)
-                if len(votes[key]) > 1 or name != ranked[0]:
-                    self.report["virtual slot named inconsistently, no vtable struct (rename in Ghidra)"].append(
-                        "%s+%d: %s -> %s" % (intro, offset,
-                                             ", ".join("%s x%d" % kv for kv in votes[key].most_common()), name))
+        for key in sorted(impls.keys() - self.editor_slots, key=lambda k: (len(self.model.ancestors(k[0])), k[0], k[1])):
+            name = self.slot_name(key, votes[key], taken)
             if name is None:
                 continue
-            taken[intro].add(name)
+            taken[key[0]].add(name)
             # A body shared by several slots carries one slot's prototype, so the
             # signature comes from an implementation that bears the slot's name.
             # Ghidra types some parameters void * where the decompiled output reads
             # better that way; the most specific prototype wins, then the introducer's.
             named = [f for f in impls[key] if f["method"] == name] or impls[key]
-            source = min(named, key=lambda f: (void_pointer_count(f), f["cls"] != intro))
+            source = min(named, key=lambda f, introducer=key[0]: (void_pointer_count(f), f["cls"] != introducer))
             self.virtual_decl[key] = (name, source)
 
     def virtuals_above(self, cls):
@@ -755,6 +366,15 @@ class Scaffold:
     def descendants(self, cls):
         return [c for c in self.model.types if cls in self.model.ancestors(c)]
 
+    def class_home(self, cls, scope_tus):
+        """The TU a class with methods, or a source file in its RTTI, lives in; else None."""
+        counts = collections.Counter(f["tu"] for f in self.methods.get(cls, []))
+        if counts:
+            ctor_tus = {f["tu"] for f in self.methods[cls] if f["method"].startswith("ctor")}
+            return max(sorted(counts), key=lambda tu: (counts[tu], tu in ctor_tus))
+        rtti = self.model.types[cls].get("rtti_file")
+        return rtti if rtti in scope_tus else None
+
     def assign_homes(self):
         """Home TU per type, keeping module dependencies one-way.
 
@@ -769,37 +389,24 @@ class Scaffold:
                 homes[name] = home
             else:
                 self.report["platform type missing from the export (renamed in Ghidra?)"].append(name)
-        for cls in self.classes:
-            if cls in homes:
-                continue
-            counts = collections.Counter(f["tu"] for f in self.methods.get(cls, []))
-            rtti = self.model.types[cls].get("rtti_file")
-            if counts:
-                ctor_tus = {f["tu"] for f in self.methods[cls] if f["method"].startswith("ctor")}
-                homes[cls] = max(sorted(counts), key=lambda tu: (counts[tu], tu in ctor_tus))
-            elif rtti and rtti in {f["tu"] for f in self.model.in_scope.values()}:
-                homes[cls] = rtti
-        usage = collections.defaultdict(collections.Counter)
-        for f in self.model.in_scope.values():
-            for ref in [f["ret"]] + [p["type"] for p in f.get("params", [])]:
-                usage[ref["name"]][f["tu"]] += 1
+        scope_tus = {f["tu"] for f in self.model.in_scope.values()}
+        found = {cls: self.class_home(cls, scope_tus) for cls in self.classes if cls not in homes}
+        homes.update((cls, home) for cls, home in found.items() if home)
+        usage = self.model.type_usage()
         for name, t in self.model.types.items():
-            if name in homes or t["kind"] not in ("class", "struct", "union", "enum", "funcdef"):
+            if name in homes or name not in usage or t["kind"] not in ("class", "struct", "union", "enum", "funcdef"):
                 continue
-            if usage.get(name):
-                lowest = min({module_of(tu) for tu in usage[name]}, key=module_layer)
-                tus = [tu for tu in sorted(usage[name]) if module_of(tu) == lowest]
-                homes[name] = max(tus, key=lambda tu: usage[name][tu])
-        for name in [n for n, home in homes.items() if home == MATH_HOME]:
-            if name not in self.classes and name not in usage:
-                del homes[name]
-        for cls in self.classes:
-            if cls not in homes:
-                fallback = next((homes[d] for d in self.descendants(cls) if d in homes), None)
-                if fallback:
-                    homes[cls] = fallback
-                else:
-                    self.report["class without a home TU"].append(cls)
+            lowest = min({module_of(tu) for tu in usage[name]}, key=module_layer)
+            tus = [tu for tu in sorted(usage[name]) if module_of(tu) == lowest]
+            homes[name] = max(tus, key=usage[name].__getitem__)
+        homes = {name: home for name, home in homes.items()
+                 if home != MATH_HOME or name in self.classes or name in usage}
+        for cls in sorted(self.classes - homes.keys()):
+            fallback = next((homes[d] for d in self.descendants(cls) if d in homes), None)
+            if fallback:
+                homes[cls] = fallback
+            else:
+                self.report["class without a home TU"].append(cls)
         return homes
 
     def assign_header_files(self):
@@ -867,178 +474,16 @@ class Scaffold:
             params.append("...")
         return "using %s = %s(%s);" % (alias, decls.type_ref(t["ret"]), ", ".join(params))
 
-    def method_entry(self, decls, f, name=None, virtual=None):
-        ret, params, types = decls.signature(f)
-        return {"name": name or f["method"], "ret": ret, "params": params, "types": types,
-                "static": not f.get("receiver"), "virtual": virtual, "addr": f["addr"]}
-
     def render_class(self, cls, polymorphic, emit):
-        path = self.header_files[cls]
-        module = module_of(path)
-        decls = Declarations(self, module)
-        parent = self.model.parent(cls)
-        if parent and parent not in self.header_files:
-            self.report["parent outside the scaffold"].append("%s : %s" % (cls, parent))
-            parent = None
-        base_spelled = None
-        if parent:
-            decls.headers.add(self.header_files[parent])
-            base_spelled = decls.qualify(parent)
-
-        ctors, dtor, copy_ctor, resolved, plain = [], None, False, [], []
-        seen, handled = set(), set()
-
-        # Virtuals: every slot this class introduces or overrides, named and
-        # typed once per hierarchy by plan_virtuals.
-        for slot in self.vtable_of.get(cls, {}).get("slots", []):
-            intro = self.introducer(cls, slot["offset"])
-            if (intro, slot["offset"]) in self.editor_slots:
-                continue
-            decl = self.virtual_decl.get((intro, slot["offset"]))
-            f = self.slot_method(slot)
-            # A foreign slot is a body shared with a sibling class; it is still
-            # this class's override.
-            own = f if f is not None and (f.get("cls") == cls or slot.get("foreign")) else None
-            if slot.get("pure"):
-                if intro != cls:
-                    continue
-                kind = "pure"
-            elif own is None or re.match(r"^dtor\d*$", own["method"]):
-                continue
-            elif intro == cls:
-                kind = "virtual"
-            elif own["addr"] in self.model.in_scope:
-                kind = "override"
-            else:
-                continue
-            if decl is None:
-                self.report["virtual slot with no usable signature"].append("%s+%d" % (cls, slot["offset"]))
-                continue
-            name, source = decl
-            if f is not None:
-                handled.add(f["addr"])
-                if kind == "override" and f["method"] == name and signature_key(f) != signature_key(source):
-                    self.report["override typed differently from its base (Ghidra signature)"].append(
-                        "%s vs %s" % (f["name"], source["name"]))
-            try:
-                entry = self.method_entry(decls, source, name=name, virtual=kind)
-            except Unmappable as exc:
-                self.report["left out: unmappable type"].append("%s (%s)" % (source["name"], exc))
-                continue
-            seen.add((entry["name"], tuple(entry["types"])))
-            resolved.append(entry)
-
-        above = self.virtuals_above(cls)
-        for f in sorted(self.methods.get(cls, []), key=lambda f: f["addr"]):
-            method = f["method"]
-            if f["addr"] in handled:
-                continue
-            if parameter_key(f) in above.get(method, ()):
-                # Outside the vtable in the binary, but C++ would make it an override.
-                self.report["non-virtual with a base virtual's signature, left out (rename in Ghidra)"].append(
-                    f["name"])
-                continue
-            try:
-                # Compiler-generated specials are left to the compiler: a default
-                # constructor or destructor that only returns `this`, and a copy
-                # constructor or assignment that copies member by member without calling anything.
-                if is_trivial(f) and (re.match(r"^dtor\d*$", method)
-                                      or (re.match(r"^ctor\d*$", method) and not f.get("params"))):
-                    continue
-                if f["addr"] in self.model.copy_ctors and not f.get("calls"):
-                    continue
-                if is_copy_assignment(f):
-                    continue
-                if re.match(r"^ctor\d*$", method):
-                    entry = self.method_entry(decls, f)
-                    key = ("ctor", tuple(entry["types"]))
-                    if key not in seen:
-                        seen.add(key)
-                        ctors.append(entry)
-                elif re.match(r"^dtor\d*$", method):
-                    dtor = True
-                elif f["addr"] in self.model.copy_ctors:
-                    copy_ctor = True
-                elif self.model.is_public(f):
-                    entry = self.method_entry(decls, f)
-                    key = (entry["name"], tuple(entry["types"]))
-                    if key not in seen:
-                        seen.add(key)
-                        plain.append(entry)
-            except Unmappable as exc:
-                self.report["left out: unmappable type"].append("%s (%s)" % (f["name"], exc))
-
-        # A non-virtual that shares a base virtual's name would hide it. One that
-        # calls the base implementation is a wider overload, not a misnamed override.
-        unhidden = sorted({e["name"] for e in plain} & set(above) - {e["name"] for e in resolved})
-        ancestors = self.model.ancestors(cls)
-        for name in unhidden:
-            base_impls = {f["addr"] for key, (n, _) in self.virtual_decl.items()
-                          if n == name and key[0] in ancestors for f in self.virtual_impls[key]}
-            calls = {c for f in self.methods.get(cls, []) if f["method"] == name for c in f.get("calls", [])}
-            if not calls & base_impls:
-                self.report["method shares a base virtual's name (check in Ghidra)"].append("%s::%s" % (cls, name))
-
-        # Names brought in by `using` are overloaded too, so tests must pick one.
-        names = collections.Counter(e["name"] for e in resolved + plain) + collections.Counter(unhidden)
-        lines = []
-        if parent:
-            lines += ["    using %s::%s;" % (base_spelled, name) for name in unhidden]
-            if unhidden:
-                lines.append("")
-        for alias_name, (alias, header) in sorted(self.funcdef_alias.items()):
-            if header == path and alias.startswith(cls + "::"):
-                lines.append("    " + self.funcdef_using(decls, alias_name, alias.split("::", 1)[1]))
-        if lines:
-            lines.append("")
-        for e in ctors:
-            explicit = "explicit " if len(e["params"]) == 1 and e["params"][0] != "..." else ""
-            lines.append("    %s%s(%s);" % (explicit, cls, ", ".join(e["params"])))
-        if copy_ctor:
-            # A copy that does real work needs a matching assignment; the
-            # original's implicit one copied member by member.
-            lines.append("    %s(const %s &other);" % (cls, cls))
-            lines.append("    %s &operator=(const %s &other);" % (cls, cls))
-        is_poly = cls in polymorphic
-        if dtor or is_poly:
-            parent_poly = parent in polymorphic if parent else False
-            if is_poly and parent_poly:
-                lines.append("    ~%s() override;" % cls)
-            elif is_poly:
-                lines.append("    virtual ~%s();" % cls)
-            else:
-                lines.append("    ~%s();" % cls)
-        if lines and (resolved or plain):
-            lines.append("")
-        for e in resolved:
-            head = "virtual " if e["virtual"] in ("virtual", "pure") else ""
-            tail = {"override": " override", "pure": " = 0"}.get(e["virtual"], "")
-            lines.append("    %s%s%s(%s)%s;" % (head, pointer_join(e["ret"]), e["name"], ", ".join(e["params"]), tail))
-        if resolved and plain:
-            lines.append("")
-        for e in plain:
-            head = "static " if e["static"] else ""
-            lines.append("    %s%s%s(%s);" % (head, pointer_join(e["ret"]), e["name"], ", ".join(e["params"])))
-
+        header = ClassHeader(self, cls, polymorphic)
+        lines = header.member_lines()
         # Nothing public to declare yet: fwd.h names it, and an empty definition
         # would claim a complete type before its members exist. A base class
         # still needs one for its derived classes.
         if not lines and not any(self.model.parent(c) == cls for c in self.classes):
             return
-
-        keyword = "struct" if self.model.types[cls]["kind"] == "struct" else "class"
-        inheritance = " : public %s" % base_spelled if parent else ""
-        body = ["%s %s%s {" % (keyword, cls, inheritance)]
-        if lines:
-            if keyword == "class":
-                body.append("public:")
-            body.extend(lines)
-        body.append("};")
-        emit(path, self.header_text(decls, path, module, body))
-
-        abstract = any(e["virtual"] == "pure" for e in resolved)
-        self.emit_class_test(emit, cls, path, module, parent, base_spelled,
-                             is_poly, abstract, ctors, resolved + plain, names)
+        emit(header.path, self.header_text(header.decls, header.path, header.module, header.definition(lines)))
+        self.emit_class_test(emit, header.path, header.module, header.declared())
 
     def render_tu(self, tu, emit):
         path = self.tu_header(tu)
@@ -1141,24 +586,33 @@ class Scaffold:
                 pointer, target, pointer)
         return "static_assert(std::is_same_v<decltype(%s), %s>);" % (target, pointer)
 
-    def emit_class_test(self, emit, cls, path, module, parent, base_spelled, is_poly, abstract, ctors, members, names):
+    @staticmethod
+    def constructor_checks(name, ctors):
+        """A static_assert for each constructor whose parameters a test can name."""
+        checks = []
+        for e in ctors:
+            if "..." in e["types"] or any(not t.endswith("*") and "::" not in t and t[:1].isupper() for t in e["types"]):
+                continue
+            checks.append("static_assert(std::is_constructible_v<%s>);" % ", ".join([name] + e["types"]))
+        return checks
+
+    def emit_class_test(self, emit, path, module, declared):
+        cls, ctors = declared.name, declared.ctors
         cases = []
-        if parent:
-            cases.append(("DerivesFrom%s" % parent, ["static_assert(std::is_base_of_v<%s, %s>);" % (base_spelled, cls)]))
-        if is_poly:
+        if declared.parent:
+            cases.append(("DerivesFrom%s" % declared.parent,
+                          ["static_assert(std::is_base_of_v<%s, %s>);" % (declared.base_spelled, cls)]))
+        if declared.is_poly:
             cases.append(("HasVirtualDestructor", ["static_assert(std::has_virtual_destructor_v<%s>);" % cls]))
-        cases.append(("IsAbstract" if abstract else "IsConcrete",
-                      ["static_assert(%sstd::is_abstract_v<%s>);" % ("" if abstract else "!", cls)]))
-        if ctors and not abstract:
-            checks = []
-            for e in ctors:
-                if "..." in e["types"] or any(not t.endswith("*") and "::" not in t and t[:1].isupper() for t in e["types"]):
-                    continue
-                checks.append("static_assert(std::is_constructible_v<%s>);" % ", ".join([cls] + e["types"]))
+        cases.append(("IsAbstract" if declared.abstract else "IsConcrete",
+                      ["static_assert(%sstd::is_abstract_v<%s>);" % ("" if declared.abstract else "!", cls)]))
+        if ctors and not declared.abstract:
+            checks = self.constructor_checks(cls, ctors)
             if checks:
                 cases.append(("Constructors", checks))
-        if members:
-            cases.append(("PublicInterface", [self.signature_check(cls, e, names[e["name"]] > 1) for e in members]))
+        if declared.members:
+            cases.append(("PublicInterface", [self.signature_check(cls, e, declared.overloads[e["name"]] > 1)
+                                              for e in declared.members]))
         self.emit_test(emit, path, module, cls, cases)
 
     def emit_tu_test(self, emit, tu, path, module, entries):

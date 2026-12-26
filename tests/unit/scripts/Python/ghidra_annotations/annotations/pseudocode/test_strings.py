@@ -5,6 +5,7 @@ import re
 import pytest
 
 # Local imports
+from data_items import program
 from ghidra_annotations.annotations.pseudocode import strings as st
 from ghidra_fake import BuiltInDataType, MemoryAccessException, TerminatedStringDataType
 from ghidra_program import Program
@@ -122,3 +123,34 @@ def test_a_symbol_is_replaced_by_its_string_when_the_map_has_it():
     string_map = {"00001000": "hi"}
     assert pattern.sub(lambda m: st.replace_symbol(m, string_map), "f(s_hi_00001000, s_x_00002000)") == \
         'f("hi", s_x_00002000)'
+
+
+# --- pointers to symbols -------------------------------------------------------------
+
+@pytest.mark.parametrize("name, usable", [
+    ("core_x.cpp_f_FUN_00401000", "core_x_cpp_f_FUN_00401000"),
+    ("FUN_00401000", None), ("thunk_FUN_00401000", None), ("delete", None),
+])
+def test_a_function_is_its_own_pointer_unless_its_name_is_not_one(name, usable):
+    assert st.resolve_pointer_to_symbol(program(functions = [(0x401000, name)]), 0x401000) == (usable, name)
+
+
+@pytest.mark.parametrize("names, usable, comment", [
+    ([], None, None),
+    (["DAT_00630000"], None, "DAT_00630000"),
+    (["LAB_00630000", "new", "x.cpp_y_FUN_00630000", "FUN_00630000", "s_hi there_00630000"],
+     "s_hi_there_00630000", "LAB_00630000"),
+    (["g_table[3]"], "&g_table[3]", "g_table[3]"),
+    (["g_obj.field+4"], "(char*)(&g_obj.field)+4", "g_obj.field+4"),
+    (["a.c_tbl[2]"], "&a_c_tbl[2]", "a.c_tbl[2]"),
+    (["core_x.cpp_g_count"], "core_x_cpp_g_count", "core_x.cpp_g_count"),
+    (["unit.cpp"], "unit_cpp", "unit.cpp"),
+    (["g_count"], "&g_count", "g_count"),
+])
+def test_a_data_symbol_is_used_in_the_form_its_name_needs(names, usable, comment):
+    prog = program(*[(0x630000, name) for name in names])
+    assert st.resolve_pointer_to_symbol(prog, 0x630000) == (usable, comment)
+
+
+def test_a_null_address_has_no_symbol():
+    assert st.resolve_pointer_to_symbol(program(), 0) == (None, None)

@@ -98,6 +98,25 @@ def normalise(signature):
     return WHITESPACE_RE.sub('', signature)
 
 
+def header_problems(raw_header, keep_header):
+    """[('header', message)] for the header lines a .keep lacks or has not kept up with."""
+    problems = []
+    for required in REQUIRED_HEADERS:
+        if not any(line.startswith(required) for line in keep_header):
+            problems.append(('header', 'missing %s' % required))
+    for prefix in CARRIED_HEADERS:
+        raw_line = next((ln for ln in raw_header if ln.startswith(prefix)), None)
+        if raw_line is None:
+            continue
+        keep_line = next((ln for ln in keep_header if ln.startswith(prefix)), None)
+        if keep_line is None:
+            problems.append(('header', 'missing %s' % raw_line))
+        elif keep_line != raw_line:
+            problems.append(('header', 'stale %s\n        export: %s'
+                             % (keep_line, raw_line)))
+    return problems
+
+
 def check_keep(keep_path, base, checks):
     """Return [(check, message)] for one .keep."""
     problems = []
@@ -112,19 +131,7 @@ def check_keep(keep_path, base, checks):
     keep_header = header_lines(keep_text)
 
     if 'header' in checks:
-        for required in REQUIRED_HEADERS:
-            if not any(line.startswith(required) for line in keep_header):
-                problems.append(('header', 'missing %s' % required))
-        for prefix in CARRIED_HEADERS:
-            raw_line = next((ln for ln in raw_header if ln.startswith(prefix)), None)
-            if raw_line is None:
-                continue
-            keep_line = next((ln for ln in keep_header if ln.startswith(prefix)), None)
-            if keep_line is None:
-                problems.append(('header', 'missing %s' % raw_line))
-            elif keep_line != raw_line:
-                problems.append(('header', 'stale %s\n        export: %s'
-                                 % (keep_line, raw_line)))
+        problems += header_problems(raw_header, keep_header)
 
     if 'definition' in checks:
         signature = next((ln[len('// Signature: '):] for ln in raw_header

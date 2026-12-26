@@ -21,10 +21,9 @@
 import argparse
 import os
 import sys
-import traceback
 
 from ghidra_annotations.util.log import log_info, setup_logging
-from ghidra_session import open_program, save
+from ghidra_session import on_failure, open_program, print_error, save
 
 # The categories an import can apply, in the order it applies them: memory and
 # types before the functions and data that use them, references last
@@ -77,16 +76,14 @@ def build_parser(description, folder_help):
 
 def with_program(args, work):
     """Open the program, run work(program), save it. Returns the exit code."""
-    try:
+    exit_code = 1
+    with on_failure(print_error):
         with open_program(args.project_path, args.project_name, args.program_name) as program:
             setup_logging(name = "ghidra_import")
             work(program)
             save(program)
-        return 0
-    except Exception as error:  # reported, and the exit code says so
-        traceback.print_exc()
-        print("ERROR: %s" % error)
-        return 1
+        exit_code = 0
+    return exit_code
 
 
 def main():

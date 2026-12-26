@@ -240,10 +240,30 @@ def category(path):
 
 
 # One line per function definition that differs; with apply, created or set where it can be
-def check_funcdefs(dtm, funcdefs, apply, cache):
-    from ghidra.program.model.data import (DataTypeConflictHandler, FunctionDefinition,
-                                           FunctionDefinitionDataType, ParameterDefinitionImpl)
+def set_funcdef(dtm, name, found, want, cache):
+    """Make funcdef `name` (`found`, or None to add it) what `want` says. Returns why it cannot be, or None."""
+    from ghidra.program.model.data import (DataTypeConflictHandler, FunctionDefinitionDataType,
+                                           ParameterDefinitionImpl)
     from ghidra.util.exception import InvalidInputException
+    params, conv = want.get("params", []), want.get("conv")
+    types, missing = resolve_all(dtm, [want["ret"]] + [t for t, _ in params], cache)
+    if types is None:
+        return f"no type {missing}"
+    if found is None:
+        found = dtm.addDataType(FunctionDefinitionDataType(category(want.get("category")), name),
+                                DataTypeConflictHandler.DEFAULT_HANDLER)
+    found.setReturnType(types[0])
+    found.setArguments(*[ParameterDefinitionImpl(n, dt, None) for (_, n), dt in zip(params, types[1:])])
+    try:
+        if conv:
+            found.setCallingConvention(conv)
+    except InvalidInputException:
+        return f"no convention {conv} in this program"
+    return None
+
+
+def check_funcdefs(dtm, funcdefs, apply, cache):
+    from ghidra.program.model.data import FunctionDefinition
     problems, changes = [], []
     for name, want in funcdefs.items():
         want_params = [tuple(p) for p in want.get("params", [])]
@@ -268,20 +288,9 @@ def check_funcdefs(dtm, funcdefs, apply, cache):
         if not apply:
             problems.append(problem)
             continue
-        types, missing = resolve_all(dtm, [want["ret"]] + [t for t, _ in want_params], cache)
-        if types is None:
-            problems.append(f"{problem} (no type {missing})")
-            continue
-        if found is None:
-            found = dtm.addDataType(FunctionDefinitionDataType(category(want.get("category")), name),
-                                    DataTypeConflictHandler.DEFAULT_HANDLER)
-        found.setReturnType(types[0])
-        found.setArguments(*[ParameterDefinitionImpl(n, dt, None) for (_, n), dt in zip(want_params, types[1:])])
-        try:
-            if want_conv:
-                found.setCallingConvention(want_conv)
-        except InvalidInputException:
-            problems.append(f"{problem} (no convention {want_conv} in this program)")
+        failure = set_funcdef(dtm, name, found, want, cache)
+        if failure:
+            problems.append(f"{problem} ({failure})")
             continue
         changes.append(f"funcdef {name} is {funcdef_text(want['ret'], want_params, want_conv)}")
     return problems, changes

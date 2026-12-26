@@ -168,20 +168,9 @@ def embeds_stub(dt):
     return isinstance(dt, Structure) and is_stub(dt)
 
 
-def layout_in_target(sdt, dtm, placement=None):
-    """The source struct `sdt` as a new struct of the target's types, or None.
-
-    `placement` (plan_struct_transfer.py --out-shifts) is for a class whose
-    size changed: only the fields it places come across, each at its target
-    offset, and the struct is the target's size. The rest stay undefined bytes.
-    Its "added" fields, ones the target build introduced, are inserted as well.
-    A field holding a struct the target has only as a placeholder is not
-    placed: copied verbatim the struct is refused (None), placed by shift the
-    field stays undefined bytes.
-    """
-    from ghidra.program.model.data import StructureDataType
-    out = StructureDataType(sdt.getCategoryPath(), sdt.getName(), 0, dtm)
-    size = placement["size"] if placement else sdt.getLength()
+def fields_in_target(sdt, dtm, placement):
+    """[(offset, type, length, name, comment)] of `sdt`'s fields where the target has them, with
+    those its build added, or None when the target lacks a type they need."""
     fields = []
     for c in sdt.getComponents():
         at = c.getOffset()
@@ -200,6 +189,26 @@ def layout_in_target(sdt, dtm, placement=None):
         if dt is None:
             return None
         fields.append((a["offset"], dt, a["len"], a["name"], "Added in this build"))
+    return fields
+
+
+def layout_in_target(sdt, dtm, placement=None):
+    """The source struct `sdt` as a new struct of the target's types, or None.
+
+    `placement` (plan_struct_transfer.py --out-shifts) is for a class whose
+    size changed: only the fields it places come across, each at its target
+    offset, and the struct is the target's size. The rest stay undefined bytes.
+    Its "added" fields, ones the target build introduced, are inserted as well.
+    A field holding a struct the target has only as a placeholder is not
+    placed: copied verbatim the struct is refused (None), placed by shift the
+    field stays undefined bytes.
+    """
+    from ghidra.program.model.data import StructureDataType
+    out = StructureDataType(sdt.getCategoryPath(), sdt.getName(), 0, dtm)
+    size = placement["size"] if placement else sdt.getLength()
+    fields = fields_in_target(sdt, dtm, placement)
+    if fields is None:
+        return None
     # In offset order: an insertion moves every field already after it
     for at, dt, length, name, comment in sorted(fields, key=lambda f: f[0]):
         out.insertAtOffset(at, dt, length, name, comment)
@@ -314,16 +323,17 @@ def load_rtti(program_name):
             if "typeinfo_size" in e and "name" in e}
 
 
-def triage(needed, src_dtm, dst_dtm, kinds, named, replace_stubs, relayout=False):
+def triage(needed, src_dtm, dst_dtm, kinds, replaceable, relayout=False):
     """-> (have [(name, source type)], already, wrong kind, absent, names to replace).
 
-    With `relayout`, a named struct is replaced even if it is laid out already.
+    Of the types the target has, only the stubs in `replaceable` are replaced;
+    with `relayout`, also those in it that are laid out already.
     """
     replace, have, already, wrong_kind, absent = set(), [], [], [], []
     for name in needed:
         existing = find_type(dst_dtm, name)
         if existing is not None:
-            if not (replace_stubs and name in named and (relayout or is_stub(existing))):
+            if not (name in replaceable and (relayout or is_stub(existing))):
                 already.append(name)
                 continue
             replace.add(name)
@@ -474,7 +484,7 @@ def run(args, needed, named, rtti, src, dst):
         needed = needed + extra
         print("%d more from global data in %s (%d total)" % (len(extra), args.from_program, len(needed)))
     have, already, wrong_kind, absent, replace = triage(
-        needed, src_dtm, dst_dtm, set(args.kind), set(named), args.replace_stubs, args.relayout)
+        needed, src_dtm, dst_dtm, set(args.kind), set(named) if args.replace_stubs else set(), args.relayout)
 
     # "nothing to import" is ambiguous between "already done" and "discovery
     # found nothing", and those need opposite responses: report the skips.

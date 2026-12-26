@@ -21,10 +21,45 @@ Usage:
 import argparse
 import json
 import sys
+from collections import Counter
 
 
 from compare_sibling_struct_sizes import measured_model
 from emit_struct_drift_spec import backbone
+
+
+def measured_shifts(drift, layouts):
+    """{class: its total shift in the drift}.
+
+    Take the shift the same way the spec emitter does: clip to the class's own
+    size and keep only the monotonic backbone. A raw min() over segments picks
+    up whatever global the method also touched -- that is where CDemonActor's
+    "-1000" came from, observed at offsets past 1.3M.
+    """
+    measured = {}
+    for cls, info in drift.get("drift", {}).items():
+        size = layouts.get(cls, {}).get("len")     # annotation schema keys it "len"
+        kept, _ = backbone(info.get("segments", []), 3, size)
+        if kept:
+            measured[cls] = kept[-1]["delta"]
+    return measured
+
+
+def verdict_of(expected, got):
+    """How a class's measured shift compares with the RTTI's size delta; None for neither.
+
+    The drift's total shift is negative (offsets move down); the size delta is
+    positive (nocedit is bigger). Compare magnitudes.
+    """
+    if expected is None:
+        return "NO-RTTI"
+    if got is None:
+        return "UNMEASURED" if expected else None
+    return "CONFIRMED" if -got == expected else "CONTRADICTED"
+
+
+def _signed(value):
+    return "-" if value is None else "%+d" % value
 
 
 def main(argv=None):
@@ -41,56 +76,25 @@ def main(argv=None):
         drift = json.load(handle)
 
     model = measured_model(args.from_program, args.to_program)
-    layouts, truth = model.layouts, model.truth
-
-    # The drift's total shift is negative (offsets move down); the size delta is
-    # positive (nocedit is bigger). Compare magnitudes.
-    #
-    # Take the shift the same way the spec emitter does: clip to the class's own
-    # size and keep only the monotonic backbone. A raw min() over segments picks
-    # up whatever global the method also touched -- that is where CDemonActor's
-    # "-1000" came from, observed at offsets past 1.3M.
-    measured = {}
-    for cls, info in drift.get("drift", {}).items():
-        size = layouts.get(cls, {}).get("len")     # annotation schema keys it "len"
-        kept, _ = backbone(info.get("segments", []), 3, size)
-        if kept:
-            measured[cls] = kept[-1]["delta"]
+    measured = measured_shifts(drift, model.layouts)
 
     rows = []
-    for cls in sorted(set(list(truth) + list(measured))):
-        expected = truth.get(cls)
-        got = measured.get(cls)
-        own = model.residual.get(cls)
-        if args.only_roots and not own:
-            continue
-        if expected is None:
-            verdict = "NO-RTTI"
-        elif got is None:
-            verdict = "UNMEASURED" if expected else "-"
-        elif -got == expected:
-            verdict = "CONFIRMED"
-        else:
-            verdict = "CONTRADICTED"
-        if verdict in ("-",):
-            continue
-        rows.append((verdict, cls, expected, got, own))
+    for cls in sorted({*model.truth, *measured}):
+        expected, got, own = model.truth.get(cls), measured.get(cls), model.residual.get(cls)
+        verdict = verdict_of(expected, got)
+        if verdict and (own or not args.only_roots):
+            rows.append((verdict, cls, expected, got, own))
 
     order = {"CONTRADICTED": 0, "UNMEASURED": 1, "CONFIRMED": 2, "NO-RTTI": 3}
     rows.sort(key=lambda r: (order[r[0]], -abs(r[2] or 0)))
 
-    counts = {}
-    for verdict, _, _, _, _ in rows:
-        counts[verdict] = counts.get(verdict, 0) + 1
+    counts = Counter(row[0] for row in rows)
     print("  ".join("%s=%d" % (k, v) for k, v in sorted(counts.items())))
     print()
     print("  %-13s %-24s %10s %10s %8s" % ("verdict", "class", "rtti", "drift", "own"))
     for verdict, cls, expected, got, own in rows:
         print("  %-13s %-24s %10s %10s %8s"
-              % (verdict, cls,
-                 "%+d" % expected if expected is not None else "-",
-                 "%+d" % -got if got is not None else "-",
-                 "%+d" % own if own else ""))
+              % (verdict, cls, _signed(expected), _signed(None if got is None else -got), _signed(own) if own else ""))
     return 0
 
 

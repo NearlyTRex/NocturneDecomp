@@ -88,7 +88,7 @@ def test_apply_re_creates_the_string_at_its_use_and_drops_the_old_one():
 
 def test_apply_sets_up_the_logging_the_string_helper_needs(monkeypatch):
     # Headless, nothing else has: the helper's first log line used to fail the whole split
-    monkeypatch.setattr(log, "logger_instance", None)
+    monkeypatch.setattr(log, "_active", {})
     prog = program()
     assert sos.apply(prog, sos.plan(prog)) == 1
 

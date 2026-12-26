@@ -42,6 +42,7 @@ import re
 from collections import Counter, defaultdict
 
 from audit_ghidra_fixups import MIN_PLAUSIBLE_ADDR
+from ghidra_annotations.util.log import setup_logging
 from ghidra_session import reported_transaction, run_on_program, save, snapshot_or_exit
 
 IDENTIFIER = re.compile(r"[A-Za-z0-9_]+")
@@ -124,7 +125,6 @@ def plan(program):
 def apply(program, rows):
     """Re-create each SPLIT string at its use, in one transaction. Returns the count, or None
     when the transaction failed and was rolled back."""
-    from ghidra_annotations.util.log import setup_logging
     from ghidra_annotations.util.string import create_or_replace_string
 
     setup_logging(name = "ghidra_offcut_strings")

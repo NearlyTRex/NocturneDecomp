@@ -45,27 +45,12 @@ def is_likely_function_prologue(instruction):
     # sub esp, X / sub rsp, X
     # enter X, Y
     mnemonic = instruction.getMnemonicString().lower()
-    if mnemonic in ["push", "mov", "sub", "enter"]:
-        if mnemonic == "push":
-            if instruction.getNumOperands() > 0:
-                op = instruction.getDefaultOperandRepresentation(0).lower()
-                if "bp" in op:
-                    return True
-        elif mnemonic == "mov":
-            if instruction.getNumOperands() >= 2:
-                op1 = instruction.getDefaultOperandRepresentation(0).lower()
-                op2 = instruction.getDefaultOperandRepresentation(1).lower()
-                if "bp" in op1 and "sp" in op2:
-                    return True
-        elif mnemonic == "sub":
-            if instruction.getNumOperands() >= 2:
-                op1 = instruction.getDefaultOperandRepresentation(0).lower()
-                if "sp" in op1:
-                    return True
-        else:
-            # enter
-            return True
-    return False
+    operands = [instruction.getDefaultOperandRepresentation(i).lower() for i in range(instruction.getNumOperands())]
+    first, second = (operands + ["", ""])[:2]
+    return (mnemonic == "enter"
+            or (mnemonic == "push" and "bp" in first)
+            or (mnemonic == "mov" and "bp" in first and "sp" in second)
+            or (mnemonic == "sub" and "sp" in first and second != ""))
 
 def get_function_name(current_program, addr):
 

@@ -1,5 +1,6 @@
 import re
 
+import check_tu_alignment
 from ghidra.program.model.address import AddressSet
 from ghidra.program.model.listing import Function, LocalVariableImpl, ParameterImpl, VariableStorage
 from ghidra.program.model.symbol import SourceType
@@ -220,6 +221,20 @@ def delete_functions(_current_program, _path):
     """Removes nothing: the import creates or updates each function in place."""
     log_info("Functions are updated in place by the import, never deleted")
 
+def _storage_varnodes(variable):
+    """The varnodes of a variable's storage; a register's is made from the register."""
+    varnodes = []
+    for varnode in variable.getVariableStorage().getVarnodes():
+        vn_data = {"addr": str(varnode.getAddress()), "size": varnode.getSize()}
+        if varnode.getOffset() != 0:
+            vn_data["offset"] = varnode.getOffset()
+        varnodes.append(vn_data)
+    if not varnodes and variable.isRegisterVariable():
+        reg = variable.getRegister()
+        varnodes.append({"addr": "register:%08x" % reg.getOffset(), "size": reg.getBitLength() // 8})
+    return varnodes
+
+
 def export_variable_storage(variable):
 
     # Get storage info
@@ -236,21 +251,13 @@ def export_variable_storage(variable):
     elif variable.isUniqueVariable():
         storage_info["unassigned"] = True
 
-    # The storage's size, validity and varnodes; a register's varnode is made from the register
+    # The storage's size, validity and varnodes
     var_storage = variable.getVariableStorage()
     if var_storage.size() > 0:
         storage_info["size"] = var_storage.size()
     if not var_storage.isValid():
         storage_info["invalid"] = True
-    varnodes = []
-    for varnode in var_storage.getVarnodes():
-        vn_data = {"addr": str(varnode.getAddress()), "size": varnode.getSize()}
-        if varnode.getOffset() != 0:
-            vn_data["offset"] = varnode.getOffset()
-        varnodes.append(vn_data)
-    if not varnodes and variable.isRegisterVariable():
-        reg = variable.getRegister()
-        varnodes.append({"addr": "register:%08x" % reg.getOffset(), "size": reg.getBitLength() // 8})
+    varnodes = _storage_varnodes(variable)
     # Only what is there: clean_data keeps a value that only empties once cleaned
     if varnodes:
         storage_info["varnodes"] = varnodes
@@ -327,34 +334,45 @@ def export_function_body(function):
     return [{"start": str(r.getMinAddress()), "end": str(r.getMaxAddress()), "size": r.getLength()}
             for r in function.getBody()]
 
+def _stack_storage(current_program, storage_info, data_type):
+    """A recorded stack storage, or None where it does not fit the type."""
+    offset, size = storage_info.get("offset", 0), data_type.getLength()
+    if storage_info.get("size", 1) != size or not -32768 <= offset <= 32767 or not 0 < size <= 1024:
+        log_info("Stack storage at %d of size %s does not fit a %d-byte type" % (
+            offset, storage_info.get("size"), size))
+        return None
+    return VariableStorage(current_program, offset, size)
+
+
+def _hash_storage(current_program, varnodes, data_type):
+    """The storage of a variable known only by the hash of its single varnode, else None."""
+    if len(varnodes) != 1 or not varnodes[0].get("addr", "").startswith("HASH:"):
+        return None
+    hash_space = current_program.getAddressFactory().getAddressSpace("HASH")
+    if hash_space is None:
+        return None
+    address = hash_space.getAddress(int(varnodes[0]["addr"][len("HASH:"):], 16))
+    return VariableStorage(current_program, address, varnodes[0].get("size", data_type.getLength()))
+
+
 def import_variable_storage(current_program, storage_info, data_type):
     """The VariableStorage a recorded storage stands for, or None to leave the storage to Ghidra.
 
     A stack slot must fit its type and the frame; a hash-addressed varnode is a
     decompiler override of a variable's type.
     """
-    storage = None
     if not storage_info:
         return None
     if storage_info.get("stack"):
-        offset, size = storage_info.get("offset", 0), data_type.getLength()
-        if storage_info.get("size", 1) != size or not -32768 <= offset <= 32767 or not 0 < size <= 1024:
-            log_info("Stack storage at %d of size %s does not fit a %d-byte type" % (
-                offset, storage_info.get("size"), size))
-            return None
-        storage = VariableStorage(current_program, offset, size)
+        storage = _stack_storage(current_program, storage_info, data_type)
     elif storage_info.get("reg"):
         register = current_program.getRegister(storage_info["reg"])
         storage = VariableStorage(current_program, register) if register else None
     elif storage_info.get("mem"):
         address = get_addr_obj(current_program, storage_info["mem"])
         storage = VariableStorage(current_program, address, data_type.getLength()) if address else None
-    elif len(storage_info.get("varnodes", [])) == 1 and storage_info["varnodes"][0].get("addr", "").startswith("HASH:"):
-        varnode = storage_info["varnodes"][0]
-        hash_space = current_program.getAddressFactory().getAddressSpace("HASH")
-        if hash_space is not None:
-            address = hash_space.getAddress(int(varnode["addr"][len("HASH:"):], 16))
-            storage = VariableStorage(current_program, address, varnode.get("size", data_type.getLength()))
+    else:
+        storage = _hash_storage(current_program, storage_info.get("varnodes", []), data_type)
     return storage if storage is not None and storage.isValid() else None
 
 def import_parameters(current_program, function, params_data, custom_storage):
@@ -659,7 +677,6 @@ def export_functions(current_program, path, allow_name_address_mismatch=False,
     # (check_tu_alignment.gate; its skip file holds the exceptions).
     # The folder of `path` is the program's own name: the Blair Witch builds all
     # call themselves nocturne.exe.
-    import check_tu_alignment
     tu_violations = check_tu_alignment.gate(functions)
     if tu_violations:
         log_warning("TU NAME VIOLATIONS (%d):" % len(tu_violations))

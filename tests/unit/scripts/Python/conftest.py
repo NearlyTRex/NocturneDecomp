@@ -6,6 +6,7 @@ import sys
 import pytest
 
 # Local imports
+from scaffold_world import model_builder
 from ghidra_annotations.util import log
 from patch_program import DisassembleCommand
 
@@ -27,7 +28,7 @@ class CurrentStdout:
 # only handler on it yet is the one setup_logging added.
 @pytest.fixture(autouse = True)
 def package_logger(monkeypatch, request):
-    monkeypatch.setattr(log, "logger_instance", None)
+    monkeypatch.setattr(log, "_active", {})
     logger = log.setup_logging(name = f"ghidra_annotations.{request.node.nodeid}")
     for handler in logger.handlers:
         handler.setStream(CurrentStdout())
@@ -42,3 +43,9 @@ def package_logger(monkeypatch, request):
 def fixture_commands(monkeypatch):
     monkeypatch.setattr(importlib.import_module("ghidra.app.cmd.disassemble"), "DisassembleCommand",
                         DisassembleCommand)
+
+
+@pytest.fixture(name = "world")
+def fixture_world(tmp_path, monkeypatch):
+    """Builds the scaffold's Model from the types, functions and tables given."""
+    return model_builder(tmp_path, monkeypatch)

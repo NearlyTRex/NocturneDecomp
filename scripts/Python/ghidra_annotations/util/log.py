@@ -2,7 +2,8 @@ import sys
 import logging
 from typing import NoReturn
 
-logger_instance = None
+# The process-wide logger, under "logger" once setup_logging has made it
+_active = {}
 
 
 def setup_logging(name="ghidra_script", level=logging.DEBUG):
@@ -17,9 +18,8 @@ def setup_logging(name="ghidra_script", level=logging.DEBUG):
         name: Logger name
         level: Logging level
     """
-    global logger_instance
-    if logger_instance:
-        return logger_instance
+    if _active:
+        return _active["logger"]
 
     # Create instance
     logger = logging.getLogger(name)
@@ -33,13 +33,13 @@ def setup_logging(name="ghidra_script", level=logging.DEBUG):
     stream_handler.setFormatter(formatter)
     logger.addHandler(stream_handler)
     logger.propagate = False
-    logger_instance = logger
+    _active["logger"] = logger
     return logger
 
 def get_logger():
-    if not logger_instance:
+    if not _active:
         raise RuntimeError("Logger not initialized. Call setup_logging() first.")
-    return logger_instance
+    return _active["logger"]
 
 def log_info(message):
     get_logger().info(message)

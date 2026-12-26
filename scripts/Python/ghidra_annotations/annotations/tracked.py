@@ -7,6 +7,9 @@
 # about one, the key that identifies a record across exports, and how to apply
 # or remove one.
 
+from collections.abc import Callable
+from dataclasses import dataclass
+
 from ghidra.program.model.data import Array, DataUtilities, DefaultDataType, Pointer
 
 from ghidra_annotations.util.annotations import clean_data, load_json_files, save_json_files
@@ -16,23 +19,23 @@ from ghidra_annotations.util.memory import get_addr_obj
 from ghidra_session import transaction
 
 
+@dataclass(frozen=True)
 class TrackedKind:
-    def __init__(self, base, noun, items, record, key, apply, remove, bucket = None):
-        # The category, e.g. "symbols_class", and how the log names its records
-        self.base = base
-        self.noun = noun
-        # (program) -> the objects the category covers
-        self.items = items
-        # (program, object) -> its record, without the importable flag
-        self.record = record
-        # (record) -> the key that identifies it across exports, or None for no key
-        self.key = key
-        # (program, record) -> applies an importable record; returns False to skip it
-        self.apply = apply
-        # (program, object) -> removes it from the program; None for a kind the import replaces in place
-        self.remove = remove
-        # (record) -> the text the bucket is chosen by; the key by default
-        self.bucket = bucket or key
+    # The category, e.g. "symbols_class", and how the log names its records
+    base: str
+    noun: str
+    # (program) -> the objects the category covers
+    items: Callable
+    # (program, object) -> its record, without the importable flag
+    record: Callable
+    # (record) -> the key that identifies it across exports, or None for no key
+    key: Callable
+    # (program, record) -> applies an importable record; returns False to skip it
+    apply: Callable
+    # (program, object) -> removes it from the program; None for a kind the import replaces in place
+    remove: Callable | None
+    # (record) -> the text the bucket is chosen by; the key if None
+    bucket: Callable | None = None
 
 
 def importable_keys(kind, path):
@@ -81,7 +84,7 @@ def export_tracked(kind, current_program, path):
         path = path,
         filename_base = kind.base,
         items = clean_data(records),
-        addr_func = kind.bucket,
+        addr_func = kind.bucket or kind.key,
         bucket_bits = 4)
     log_info("Export complete")
 
@@ -141,7 +144,7 @@ def applied_kind(noun, tracks, record, rebuild = None, after_create = None):
     tracks: (data type) -> whether the category records data of that type
     record: (program, data, its type) -> the record's fields besides addr and len
     rebuild: (program, record) -> the type to apply, or None; by default the type named "name"
-    after_create: (created data, its type, record), for what createData cannot set
+    after_create: (created data, record), for what createData cannot set
     """
     rebuild = rebuild or (lambda program, entry: known_type(program, entry.get("name")))
 
@@ -170,7 +173,7 @@ def applied_kind(noun, tracks, record, rebuild = None, after_create = None):
         data = DataUtilities.createData(program, address, data_type, entry.get("len", 1), False,
             DataUtilities.ClearDataMode.CLEAR_ALL_CONFLICT_DATA)
         if after_create is not None:
-            after_create(data, data_type, entry)
+            after_create(data, entry)
         return True
 
     # No remove: createData replaces what is there, so an import needs no delete first

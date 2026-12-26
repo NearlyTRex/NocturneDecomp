@@ -574,6 +574,19 @@ def index_by(shapes, tier):
 # Slot alignment
 # --------------------------------------------------------------------------
 
+def _lcs_lengths(seq_a, seq_b):
+    """[i][j]: the length of the longest common subsequence of seq_a[i:] and seq_b[j:]; None matches nothing."""
+    n, m = len(seq_a), len(seq_b)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        row, nxt = dp[i], dp[i + 1]
+        ai = seq_a[i]
+        for j in range(m - 1, -1, -1):
+            row[j] = (nxt[j + 1] + 1 if ai and ai == seq_b[j]
+                      else max(nxt[j], row[j + 1]))
+    return dp
+
+
 def lcs_anchors(seq_a_mapped, seq_b):
     """Longest common subsequence over anchored slots -> [(i, j), ...].
 
@@ -598,13 +611,7 @@ def lcs_anchors(seq_a_mapped, seq_b):
     seq_a_mapped = [None if x in folded_a or x in folded_b else x
                     for x in seq_a_mapped]
     n, m = len(seq_a_mapped), len(seq_b)
-    dp = [[0] * (m + 1) for _ in range(n + 1)]
-    for i in range(n - 1, -1, -1):
-        row, nxt = dp[i], dp[i + 1]
-        ai = seq_a_mapped[i]
-        for j in range(m - 1, -1, -1):
-            row[j] = (nxt[j + 1] + 1 if ai and ai == seq_b[j]
-                      else max(nxt[j], row[j + 1]))
+    dp = _lcs_lengths(seq_a_mapped, seq_b)
     out, i, j = [], 0, 0
     while i < n and j < m:
         if seq_a_mapped[i] and seq_a_mapped[i] == seq_b[j]:

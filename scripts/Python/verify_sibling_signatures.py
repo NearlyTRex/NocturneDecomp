@@ -302,22 +302,27 @@ def verify_pair(a_func, b_func, b_img, sites, cache):
         return "unverifiable", note
     regnote = f" (+{nregs} in registers)" if nregs else ""
 
-    # 1. Callee-clean conventions state their own argument size.
-    declared_pop = callee_pop_bytes(conv)
-    ret_imm = observed_ret_imm(b_img, b_func)
-    if declared_pop:
-        if ret_imm is None:
-            return "unverifiable", f"{conv} declares RET {declared_pop} but none found"
-        if ret_imm == declared_pop == expected:
-            return "agree", f"RET {ret_imm} == {expected} stack bytes{regnote}"
-        return "conflict", (f"RET {ret_imm} vs {conv} extrapop {declared_pop} "
-                            f"vs {expected} stack bytes{regnote}")
-    if ret_imm:
-        if ret_imm == expected:
-            return "agree", f"RET {ret_imm} == {expected} stack bytes{regnote}"
-        return "conflict", f"RET {ret_imm} vs {expected} stack bytes{regnote}"
+    # Callee-clean conventions state their own argument size. Otherwise measure
+    # the callers.
+    return (_verify_by_ret(conv, observed_ret_imm(b_img, b_func), expected, regnote)
+            or _verify_by_callers(b_img, sites, cache, (expected, regnote)))
 
-    # 2. Otherwise measure the callers.
+
+def _verify_by_ret(conv, ret_imm, expected, regnote):
+    """The (verdict, detail) of the bytes the callee pops, None when it should pop none and does not."""
+    declared_pop = callee_pop_bytes(conv)
+    if not declared_pop and not ret_imm:
+        return None
+    if ret_imm is None:
+        return "unverifiable", f"{conv} declares RET {declared_pop} but none found"
+    if ret_imm == expected and declared_pop in (0, None, ret_imm):
+        return "agree", f"RET {ret_imm} == {expected} stack bytes{regnote}"
+    against = f"{conv} extrapop {declared_pop} vs " if declared_pop else ""
+    return "conflict", f"RET {ret_imm} vs {against}{expected} stack bytes{regnote}"
+
+
+def _verify_by_callers(b_img, sites, cache, wanted):
+    expected, regnote = wanted
     pushed, popped, stored = observed_arg_bytes(b_img, sites, cache)
 
     # Any measurement matching confirms. Each errs in its own direction and

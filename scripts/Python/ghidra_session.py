@@ -24,6 +24,26 @@ def transaction(program, name):
 
 
 @contextlib.contextmanager
+def on_failure(handle):
+    """Run a block whose exception goes to `handle(error)` instead of the caller.
+
+    The one place that catches every error, for the boundaries where a failure
+    must be recorded and the rest still run: a program of a batch, a function of
+    an export, a script's exit code. SystemExit and Ctrl-C still pass.
+    """
+    try:
+        yield
+    except Exception as error:
+        handle(error)
+
+
+def print_error(error, heading = "ERROR"):
+    """Print the error being handled, and its traceback."""
+    print("%s: %s" % (heading, error))
+    traceback.print_exc()
+
+
+@contextlib.contextmanager
 def reported_transaction(program, name):
     """A transaction whose error is printed, not raised, once it is rolled back.
 
@@ -31,13 +51,10 @@ def reported_transaction(program, name):
     caller can still write its report and must check `ok` before it saves.
     """
     outcome = SimpleNamespace(ok=False)
-    try:
+    with on_failure(lambda error: print_error(error, "ERROR during apply")):
         with transaction(program, name):
             yield outcome
         outcome.ok = True
-    except Exception as e:
-        print("ERROR during apply: %s" % e)
-        traceback.print_exc()
 
 
 def java_error():
@@ -79,11 +96,8 @@ def exit_with(work):
     that a redirected report needs.
     """
     code = 1
-    try:
+    with on_failure(print_error):
         code = work() or 0
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
     sys.stdout.flush()
     sys.stderr.flush()
     os._exit(code)

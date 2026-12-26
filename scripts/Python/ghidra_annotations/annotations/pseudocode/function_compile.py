@@ -577,7 +577,7 @@ _SRC_EXTENSIONS = ('.keep.cpp', '.keep.c', '.cpp', '.c')
 
 
 def compile_all_functions(src_dir, include_dir, compiler=DEFAULT_COMPILER, num_threads=8,
-                          skip_dirs=None, progress_callback=None, repo_dir=None):
+                          skip_dirs=None, repo_dir=None):
     """Compile all function .cpp files in parallel.
 
     Reads JSON files to get actual function names for skip detection,
@@ -589,7 +589,6 @@ def compile_all_functions(src_dir, include_dir, compiler=DEFAULT_COMPILER, num_t
         compiler: Compiler to use
         num_threads: Number of parallel compilation threads
         skip_dirs: List of directory names to skip (e.g., ['globals', 'crt', 'entry'])
-        progress_callback: Optional callback(completed, total) for progress
         repo_dir: Optional repo root for normalizing paths in error messages
 
     Returns:
@@ -721,10 +720,6 @@ def compile_all_functions(src_dir, include_dir, compiler=DEFAULT_COMPILER, num_t
                 pending_json_updates.append((func_info['json_path'], compilation_status))
 
                 completed += 1
-                if progress_callback:
-                    progress_callback(completed, total)
-
-                # Progress logging
                 if completed % 100 == 0:
                     log_info("  Compiled %d/%d functions..." % (completed, total))
 

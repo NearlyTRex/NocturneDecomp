@@ -101,36 +101,14 @@ def pick_function_source(func_dir):
 def collect_module(module_dir, src_root, rules):
     """Collect all winning source files under one module directory."""
     winners = []
-    # Flat module (every .c/.cpp in the dir counts)
-    has_nested = any(
-        os.path.isdir(os.path.join(module_dir, d))
-        for d in os.listdir(module_dir)
-    )
-    if not has_nested:
-        for name in sorted(os.listdir(module_dir)):
-            full = os.path.join(module_dir, name)
-            if os.path.isfile(full) and is_compiled_source(name):
-                rel = os.path.relpath(full, src_root)
-                if not is_skipped(rel, rules):
-                    winners.append(full)
-        return winners
-
-    # Nested: each child dir is a per-original-file grouping of per-function files,
-    # OR the module itself has flat files mixed with subdirs (entry/ pattern — handled too).
-    for child in sorted(os.listdir(module_dir)):
-        full_child = os.path.join(module_dir, child)
-        if os.path.isfile(full_child) and is_compiled_source(child):
-            rel = os.path.relpath(full_child, src_root)
-            if not is_skipped(rel, rules):
-                winners.append(full_child)
-            continue
-        if not os.path.isdir(full_child):
-            continue
-        for path in pick_function_source(full_child):
-            rel = os.path.relpath(path, src_root)
-            if not is_skipped(rel, rules):
-                winners.append(path)
-    return sorted(winners)
+    for child in os.listdir(module_dir):
+        path = os.path.join(module_dir, child)
+        if os.path.isdir(path):
+            # A per-original-file grouping of per-function files
+            winners += pick_function_source(path)
+        elif os.path.isfile(path) and is_compiled_source(child):
+            winners.append(path)
+    return sorted(path for path in winners if not is_skipped(os.path.relpath(path, src_root), rules))
 
 
 def _write_module(out_dir, name, winners, modules):

@@ -47,6 +47,7 @@ import itinerary_bw  # noqa: E402
 import itinerary_shims  # noqa: E402
 import scaffold_recreation as scaffold  # noqa: E402
 import command_line
+from declared_functions import is_copy_assignment, is_trivial
 
 ROOT = scaffold.ROOT
 SOURCE = os.path.join(scaffold.ANNOTATIONS, "nocedit.exe", "pseudocode", "src")
@@ -294,10 +295,10 @@ class Itinerary:
         # A static initializer with nothing to construct is a lone RET.
         if not f.get("cls"):
             return method == "staticInit" and f.get("instructions") == 1
-        if scaffold.is_trivial(f) and (re.match(r"^dtor\d*$", method)
+        if is_trivial(f) and (re.match(r"^dtor\d*$", method)
                                        or (re.match(r"^ctor\d*$", method) and not f.get("params"))):
             return True
-        return f["addr"] in self.model.copy_ctors or scaffold.is_copy_assignment(f)
+        return f["addr"] in self.model.copy_ctors or is_copy_assignment(f)
 
     def names_in_source(self, addr):
         """The functions a body names, in order: its calls and the callbacks it passes on."""

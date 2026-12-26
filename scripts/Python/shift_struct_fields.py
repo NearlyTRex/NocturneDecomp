@@ -205,6 +205,19 @@ def candidates(dtm, any_hole, base):
     return out
 
 
+def plan_line(p):
+    """The report's row for one structure's plan."""
+    note = ""
+    if p["verdict"] == "PARTIAL":
+        note = "  residual %+d (another root)" % p["residual"]
+    elif p["verdict"] == "TRAILING?":
+        note = "  trailing filler, %+d off -- not closed" % p["residual"]
+    return ("  %-9s %-26s %6d -> %-6d rtti=%-6s hole %d@%d%s"
+            % (p["verdict"], p["name"], p["current"], p["new_len"],
+               p["rtti"] if p["rtti"] is not None else "-",
+               p["size"], p["offset"], note))
+
+
 def shift_rounds(program, args, rtti, lines):
     """Plan, and with --apply close, round after round until nothing changes.
 
@@ -230,15 +243,7 @@ def shift_rounds(program, args, rtti, lines):
 
         changed = 0
         for s, p in sorted(plans, key=lambda t: t[1]["name"]):
-            note = ""
-            if p["verdict"] == "PARTIAL":
-                note = "  residual %+d (another root)" % p["residual"]
-            elif p["verdict"] == "TRAILING?":
-                note = "  trailing filler, %+d off -- not closed" % p["residual"]
-            row = ("  %-9s %-26s %6d -> %-6d rtti=%-6s hole %d@%d%s"
-                   % (p["verdict"], p["name"], p["current"], p["new_len"],
-                      p["rtti"] if p["rtti"] is not None else "-",
-                      p["size"], p["offset"], note))
+            row = plan_line(p)
             print(row)
             lines.append(row)
             final[p["name"]] = p["verdict"]

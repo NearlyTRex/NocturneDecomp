@@ -68,11 +68,14 @@ import os
 import re
 import sys
 from collections import Counter, defaultdict
+from dataclasses import dataclass
+from typing import NamedTuple
 
 
 import sibling_match as sm
 from audit_transferred_signatures import compare_pair
-from map_sibling_functions import bracket_aligns, longest_increasing, shape_agreement
+from counterpart_ranking import RankContext, rank
+from order_alignment import bracket_aligns, longest_increasing, shape_agreement
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -183,7 +186,30 @@ def in_absent_family(img, addr, gone_cls, gone_meth):
     return k in gone_cls or m.rsplit("_", 1)[-1] in gone_meth
 
 
-def suggest(a_img, b_img, shapes_a, shapes_b, gap_a, gap_b, absent=None):
+class Sides(NamedTuple):
+    """The two builds, the pairs between them, and the body shapes the mapper hashed on each."""
+    a_img: sm.Image
+    b_img: sm.Image
+    a2b: dict
+    b2a: dict
+    shapes_a: dict
+    shapes_b: dict
+
+
+def name_core_pairs(sides, gap_a, gap_b):
+    """(source, target) for each source function whose name core one target function shares."""
+    core_b = defaultdict(list)
+    for y in gap_b:
+        c = core_of(name_of(sides.b_img, y))
+        if c:
+            core_b[c].append(y)
+    for x in gap_a:
+        hits = core_b.get(core_of(name_of(sides.a_img, x)), ())
+        if len(hits) == 1:
+            yield x, hits[0]
+
+
+def suggest(sides, gap_a, gap_b, absent=None):
     """Greedily align two residue lists.
 
     Deliberately weaker than anything the mapper would commit on: this is a
@@ -202,6 +228,7 @@ def suggest(a_img, b_img, shapes_a, shapes_b, gap_a, gap_b, absent=None):
     function is not the counterpart of a 3-byte stub just because nothing
     better is left.
     """
+    a_img, shapes_a, shapes_b = sides.a_img, sides.shapes_a, sides.shapes_b
     rows, taken = [], set()
     claimed_a = set()
 
@@ -210,15 +237,9 @@ def suggest(a_img, b_img, shapes_a, shapes_b, gap_a, gap_b, absent=None):
         claimed_a.add(x)
         rows.append((x, y, why))
 
-    core_b = defaultdict(list)
-    for y in gap_b:
-        c = core_of(name_of(b_img, y))
-        if c:
-            core_b[c].append(y)
-    for x in gap_a:
-        c = core_of(name_of(a_img, x))
-        if c and len(core_b.get(c, ())) == 1 and core_b[c][0] not in taken:
-            claim(x, core_b[c][0], "name core")
+    for x, y in name_core_pairs(sides, gap_a, gap_b):
+        if y not in taken:
+            claim(x, y, "name core")
 
     for tier in ("strict", "relaxed"):
         for x in gap_a:
@@ -266,117 +287,12 @@ def suggest(a_img, b_img, shapes_a, shapes_b, gap_a, gap_b, absent=None):
 # Ranked guesses -- grading the residue a suggestion could not settle
 # --------------------------------------------------------------------------
 
-# How much each graded signal counts. The body, the call graph and strings
-# survive a renamed variable or a reordered branch; constants and size are
-# corroboration, since an edit changes them first.
-RANK_WEIGHTS = {"body": 3, "calls": 3, "callers": 2, "strings": 3, "consts": 1, "size": 1}
-# Mnemonic n-gram width for grading two bodies; short bodies fall back to
-# single mnemonics so they still compare.
-BODY_GRAM = 3
 # Candidates printed per leftover.
 RANK_SHOW = 3
 # A guess goes into the ledger skeleton only when each side is the other's
 # unique best, it scores at least this, and it leads its runner-up by this.
 LEDGER_MIN_SCORE = 0.6
 LEDGER_MIN_MARGIN = 0.1
-
-
-def dice(a, b):
-    """Dice overlap of two multisets, or None when neither has anything."""
-    total = sum(a.values()) + sum(b.values())
-    if not total:
-        return None
-    return 2 * sum((a & b).values()) / total
-
-
-def ngrams(seq, n=BODY_GRAM):
-    if len(seq) < n:
-        n = 1
-    return Counter(tuple(seq[i:i + n]) for i in range(len(seq) - n + 1))
-
-
-def link_overlap(mine, theirs, mapping, known):
-    """How far two functions' neighbours correspond through pairs already made.
-
-    Only the neighbours each side can place count: an unpaired callee says
-    nothing either way. None when neither side has one.
-    """
-    ours = {mapping[c] for c in mine if c in mapping}
-    other = {c for c in theirs if c in known}
-    if not ours and not other:
-        return None
-    return len(ours & other) / max(len(ours), len(other))
-
-
-class RankContext:
-    """What grading reads from the two images, gathered once."""
-
-    def __init__(self, a_img, b_img, a2b, b2a):
-        self.a_img, self.b_img = a_img, b_img
-        self.a2b, self.b2a = a2b, b2a
-        # Every body, however small: the residue is mostly stubs and setters,
-        # which are exactly what the hashing tier leaves out.
-        self.shapes_a = sm.shapes_for(a_img, min_bytes=1)
-        self.shapes_b = sm.shapes_for(b_img, min_bytes=1)
-        self.calls_a, self.calls_b = a_img.callgraph, b_img.callgraph
-        self.callers_a, self.callers_b = a_img.callers_of(), b_img.callers_of()
-        self.strings_a, self.strings_b = a_img.string_refs(), b_img.string_refs()
-        self._grams = {}
-
-    def grams(self, side, addr, shape):
-        key = (side, addr)
-        if key not in self._grams:
-            self._grams[key] = ngrams(shape.mnemonics)
-        return self._grams[key]
-
-    def features(self, x, y):
-        sa, sb = self.shapes_a.get(x), self.shapes_b.get(y)
-        out = {}
-        if sa and sb:
-            out["size"] = min(sa.ninsn, sb.ninsn) / max(sa.ninsn, sb.ninsn, 1)
-            out["body"] = dice(self.grams("a", x, sa), self.grams("b", y, sb))
-            out["consts"] = dice(Counter(sa.consts), Counter(sb.consts))
-        out["calls"] = link_overlap(self.calls_a.get(x, ()), self.calls_b.get(y, ()),
-                                    self.a2b, self.b2a)
-        out["callers"] = link_overlap(self.callers_a.get(x, ()), self.callers_b.get(y, ()),
-                                      self.a2b, self.b2a)
-        out["strings"] = dice(Counter(self.strings_a.get(x, ())),
-                              Counter(self.strings_b.get(y, ())))
-        return {k: round(v, 3) for k, v in out.items() if v is not None}
-
-
-def score(feats):
-    """Weighted mean of the signals that could be measured; 0 when none."""
-    weight = sum(RANK_WEIGHTS[k] for k in feats)
-    if not weight:
-        return 0.0
-    return round(sum(RANK_WEIGHTS[k] * v for k, v in feats.items()) / weight, 3)
-
-
-def rank(ctx, xs, ys):
-    """Each of `xs` with every one of `ys` graded, best first.
-
-    `margin` is the lead over the runner-up; `mutual` says the best candidate
-    has this function as its own unique best in return.
-    """
-    table = {}
-    for x in xs:
-        for y in ys:
-            feats = ctx.features(x, y)
-            table[(x, y)] = (score(feats), feats)
-    out = []
-    for x in xs:
-        cands = sorted(ys, key=lambda y, x=x: -table[(x, y)][0])
-        top = table[(x, cands[0])][0]
-        second = table[(x, cands[1])][0] if len(cands) > 1 else 0.0
-        column = [table[(other, cands[0])][0] for other in xs]
-        mutual = 0 < top == max(column) and top > second and column.count(top) == 1
-        out.append({"a": x,
-                    "candidates": [{"b": y, "score": table[(x, y)][0],
-                                    "features": table[(x, y)][1]} for y in cands],
-                    "margin": round(top - second, 3),
-                    "mutual": mutual})
-    return out
 
 
 def print_ranked(ctx, row):
@@ -415,15 +331,22 @@ def ledger_worthy(rec):
 # Bracket walk -- prop_order's traversal, reporting instead of matching
 # --------------------------------------------------------------------------
 
+@dataclass
 class Bracket:
-    __slots__ = ("tu", "lo_a", "hi_a", "lo_b", "hi_b", "gap_a", "gap_b",
-                 "gap_b_raw", "reason", "spans")
-
-    def __init__(self, tu, lo_a, hi_a, lo_b, hi_b, gap_a, gap_b, gap_b_raw,
-                 spans, reason):
-        self.tu, self.reason, self.spans = tu, reason, spans
-        self.lo_a, self.hi_a, self.lo_b, self.hi_b = lo_a, hi_a, lo_b, hi_b
-        self.gap_a, self.gap_b, self.gap_b_raw = gap_a, gap_b, gap_b_raw
+    """The unmatched functions between two anchored pairs of one unit."""
+    tu: str
+    # The anchors, as each build's addresses
+    lo_a: str
+    hi_a: str
+    lo_b: str
+    hi_b: str
+    # What lies between them unmatched; gap_b_raw is before the unit filter
+    gap_a: list[str]
+    gap_b: list[str]
+    gap_b_raw: list[str]
+    # How many units the raw window covers
+    spans: int
+    reason: str
 
     @property
     def pairable(self):
@@ -452,7 +375,47 @@ def bracket_reason(gap_a, gap_b_raw, shapes_a, shapes_b, a_prog):
     return None
 
 
-def walk_brackets(a_img, b_img, a2b, b2a, shapes_a, shapes_b, include_crt):
+def same_unit(img, tu, addrs):
+    """(the functions of a window that may belong to unit `tu`, how many units the window spans)."""
+    # A bracket whose two anchors landed far apart in the target sweeps
+    # up whole unrelated units, and aligning against those produces
+    # confident nonsense (splitPath -> a CWaterActor static init, seen
+    # in practice). The target's units were assigned independently, so
+    # unit agreement is a filter: keep only the target functions
+    # attributed to the same unit, plus any with no unit at all, which
+    # cannot contradict.
+    units = Counter()
+    gap_b = []
+    for y in addrs:
+        tu_b = sm.tu_of(name_of(img, y))
+        units[tu_b or "?"] += 1
+        if tu_b in (tu, None):
+            gap_b.append(y)
+    spans = len([u for u in units if u != "?"])
+    return gap_b, spans
+
+
+def unmatched(addrs, matched):
+    return [a for a in addrs if a not in matched]
+
+
+def unmatched_between(img, lo, hi, matched):
+    """The functions of a build that lie between two addresses and are not matched."""
+    addrs = img.addrs_sorted
+    window = addrs[bisect.bisect_right(addrs, int(lo, 16)):bisect.bisect_left(addrs, int(hi, 16))]
+    return unmatched([f"{v:08x}" for v in window], matched)
+
+
+def edge_leftovers(tu, addrs, anchors, matched):
+    """A unit's leftovers before its first anchor and after its last, as walk_brackets
+    reports them: bounded on one side only, so no counterpart window can be derived.
+    Ranked in section E against the unit's residue instead."""
+    edges = ((addrs[:anchors[0][0]], "before the unit's first anchor"),
+             (addrs[anchors[-1][0] + 1:], "after the unit's last anchor"))
+    return [(tu, unmatched(edge, matched), label) for edge, label in edges if unmatched(edge, matched)]
+
+
+def walk_brackets(sides, include_crt):
     """Every unresolved region between two anchored pairs, plus the TU edges.
 
     Mirrors prop_order so the reasons reported here are the reasons that pass
@@ -461,14 +424,14 @@ def walk_brackets(a_img, b_img, a2b, b2a, shapes_a, shapes_b, include_crt):
     or after the last is invisible to it and would otherwise never be
     explained.
     """
-    b_all = b_img.addrs_sorted
+    a_img, b_img, a2b, b2a, shapes_a, shapes_b = sides
     out, unbracketed = [], []
 
     for tu, addrs in sorted(a_img.tu_groups().items()):
         if tu.startswith("crt_") and not include_crt:
             continue
         matched = [(i, a) for i, a in enumerate(addrs) if a in a2b]
-        residue = [a for a in addrs if a not in a2b]
+        residue = unmatched(addrs, a2b)
         if len(matched) < 2:
             if residue:
                 unbracketed.append((tu, residue, "fewer than 2 anchors in the unit"))
@@ -477,38 +440,12 @@ def walk_brackets(a_img, b_img, a2b, b2a, shapes_a, shapes_b, include_crt):
         keep = longest_increasing([int(a2b[a], 16) for _, a in matched])
         anchors = [matched[k] for k in keep]
 
-        # Head and tail: bounded on one side only, so no counterpart window can
-        # be derived. Ranked in section E against the unit's residue instead.
-        head = [addrs[k] for k in range(0, anchors[0][0]) if addrs[k] not in a2b]
-        tail = [addrs[k] for k in range(anchors[-1][0] + 1, len(addrs))
-                if addrs[k] not in a2b]
-        for edge, label in ((head, "before the unit's first anchor"),
-                            (tail, "after the unit's last anchor")):
-            if edge:
-                unbracketed.append((tu, edge, label))
+        unbracketed += edge_leftovers(tu, addrs, anchors, a2b)
 
         for (ia, aa), (ib, ab) in zip(anchors, anchors[1:]):
-            gap_a = [addrs[k] for k in range(ia + 1, ib) if addrs[k] not in a2b]
-            lo, hi = int(a2b[aa], 16), int(a2b[ab], 16)
-            gap_b_raw = [f"{v:08x}" for v in
-                         b_all[bisect.bisect_right(b_all, lo):bisect.bisect_left(b_all, hi)]
-                         if f"{v:08x}" not in b2a]
-
-            # A bracket whose two anchors landed far apart in the target sweeps
-            # up whole unrelated units, and aligning against those produces
-            # confident nonsense (splitPath -> a CWaterActor static init, seen
-            # in practice). The target's units were assigned independently, so
-            # unit agreement is a filter: keep only the target functions
-            # attributed to the same unit, plus any with no unit at all, which
-            # cannot contradict.
-            units = Counter()
-            gap_b = []
-            for y in gap_b_raw:
-                tu_b = sm.tu_of(name_of(b_img, y))
-                units[tu_b or "?"] += 1
-                if tu_b in (tu, None):
-                    gap_b.append(y)
-            spans = len([u for u in units if u != "?"])
+            gap_a = unmatched(addrs[ia + 1:ib], a2b)
+            gap_b_raw = unmatched_between(b_img, a2b[aa], a2b[ab], b2a)
+            gap_b, spans = same_unit(b_img, tu, gap_b_raw)
 
             if not gap_a and not gap_b_raw:
                 continue
@@ -539,18 +476,20 @@ def banner(title):
     print("=" * 78)
 
 
-def section_a(a_img, b_img, a2b, b2a, editor_only, include_crt, show):
+def residue_by_unit(img, matched):
+    """{unit: its functions that are not matched}, those of no unit under "?"."""
+    out = defaultdict(list)
+    for f in img.functions:
+        addr = f.get("addr", "").lower()
+        if addr and addr not in matched:
+            out[sm.tu_of(f.get("name")) or "?"].append(addr)
+    return out
+
+
+def section_a(sides, editor_only, include_crt, show):
     """Per-unit leftovers on each side."""
-    a_prog, b_prog = a_img.program, b_img.program
-    res_a, res_b = defaultdict(list), defaultdict(list)
-    for f in a_img.functions:
-        addr = f.get("addr", "").lower()
-        if addr and addr not in a2b:
-            res_a[sm.tu_of(f.get("name")) or "?"].append(addr)
-    for f in b_img.functions:
-        addr = f.get("addr", "").lower()
-        if addr and addr not in b2a:
-            res_b[sm.tu_of(f.get("name")) or "?"].append(addr)
+    a_prog, b_prog = sides.a_img.program, sides.b_img.program
+    res_a, res_b = residue_by_unit(sides.a_img, sides.a2b), residue_by_unit(sides.b_img, sides.b2a)
 
     units = sorted(set(res_a) | set(res_b))
     if not include_crt:
@@ -589,8 +528,9 @@ def section_a(a_img, b_img, a2b, b2a, editor_only, include_crt, show):
     return rows
 
 
-def section_b(brackets, unbracketed, ctx, shapes_a, shapes_b, show, tu_filter, absent=None):
+def section_b(brackets, unbracketed, ctx, show, tu_filter, absent=None):
     """The bracket worklist: -> (proposals, ranked guesses)."""
+    shapes_a, shapes_b = ctx.sides.shapes_a, ctx.sides.shapes_b
     a_img, b_img = ctx.a_img, ctx.b_img
     a_prog, b_prog = a_img.program, b_img.program
     banner("B. UNRESOLVED BRACKETS  (the manual-pairing worklist)")
@@ -607,8 +547,7 @@ def section_b(brackets, unbracketed, ctx, shapes_a, shapes_b, show, tu_filter, a
     shown = work if not show else work[:show]
     for br in work:
         visible = br in shown
-        rows, rest_a, rest_b = suggest(a_img, b_img, shapes_a, shapes_b,
-                                       br.gap_a, br.gap_b, absent=absent)
+        rows, rest_a, rest_b = suggest(ctx.sides, br.gap_a, br.gap_b, absent=absent)
         guesses = rank(ctx, rest_a, rest_b) if rest_a and rest_b else []
         for x, y, why in rows:
             proposals.append({"a": x, "b": y, "tu": br.tu, "basis": why,
@@ -667,48 +606,49 @@ def section_b(brackets, unbracketed, ctx, shapes_a, shapes_b, show, tu_filter, a
     return proposals, ranked
 
 
-def section_e(unbracketed, ctx, b2a, show, tu_filter):
-    """Unit edges ranked against the target's unnamed residue in the same unit."""
-    a_img, b_img = ctx.a_img, ctx.b_img
-    banner("E. UNIT EDGES  (residue no bracket bounds)")
-    print(f"  {a_img.program} functions before a unit's first anchor or after its last,")
-    print(f"  graded against every unnamed, unpaired {b_img.program} function the same")
-    print("  unit holds. No window narrows these, so read the margin.\n")
-
+def _unnamed_by_unit(ctx):
+    """{unit: the target's unnamed, unpaired functions in it}, each sorted by address."""
     pool = defaultdict(list)
-    for f in b_img.functions:
+    for f in ctx.b_img.functions:
         addr = f.get("addr", "").lower()
         tu, core = sm.split_qualified_name(f.get("name"))
-        if addr and addr not in b2a and tu and core is None:
+        if addr and addr not in ctx.b2a and tu and core is None:
             pool[tu].append(addr)
+    return {tu: sorted(addrs) for tu, addrs in pool.items()}
 
+
+def section_e(unbracketed, ctx, show, tu_filter):
+    """Unit edges ranked against the target's unnamed residue in the same unit."""
+    banner("E. UNIT EDGES  (residue no bracket bounds)")
+    print(f"  {ctx.a_img.program} functions before a unit's first anchor or after its last,")
+    print(f"  graded against every unnamed, unpaired {ctx.b_img.program} function the same")
+    print("  unit holds. No window narrows these, so read the margin.\n")
+
+    pool = _unnamed_by_unit(ctx)
+    regions = [edge for edge in unbracketed if edge[0] in pool]
     ranked, printed = [], 0
-    for tu, addrs, reason in unbracketed:
+    for tu, addrs, reason in regions:
         if tu_filter and tu != tu_filter:
             continue
-        cands = sorted(pool.get(tu, ()))
-        if not cands:
-            continue
-        guesses = rank(ctx, addrs, cands)
+        guesses = rank(ctx, addrs, pool[tu])
         ranked += [ranked_record(ctx, g, tu, reason) for g in guesses]
         if show and printed >= show:
             continue
         printed += 1
         print("-" * 78)
-        print(f"{tu}   {reason}: {len(addrs)} vs {len(cands)} unnamed")
+        print(f"{tu}   {reason}: {len(addrs)} vs {len(pool[tu])} unnamed")
         for g in guesses:
             print_ranked(ctx, g)
     if printed:
         print("-" * 78)
-    regions = sum(1 for tu, _, _ in unbracketed if pool.get(tu))
-    if show and regions > printed:
-        print(f"... and {regions - printed} more regions (raise --show)")
+    if show and len(regions) > printed:
+        print(f"... and {len(regions) - printed} more regions (raise --show)")
     print(f"\n  {len(ranked)} edge function(s) ranked, "
           f"{sum(1 for r in ranked if r['mutual'])} with a mutual best")
     return ranked
 
 
-def section_d(a_img, b_img, a2b, b2a, shapes_a, shapes_b, show, include_crt):
+def section_d(sides, show, include_crt):
     """Residue on both sides carrying the same name, anywhere in the image.
 
     Section B only sees functions the order pass could bracket. This sees the
@@ -740,7 +680,7 @@ def section_d(a_img, b_img, a2b, b2a, shapes_a, shapes_b, show, include_crt):
             idx[(tu, core)].append(addr)
         return idx
 
-    ia, ib = residue_index(a_img, a2b), residue_index(b_img, b2a)
+    ia, ib = residue_index(sides.a_img, sides.a2b), residue_index(sides.b_img, sides.b2a)
     rows, ambiguous = [], 0
     for key in sorted(set(ia) & set(ib)):
         if len(ia[key]) != 1 or len(ib[key]) != 1:
@@ -748,7 +688,7 @@ def section_d(a_img, b_img, a2b, b2a, shapes_a, shapes_b, show, include_crt):
             continue
         x, y = ia[key][0], ib[key][0]
         rows.append((key[0], key[1], x, y,
-                     shape_agreement(shapes_a.get(x), shapes_b.get(y))))
+                     shape_agreement(sides.shapes_a.get(x), sides.shapes_b.get(y))))
 
     banner("D. UNMATCHED ON BOTH SIDES UNDER THE SAME NAME")
     print("  The mapper matches on bytes and layout only -- it never reads a name, so")
@@ -957,21 +897,35 @@ def parse_args(argv):
     return ap.parse_args(argv)
 
 
+def confident_pairs(mapping, min_confidence):
+    """The mapping's pairs at or above a confidence; one that states none is certain."""
+    return [p for p in mapping["pairs"]
+            if (1.0 if p.get("confidence") is None else p["confidence"]) >= min_confidence]
+
+
+def drift_payload(pairs, a_img, b_img, show):
+    """Section C, printed and as its part of the JSON report."""
+    never, drift, name_drift = section_c(pairs, a_img, b_img, show)
+    return {
+        "never_transferred": [p["b"] for p, _ in never],
+        "signature_drift": [{"a": p["a"], "b": p["b"], "name": p.get("name"),
+                             "confidence": p.get("confidence"), "diffs": d} for p, d in drift],
+        "name_drift": [{"a": p["a"], "b": p["b"], "source": ca, "target": cb} for p, ca, cb in name_drift]}
+
+
 def main(argv=None):
     args = parse_args(argv)
     path = args.mapping or canonical_mapping(args.b_prog)
     with open(path, encoding="utf-8") as fh:
         mapping = json.load(fh)
-    pairs = [p for p in mapping["pairs"]
-             if (p.get("confidence") if p.get("confidence") is not None else 1.0)
-             >= args.min_confidence]
+    pairs = confident_pairs(mapping, args.min_confidence)
     a2b = {p["a"].lower(): p["b"].lower() for p in pairs}
     b2a = {p["b"].lower(): p["a"].lower() for p in pairs}
     editor_only = {e["a"].lower() for e in mapping.get("editor_only", [])}
 
     a_img = sm.Image(mapping.get("from", args.a_prog))
     b_img = sm.Image(mapping.get("to", args.b_prog))
-    shapes_a, shapes_b = sm.shapes_for(a_img), sm.shapes_for(b_img)
+    sides = Sides(a_img, b_img, a2b, b2a, sm.shapes_for(a_img), sm.shapes_for(b_img))
 
     print(f"mapping: {path}")
     dropped = len(mapping["pairs"]) - len(pairs)
@@ -983,35 +937,31 @@ def main(argv=None):
 
     payload = {"mapping": path, "from": a_img.program, "to": b_img.program}
     if "a" in args.section:
-        rows = section_a(a_img, b_img, a2b, b2a, editor_only,
-                         args.include_crt, args.show)
+        rows = section_a(sides, editor_only, args.include_crt, args.show)
         payload["tu_residue"] = [{"tu": r[4], "source": r[1], "target": r[2],
                                   "known_editor_only": r[3], "verdict": r[5]}
                                  for r in rows]
 
     proposals, ranked = [], []
     if "b" in args.section or "e" in args.section:
-        ctx = RankContext(a_img, b_img, a2b, b2a)
-        brackets, unbracketed = walk_brackets(a_img, b_img, a2b, b2a,
-                                              shapes_a, shapes_b, args.include_crt)
+        ctx = RankContext(sides)
+        brackets, unbracketed = walk_brackets(sides, args.include_crt)
         if "b" in args.section:
             absent = absent_families(a_img, b_img)
             print(f"\n  families absent from {b_img.program} entirely: "
                   f"{len(absent[0])} class(es), {len(absent[1])} method categor(ies)")
-            proposals, ranked = section_b(brackets, unbracketed, ctx, shapes_a, shapes_b,
-                                          args.show, args.tu, absent=absent)
+            proposals, ranked = section_b(brackets, unbracketed, ctx, args.show, args.tu, absent=absent)
             payload["brackets"] = [
                 {"tu": br.tu, "anchor_lo": [br.lo_a, br.lo_b],
                  "anchor_hi": [br.hi_a, br.hi_b], "reason": br.reason,
                  "gap_a": br.gap_a, "gap_b": br.gap_b}
                 for br in brackets if br.pairable]
         if "e" in args.section:
-            ranked += section_e(unbracketed, ctx, b2a, args.show, args.tu)
+            ranked += section_e(unbracketed, ctx, args.show, args.tu)
         payload["ranked"] = ranked
 
     if "d" in args.section:
-        rows = section_d(a_img, b_img, a2b, b2a, shapes_a, shapes_b,
-                         args.show, args.include_crt)
+        rows = section_d(sides, args.show, args.include_crt)
         payload["name_core_candidates"] = [
             {"a": x, "b": y, "tu": tu, "core": core, "shape_agreement": agree}
             for tu, core, x, y, agree in rows]
@@ -1020,13 +970,7 @@ def main(argv=None):
                       for tu, core, x, y, agree in rows]
 
     if "c" in args.section:
-        never, drift, name_drift = section_c(pairs, a_img, b_img, args.show)
-        payload["never_transferred"] = [p["b"] for p, _ in never]
-        payload["signature_drift"] = [{"a": p["a"], "b": p["b"], "name": p.get("name"),
-                                       "confidence": p.get("confidence"),
-                                       "diffs": d} for p, d in drift]
-        payload["name_drift"] = [{"a": p["a"], "b": p["b"], "source": ca,
-                                  "target": cb} for p, ca, cb in name_drift]
+        payload.update(drift_payload(pairs, a_img, b_img, args.show))
 
     if args.emit_ledger:
         doc = ledger_skeleton(a_img.program, b_img.program, proposals, ranked)

@@ -242,6 +242,20 @@ def get_dependency_walk_key(type_obj):
 
 # The typedef base types reachable from a type. Each type is walked once, which
 # also ends any cycle, a structure reaching itself through a pointer among them.
+def _collect_component_deps(current_program, composite, seen, visited_ids):
+    """collect_typedef_deps for each component of a structure or union."""
+    type_name = normalize_data_type_name(composite.getName())
+    # Filler bytes are undefined and add no dependency
+    for comp in composite.getDefinedComponents():
+        comp_dt = comp.getDataType()
+        if isinstance(comp_dt, Pointer):
+            collect_typedef_deps(current_program, comp_dt.getDataType(), seen, visited_ids)
+            continue
+        comp_name = normalize_data_type_name(resolve_data_type_name(current_program, comp_dt)) if comp_dt else type_name
+        if comp_name != type_name and should_track_as_dependency(comp_name):
+            collect_typedef_deps(current_program, comp_dt, seen, visited_ids)
+
+
 def collect_typedef_deps(current_program, type_obj, seen = None, visited_ids = None):
 
     # Sentinel check
@@ -273,15 +287,7 @@ def collect_typedef_deps(current_program, type_obj, seen = None, visited_ids = N
 
     # Structures / Unions
     elif isinstance(type_obj, (Structure, Union)):
-        # Filler bytes are undefined and add no dependency
-        for comp in type_obj.getDefinedComponents():
-            comp_dt = comp.getDataType()
-            if isinstance(comp_dt, Pointer):
-                collect_typedef_deps(current_program, comp_dt.getDataType(), seen, visited_ids)
-            elif comp_dt:
-                comp_name = normalize_data_type_name(resolve_data_type_name(current_program, comp_dt))
-                if comp_name != type_name and should_track_as_dependency(comp_name):
-                    collect_typedef_deps(current_program, comp_dt, seen, visited_ids)
+        _collect_component_deps(current_program, type_obj, seen, visited_ids)
     return seen
 
 def get_ghidra_primitive_types():

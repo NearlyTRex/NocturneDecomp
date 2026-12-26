@@ -41,7 +41,7 @@ Usage:
 import argparse
 
 # fix_misaligned_functions reaches it through this module
-from fix_function_boundaries import clear_vacated_symbol  # noqa: F401
+from function_snapshot import clear_vacated_symbol  # noqa: F401
 from ghidra_session import reported_transaction, run_on_program, save, snapshot_or_exit
 
 

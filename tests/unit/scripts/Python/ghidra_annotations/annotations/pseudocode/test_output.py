@@ -1,5 +1,6 @@
 # Imports
 import json
+from types import SimpleNamespace
 
 # Third-party imports
 import pytest
@@ -67,38 +68,48 @@ def test_the_asm_header_only_lists_what_the_function_has(frame):
     assert ("; Local Variables:" in text) == bool(frame and frame["variables"][0]["offset"] < 0)
 
 
+def decompiled(**fields):
+    result = SimpleNamespace(
+        func_name = "f", func_addr = "00401000", func_addr_range = "[[00401000, 00401010]]", func_convention = "__cdecl",
+        func_signature = "int f(void)", assembly_code = ASM, func_xrefs = [], func_globals = [], func_calls = [],
+        stack_frame = None, param_estimates = None, vtable_info = None, pcode_data = [], is_ebp_frame = False)
+    vars(result).update(fields)
+    return result
+
+
 def test_the_json_keeps_each_optional_section_only_when_it_has_content():
     full = out.create_function_json(
-        "f", "00401000", "[[00401000, 00401010] [00401020, 00401030]]", None, "int f(void)",
-        [{"name": "x"}], [{"name": "g"}], [{"name": "c"}], {"variables": []}, [], {"lines": 1},
-        existing_replacements = [1], stack_patterns = [2], param_estimates = {"n": 1}, vtable_info = {"v": 1},
-        existing_pcode_overrides = {"p": 1}, resolved_suspects = [3], is_ebp_frame = True,
-        existing_proto_overrides = [4], existing_decompiler_fixes = [5], compilation_status = {"ok": True},
-        chunked = True, compile_source = "keep.cpp")
+        decompiled(func_addr_range = "[[00401000, 00401010] [00401020, 00401030]]", func_convention = None,
+                   param_estimates = {"n": 1}, vtable_info = {"v": 1}, is_ebp_frame = True),
+        out.FunctionMetadata([], {"lines": 1}, replacements = [1], stack_patterns = [2], pcode_overrides = {"p": 1},
+                             resolved_suspects = [3], proto_overrides = [4], decompiler_fixes = [5], chunked = True,
+                             compile_source = "keep.cpp"))
     assert full["function"] == {"name": "f", "address": "00401000", "convention": "unknown",
                                 "address_range": [["00401000", "00401010"], ["00401020", "00401030"]],
                                 "signature": "int f(void)", "is_ebp_frame": True}
     assert [full[k] for k in ("replacements", "stack_patterns", "param_estimates", "vtable_info", "pcode_overrides",
-                              "resolved_suspects", "proto_overrides", "decompiler_fixes", "compilation_status",
-                              "chunked", "compile_source")] == [
-        [1], [2], {"n": 1}, {"v": 1}, {"p": 1}, [3], [4], [5], {"ok": True}, True, "keep.cpp"]
-    bare = out.create_function_json("f", "00401000", "", "__cdecl", "int f(void)", None, None, None, None, [], {})
+                              "resolved_suspects", "proto_overrides", "decompiler_fixes", "chunked",
+                              "compile_source")] == [
+        [1], [2], {"n": 1}, {"v": 1}, {"p": 1}, [3], [4], [5], True, "keep.cpp"]
+    bare = out.create_function_json(
+        decompiled(func_addr_range = "", func_xrefs = None, func_globals = None, func_calls = None),
+        out.FunctionMetadata([], {}))
     assert bare["function"]["address_range"] == [["00401000", "00401000"]]
     assert sorted(bare) == ["complexity", "cross_references", "function", "function_calls", "globals",
                             "stack_frame", "suspects"]
     assert bare["cross_references"] == bare["globals"] == bare["function_calls"] == []
 
 
-def contents(source, **kwargs):
+def contents(source, variants = None, suspects = (), replacements = None, **fields):
     return out.generate_function_file_contents(
-        "/out", source, "f", "00401000", "[[00401000, 00401010]]", "__cdecl", "int f(void)",
-        "int f(void)\n{\n}", ASM, [], [], [], None, [], {}, **kwargs)
+        "/out", source, decompiled(**fields), "int f(void)\n{\n}", variants or {},
+        out.FunctionMetadata(list(suspects), {}, replacements = replacements))
 
 
 @pytest.mark.parametrize("source, base, ext", [("a.cpp", "/out/a", "cpp"), ("a.c", "/out/a", "c"),
                                                ("a", "/out/a", "c")])
 def test_each_output_file_is_named_from_the_source_file(source, base, ext):
-    result = contents(source, mmx_decompiled_code = "m", byval_decompiled_code = "b", chunked_decompiled_code = "k")
+    result = contents(source, {"mmx": "m", "byval": "b", "chunked": "k"})
     assert result["cpp_path"] == f"/out/{source}"
     assert [result[k] for k in ("asm_path", "json_path", "pcode_path")] == [f"{base}.asm", f"{base}.json",
                                                                           f"{base}.pcode"]
@@ -121,16 +132,14 @@ def test_pcode_adds_its_summary_and_file(monkeypatch, suspects, badspacebase):
     calls = []
     monkeypatch.setattr(out, "create_pcode_summary", lambda data: {"ops": len(data)})
     monkeypatch.setattr(out, "generate_pcode_file_content", lambda *args: calls.append(args) or "PCODE")
-    result = out.generate_function_file_contents(
-        "/out", "a.cpp", "f", "00401000", "[]", "__cdecl", "int f(void)", "", "", [], [], [], None, suspects, {},
-        pcode_data = [1, 2])
+    result = contents("a.cpp", suspects = suspects, pcode_data = [1, 2])
     assert json.loads(result["json_content"])["pcode_summary"] == {"ops": 2}
     assert result["pcode_content"] == "PCODE\n" and calls == [("f", "00401000", "int f(void)", [1, 2], badspacebase)]
 
 
 @pytest.mark.parametrize("fields, error", [
     ({"stack_frame": {"variables": [{"offset": None}]}}, TypeError),
-    ({"custom_replacements": {"bad": object()}}, TypeError)])
+    ({"replacements": {"bad": object()}}, TypeError)])
 def test_content_that_cannot_be_made_fails_the_function(fields, error):
     with pytest.raises(error):
         contents("a.cpp", **fields)

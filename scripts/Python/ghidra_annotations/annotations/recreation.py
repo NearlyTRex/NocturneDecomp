@@ -196,6 +196,17 @@ def export_recreation_functions(current_program, type_names):
     return functions
 
 
+def most_covering(owners, ancestors):
+    """The class whose lineage accounts for the most slots, the most derived one on a tie.
+
+    owners: {class: the number of slots it implements}. ancestors: class -> its base classes.
+    """
+    def rank(cls):
+        lineage = set(ancestors(cls)) | {cls}
+        return sum(n for c, n in owners.items() if c in lineage), len(ancestors(cls))
+    return max(sorted(owners), key=rank)
+
+
 def export_recreation_vtables(path, functions, types):
     """Vtables with an owning class, and the array descriptors split out."""
     by_addr = {f["addr"]: f for f in functions}
@@ -236,11 +247,7 @@ def export_recreation_vtables(path, functions, types):
         if not owners:
             continue
 
-        def coverage(cls):
-            chain = set(ancestors(cls)) | {cls}
-            return sum(n for c, n in owners.items() if c in chain)
-
-        owner = max(sorted(owners), key=lambda c: (coverage(c), len(ancestors(c))))
+        owner = most_covering(owners, ancestors)
         entry = {"addr": table["addr"], "owner": owner, "slots": []}
         for raw, s in zip(table["functions"], slots):
             slot = {"offset": raw["offset"], "addr": raw["func_addr"], "name": raw["func_name"]}
