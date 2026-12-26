@@ -6,13 +6,13 @@
 
 // char
 char g_CHAR_005e227e = '}';
-char g_CHAR_005e2978 = '\0';
+char g_CHAR_005e2978 = 0x9F;
 char g_CHAR_005e2a53 = 'F';
 char g_CHAR_005e2b36 = 0x15;
 char g_CHAR_005e2c1b = '.';
-char g_CHAR_005e2cf6 = '\0';
-char g_CHAR_005e2dc6 = '\0';
-char g_CHAR_005e2e03 = '\0';
+char g_CHAR_005e2cf6 = 0xD5;
+char g_CHAR_005e2dc6 = 0xE5;
+char g_CHAR_005e2e03 = 0xB6;
 char g_CHAR_005e3115 = '\0';
 char g_CHAR_005e61d6 = '\0';
 char g_CHAR_005ebc2f = '\0';

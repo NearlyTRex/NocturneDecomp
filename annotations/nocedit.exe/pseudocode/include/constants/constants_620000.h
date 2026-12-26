@@ -3075,7 +3075,7 @@ static char s_EmptyChar_006295ce = '\0';
 static char s_EmptyChar_006295ed = '\0';
 static char s_BackspaceChar_0062a766 = 0x08;
 static char s_FormFeedChar_0062a76c = 0x0C;
-static char s_MaxChar_0062a8ad = '\0';
+static char s_MaxChar_0062a8ad = 0xFF;
 static char s_EmptyChar_0062ca5b = '\0';
 static char s_EmptyChar_0062cc98 = '\0';
 

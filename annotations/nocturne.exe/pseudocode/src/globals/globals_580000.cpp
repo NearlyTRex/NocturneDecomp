@@ -322,10 +322,10 @@ byte BYTE_ARRAY_00582f76[65] = {
 };
 
 // char
-char CHAR_1_0058153c = 0x01;
+char CHAR_1_0058153c = '1';
 char g_CHAR_00581999 = 0x08;
 char g_CHAR_0058199f = 0x0C;
-char g_CHAR_00581ae0 = '\0';
+char g_CHAR_00581ae0 = 0xFF;
 char CHAR_00h_00583c06 = '\0';
 char CHAR_00h_00583dcc = '\0';
 char g_CHAR_00586e60 = '\0';

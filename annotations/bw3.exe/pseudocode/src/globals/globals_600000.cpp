@@ -2438,7 +2438,7 @@ short g_PureVirtualCallFlag = 0;
 
 // uchar
 uchar g_CPUInfoFamily = 0x0A;
-uchar g_CPUInfoModel = '\0';
+uchar g_CPUInfoModel = 0xCB;
 uchar g_CPUInfoStepping = 'J';
 uchar g_CPUInfoIntelCPU = '\0';
 uchar g_CPUInfoMMXSupported = '\0';
