@@ -244,30 +244,18 @@ def function_definition_entry(current_program, func_def, name, category, importa
     return entry
 
 
-def export_data_types(current_program, path, allow_duplicates = False):
-    """Export the program's data type database to data_types/data_types.json.
+def _pointed_function_definition(typedef_obj):
+    """The function definition a function pointer typedef stands for."""
+    base_type = typedef_obj.getDataType()
+    return base_type.getDataType() if isinstance(base_type, Pointer) else base_type
 
-    Fails the export when two data types share a name -- see
-    find_duplicate_data_types for why that is a defect rather than a nuisance.
-    Pass allow_duplicates to downgrade it to the report.
-    """
-    existing_importable = {dt_data["name"]: dt_data.get("importable", False)
-                           for kind in DATA_TYPE_KINDS for dt_data in load_records(path).get(kind, [])
-                           if dt_data.get("name")}
 
-    type_deps = defaultdict(set)
-    type_defs = {}
-    function_definitions = {}
-    processed_func_defs = {}
-    func_def_references = defaultdict(list)
-    data_types = {kind: [] for kind in DATA_TYPE_KINDS}
-    all_types = list(current_program.getDataTypeManager().getAllDataTypes())
-
-    # Every standalone function definition's name, category and importable flag
-    original_func_def_metadata = {}
+def _standalone_function_definitions(all_types, existing_importable):
+    """{id: name, category and importable flag} of each function definition in the program."""
+    found = {}
     for dt in all_types:
         if not skipped_name(dt.getName()) and is_function_definition_type(dt):
-            original_func_def_metadata[get_function_definition_id(dt)] = {
+            found[get_function_definition_id(dt)] = {
                 "name": dt.getName(),
                 "category": dt.getCategoryPath().getPath(),
                 "importable": existing_importable.get(dt.getName(), True),
@@ -279,149 +267,164 @@ def export_data_types(current_program, path, allow_duplicates = False):
     for dt in all_types:
         if not isinstance(dt, TypeDef) or not is_function_pointer_typedef(dt):
             continue
-        base_type = dt.getDataType()
-        pointed_type = base_type.getDataType() if isinstance(base_type, Pointer) else base_type
-        metadata = original_func_def_metadata.get(get_function_definition_id(pointed_type))
+        pointed_type = _pointed_function_definition(dt)
+        metadata = found.get(get_function_definition_id(pointed_type))
         if metadata and metadata["name"] == dt.getName():
             metadata["name"] = get_function_definition_name(pointed_type, dt.getName())
             metadata["importable"] = existing_importable.get(metadata["name"], True)
+    return found
 
-    for dt in all_types:
-        dt_name = dt.getName()
-        if skipped_name(dt_name):
-            continue
-        dt_cat_path = dt.getCategoryPath().getPath()
-        is_importable = existing_importable.get(dt_name, True)
 
+def _field_entry(comp, type_name):
+    entry = {
+        "name": comp.getFieldName() or "field_" + str(comp.getOffset()),
+        "type": type_name,
+        "offset": comp.getOffset(),
+        "len": comp.getLength()
+    }
+    if comp.getComment():
+        entry["comment"] = comp.getComment()
+    return entry
+
+
+def _field_dependencies(current_program, field_type, type_name):
+    """The types a field needs defined first.
+
+    Its own type is one unless it is a pointer: a pointer field only needs a
+    forward declaration. Without this exception, tridx7.dll's Watcom locale
+    struct (a __lc_time_data* field to an undefined __lc_time_data) aborts the
+    export in resolve_circular_dependencies.
+    """
+    names = set(collect_typedef_deps(current_program, field_type))
+    if not isinstance(field_type, Pointer):
+        names.add(normalize_data_type_name(type_name))
+    return {name for name in names if should_track_as_dependency(name)}
+
+
+class _DataTypeRecords:
+    """The records of a program's data types, by kind, and what each depends on."""
+
+    def __init__(self, current_program, existing_importable):
+        self.program = current_program
+        self.existing_importable = existing_importable
+        self.all_types = list(current_program.getDataTypeManager().getAllDataTypes())
+        self.standalone = _standalone_function_definitions(self.all_types, existing_importable)
+        self.records = {kind: [] for kind in DATA_TYPE_KINDS}
+        self.kinds = {}
+        self.deps = defaultdict(set)
+        # Function definitions recorded so far, by id, and the typedefs naming each
+        self.func_def_names = {}
+        self.func_def_references = defaultdict(list)
+
+    def collect(self):
+        """Record every type; the data_types.json contents, its apply order included."""
+        for dt in self.all_types:
+            if not skipped_name(dt.getName()):
+                self._record(dt)
+        for record in self.records["function_definitions"]:
+            record["importable"] = determine_function_definition_importable(
+                record["name"], self.func_def_references, self.existing_importable)
+        order = resolve_circular_dependencies(fix_typedef_dependencies(self.deps, self.records), self.kinds)
+        return {**self.records,
+                "apply_order": [{"name": n, "type": self.kinds[n]} for n in order if n in self.kinds]}
+
+    def _record(self, dt):
+        """Record a type if it is of an exported kind, which a bare pointer or array is not."""
         if isinstance(dt, Enum):
-            data_types["enums"].append({
-                "type": "enum",
-                "name": dt_name,
-                "cat": dt_cat_path,
-                "size": dt.getLength(),
-                "values": [{"name": n, "val": dt.getValue(n)} for n in dt.getNames()],
-                "importable": is_importable
-            })
-            type_defs[dt_name] = "enum"
-            type_deps[dt_name] = set()
+            self._add_enum(dt)
+        if isinstance(dt, TypeDef):
+            self._add_typedef(dt)
+        if isinstance(dt, (Structure, Union)):
+            self._add_composite(dt)
+        if is_function_definition_type(dt):
+            self._function_definition(dt, self.standalone[get_function_definition_id(dt)])
 
-        elif isinstance(dt, TypeDef):
-            entry = {
-                "type": "typedef",
-                "name": dt_name,
-                "cat": dt_cat_path,
-                "base": resolve_data_type_name(current_program, dt.getDataType()),
-                "importable": is_importable
-            }
-            # An offset pointer: a pointer typedef with a component offset
-            settings = dt.getDefaultSettings()
-            if ComponentOffsetSettingsDefinition.DEF.hasValue(settings):
-                entry["component_offset"] = int(ComponentOffsetSettingsDefinition.DEF.getValue(settings))
+    def _add(self, kind, record, dependencies):
+        name = record["name"]
+        self.records[kind].append(record)
+        self.kinds[name] = record["type"]
+        self.deps[name] |= {dep for dep in dependencies if dep != name}
 
-            if is_function_pointer_typedef(dt):
-                base_type = dt.getDataType()
-                func_def = base_type.getDataType() if isinstance(base_type, Pointer) else base_type
-                func_def_id = get_function_definition_id(func_def)
-                if func_def_id not in processed_func_defs:
-                    metadata = original_func_def_metadata.get(func_def_id) or {
-                        "name": get_function_definition_name(func_def, dt_name),
-                        "category": dt_cat_path, "importable": is_importable}
-                    func_def_entry = function_definition_entry(
-                        current_program, func_def, metadata["name"], metadata["category"], metadata["importable"])
-                    data_types["function_definitions"].append(func_def_entry)
-                    function_definitions[metadata["name"]] = func_def_entry
-                    processed_func_defs[func_def_id] = metadata["name"]
-                    type_defs[metadata["name"]] = "function_definition"
-                    type_deps[metadata["name"]] = collect_function_definition_dependencies(current_program, func_def)
-                func_def_name = processed_func_defs[func_def_id]
-                func_def_references[func_def_name].append({"name": dt_name, "importable": is_importable})
-                entry["function_definition"] = func_def_name
-                entry["base"] = func_def_name + "*"
-                type_deps[dt_name].add(func_def_name)
-            else:
-                type_deps[dt_name].update(dep for dep in collect_typedef_deps(current_program, dt)
-                                          if dep != dt_name and should_track_as_dependency(dep))
-            data_types["typedefs"].append(entry)
-            type_defs[dt_name] = "typedef"
+    def _header(self, dt, kind):
+        """What every record but a function definition's starts with."""
+        return {"type": kind, "name": dt.getName(), "cat": dt.getCategoryPath().getPath()}
 
-        elif isinstance(dt, (Structure, Union)):
-            dt_type = "union" if isinstance(dt, Union) else "struct"
-            dt_fields = []
-            struct_deps = set()
-            # Filler bytes are skipped below anyway; walking them is a call per byte
-            for comp in dt.getDefinedComponents():
-                dt_field_type = comp.getDataType()
-                dt_field_type_name = resolve_data_type_name(current_program, dt_field_type)
-                if dt_field_type_name.startswith("undefined") and comp.getLength() == 1:
-                    continue
-                dt_field_entry = {
-                    "name": comp.getFieldName() or "field_" + str(comp.getOffset()),
-                    "type": dt_field_type_name,
-                    "offset": comp.getOffset(),
-                    "len": comp.getLength()
-                }
-                if comp.getComment():
-                    dt_field_entry["comment"] = comp.getComment()
-                dt_fields.append(dt_field_entry)
-                struct_deps.update(dep for dep in collect_typedef_deps(current_program, dt_field_type)
-                                   if dep != dt_name and should_track_as_dependency(dep))
-                # Also the field's own type, unless it is a pointer: a pointer field
-                # only needs a forward declaration. Without this exception,
-                # tridx7.dll's Watcom locale struct (a __lc_time_data* field to an
-                # undefined __lc_time_data) aborts the export in
-                # resolve_circular_dependencies.
-                dt_field_type_name_norm = normalize_data_type_name(dt_field_type_name)
-                if (not isinstance(dt_field_type, Pointer)
-                        and should_track_as_dependency(dt_field_type_name_norm)
-                        and dt_field_type_name_norm != dt_name):
-                    struct_deps.add(dt_field_type_name_norm)
-            record = {
-                "type": dt_type,
-                "name": dt_name,
-                "cat": dt_cat_path,
-                "len": dt.getLength(),
-                "desc": dt.getDescription(),
-                "fields": dt_fields,
-                "alig": dt.getAlignment(),
-                "pack": dt.isPackingEnabled(),
-                "importable": is_importable
-            }
-            record.update(layout_settings(dt))
-            data_types["unions" if dt_type == "union" else "structs"].append(record)
-            type_defs[dt_name] = dt_type
-            type_deps[dt_name] = struct_deps
+    def _importable(self, dt):
+        return self.existing_importable.get(dt.getName(), True)
 
-        elif is_function_definition_type(dt):
-            func_def_id = get_function_definition_id(dt)
-            if func_def_id in processed_func_defs:
+    def _add_enum(self, dt):
+        self._add("enums", {
+            **self._header(dt, "enum"),
+            "size": dt.getLength(),
+            "values": [{"name": n, "val": dt.getValue(n)} for n in dt.getNames()],
+            "importable": self._importable(dt)
+        }, ())
+
+    def _add_typedef(self, dt):
+        record = {
+            **self._header(dt, "typedef"),
+            "base": resolve_data_type_name(self.program, dt.getDataType()),
+            "importable": self._importable(dt)
+        }
+        # An offset pointer: a pointer typedef with a component offset
+        settings = dt.getDefaultSettings()
+        if ComponentOffsetSettingsDefinition.DEF.hasValue(settings):
+            record["component_offset"] = int(ComponentOffsetSettingsDefinition.DEF.getValue(settings))
+
+        if is_function_pointer_typedef(dt):
+            func_def = _pointed_function_definition(dt)
+            func_def_name = self._function_definition(
+                func_def, self.standalone.get(get_function_definition_id(func_def)) or {
+                    "name": get_function_definition_name(func_def, dt.getName()),
+                    "category": record["cat"], "importable": record["importable"]})
+            self.func_def_references[func_def_name].append(
+                {"name": dt.getName(), "importable": record["importable"]})
+            record["function_definition"] = func_def_name
+            record["base"] = func_def_name + "*"
+            dependencies = {func_def_name}
+        else:
+            dependencies = {dep for dep in collect_typedef_deps(self.program, dt) if should_track_as_dependency(dep)}
+        self._add("typedefs", record, dependencies)
+
+    def _function_definition(self, func_def, metadata):
+        """Record a function definition, once however many typedefs name it. Returns its name."""
+        func_def_id = get_function_definition_id(func_def)
+        if func_def_id not in self.func_def_names:
+            name = self.func_def_names[func_def_id] = metadata["name"]
+            self._add("function_definitions", function_definition_entry(
+                self.program, func_def, name, metadata["category"], metadata["importable"]),
+                collect_function_definition_dependencies(self.program, func_def))
+        return self.func_def_names[func_def_id]
+
+    def _add_composite(self, dt):
+        kind = "union" if isinstance(dt, Union) else "struct"
+        fields, dependencies = [], set()
+        # Filler bytes are left out; walking them is a call per byte
+        for comp in dt.getDefinedComponents():
+            type_name = resolve_data_type_name(self.program, comp.getDataType())
+            if type_name.startswith("undefined") and comp.getLength() == 1:
                 continue
-            metadata = original_func_def_metadata[func_def_id]
-            entry = function_definition_entry(
-                current_program, dt, metadata["name"], metadata["category"], metadata["importable"])
-            data_types["function_definitions"].append(entry)
-            function_definitions[metadata["name"]] = entry
-            processed_func_defs[func_def_id] = metadata["name"]
-            type_defs[metadata["name"]] = "function_definition"
-            type_deps[metadata["name"]] = collect_function_definition_dependencies(current_program, dt)
+            fields.append(_field_entry(comp, type_name))
+            dependencies |= _field_dependencies(self.program, comp.getDataType(), type_name)
+        self._add(kind + "s", {
+            **self._header(dt, kind),
+            "len": dt.getLength(),
+            "desc": dt.getDescription(),
+            "fields": fields,
+            "alig": dt.getAlignment(),
+            "pack": dt.isPackingEnabled(),
+            "importable": self._importable(dt),
+            **layout_settings(dt)
+        }, dependencies)
 
-    for func_def_entry in data_types["function_definitions"]:
-        func_def_entry["importable"] = determine_function_definition_importable(
-            func_def_entry["name"], func_def_references, existing_importable)
 
-    type_deps = fix_typedef_dependencies(type_deps, data_types)
-    sorted_order = resolve_circular_dependencies(type_deps, type_defs)
-    data_types["apply_order"] = [{"name": n, "type": type_defs[n]} for n in sorted_order if n in type_defs]
+def _report_duplicates(data_types):
+    """Log every name defined more than once, and return their report lines.
 
-    log_info("Exporting %d data types (%d function definitions)" % (len(type_defs), len(function_definitions)))
-    save_json_file(path, "data_types", data_types)
-    log_info("Export complete")
-
-    # Function conventions lookup for ESP tracking
-    export_func_conventions(current_program, path)
-
-    # Duplicate name check. Reported unconditionally so a clean run states the
-    # count rather than staying silent, which is what lets a count creep up
-    # unnoticed between exports. log_info, not log_error: log_error exits.
+    Reported unconditionally so a clean run states the count rather than
+    staying silent, which is what lets a count creep up unnoticed between
+    exports. log_info, not log_error: log_error exits.
+    """
     duplicates = find_duplicate_data_types(data_types)
     log_info("=" * 60)
     log_info("DUPLICATE DATA TYPE CHECK")
@@ -429,12 +432,34 @@ def export_data_types(current_program, path, allow_duplicates = False):
     for msg in duplicates:
         log_info("  DUPLICATE: " + msg)
     log_info("=" * 60)
+    return duplicates
+
+
+def export_data_types(current_program, path, allow_duplicates = False):
+    """Export the program's data type database to data_types/data_types.json.
+
+    Fails the export when two data types share a name -- see
+    find_duplicate_data_types for why that is a defect rather than a nuisance.
+    Pass allow_duplicates to downgrade it to the report.
+    """
+    existing_importable = {dt_data["name"]: dt_data.get("importable", False)
+                           for kind in DATA_TYPE_KINDS for dt_data in load_records(path).get(kind, [])
+                           if dt_data.get("name")}
+    data_types = _DataTypeRecords(current_program, existing_importable).collect()
+    log_info("Exporting %d data types (%d function definitions)" % (
+        sum(len(data_types[kind]) for kind in DATA_TYPE_KINDS), len(data_types["function_definitions"])))
+    save_json_file(path, "data_types", data_types)
+    log_info("Export complete")
+
+    # Function conventions lookup for ESP tracking
+    export_func_conventions(current_program, path)
 
     # The JSON above is written even when this fails: it is the evidence you
     # grep to find which category each copy came from. But the export exits
     # non-zero, because every downstream consumer -- the dependency graph, the
     # apply order, the emitted headers -- assumes one definition per name, and
     # re-importing a duplicated file re-creates both copies.
+    duplicates = _report_duplicates(data_types)
     if duplicates and not allow_duplicates:
         raise DuplicateDataTypeError(
             "Duplicate data types: %d name(s) are defined more than once in %s. "

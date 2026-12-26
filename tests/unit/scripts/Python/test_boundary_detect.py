@@ -1,4 +1,5 @@
 # Imports
+import importlib
 
 # Third-party imports
 import pytest
@@ -8,7 +9,12 @@ from boundary_program import (BASE, BoundaryProgram, Pseudo, anchored, at, decod
                               padded, padding_then_code, put)
 from ghidra_fake import Address, AddressOutOfBoundsException, AddressSet
 from ghidra_program import Instruction
-import fix_function_boundaries as ffb
+import boundary_detect as bd
+
+
+@pytest.fixture(autouse = True)
+def ghidra(monkeypatch):
+    monkeypatch.setattr(importlib.import_module("ghidra.app.util"), "PseudoDisassembler", Pseudo)
 
 
 # --- small helpers ------------------------------------------------------------------------------
@@ -19,8 +25,8 @@ def test_references_count_every_type_except_from_the_excluded_body():
     refs.add(BASE + 0x40, BASE, call = True)
     refs.add(BASE + 0x50, BASE, kind = "DATA")
     refs.add(BASE + 4, BASE, kind = "JUMP")
-    assert ffb._external_ref_count_to(program, at(BASE)) == (3, {"UNCONDITIONAL_CALL": 1, "DATA": 1, "JUMP": 1})
-    assert ffb._external_ref_count_to(program, at(BASE), AddressSet(at(BASE), at(BASE + 8))) == \
+    assert bd.external_reference_count(program, at(BASE)) == (3, {"UNCONDITIONAL_CALL": 1, "DATA": 1, "JUMP": 1})
+    assert bd.external_reference_count(program, at(BASE), AddressSet(at(BASE), at(BASE + 8))) == \
         (2, {"UNCONDITIONAL_CALL": 1, "DATA": 1})
 
 
@@ -28,18 +34,18 @@ def test_counting_references_stops_past_64():
     program = BoundaryProgram()
     for i in range(70):
         program.getReferenceManager().add(BASE + 0x100 + i, BASE)
-    assert ffb._ref_count_to(program, at(BASE)) == 65
+    assert bd.reference_count(program, at(BASE)) == 65
 
 
 def test_the_byte_before_the_bottom_of_the_space_is_none():
-    assert ffb._before(at(0)) is None
-    assert ffb._before(at(5)) == at(4)
+    assert bd.byte_before(at(0)) is None
+    assert bd.byte_before(at(5)) == at(4)
 
 
 def test_fall_through_offset_is_none_for_an_instruction_that_does_not_fall_through():
     program = BoundaryProgram()
-    assert ffb._ft_offset(put(program, 0, "RET", falls = False)) is None
-    assert ffb._ft_offset(put(program, 1, "PUSH", "EAX")) == BASE + 2
+    assert bd.fall_through_offset(put(program, 0, "RET", falls = False)) is None
+    assert bd.fall_through_offset(put(program, 1, "PUSH", "EAX")) == BASE + 2
 
 
 # --- what falls into an address -----------------------------------------------------------------
@@ -48,33 +54,33 @@ def test_a_loop_closing_jump_falls_through_its_padding_into_the_address():
     program = BoundaryProgram()
     put(program, 0, "JL", "0x0", length = 2)
     put(program, 2, *lea("EAX"), length = 6)
-    assert ffb._falls_into(program.getListing(), at(BASE + 8))
+    assert bd.falls_into(program.getListing(), at(BASE + 8))
 
 
-def test_a_ret_before_the_padding_falls_into_nothing():
+def test_a_ret_before_the_paddingfalls_into_nothing():
     program = BoundaryProgram()
     put(program, 0, "RET", falls = False)
     put(program, 1, "MOV", "ECX", "ECX", length = 2)
-    assert not ffb._falls_into(program.getListing(), at(BASE + 3))
+    assert not bd.falls_into(program.getListing(), at(BASE + 3))
 
 
 def test_nothing_falls_in_from_undefined_bytes_or_the_bottom_of_the_space():
     program = BoundaryProgram()
-    assert not ffb._falls_into(program.getListing(), at(BASE))
-    assert not ffb._falls_into(program.getListing(), at(0))
+    assert not bd.falls_into(program.getListing(), at(BASE))
+    assert not bd.falls_into(program.getListing(), at(0))
 
 
-def test_a_padding_run_longer_than_the_walk_falls_into_nothing():
+def test_a_padding_run_longer_than_the_walkfalls_into_nothing():
     program = BoundaryProgram()
-    for offset in range(ffb.MAX_CHAIN):
+    for offset in range(bd.MAX_CHAIN):
         put(program, offset, "NOP")
-    assert not ffb._falls_into(program.getListing(), at(BASE + ffb.MAX_CHAIN))
+    assert not bd.falls_into(program.getListing(), at(BASE + bd.MAX_CHAIN))
 
 
 # --- ENTRY_EARLY --------------------------------------------------------------------------------
 
 def early(program, func):
-    return ffb._detect_entry_early(program, func, program.getListing())
+    return bd.detect_entry_early(bd.Scan.of(program), func)
 
 
 def test_an_entry_on_padding_moves_to_the_aligned_code_after_it():
@@ -121,9 +127,7 @@ def test_an_entry_holding_no_instruction_stays():
 # --- ENTRY_MISALIGNED ---------------------------------------------------------------------------
 
 def misaligned(program, func):
-    fm = program.getFunctionManager()
-    return ffb._detect_entry_misaligned(program, func, program.getListing(), fm,
-                                        Pseudo(program))
+    return bd.detect_entry_misaligned(bd.Scan.of(program), func)
 
 
 def test_an_entry_inside_padding_moves_forward_past_it():
@@ -231,14 +235,13 @@ def test_overlapping_far_away_or_topmost_neighbours_stay(monkeypatch):
 
     far = anchored()
     decode_run(far, 0x10, 0xa0)
-    assert misaligned(far, function(far, 0x10 + ffb.MAX_SWEEP + 1)) is None
+    assert misaligned(far, function(far, 0x10 + bd.MAX_SWEEP + 1)) is None
 
 
 # --- OVERLAP ------------------------------------------------------------------------------------
 
 def overlap(program, func, vtable_targets = frozenset()):
-    return ffb._detect_overlap(program, func, program.getListing(), program.getFunctionManager(),
-                               vtable_targets)
+    return bd.detect_overlap(bd.Scan.of(program, vtable_targets), func)
 
 
 def test_an_entry_after_a_gap_the_function_before_flows_into_is_an_overlap():
@@ -288,27 +291,27 @@ def test_a_function_flowing_into_its_own_entry_is_no_overlap():
 
 def found(program, vtable_targets = frozenset()):
     return [(f["kind"], f["entry"].getOffset() - BASE, f["correct"].getOffset() - BASE)
-            for f in ffb.detect(program, vtable_targets)]
+            for f in bd.detect(program, vtable_targets)]
 
 
 def test_detect_reports_a_misaligned_entry_with_its_note():
     program = anchored()
     padding_then_code(program)
     function(program, 0x1d)
-    assert [(f["kind"], f["note"]) for f in ffb.detect(program)] == [
+    assert [(f["kind"], f["note"]) for f in bd.detect(program)] == [
         ("ENTRY_MISALIGNED", "entry is mid-instruction; true start lies forward (0 ref(s) to corrected entry)")]
 
 
 def test_detect_notes_an_entry_that_joins_the_code_before_it():
     program, _ = padded(before = ("JL", "0x0"))
-    early_finding = ffb.detect(program)[0]
+    early_finding = bd.detect(program)[0]
     assert early_finding["kind"] == "ENTRY_EARLY" and early_finding["joins"]
-    assert early_finding["note"] == "0 ref(s) to corrected entry" + ffb.JOIN_NOTE
+    assert early_finding["note"] == "0 ref(s) to corrected entry" + bd.JOIN_NOTE
 
     program = anchored(last = ("JNZ", "0x0"), falls = True)
     padding_then_code(program)
     function(program, 0x1d)
-    assert ffb.detect(program)[-1]["note"].endswith(ffb.JOIN_NOTE)
+    assert bd.detect(program)[-1]["note"].endswith(bd.JOIN_NOTE)
 
 
 def test_detect_skips_thunks_externals_and_the_bottom():
@@ -316,7 +319,7 @@ def test_detect_skips_thunks_externals_and_the_bottom():
     program.getFunctionManager().add("FUN_0", 0)
     function(program, 0x20).external = True
     function(program, 0x30).thunk_target = function(program, 0x40)
-    assert ffb.detect(program) == []
+    assert bd.detect(program) == []
 
 
 def test_detect_finds_overlaps_and_passes_clean_gaps():
@@ -332,7 +335,7 @@ def test_a_function_falling_into_another_with_no_outside_references_is_a_split()
     put(program, 0x0c, "PUSH", "EAX", length = 4)
     function(program, 0x10)
     program.getReferenceManager().add(BASE + 4, BASE + 0x10, kind = "JUMP")
-    assert [(f["kind"], f["spans"], f["note"]) for f in ffb.detect(program)] == \
+    assert [(f["kind"], f["spans"], f["note"]) for f in bd.detect(program)] == \
         [("SPLIT", False, "no external refs; A fallthrough only")]
 
 
@@ -342,7 +345,7 @@ def test_a_split_around_which_the_other_function_continues_is_fragmented():
     a.body.add(at(BASE + 0x20), at(BASE + 0x2f))
     put(program, 0x0c, "PUSH", "EAX", length = 4)
     function(program, 0x10)
-    assert ffb.detect(program)[0]["note"] == "no external refs; A fragmented around B"
+    assert bd.detect(program)[0]["note"] == "no external refs; A fragmented around B"
 
 
 @pytest.mark.parametrize("veto", ["vtable", "called", "returns", "own body"])
@@ -390,10 +393,10 @@ def test_the_prologue_walk_stops_at_the_bottom_of_the_space():
 
 def test_the_prologue_walk_stops_after_its_step_limit():
     program = BoundaryProgram()
-    for offset in range(ffb.MAX_CHAIN + 4):
+    for offset in range(bd.MAX_CHAIN + 4):
         put(program, offset, "PUSH", "EBX")
-    function(program, ffb.MAX_CHAIN + 4)
-    assert found(program) == [("ENTRY_LATE", ffb.MAX_CHAIN + 4, 4)]
+    function(program, bd.MAX_CHAIN + 4)
+    assert found(program) == [("ENTRY_LATE", bd.MAX_CHAIN + 4, 4)]
 
 
 def test_orphan_padding_before_an_entry_is_a_boundary():

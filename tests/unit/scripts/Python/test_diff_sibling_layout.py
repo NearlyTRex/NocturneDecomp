@@ -151,6 +151,14 @@ def test_report_without_a_stable_field_names_the_first_shift(capsys):
     assert window["last_stable"] is None
 
 
+def test_report_names_the_programs_and_says_when_the_class_grew(capsys):
+    dsl.report("CBox", 0x20, -8, {8: dsl.Counter({None: 1})}, layouts(), ("nocedit", "bw1"))
+    out = capsys.readouterr().out
+    assert "CBox  nocedit 0x20 (32)  ->  bw1 40   must gain 8 bytes" in out
+    assert "  nocedit    bw1          shift " in out
+    assert "NO counterpart in bw1 (initialised in nocedit only)" in out and "nocturne" not in out
+
+
 def test_report_with_nothing_moved_or_nothing_seen(capsys):
     assert dsl.report("CBox", 0x20, 0, {4: dsl.Counter({4: 1})}, layouts()) == {
         "last_stable": 4, "first_moved": None, "max_shifted": None}
@@ -189,6 +197,24 @@ def test_propose_finds_the_edits_that_account_for_the_delta():
     assert dsl.propose("CNone", lays, 4, {}) == []
 
 
+def test_propose_leaves_what_the_window_shows_still_there():
+    fields = [{"name": "early", "type": "int[4]", "offset": 0, "len": 16},
+              {"name": "same", "type": "int", "offset": 0x10, "len": 4},
+              {"name": "next", "type": "int[2]", "offset": 0x14, "len": 8},
+              {"name": "moved", "type": "int", "offset": 0x1c, "len": 4}]
+    window = {"last_stable": 0x10, "first_moved": 0x1c, "max_shifted": 0x1c}
+    # `same` did not move, so it was not removed and the array ending where it starts did not shrink
+    assert dsl.propose("C", {"C": {"len": 0x20, "fields": fields}}, 4, window) == [
+        "shrink next : int[2] -> [1]  (1 x 4 bytes)"]
+    assert dsl.propose("C", {"C": {"len": 0x20, "fields": fields}}, 8, window) == ["remove field at 0x14: next"]
+
+
+def test_propose_grows_arrays_in_a_class_that_got_larger():
+    lays = {"C": {"len": 12, "fields": [{"name": "name", "type": "char[8]", "offset": 0, "len": 8},
+                                        {"name": "x", "type": "int", "offset": 8, "len": 4}]}}
+    assert dsl.propose("C", lays, -4, None) == ["grow name : char[8] -> [12]  (4 x 1 bytes)"]
+
+
 def test_propose_lists_at_most_four_truncated_fields():
     fields = [{"name": f"f{i}", "type": "int", "offset": 4 * i, "len": 4} for i in range(6)]
     assert dsl.propose("C", {"C": {"len": 24, "fields": fields}}, 20, {})[0] == \
@@ -201,8 +227,8 @@ def fixture_programs(monkeypatch, tmp_path):
     lays = layouts()
     lays["CLid"] = {"len": 0x10, "fields": [{"name": "x", "type": "int", "offset": 4, "len": 4}]}
     lays["CBoxHolder"] = {"len": 0x30, "fields": [{"name": "box", "type": "CBox", "offset": 0, "len": 0x20}]}
-    sizes = {"nocedit.exe": {"CBox": 0x20, "Lid": 0x10, "CBoxHolder": 0x30, "CGhost": 8},
-             "nocturne.exe": {"CBox": 0x1c, "Lid": 0x10, "CBoxHolder": 0x2c, "CGhost": 4, "COnlyB": 4}}
+    sizes = {"a.exe": {"CBox": 0x20, "Lid": 0x10, "CBoxHolder": 0x30, "CGhost": 8},
+             "b.exe": {"CBox": 0x1c, "Lid": 0x10, "CBoxHolder": 0x2c, "CGhost": 4, "COnlyB": 4}}
     monkeypatch.setattr("compare_sibling_struct_sizes.load_type_info_sizes", sizes.get)
     monkeypatch.setattr("compare_sibling_struct_sizes.load_layouts", lambda program: (lays, {}))
     monkeypatch.setattr(dsl.sm, "Image", {"a.exe": a, "b.exe": b}.get)
@@ -214,18 +240,28 @@ def fixture_programs(monkeypatch, tmp_path):
 def test_main_analyses_one_class(programs, capsys):
     assert dsl.main([programs, "--class", "CBox", "--show-pairs"]) == 0
     out = capsys.readouterr().out
-    assert "CBox  nocedit 0x20 (32)  ->  nocturne 28   must lose 4 bytes" in out
+    assert "CBox  a 0x20 (32)  ->  b 28   must lose 4 bytes" in out
     assert "  0x8        -            REMOVED   1/1      gone : int @0x8\n" in out
-    assert ("candidate edits that account for exactly 4 bytes:\n      remove fields at 0x4: a, a_pad\n"
-            "      remove field at 0x8: gone\n") in out
+    assert ("candidate edits that account for exactly 4 bytes:\n"
+            "      remove field at 0x8: gone\n") in out    # not a, which is still read at 4
 
 
 def test_main_analyses_every_root_and_skips_one_without_a_layout(programs, capsys):
     assert dsl.main([programs, "--roots"]) == 0
     out = capsys.readouterr().out
     # CBoxHolder's 4 bytes are all CBox's, so it is no root; CGhost changed but has no layout
-    assert "CBox  nocedit" in out and "CBoxHolder  nocedit" not in out
-    assert "CGhost: no layout in nocedit.exe" in out
+    assert "CBox  a " in out and "CBoxHolder  a " not in out
+    assert "CGhost: no layout in a.exe" in out
+
+
+def test_main_compares_the_programs_the_mapping_names_unless_told(programs, monkeypatch, capsys):
+    asked = []
+    model = dsl.measured_model
+    monkeypatch.setattr(dsl, "measured_model", lambda *names: asked.append(names) or model("a.exe", "b.exe"))
+    dsl.main([programs, "--class", "CGhost"])
+    dsl.main([programs, "--class", "CGhost", "--from-program", "c.exe", "--to-program", "d.dll"])
+    assert asked == [("a.exe", "b.exe"), ("c.exe", "d.dll")]
+    assert "CGhost: no layout in a.exe" in capsys.readouterr().out
 
 
 def test_main_with_no_edits_to_offer(programs, capsys):

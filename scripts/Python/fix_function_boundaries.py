@@ -140,18 +140,12 @@ import os
 import re
 import json
 import argparse
-from collections.abc import Collection, Set
+from collections.abc import Collection
 from dataclasses import dataclass
 
-from alignment_nop import is_alignment_nop
-from program_bytes import decode, pseudo_disassembler, step
+from boundary_detect import byte_before, detect
 from ghidra_session import java_error, reported_transaction, run_on_program, save
 from function_snapshot import clear_vacated_symbol, restore_function, snapshot_function
-
-MAX_CHAIN = 64     # safety bound on prologue-chain walk-back
-MAX_NOP_RUN = 8    # safety bound on leading alignment-padding NOP run
-MAX_SWEEP = 64     # safety bound on the ENTRY_MISALIGNED anchor->entry sweep
-MAX_OVERSHOOT = 32 # how far past the entry that sweep may continue
 
 # OVERLAP is always detected/reported but is NOT in the default apply set: its
 # action is a DELETE (of a bogus function), which is a different, destructive
@@ -159,40 +153,8 @@ MAX_OVERSHOOT = 32 # how far past the entry that sweep may continue
 DEFAULT_KINDS = ("ENTRY_LATE", "SPLIT", "ENTRY_EARLY", "ENTRY_MISALIGNED")
 ALL_KINDS = ("ENTRY_LATE", "SPLIT", "ENTRY_EARLY", "ENTRY_MISALIGNED", "OVERLAP")
 
-# An ENTRY_EARLY/ENTRY_MISALIGNED correction whose preceding code falls into it is
-# a branch target inside that code's function: reported, never applied. Deleting B
-# and letting validate_function_ranges --fix re-absorb the bytes is the repair.
-JOIN_NOTE = "; the code before falls into it, so it is a branch target inside that function"
+# For a finding whose preceding code falls into the corrected entry
 JOIN_SKIP = "joins the previous function (delete it, then validate_function_ranges --fix)"
-
-
-def _external_ref_count_to(program, addr, exclude_body=None):
-    """Count incoming references to `addr` of ANY type, ignoring `exclude_body`.
-
-    Returns (count, kinds_dict).
-
-    Counting only CALL references here was a serious bug: a C++ *virtual* method
-    is never CALLed directly, it is reached through a vtable slot, which Ghidra
-    records as a **DATA** reference. Filtering to isCall() therefore reported
-    every vtable-only method as "no external callers" - and 11 one-byte empty
-    virtual overrides (`CWeapon_onFired` had 12 DATA refs) were absorbed into
-    their neighbours, blanking their vtable entries to raw addresses.
-
-    Any reference from outside A means B is a real function. A genuine SPLIT
-    fragment is reachable *only* by flow from inside A (e.g. a shared `return 0`
-    tail entered by a JZ, as in checkNameHash_FUN_0040c700).
-    """
-    n = 0
-    kinds = {}
-    it = program.getReferenceManager().getReferencesTo(addr)
-    while it.hasNext():
-        ref = it.next()
-        if exclude_body is not None and exclude_body.contains(ref.getFromAddress()):
-            continue
-        t = str(ref.getReferenceType())
-        kinds[t] = kinds.get(t, 0) + 1
-        n += 1
-    return n, kinds
 
 
 def load_vtable_targets(program_name):
@@ -218,361 +180,6 @@ def load_vtable_targets(program_name):
         for m in re.finditer(r'"func_addr"\s*:\s*"([0-9a-fA-F]+)"', blob):
             targets.add(int(m.group(1), 16))
     return targets
-
-
-def _ref_count_to(program, addr):
-    n = 0
-    it = program.getReferenceManager().getReferencesTo(addr)
-    while it.hasNext():
-        it.next()
-        n += 1
-        if n > 64:
-            break
-    return n
-
-
-def _ft_offset(instr):
-    ft = instr.getFallThrough()
-    return None if ft is None else ft.getOffset()
-
-
-def _before(addr):
-    """The address one byte before `addr`, or None at the bottom of the space."""
-    return None if addr.getOffset() == 0 else addr.subtract(1)
-
-
-def _falls_into(listing, addr):
-    """True if the last non-padding instruction before `addr` falls through into it.
-
-    A function entry follows a RET or JMP, then alignment padding. When the code
-    before the padding falls through instead (a `Jcc` closing a loop, a `PUSH`, a
-    `CALL`), `addr` is a branch target inside that code's function, which Watcom
-    also aligns to 16 bytes, and not an entry at all. Undefined or data bytes
-    before `addr` answer False: nothing is known to flow in.
-    """
-    cur = addr
-    for _ in range(MAX_CHAIN):
-        prev = _before(cur)
-        ins = None if prev is None else listing.getInstructionContaining(prev)
-        if ins is None:
-            return False
-        if not is_alignment_nop(ins):
-            return _ft_offset(ins) == cur.getOffset()
-        cur = ins.getAddress()
-    return False
-
-
-def _detect_entry_early(program, func, listing):
-    """ENTRY_EARLY: entry sits in alignment padding ahead of the real code.
-
-    Returns (correct_addr, refs_to_correct, joins) or None; `joins` is True when
-    the code before the padding falls into the corrected entry (see _falls_into).
-    """
-    entry = func.getEntryPoint()
-    if (entry.getOffset() & 0xf) == 0:
-        return None  # already aligned -> entry is where the linker put it
-
-    body = func.getBody()
-    cur = entry
-    nops = 0
-    while nops < MAX_NOP_RUN:
-        ins = listing.getInstructionAt(cur)
-        if ins is None:
-            return None  # data/undefined inside the body -> not our shape
-        if not is_alignment_nop(ins):
-            break
-        cur = ins.getAddress().add(ins.getLength())
-        nops += 1
-    if nops == 0:
-        return None  # entry is real code, just unaligned (tail-merged helper etc.)
-    if (cur.getOffset() & 0xf) != 0:
-        return None  # NOP run doesn't land on an alignment boundary
-    if not body.contains(cur):
-        return None  # the whole function is padding? leave it alone
-
-    # A real entry gets called; alignment padding does not. Any incoming
-    # reference to `entry` means this is a genuine (if unaligned) entry point.
-    if _ref_count_to(program, entry) > 0:
-        return None
-    return cur, _ref_count_to(program, cur), _falls_into(listing, cur)
-
-
-def _detect_entry_misaligned(program, func, listing, fm, pseudo):
-    """ENTRY_MISALIGNED: the entry is not on a real instruction boundary.
-
-    ENTRY_EARLY can only see an entry sitting exactly ON the first byte of a
-    padding NOP, because it asks Ghidra what instruction is AT the entry and
-    tests it with is_alignment_nop. When the entry is phase-shifted INTO the middle
-    of an instruction, that question returns garbage that happens to decode --
-    `0040e1cc` is the second byte of `8D 52 00` (`LEA EDX,[EDX]`) and comes back
-    as `PUSH EDX`, which is not NOP-like, so the run length is 0 and the
-    detector bails. ENTRY_LATE/SPLIT are equally blind: they need *defined* code
-    before the entry, and OVERLAP needs a preceding function flowing into an
-    undefined gap. A phase-shifted entry after a clean `RET` matches none of
-    them.
-
-    The signal none of them use is boundary agreement. Sweep forward from a
-    trusted anchor (the byte after the previous function's body, which is a
-    boundary by construction) and collect real instruction starts. If the entry
-    is not among them, it is mid-instruction and therefore wrong.
-
-    The correction runs in BOTH directions, which is why this cannot be folded
-    into ENTRY_EARLY:
-      * entry inside padding  -> true start is past the padding run
-        (`0040e1cc` -> `0040e1d0`, 4 bytes LATER)
-      * entry inside the real first instruction -> true start is that
-        instruction (`0040e2e1` -> `0040e2e0`, 1 byte EARLIER)
-
-    A 16-aligned start found by walking back can still be a branch target inside
-    the code before it (bw2 004ebc2a -> 004ebc20 follows a PUSH), so the result
-    says whether the preceding instruction falls into it.
-
-    Returns (correct_addr, refs_to_correct, direction, joins) or None.
-    """
-    entry = func.getEntryPoint()
-    if (entry.getOffset() & 0xf) == 0:
-        return None          # aligned entries are where the linker put them
-
-    # Neither FunctionManager nor Listing exposes getFunctionBefore here; walk
-    # the backward function iterator instead and take the first entry below `entry`.
-    prev = next((f for f in fm.getFunctions(entry, False)
-                 if f.getEntryPoint().getOffset() < entry.getOffset()), None)
-    if prev is None or prev.isExternal():
-        return None
-    anchor = step(prev.getBody().getMaxAddress(), 1)
-    if anchor is None or anchor.getOffset() >= entry.getOffset():
-        return None          # bodies overlap; a different pathology
-    if entry.getOffset() - anchor.getOffset() > MAX_SWEEP:
-        return None          # too far to trust a linear sweep
-
-    # Linear sweep: instruction starts from the anchor. Sweep PAST the entry --
-    # when the entry sits inside padding the real start is *after* it, so a
-    # sweep bounded at `entry` would never collect the target.
-    starts, cur, steps = [], anchor, 0
-    limit = entry.getOffset() + MAX_OVERSHOOT
-    while cur.getOffset() <= limit and steps < MAX_CHAIN:
-        ins = decode(pseudo, cur)
-        if ins is None:
-            return None      # undecodable -> data, not our shape
-        starts.append((cur, ins))
-        cur = cur.add(ins.getLength())
-        steps += 1
-    if any(a.getOffset() == entry.getOffset() for a, _ in starts):
-        return None          # entry IS a boundary -> not this bug
-
-    # The instruction containing `entry` is the last start below it; the anchor is one.
-    idx = max(i for i, (a, _) in enumerate(starts) if a.getOffset() < entry.getOffset())
-
-    # Watcom aligns function entries to 16 bytes, so the true start is a
-    # 16-aligned, non-padding instruction start. Anchoring on alignment (rather
-    # than on "the instruction containing the entry") matters because the entry
-    # can sit inside ANY instruction of the function, not just the first: at
-    # 00460c26 it bisects the *second* instruction, and the containing
-    # instruction 00460c24 is a valid boundary but still not the entry.
-    if is_alignment_nop(starts[idx][1]):
-        # Entry fell inside alignment padding -> real code starts after the run.
-        j = idx
-        while j < len(starts) and is_alignment_nop(starts[j][1]):
-            j += 1
-        if j >= len(starts):
-            return None      # padding runs past the sweep; give up
-        pos, correct, direction = j, starts[j][0], "forward"
-    else:
-        # Entry fell inside the body -> walk back to the aligned start.
-        k = None
-        for i in range(idx, -1, -1):
-            if (starts[i][0].getOffset() & 0xf) == 0 and not is_alignment_nop(starts[i][1]):
-                k = i
-                break
-        if k is None:
-            return None      # no aligned candidate in range; refuse to guess
-        pos, correct, direction = k, starts[k][0], "back"
-    if (correct.getOffset() & 0xf) != 0:
-        return None          # not an alignment boundary -> not this shape
-
-    # A real entry gets called (or sits in a vtable); padding and
-    # mid-instruction addresses do not.
-    if _ref_count_to(program, entry) > 0:
-        return None
-
-    # What precedes the corrected entry: the swept padding run, then the swept
-    # instruction before it, or the listing's once the walk reaches the anchor.
-    while pos > 0 and is_alignment_nop(starts[pos - 1][1]):
-        pos -= 1
-    if pos > 0:
-        joins = _ft_offset(starts[pos - 1][1]) == starts[pos][0].getOffset()
-    else:
-        joins = _falls_into(listing, anchor)
-    return correct, _ref_count_to(program, correct), direction, joins
-
-
-def _detect_overlap(program, func, listing, fm, vtable_targets):
-    """OVERLAP: phase-shifted / misaligned hallucinated function.
-
-    B's entry sits after a run of UNDEFINED bytes that a *preceding* function V
-    flows into - i.e. B was defined mid-instruction inside V's real, still-
-    undisassembled tail (V ends, a few undefined bytes remain, then B starts on a
-    byte that is partway through V's next real instruction). x86 self-resync means
-    B's body then rejoins V's genuine tail (often sharing its `ret`).
-
-    Neither ENTRY_LATE/SPLIT/ENTRY_EARLY can see this: those need the bytes before
-    the entry to be DEFINED code (owned or orphan) or NOP padding. Here they are
-    undefined, so detect()'s `pinstr is None` arm would otherwise treat it as a
-    clean boundary. It only surfaces as V's HIGH FLOW_UNDEFINED tail in
-    validate_function_ranges.
-
-    Signature (all required): an undefined gap immediately before B; the function V
-    whose last instruction ends just before the gap FALLS THROUGH into the gap (V is
-    fragmented - its real tail was stolen); B has ZERO incoming references; B is not
-    a vtable slot. A real function after a gap gets referenced and its predecessor
-    ends in ret/jmp - neither holds here.
-
-    Returns dict(victim, gap_start) or None. The action is a DELETE of B (then the
-    victim's tail is rebuilt by validate_function_ranges --fix).
-    """
-    entry = func.getEntryPoint()
-    # walk back through contiguous undefined bytes to the start of the gap;
-    # detect() only asks when no instruction holds the byte before `entry`
-    g_start = entry
-    for _ in range(MAX_CHAIN):
-        pb = _before(g_start)
-        if pb is None or listing.getDefinedDataContaining(pb) is not None:
-            return None  # ran into defined data before finding a function tail
-        if listing.getInstructionContaining(pb) is not None:
-            break
-        g_start = pb
-
-    vlast = listing.getInstructionContaining(_before(g_start))
-    if vlast is None:
-        return None
-    victim = fm.getFunctionContaining(vlast.getAddress())
-    if victim is None or victim.getEntryPoint().getOffset() == entry.getOffset():
-        return None
-    if _ft_offset(vlast) != g_start.getOffset():
-        return None  # V ends in ret/jmp-away -> gap is padding, B is legit-after-pad
-    if entry.getOffset() in vtable_targets:
-        return None  # vtable slot -> real virtual method
-    if _ref_count_to(program, entry) > 0:
-        return None  # referenced -> real function, not a hallucination
-    return {"victim": victim, "gap_start": g_start}
-
-
-def detect(program, vtable_targets: Set = frozenset()):
-    """Return list of findings: dicts with kind/entry/correct/other/name."""
-    fm = program.getFunctionManager()
-    listing = program.getListing()
-    pseudo = pseudo_disassembler(program)
-    findings = []
-
-    funcs = [f for f in fm.getFunctions(True)
-             if not f.isThunk() and not f.isExternal()]
-    for func in funcs:
-        entry = func.getEntryPoint()
-
-        mis = _detect_entry_misaligned(program, func, listing, fm, pseudo)
-        if mis is not None:
-            correct, nrefs, direction, joins = mis
-            findings.append({
-                "kind": "ENTRY_MISALIGNED", "entry": entry, "correct": correct,
-                "other": None, "name": func.getName(), "func": func, "joins": joins,
-                "note": "entry is mid-instruction; true start lies %s (%d ref(s) "
-                        "to corrected entry)%s" % (direction, nrefs, JOIN_NOTE if joins else ""),
-            })
-            continue
-
-        early = _detect_entry_early(program, func, listing)
-        if early is not None:
-            correct, nrefs, joins = early
-            findings.append({
-                "kind": "ENTRY_EARLY", "entry": entry, "correct": correct,
-                "other": None, "name": func.getName(), "func": func, "joins": joins,
-                "note": "%d ref(s) to corrected entry%s" % (nrefs, JOIN_NOTE if joins else ""),
-            })
-            continue
-
-        prev_byte = _before(entry)
-        if prev_byte is None:
-            continue
-        pinstr = listing.getInstructionContaining(prev_byte)
-        if pinstr is None:
-            # Data / undefined / padding before entry - usually a clean boundary.
-            # But an UNDEFINED gap that a preceding function flows into means B was
-            # defined mid-instruction inside that function's stolen tail (OVERLAP).
-            ov = _detect_overlap(program, func, listing, fm, vtable_targets)
-            if ov is not None:
-                findings.append({
-                    "kind": "OVERLAP", "entry": entry,
-                    "correct": ov["victim"].getEntryPoint(),
-                    "other": ov["victim"], "name": func.getName(), "func": func,
-                    "note": "0-ref entry inside %s's tail (it flows into undefined "
-                            "%s); delete B, then validate --fix rebuilds the victim"
-                            % (ov["victim"].getName(), ov["gap_start"]),
-                })
-            continue  # data / undefined / padding before entry -> clean boundary
-        # the instruction just before must fall through *into* this entry
-        if _ft_offset(pinstr) != entry.getOffset():
-            continue  # prev ends in ret/jmp/noreturn -> boundary is legit
-
-        owner = fm.getFunctionContaining(pinstr.getAddress())
-        if owner is not None:
-            if owner.getEntryPoint().getOffset() == entry.getOffset():
-                continue  # same function (shouldn't happen before entry)
-            if entry.getOffset() in vtable_targets:
-                # B occupies a vtable slot -> it is a virtual method, however
-                # small. Absorbing it blanks that slot to a raw address.
-                continue
-            nrefs, _kinds = _external_ref_count_to(program, entry, owner.getBody())
-            if nrefs:
-                # Anything referencing B from outside A - a CALL, or a DATA ref
-                # from a vtable/function-pointer table - means B is a real
-                # function and A merely runs into it (usually because A's body
-                # ends in alignment padding). Absorbing B would destroy it.
-                continue
-            spans = owner.getBody().getMaxAddress().getOffset() > entry.getOffset()
-            findings.append({
-                "kind": "SPLIT", "entry": entry, "correct": owner.getEntryPoint(),
-                "other": owner, "name": func.getName(), "func": func,
-                "spans": spans,
-                "note": "no external refs; A %s" % (
-                    "fragmented around B" if spans else "fallthrough only"),
-            })
-            continue
-
-        # owner is None: orphan predecessor.
-        if is_alignment_nop(pinstr):
-            # Alignment padding, not an orphaned prologue. It falls through into
-            # the entry so it looks identical to a too-late entry, but padding
-            # before an entry is a legitimate boundary. Without this check
-            # ENTRY_EARLY and ENTRY_LATE ping-pong forever: moving an entry past
-            # its padding orphans the NOPs, which ENTRY_LATE then "fixes" by
-            # moving it back in. Only applies to the orphan path - for SPLIT the
-            # predecessor is owned by another function, and trailing padding
-            # inside that owner's body is normal (see checkNameHash_FUN_0040c700,
-            # whose `LEA EAX,[EAX]` pad precedes its own split-off `return 0` tail).
-            continue
-
-        # Walk the fall-through chain back to a boundary. pinstr is an orphan,
-        # non-padding instruction falling into `entry`, so the walk always moves.
-        cur = entry
-        steps = 0
-        while steps < MAX_CHAIN:
-            pb = _before(cur)
-            ins = None if pb is None else listing.getInstructionContaining(pb)
-            if ins is None:
-                break  # padding/data/undefined -> true start reached
-            if is_alignment_nop(ins):
-                break  # alignment padding -> true start reached, do not absorb it
-            if fm.getFunctionContaining(ins.getAddress()) is not None:
-                break  # ran into another function -> stop
-            if _ft_offset(ins) != cur.getOffset():
-                break  # this orphan doesn't flow into the chain -> stop
-            cur = ins.getAddress()
-            steps += 1
-        findings.append({
-            "kind": "ENTRY_LATE", "entry": entry, "correct": cur,
-            "other": None, "name": func.getName(), "func": func,
-        })
-    return findings
 
 
 def parse_manual(program, fix_args):
@@ -694,133 +301,175 @@ def report(findings):
     return findings
 
 
-def apply(program, findings, preserve):
-    from ghidra.app.cmd.disassemble import DisassembleCommand
-    from ghidra.app.cmd.function import CreateFunctionCmd
-    from ghidra.program.model.symbol import SourceType
-    from ghidra.util.task import ConsoleTaskMonitor
-    monitor = ConsoleTaskMonitor()
-    fm = program.getFunctionManager()
-    listing = program.getListing()
+def _body_span(func):
+    return "body[%s-%s]" % ((func.getEntryPoint(), func.getBody().getMaxAddress()) if func else ("?", "?"))
 
-    changed = False
-    lossy = []
-    stale_cleared = 0
+
+class _Repairs:
+    """The repairs made in one transaction, and what they leave to report."""
+
+    def __init__(self, program, preserve):
+        from ghidra.util.task import ConsoleTaskMonitor
+        self.program = program
+        self.preserve = preserve
+        self.monitor = ConsoleTaskMonitor()
+        self.functions = program.getFunctionManager()
+        self.listing = program.getListing()
+        self.changed = False
+        self.lossy = []
+        self.stale_cleared = 0
+
+    def make(self, f):
+        if f["kind"] == "OVERLAP":
+            self._delete_overlap(f)
+        elif f["kind"].startswith("SPLIT"):
+            self._absorb_split(f)
+        else:  # ENTRY_LATE / ENTRY_EARLY / ENTRY_MISALIGNED - same rebuild, different direction
+            self._move_entry(f)
+
+    def _function(self, f):
+        return f.get("func") or self.functions.getFunctionAt(f["entry"])
+
+    def _clear_vacated(self, f):
+        self.stale_cleared += clear_vacated_symbol(self.program, f["entry"], f["name"])
+
+    def _delete_overlap(self, f):
+        """Delete the misaligned hallucination + undefine its (partly-garbage,
+        partly-victim-tail) body. The victim's tail is then rebuilt by
+        validate_function_ranges --fix (it disassembles the freed bytes and
+        re-absorbs them). We do not rebuild here to avoid duplicating that
+        tool's flow-disassembly logic."""
+        func = self._function(f)
+        if func is None:
+            return
+        body_ranges = [(r.getMinAddress(), r.getMaxAddress())
+                       for r in func.getBody().getAddressRanges()]
+        if self.functions.removeFunction(func.getEntryPoint()):
+            self._clear_vacated(f)
+            for lo, hi in body_ranges:
+                self.listing.clearCodeUnits(lo, hi, False)
+            self.changed = True
+            print("  OVERLAP  deleted %s (%s) + undefined body; run "
+                  "validate_function_ranges --fix to rebuild victim %s" % (
+                      f["entry"], f["name"], f["correct"]))
+
+    def _split_owner(self, f):
+        """The function that now holds the code before a split, or None.
+
+        Not the one the finding names: when A runs into B and B into C, B is
+        already part of A by the time C is absorbed, and an entry moved earlier
+        in the run left another function in its place.
+        """
+        for address in (f["correct"], byte_before(f["entry"])):
+            owner = None if address is None else self.functions.getFunctionContaining(address)
+            if owner is not None and owner.getEntryPoint().getOffset() != f["entry"].getOffset():
+                return owner
+        return None
+
+    def _absorb_split(self, f):
+        """Remove B and let A's body take its code. A keeps its own signature, so
+        only B's annotations are at risk and they describe a non-function."""
+        from ghidra.app.cmd.function import CreateFunctionCmd
+        owner = self._split_owner(f)
+        if owner is None:
+            print("  !! SPLIT  %s: no function holds %s any more; left as it is" % (f["entry"], f["correct"]))
+            return
+        func = self._function(f)
+        if func is not None:
+            self.functions.removeFunction(func.getEntryPoint())
+        CreateFunctionCmd.fixupFunctionBody(self.program, owner, self.monitor)
+        self._clear_vacated(f)
+        self.changed = True
+        print("  SPLIT  removed %s, re-absorbed into %s -> %s" % (
+            f["entry"], owner.getEntryPoint(),
+            _body_span(self.functions.getFunctionAt(owner.getEntryPoint()))))
+
+    def _move_entry(self, f):
+        correct = f["correct"]
+        func = self._function(f)
+        snap = snapshot_function(self.program, func) if self.preserve and func is not None else None
+        if func is not None:
+            old_body = func.getBody()
+            self.functions.removeFunction(func.getEntryPoint())
+            self._undefine(f, old_body)
+        nf = self._create(correct)
+        if nf is None:
+            # Never leave the address bare: say so loudly rather than
+            # reporting a move that silently deleted a function.
+            print("  !! %s -> %s produced NO function; the address is now "
+                  "undefined and needs a manual create"
+                  % (f["entry"], correct))
+        # Address-scoped to the vacated entry, so this cannot touch the
+        # rebuilt function regardless of when it runs relative to the
+        # rename in restore_function below.
+        if f["entry"].getOffset() != correct.getOffset():
+            self._clear_vacated(f)
+        self.changed = True
+        print("  %-11s %s -> %s%s  %s" % (
+            f["kind"], f["entry"], correct, self._restore(f, nf, snap), _body_span(nf)))
+
+    def _undefine(self, f, old_body):
+        """Undefine a removed function's instructions.
+
+        removeFunction drops the FUNCTION but leaves its INSTRUCTIONS. For a
+        wrong entry those instructions are decoded at the wrong phase, so the
+        corrected entry can land in the middle of one -- e.g. at 00417ff0,
+        inside a stale `ADD byte ptr [EBX+..],CL` spanning 00417fed-00417ff2.
+        Ghidra refuses to create an overlapping instruction, so
+        DisassembleCommand is a no-op, CreateFunctionCmd finds nothing, and the
+        function is silently never recreated -- leaving the address with NO
+        function, which is worse than the wrong one we started from. This is the
+        same step a manual delete-and-recreate needs, widened to cover a
+        correction that moved backwards.
+        """
+        try:
+            lo = min(old_body.getMinAddress(), f["correct"], key=lambda address: address.getOffset())
+            self.listing.clearCodeUnits(lo, old_body.getMaxAddress(), False)
+        except java_error() as e:
+            print("  WARN: could not clear stale code units at %s: %s"
+                  % (f["entry"], e))
+
+    def _create(self, entry):
+        from ghidra.app.cmd.disassemble import DisassembleCommand
+        from ghidra.app.cmd.function import CreateFunctionCmd
+        if self.listing.getInstructionAt(entry) is None:
+            DisassembleCommand(entry, None, True).applyTo(self.program, self.monitor)
+        CreateFunctionCmd(entry).applyTo(self.program, self.monitor)
+        return self.functions.getFunctionAt(entry)
+
+    def _restore(self, f, nf, snap):
+        """Give the rebuilt function back what is known of it. Returns a note of what was."""
+        from ghidra.program.model.symbol import SourceType
+        name = f["name"]
+        if snap is not None:
+            problems, renamed_to = restore_function(nf, snap)
+            if problems:
+                self.lossy.append((f["entry"], name, problems))
+            return "  (restored: name+signature%s%s)" % (
+                ", renamed -> %s" % renamed_to if renamed_to else "",
+                ", %d issue(s)" % len(problems) if problems else "")
+        if nf is None or name.startswith("FUN_"):
+            return ""
+        nf.setName(name, SourceType.USER_DEFINED)
+        return "  (name restored: %s)" % name
+
+
+def apply(program, findings, preserve):
+    repairs = _Repairs(program, preserve)
     with reported_transaction(program, "Fix function boundaries") as tx:
         for f in findings:
-            if f.get("skip"):
-                continue
-            correct = f["correct"]
-            name = f["name"]
-            named = not name.startswith("FUN_")
+            if not f.get("skip"):
+                repairs.make(f)
 
-            if f["kind"] == "OVERLAP":
-                # Delete the misaligned hallucination + undefine its (partly-garbage,
-                # partly-victim-tail) body. The victim's tail is then rebuilt by
-                # validate_function_ranges --fix (it disassembles the freed bytes and
-                # re-absorbs them). We do not rebuild here to avoid duplicating that
-                # tool's flow-disassembly logic.
-                func = f.get("func") or fm.getFunctionAt(f["entry"])
-                if func is None:
-                    continue
-                body_ranges = [(r.getMinAddress(), r.getMaxAddress())
-                               for r in func.getBody().getAddressRanges()]
-                if fm.removeFunction(func.getEntryPoint()):
-                    stale_cleared += clear_vacated_symbol(program, f["entry"], name)
-                    for lo, hi in body_ranges:
-                        listing.clearCodeUnits(lo, hi, False)
-                    changed = True
-                    print("  OVERLAP  deleted %s (%s) + undefined body; run "
-                          "validate_function_ranges --fix to rebuild victim %s" % (
-                              f["entry"], name, f["correct"]))
-                continue
-
-            if f["kind"].startswith("SPLIT"):
-                owner = f["other"]
-                func = f.get("func") or fm.getFunctionAt(f["entry"])
-                # B is absorbed into A; A keeps its own signature, so only B's
-                # annotations are at risk and they describe a non-function.
-                if func is not None:
-                    fm.removeFunction(func.getEntryPoint())
-                CreateFunctionCmd.fixupFunctionBody(program, owner, monitor)
-                nf = fm.getFunctionAt(owner.getEntryPoint())
-                if f["entry"].getOffset() != owner.getEntryPoint().getOffset():
-                    stale_cleared += clear_vacated_symbol(program, f["entry"], name)
-                changed = True
-                print("  SPLIT  removed %s, re-absorbed into %s -> body[%s-%s]" % (
-                    f["entry"], owner.getEntryPoint(),
-                    nf.getEntryPoint() if nf else "?",
-                    nf.getBody().getMaxAddress() if nf else "?"))
-            else:  # ENTRY_LATE / ENTRY_EARLY - same rebuild, different direction
-                func = f.get("func") or fm.getFunctionAt(f["entry"])
-                snap = snapshot_function(program, func) if (preserve and func is not None) else None
-                old_body = func.getBody() if func is not None else None
-                if func is not None:
-                    fm.removeFunction(func.getEntryPoint())
-                # removeFunction drops the FUNCTION but leaves its INSTRUCTIONS.
-                # For a wrong entry those instructions are decoded at the wrong
-                # phase, so the corrected entry can land in the middle of one --
-                # e.g. at 00417ff0, inside a stale `ADD byte ptr [EBX+..],CL`
-                # spanning 00417fed-00417ff2. Ghidra refuses to create an
-                # overlapping instruction, so DisassembleCommand is a no-op,
-                # CreateFunctionCmd finds nothing, and the function is silently
-                # never recreated -- leaving the address with NO function, which
-                # is worse than the wrong one we started from. Undefine the old
-                # extent first (the same step a manual delete-and-recreate
-                # needs), widened to cover a correction that moved backwards.
-                if old_body is not None:
-                    try:
-                        lo = old_body.getMinAddress()
-                        if correct.getOffset() < lo.getOffset():
-                            lo = correct
-                        listing.clearCodeUnits(lo, old_body.getMaxAddress(), False)
-                    except java_error() as e:
-                        print("  WARN: could not clear stale code units at %s: %s"
-                              % (f["entry"], e))
-                if listing.getInstructionAt(correct) is None:
-                    DisassembleCommand(correct, None, True).applyTo(program, monitor)
-                CreateFunctionCmd(correct).applyTo(program, monitor)
-                nf = fm.getFunctionAt(correct)
-                if nf is None:
-                    # Never leave the address bare: say so loudly rather than
-                    # reporting a move that silently deleted a function.
-                    print("  !! %s -> %s produced NO function; the address is now "
-                          "undefined and needs a manual create"
-                          % (f["entry"], correct))
-                # Address-scoped to the vacated entry, so this cannot touch the
-                # rebuilt function regardless of when it runs relative to the
-                # rename in restore_function below.
-                if f["entry"].getOffset() != correct.getOffset():
-                    stale_cleared += clear_vacated_symbol(program, f["entry"], name)
-
-                if snap is not None:
-                    problems, renamed_to = restore_function(nf, snap)
-                    if problems:
-                        lossy.append((f["entry"], name, problems))
-                    restored = "  (restored: name+signature%s%s)" % (
-                        ", renamed -> %s" % renamed_to if renamed_to else "",
-                        ", %d issue(s)" % len(problems) if problems else "")
-                elif nf is not None and named:
-                    nf.setName(name, SourceType.USER_DEFINED)
-                    restored = "  (name restored: %s)" % name
-                else:
-                    restored = ""
-
-                changed = True
-                print("  %-11s %s -> %s%s  body[%s-%s]" % (
-                    f["kind"], f["entry"], correct, restored,
-                    nf.getEntryPoint() if nf else "?",
-                    nf.getBody().getMaxAddress() if nf else "?"))
-
-    if stale_cleared:
-        print("\ncleared %d stale symbol(s) left at vacated entry addresses" % stale_cleared)
-    if lossy:
-        print("\n!! %d function(s) did not restore cleanly - re-check these in Ghidra:" % len(lossy))
-        for entry, name, problems in lossy:
+    if repairs.stale_cleared:
+        print("\ncleared %d stale symbol(s) left at vacated entry addresses" % repairs.stale_cleared)
+    if repairs.lossy:
+        print("\n!! %d function(s) did not restore cleanly - re-check these in Ghidra:" % len(repairs.lossy))
+        for entry, name, problems in repairs.lossy:
             print("   %s %s" % (entry, name))
             for p in problems:
                 print("       - %s" % p)
-    return tx.ok, changed and tx.ok
+    return tx.ok, repairs.changed and tx.ok
 
 
 def write_report(out_path, args, findings, actionable):

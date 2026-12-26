@@ -52,13 +52,50 @@ def test_a_split_is_absorbed_into_the_function_before_it(capsys):
     assert "SPLIT  removed 00001010, re-absorbed into 00001000 -> body[00001000-0000100f]" in capsys.readouterr().out
 
 
-def test_a_split_onto_its_own_entry_or_one_that_loses_the_function_still_reports(capsys):
+def split(function_, owner, kind = "SPLIT"):
+    return {**finding(kind), "entry": function_.entry, "correct": owner.entry, "name": function_.name,
+            "other": owner, "func": function_}
+
+
+def test_a_chain_of_splits_is_absorbed_into_its_first_function(capsys):
+    program = BoundaryProgram()
+    a, b, c = (function(program, offset, size = 4) for offset in (0, 4, 8))
+    for offset in (4, 8):
+        put(program, offset, "MOV", "EAX", "EBX", length = 4)
+    # c's finding names b, which is part of a by the time c is reached
+    assert ffb.apply(program, [split(b, a), split(c, b)], True) == (True, True)
+    assert list(program.getFunctionManager().functions.values()) == [a]
+    assert program.fixups == [BASE, BASE] and a.body.getMaxAddress() == at(BASE + 0x0b)
+    assert "SPLIT  removed 00001008, re-absorbed into 00001000 -> body[00001000-0000100b]" in capsys.readouterr().out
+
+
+def test_a_split_after_its_owners_entry_moved_goes_to_the_function_now_before_it():
+    program = BoundaryProgram()
+    a, b = function(program, 0x0e, size = 6), function(program, 0x14)
+    put(program, 0x10, "PUSH", "EBX", length = 4)
+    early = {**finding("ENTRY_EARLY"), "entry": a.entry, "correct": at(BASE + 0x10), "name": a.name, "func": a}
+    assert ffb.apply(program, [early, split(b, a)], False) == (True, True)
+    assert [f.entry for f in program.getFunctionManager().getFunctions(True)] == [at(BASE + 0x10)]
+    assert program.fixups == [BASE + 0x10]
+
+
+def test_a_split_whose_owner_is_gone_is_left_alone(capsys):
+    program = BoundaryProgram()
+    b = function(program, 0x10)
+    for entry in (b.entry, at(0)):
+        lost = {**finding("SPLIT(manual)"), "entry": entry, "correct": at(BASE), "func": b}
+        assert ffb.apply(program, [lost], True) == (True, False)
+    assert program.getFunctionManager().getFunctionAt(b.entry) is b and program.fixups == []
+    assert "!! SPLIT  00001010: no function holds 00001000 any more; left as it is" in capsys.readouterr().out
+
+
+def test_a_split_that_loses_the_function_still_reports(capsys):
     program = BoundaryProgram()
     program.fixup_drops = True
-    a = function(program, 0, size = 0x10)
-    assert ffb.apply(program, [{**finding("SPLIT(manual)"), "entry": at(BASE), "correct": at(BASE),
-                                "other": a}], True) == (True, True)
-    assert "SPLIT  removed 00001000, re-absorbed into 00001000 -> body[?-?]" in capsys.readouterr().out
+    function(program, 0, size = 0x10)
+    assert ffb.apply(program, [{**finding("SPLIT(manual)"), "entry": at(BASE + 0x10), "correct": at(BASE)}],
+                     True) == (True, True)
+    assert "SPLIT  removed 00001010, re-absorbed into 00001000 -> body[?-?]" in capsys.readouterr().out
 
 
 def test_a_late_entry_is_rebuilt_at_its_true_start_with_its_signature(capsys):
@@ -118,11 +155,17 @@ def test_stale_code_that_cannot_be_cleared_is_warned_about(monkeypatch, capsys):
     assert "WARN: could not clear stale code units at 0000100e: locked" in capsys.readouterr().out
 
 
-def test_an_error_mid_apply_rolls_the_transaction_back(capsys):
+def test_an_error_mid_apply_rolls_the_transaction_back(monkeypatch, capsys):
     program = BoundaryProgram()
-    assert ffb.apply(program, [{**finding("SPLIT"), "other": None}], True) == (False, False)
+    func = function(program, 2)
+
+    def refuse(*_args):
+        raise JavaException("locked")
+
+    monkeypatch.setattr(program.getFunctionManager(), "removeFunction", refuse)
+    assert ffb.apply(program, [{**finding("ENTRY_LATE"), "func": func}], False) == (False, False)
     assert program.transactions == [["Fix function boundaries", False]]
-    assert "ERROR during apply: 'NoneType' object has no attribute 'getEntryPoint'" in capsys.readouterr().out
+    assert "ERROR during apply: locked" in capsys.readouterr().out
 
 
 # --- main ---------------------------------------------------------------------------------------

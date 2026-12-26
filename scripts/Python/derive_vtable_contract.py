@@ -231,10 +231,7 @@ def stale_layouts(per, parents):
 
 def introducer(per, parents, c, slot):
     """The topmost ancestor of `c`, itself included, whose table has the slot."""
-    line = [c]
-    while line[-1] in parents and parents[line[-1]] not in line:
-        line.append(parents[line[-1]])
-    return [a for a in line if slot < len(per[a][0])][-1]
+    return [a for a in act.ancestry(parents, c) if slot < len(per[a][0])][-1]
 
 
 def hierarchy_votes(per, chain, parents):
@@ -285,7 +282,113 @@ def resolve_by_hierarchy(per, chain, parents, sibling_slots, image_a, sibling_na
     return fixed
 
 
-def main(argv=None):
+def class_tables(program, tree):
+    """The program's tables by class, under the names the classes register too.
+
+    Tables are labelled by type name; a class registers under its own
+    spelling, which bw3 underscores (CAmmo_Mana is g_CAmmoManaVTable).
+    """
+    img = sm.Image(program)
+    tables = tables_by_class(img, load_labels(program))
+    for c in tree:
+        if c not in tables and wti.type_name(c) in tables:
+            tables[c] = tables[wti.type_name(c)]
+    return img, tables
+
+
+def chain_of(tree, tables_a, tables_b, asked):
+    """The classes to align: those asked for, else every one, with a table on both sides."""
+    if not asked:
+        return base_first(tree, [c for c in tree if c in tables_a and c in tables_b])
+    chain = [c.strip() for c in asked.split(",") if c.strip()]
+    missing = [c for c in chain if c not in tables_a or c not in tables_b]
+    if missing:
+        print("no vtable for: %s" % ", ".join(missing))
+    return [c for c in chain if c not in missing]
+
+
+def parse_parents(text):
+    """{child: parent} from Child=Parent,..."""
+    pairs = (bit.partition("=") for bit in text.split(",") if "=" in bit)
+    return {child.strip(): parent.strip() for child, _, parent in pairs}
+
+
+def print_alignment(per, chain, parents, fixed, placed):
+    print("=== alignment ===")
+    for c in chain:
+        rows, editor = per[c]
+        named = sum(1 for r in rows if r["method"])
+        amb = sum(1 for r in rows if r["status"] == "AMBIGUOUS")
+        own = sum(1 for r in rows if r["declarer"] == c)
+        print("  %-14s %3d slots  named=%-3d ambiguous=%-2d own-impl=%-3d unplaced=%d"
+              % (c, len(rows), named, amb, own, len(editor)))
+    if fixed:
+        print("  (%d slot(s) resolved by hierarchy structure)" % fixed)
+    if placed:
+        print("  (%d slot(s) placed by the classes sharing them)" % placed)
+    for c in sorted(stale_layouts(per, parents)):
+        print("  STALE LAYOUT %s: %d slots under %s's %d -- built against an older "
+              "%s declaration" % (c, len(per[c][0]), parents[c],
+                                  len(per[parents[c]][0]), parents[c]))
+
+
+def print_unplaced(per, chain, from_program, program):
+    """The sibling's methods the target has no slot for.
+
+    Editor-only methods land here, and so does anything else the sibling has
+    and the target lacks -- methods the sibling's build added later included.
+    """
+    print("\n=== methods of %s with no slot in %s ===" % (from_program, program))
+    for c in chain:
+        editor = per[c][1]
+        if editor:
+            print("  %s: %s" % (c, ", ".join(
+                "%s::%s" % (e["declarer"] or "?", e["method"] or "?") for e in editor)))
+
+
+def overriders(per, chain, parents, c, slot):
+    """The descendants of `c` that fill the slot with a method of their own.
+
+    Only a DESCENDANT can override. A sibling branch that happens to use the
+    same slot index declares its own method there; calling that an override
+    would invent an inheritance link that does not exist -- which is exactly
+    how CEnemy and CHero got conflated. A stale layout's slot numbers mean
+    something else, so it overrides nothing that can be named here.
+    """
+    stale = stale_layouts(per, parents)
+    return [d for d in chain
+            if d != c and d not in stale and c in act.ancestry(parents, d)
+            and any(r["slot"] == slot and r["declarer"] == d for r in per[d][0])]
+
+
+def contract_markdown(per, chain, parents):
+    """(markdown lines, slots introduced) of the contract, each slot under the class that added it.
+
+    Without the tree, two sibling branches both claiming slot 78 would be
+    merged into one bogus linear contract.
+    """
+    md, introduced = [], 0
+    for c in chain:
+        own = [r for r in per[c][0] if introducer(per, parents, c, r["slot"]) == c]
+        introduced += len(own)
+        if not own:
+            md.append("\n### `%s` — adds no slots of its own\n" % c)
+            continue
+        md.append("\n### `%s` — slots %d..%d%s\n"
+                  % (c, own[0]["slot"], own[-1]["slot"],
+                     " (on top of `%s`)" % parents[c] if c in parents else ""))
+        md.append("| slot | method | overridden by | params |")
+        md.append("|---:|---|---|---:|")
+        for r in own:
+            over = overriders(per, chain, parents, c, r["slot"])
+            md.append("| %d | `%s` | %s | %s |"
+                      % (r["slot"], r["method"] or "?",
+                         ", ".join("`%s`" % o for o in over) or "—",
+                         r["params"]))
+    return md, introduced
+
+
+def parse_args(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mapping", required=True)
     ap.add_argument("--classes",
@@ -301,41 +404,20 @@ def main(argv=None):
     ap.add_argument("--program", default="nocturne.exe")
     ap.add_argument("--out-md")
     ap.add_argument("--out-json")
-    args = ap.parse_args(argv)
+    return ap.parse_args(argv)
 
+
+def main(argv=None):
+    args = parse_args(argv)
     with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
     a2b = {p["a"].lower(): p["b"].lower() for p in mapping["pairs"]}
 
-    image_a, image_b = sm.Image(args.from_program), sm.Image(args.program)
-    tables_a = tables_by_class(image_a, load_labels(args.from_program))
-    tables_b = tables_by_class(image_b, load_labels(args.program))
     tree, _ = act.load(args.program)
-    # Tables are labelled by type name; a class registers under its own
-    # spelling, which bw3 underscores (CAmmo_Mana is g_CAmmoManaVTable).
-    for table_map in (tables_a, tables_b):
-        for c in tree:
-            if c not in table_map and wti.type_name(c) in table_map:
-                table_map[c] = table_map[wti.type_name(c)]
-
-    if args.classes:
-        chain = [c.strip() for c in args.classes.split(",") if c.strip()]
-    else:
-        chain = base_first(tree, [c for c in tree if c in tables_a and c in tables_b])
-
-    missing = [c for c in chain if c not in tables_a or c not in tables_b]
-    if missing:
-        print("no vtable for: %s" % ", ".join(missing))
-        chain = [c for c in chain if c not in missing]
-
-    if args.parents is None:
-        parents = tabled_parents(tree, chain)
-    else:
-        parents = {}
-        for bit in args.parents.split(","):
-            if "=" in bit:
-                k, v = bit.split("=", 1)
-                parents[k.strip()] = v.strip()
+    image_a, tables_a = class_tables(args.from_program, tree)
+    _, tables_b = class_tables(args.program, tree)
+    chain = chain_of(tree, tables_a, tables_b, args.classes)
+    parents = tabled_parents(tree if args.parents is None else parse_parents(args.parents), chain)
 
     struct_names = struct_slot_names(args.from_program)
     names = {c: struct_names.get((tables_a[c].get("addr") or "").lower(), {}) for c in chain}
@@ -343,84 +425,17 @@ def main(argv=None):
     fixed = resolve_by_structure(per, chain)
     placed = resolve_by_hierarchy(per, chain, parents,
                                   {c: slots_of(tables_a[c]) for c in chain}, image_a, names)
+    print_alignment(per, chain, parents, fixed, placed)
+    print_unplaced(per, chain, args.from_program, args.program)
 
-    print("=== alignment ===")
-    for c in chain:
-        rows, editor = per[c]
-        named = sum(1 for r in rows if r["method"])
-        amb = sum(1 for r in rows if r["status"] == "AMBIGUOUS")
-        own = sum(1 for r in rows if r["declarer"] == c)
-        print("  %-14s %3d slots  named=%-3d ambiguous=%-2d own-impl=%-3d unplaced=%d"
-              % (c, len(rows), named, amb, own, len(editor)))
-    if fixed:
-        print("  (%d slot(s) resolved by hierarchy structure)" % fixed)
-    if placed:
-        print("  (%d slot(s) placed by the classes sharing them)" % placed)
-    stale = stale_layouts(per, parents)
-    for c in sorted(stale):
-        print("  STALE LAYOUT %s: %d slots under %s's %d -- built against an older "
-              "%s declaration" % (c, len(per[c][0]), parents[c],
-                                  len(per[parents[c]][0]), parents[c]))
-
-    # Editor-only methods land here, and so does anything else the sibling has
-    # and the target lacks -- methods the sibling's build added later included.
-    print("\n=== methods of %s with no slot in %s ==="
-          % (args.from_program, args.program))
-    for c in chain:
-        ed = per[c][1]
-        if ed:
-            print("  %s: %s" % (c, ", ".join(
-                "%s::%s" % (e["declarer"] or "?", e["method"] or "?") for e in ed)))
-
-    def ancestry(c):
-        out = [c]
-        while out[-1] in parents:
-            out.append(parents[out[-1]])
-        return out[::-1]                      # base-first
-
-    def base_of(c):
-        return parents.get(c)
-
-    # A slot belongs to the base-most ancestor whose table is long enough to
-    # contain it. Without the tree, two sibling branches both claiming slot 78
-    # would be merged into one bogus linear contract.
-    inherited = {}
-    for c in chain:
-        p = base_of(c)
-        inherited[c] = len(per[p][0]) if p in per else 0
-
-    md = []
-    emitted = set()
-    for c in chain:
-        own = [r for r in per[c][0] if r["slot"] >= inherited[c]]
-        if not own:
-            md.append("\n### `%s` — adds no slots of its own\n" % c)
-            continue
-        md.append("\n### `%s` — slots %d..%d%s\n"
-                  % (c, own[0]["slot"], own[-1]["slot"],
-                     "" if not base_of(c) else " (on top of `%s`)" % base_of(c)))
-        md.append("| slot | method | overridden by | params |")
-        md.append("|---:|---|---|---:|")
-        for r in own:
-            # Only a DESCENDANT can override. A sibling branch that happens to
-            # use the same slot index declares its own method there; calling
-            # that an override would invent an inheritance link that does not
-            # exist -- which is exactly how CEnemy and CHero got conflated.
-            over = [d for d in chain
-                    if d != c and c in ancestry(d)
-                    and any(x["slot"] == r["slot"] and x["declarer"] == d
-                            for x in per[d][0])]
-            md.append("| %d | `%s` | %s | %s |"
-                      % (r["slot"], r["method"] or "?",
-                         ", ".join("`%s`" % o for o in over) or "—",
-                         r["params"]))
-        emitted.update(x["slot"] for x in own)
     if args.out_md:
+        md, introduced = contract_markdown(per, chain, parents)
         with open(args.out_md, "w", encoding="utf-8") as fh:
             fh.write("\n".join(md) + "\n")
         print("\nwrote %s (%d distinct slots across %d classes)"
-              % (args.out_md, len(emitted), len(chain)))
+              % (args.out_md, introduced, len(chain)))
     if args.out_json:
+        stale = stale_layouts(per, parents)
         with open(args.out_json, "w", encoding="utf-8") as fh:
             json.dump({c: {"target_vtable": tables_b[c]["addr"],
                            "sibling_vtable": tables_a[c]["addr"],

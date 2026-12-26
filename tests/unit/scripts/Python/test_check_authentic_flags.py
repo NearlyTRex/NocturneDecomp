@@ -74,6 +74,21 @@ def test_comments_are_blanked_but_strings_and_lines_kept():
     assert caf.strip_comments(text) == "a" + " " * 14 + "\nb" + " " * 14 + "\n  " + kept
 
 
+def test_a_stray_apostrophe_hides_nothing_past_its_line():
+    assert caf.strip_comments("#error Can't\nx(); // it's gone\n") == "#error Can't\nx();" + " " * 13 + "\n"
+    # A literal goes on past a line only through a backslash
+    assert caf.strip_comments('"a \\\n // b" // c') == '"a \\\n // b"' + " " * 5
+
+
+def test_a_raw_string_is_kept_whole():
+    shader = 'R"GLSL(\n// "it\'s" /* kept )" */\n)GLSL"'
+    assert caf.strip_comments(shader + " // gone") == shader + " " * 8
+
+
+def test_an_unclosed_comment_runs_to_the_end():
+    assert caf.strip_comments("a /* b\nc") == "a     \n "
+
+
 def test_every_spelling_of_a_flag_is_an_alias():
     assert caf.aliases("NOCTURNE_AUTHENTIC_A") == {"NOCTURNE_AUTHENTIC_A", "AUTHENTIC_A", "A"}
     assert caf.aliases("NOCTURNE_EDITOR_BUILD") == {"NOCTURNE_EDITOR_BUILD", "EDITOR_BUILD"}

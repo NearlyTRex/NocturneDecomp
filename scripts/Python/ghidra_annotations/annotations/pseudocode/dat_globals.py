@@ -19,11 +19,11 @@ def source_files(pseudocode_src_dir, *patterns):
     *.cpp also returns.
     """
     for pattern in patterns:
-        for path in sorted(glob_mod.glob(os.path.join(pseudocode_src_dir, '**', pattern), recursive=True)):
-            if os.path.isfile(path):
-                with open(path, encoding="utf-8") as f:
-                    lines = f.readlines()
-                yield path, lines
+        found = glob_mod.glob(os.path.join(pseudocode_src_dir, '**', pattern), recursive=True)
+        for path in sorted(filter(os.path.isfile, found)):
+            with open(path, encoding="utf-8") as f:
+                lines = f.readlines()
+            yield path, lines
 
 
 # =============================================================================

@@ -87,7 +87,8 @@ class FakeImage:
 
 
 def row(slot, sibling, status = "MAPPED", method = None, declarer = None):
-    return {"slot": slot, "sibling_slot": sibling, "status": status, "method": method, "declarer": declarer}
+    return {"slot": slot, "sibling_slot": sibling, "status": status, "method": method, "declarer": declarer,
+            "params": None}
 
 
 def editor(sibling, method):
@@ -218,6 +219,32 @@ def test_hierarchy_refuses_dissent_and_double_placement():
         assert dvc.resolve_by_hierarchy(per, list(per), {"CBox": "CDemonActor"}, sibling, img) == 0
 
 
+def test_classes_asked_for_by_name_are_kept_in_order(capsys):
+    tables = {"CA": {}, "CB": {}}
+    assert dvc.chain_of({}, tables, tables, " CB, CA") == ["CB", "CA"]
+    assert capsys.readouterr().out == ""
+
+
+def test_a_contract_lists_each_slot_under_the_class_that_adds_it():
+    per = {
+        "CBase": ([row(0, 0, method = "setup", declarer = "CBase"), row(1, 1, method = "edit")], []),
+        "CEnemy": ([row(0, 0, method = "setup", declarer = "CEnemy"), row(1, 1), row(2, 2, method = "bite")], []),
+        "CHero": ([row(0, 0), row(1, 1), row(2, 2, method = "jump", declarer = "CHero")], []),
+        # Shorter than its parent: slot 0 may be another method there, so it overrides nothing
+        "CStale": ([row(0, 0, method = "setup", declarer = "CStale")], []),
+        # Slot 1 is still CBase's, though the class between has no slot 1
+        "CLate": ([row(0, 0), row(1, 1, method = "edit", declarer = "CLate"), row(2, 2)], []),
+    }
+    parents = {"CEnemy": "CBase", "CHero": "CBase", "CStale": "CBase", "CLate": "CStale"}
+    md, introduced = dvc.contract_markdown(per, list(per), parents)
+    rows = [line for line in md if line.startswith(("| 0", "| 1", "| 2"))]
+    assert rows == ["| 0 | `setup` | `CEnemy` | None |", "| 1 | `edit` | `CLate` | None |",
+                    "| 2 | `bite` | — | None |", "| 2 | `jump` | — | None |", "| 2 | `?` | — | None |"]
+    assert "\n### `CStale` — adds no slots of its own\n" in md
+    # CEnemy's, CHero's and CLate's slot 2 are three methods
+    assert introduced == 5
+
+
 def test_main_derives_every_tabled_class_from_the_targets_own_tree(programs, capsys):
     md, js = programs["tmp"] / "contract.md", programs["tmp"] / "contract.json"
     dvc.main(["--mapping", programs["mapping"], "--from-program", "src.exe", "--program", "dst.exe",
@@ -255,9 +282,10 @@ def test_main_derives_every_tabled_class_from_the_targets_own_tree(programs, cap
 def test_main_takes_classes_and_parents_by_hand(programs, capsys):
     dvc.main(["--mapping", programs["mapping"], "--from-program", "src.exe", "--program", "dst.exe",
               "--classes", "CDemonActor, CBox,,CCrate,CNope",
-              "--parents", "CBox=CDemonActor,CCrate=CDemonActor,stray"])
+              "--parents", "CBox=CGone,CGone=CDemonActor,CCrate=CDemonActor,stray"])
     out = capsys.readouterr().out
     assert "no vtable for: CNope" in out
+    # CBox's parent has no table, so CBox takes its slots from the class above that.
     # Without CGhost_Forest, process is dropped by two of three classes and counts as
     # common too, so structure has no candidate and CBox's override places it.
     assert "  (2 slot(s) placed by the classes sharing them)" in out

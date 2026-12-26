@@ -2,7 +2,7 @@
 from ghidra_fake import Address, UnknownInstructionException, Variable
 from ghidra_program import Function, FunctionManager, Instruction, Program, ReferenceManager, Symbol
 
-# A program for fix_function_boundaries: the in-memory model plus what that tool
+# A program for fix_function_boundaries and boundary_detect: the in-memory model plus what that tool
 # reads that the model leaves out (Java-style iterators, getFunctions from an
 # address down, namespaces and repeatable comments, deletable symbols), fakes of
 # the Ghidra commands it drives, and the small layouts its tests are built from.
@@ -120,8 +120,18 @@ class CreateFunctionCmd:
     @staticmethod
     def fixupFunctionBody(program, function, _monitor):
         program.fixups.append(function.getEntryPoint().getOffset())
+        functions = program.getFunctionManager()
         if program.fixup_drops:
-            program.getFunctionManager().removeFunction(function.getEntryPoint())
+            functions.removeFunction(function.getEntryPoint())
+            return True
+        # The body follows the code after it until another function's entry
+        following = function.body.getMaxAddress().add(1)
+        while functions.getFunctionAt(following) is None:
+            code = program.getListing().getInstructionAt(following)
+            if code is None:
+                break
+            function.body.add(following, following.add(code.getLength() - 1))
+            following = following.add(code.getLength())
         return True
 
 
