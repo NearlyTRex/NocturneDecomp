@@ -4,6 +4,7 @@
 `CWavOutDevice` (sndwav.cpp) implement the full table, and `CWavInDevice`, the recording side,
 the first five slots. Ghidra types: `CSoundDeviceFull_vtable`, `CSoundDeviceBasic_vtable`, one
 `CSoundDevice_<slot>` funcdef per slot. Tables: nocedit `00663204` / `00663284` / `00663264`;
+nocturne `005a2204` / `005a2264`, with no WavIn device;
 bw1 `00605b9c` / `00605c10` / `00605bf8`, bw2 `005fbcbc` / `005fbd30` / `005fbd18`, bw3
 `005e48dc` / `005e4950` / `005e4938` (DirectSound / WavOut / WavIn).
 
@@ -12,7 +13,7 @@ register, and its job from the COM methods the DirectSound body calls.
 
 ## Slots
 
-| nocedit | BW | Slot | Arguments after `this` | Notes |
+| nocedit, nocturne | BW | Slot | Arguments after `this` | Notes |
 |---:|---:|---|---|---|
 | 0x00 | 0x00 | close | | |
 | 0x04 | 0x04 | start | | |
@@ -28,8 +29,8 @@ register, and its job from the COM methods the DirectSound body calls.
 | 0x28 | 0x2c | setReverb | volume, decay_time, damping (`float`) | See [Reverb](#reverb). Named `commitDeferredSettings` before |
 | 0x2c | 0x30 | allocateSample | nocedit bits_per_sample, channel_count, sample_rate, sample_count; BW `CSampleInfo *` | |
 | 0x30 | 0x34 | freeSample | buffer_id | |
-| 0x34 | 0x38 | lockSample | buffer_id, offset, size | Returns the locked pointer |
-| 0x38 | 0x3c | unlockSample | buffer_id, offset, size | Returns nothing; the one caller ignores EAX |
+| 0x34 | 0x38 | lockSample | buffer_id, offset, size; nocturne adds `CSfxSample *` | Returns the locked pointer. nocturne keeps the locked regions in the sample (`locked_ptr1`, +0x160), nocedit in `g_DirectSoundBufferMetadata` |
+| 0x38 | 0x3c | unlockSample | buffer_id, offset, size; nocturne adds `CSfxSample *` | Returns nothing; the one caller ignores EAX |
 | 0x3c | 0x40 | allocateSfx | sample_buffer_id | |
 | 0x40 | 0x44 | applySfxChanges | `CSfxSlot *`, update_flags | Pushes the flagged slot properties to the device. Named `setSfxPos` before; the game's error string still says `setSfxPos` |
 | 0x44 | 0x48 | getSfxPlaybackPos | `CSfxSlot *` | Returns a `double` in EDX:EAX |

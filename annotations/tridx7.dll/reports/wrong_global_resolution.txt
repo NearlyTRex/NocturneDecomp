@@ -12,30 +12,7 @@ SUMMARY
 ----------------------------------------------------------------------------------------------------
 
   Functions checked: 325
-  Functions with suspicious globals: 2
-  Total suspicious global references: 2
+  Functions with suspicious globals: 0
+  Total suspicious global references: 0
 
-  Most commonly misresolved globals:
-    DAT_10016dd8                                       2 functions
-
-  Raw .cpp files with issues: 2
-
-====================================================================================================
-DETAILED FINDINGS
-====================================================================================================
-
-----------------------------------------------------------------------------------------------------
-crt_stdlib.c_parse_cmdline_FUN_10007ce0  [.cpp]  (1 suspicious globals)
-  File: crt/stdlib.c
-
-  DAT_10016dd8
-    Used at lines: 29, 62, 125, 133
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-crt_string.c__mbschr_FUN_100116f0  [.cpp]  (1 suspicious globals)
-  File: crt/string.c
-
-  DAT_10016dd8
-    Used at lines: 22
-    NOT found in function reference list
+  No suspicious global resolutions detected.

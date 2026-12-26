@@ -119,7 +119,7 @@ int __cdecl core_sound_cpp_CSound_isSoundPlaying_FUN_005b3b80(CSound *this_ptr,u
 void __cdecl core_sound_cpp_CSound_killSound_FUN_005b3b90(CSound *this_ptr,uint sfx_handle);
 float __cdecl core_sound_cpp_CSound_getSoundDuration_FUN_005b3ba0(CSound *this_ptr,char *sound_name);
 int __cdecl core_sound_cpp_CSound_getReverbPresetCount_FUN_005b3c60(CSound *this_ptr);
-char * __cdecl core_sound_cpp_CSound_getSoundModeName_FUN_005b3c70(CSound *this_ptr,int sound_mode_index);
+char * __cdecl core_sound_cpp_CSound_getReverbPresetName_FUN_005b3c70(CSound *this_ptr,int index);
 void __cdecl core_sound_cpp_CSound_setReverb_FUN_005b3c90(CSound *this_ptr,float volume,float decay_time,float damping);
 void __cdecl core_sound_cpp_CSound_setReverbPreset_FUN_005b3cc0(CSound *this_ptr,int index);
 int __cdecl core_sound_cpp_CSound_selectReverbPreset_FUN_005b3d20(CSound *this_ptr,char *title,int *selection_inout);

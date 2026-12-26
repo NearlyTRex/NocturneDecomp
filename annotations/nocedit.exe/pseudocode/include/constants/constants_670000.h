@@ -576,14 +576,14 @@ static char g_HuffmanData08[144] = {
     (char)0x02, (char)0x01, (char)0x00, (char)0x35, (char)0x02, (char)0x01, (char)0x00, (char)0x45, (char)0x00, (char)0x55, (char)0x00, (char)0x00
 };
 
-// char[15] constants
-static char s_CMotionController_0067d811[15] = { '$', 'C', 'M', 'o', 't', 'i', 'o', 'n', 'C', 'o', 'n', 't', 'r', 'o', 'l' };
-
 // char[16] constants
 static char g_HuffmanData01[16] = {
     (char)0x02, (char)0x01, (char)0x00, (char)0x00, (char)0x02, (char)0x01, (char)0x00, (char)0x10, (char)0x02, (char)0x01, (char)0x00, (char)0x01,
     (char)0x00, (char)0x11, (char)0x00, (char)0x00
 };
+
+// char[21] constants
+static char s_CMotionController_0067d811[21] = "$CMotionController$$";
 
 // char[256] constants
 static char g_HuffmanData09[256] = {

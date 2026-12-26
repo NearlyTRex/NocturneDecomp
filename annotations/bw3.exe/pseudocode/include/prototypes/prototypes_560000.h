@@ -66,7 +66,7 @@ uint __cdecl core_sound_cpp_CSound_playTrackedActorSoundWithDelay_FUN_00560ab0(C
 int __cdecl core_sound_cpp_CSound_isSoundPlaying_FUN_00560af0(CSound *this_ptr,uint sfx_handle);
 void __cdecl core_sound_cpp_CSound_killSound_FUN_00560b00(CSound *this_ptr,uint sfx_handle);
 float __cdecl core_sound_cpp_CSound_getSoundDuration_FUN_00560b10(CSound *this_ptr,char *sound_name);
-char * __cdecl core_sound_cpp_CSound_getSoundModeName_FUN_00560be0(CSound *this_ptr,int sound_mode_index);
+char * __cdecl core_sound_cpp_CSound_getReverbPresetName_FUN_00560be0(CSound *this_ptr,int index);
 void __cdecl core_sound_cpp_CSound_setReverb_FUN_00560c00(CSound *this_ptr,float volume,float decay_time,float damping);
 void __cdecl core_sound_cpp_CSound_setReverbPreset_FUN_00560c30(CSound *this_ptr,int index);
 int __cdecl core_sound_cpp_CSound_selectReverbPreset_FUN_00560c90(CSound *this_ptr,char *title,int *selection_inout);

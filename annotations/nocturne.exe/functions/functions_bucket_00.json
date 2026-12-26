@@ -56782,7 +56782,7 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"sound_sndwav.cpp_CWavOutDevice_commitDeferredSettings_FUN_0052c800",
+    "name":"sound_sndwav.cpp_CWavOutDevice_setReverb_FUN_0052c800",
     "ret":"void",
     "vars":{
       "params":[
@@ -56801,6 +56801,54 @@
             ]
           },
           "type":"CWavOutDevice*"
+        },
+        {
+          "name":"volume",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"float"
+        },
+        {
+          "name":"decay_time",
+          "storage":{
+            "offset":12,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0xc]",
+                "offset":12,
+                "size":4
+              }
+            ]
+          },
+          "type":"float"
+        },
+        {
+          "name":"damping",
+          "storage":{
+            "offset":16,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x10]",
+                "offset":16,
+                "size":4
+              }
+            ]
+          },
+          "type":"float"
         }
       ]
     }

@@ -2,23 +2,23 @@
 GLOBALS GAP ANALYSIS REPORT
 ================================================================================
 
-Total globals analyzed:      667
-  Named globals:             441
+Total globals analyzed:      664
+  Named globals:             438
   DAT_ globals:              226
-Gaps found:                  199
-  With exact size bounds:    68
-  With estimated bounds:     131
-Total gap bytes:             97,023
-  Exact gap bytes:           63,441
+Gaps found:                  193
+  With exact size bounds:    73
+  With estimated bounds:     120
+Total gap bytes:             96,625
+  Exact gap bytes:           63,909
 Overlaps (known sizes):      0
 
 --------------------------------------------------------------------------------
 GAP SIZE DISTRIBUTION
 --------------------------------------------------------------------------------
-  1-4 bytes (likely padding/alignment)          65
-  5-16 bytes (small vars)                       34
-  17-64 bytes (structs/small arrays)            43
-  65-256 bytes (medium data)                    26
+  1-4 bytes (likely padding/alignment)          66
+  5-16 bytes (small vars)                       32
+  17-64 bytes (structs/small arrays)            39
+  65-256 bytes (medium data)                    25
   257-1024 bytes (large structs/arrays)         14
   1-4 KB                                        7
   4-64 KB                                       10
@@ -128,9 +128,6 @@ LARGEST GAPS (top 50)
          248 bytes ~  at 0x10241878
     after: DAT_10241874                             undefined4           at 0x10241874  size=4
     before: DAT_10241970                             undefined4           at 0x10241970
-         240 bytes ~  at 0x10226958
-    after: g_AdapterGuidStorage[0]+0xc              undefined4           at 0x10226954  size=4
-    before: g_MasterZBufferCount                     uint                 at 0x10226a48
          216 bytes  at 0x100021d8
     after: switchdataD_100021d4                     void*                at 0x100021d4  size=4
     before: switchdataD_100022b0                     byte                 at 0x100022b0
@@ -143,15 +140,15 @@ LARGEST GAPS (top 50)
          188 bytes ~  at 0x10016f34
     after: DAT_10016f30                             undefined4           at 0x10016f30  size=4
     before: DAT_10016ff0                             undefined4           at 0x10016ff0
-         175 bytes ~  at 0x10012099
-    after: g_IID_IDirectDraw4                       GUID                 at 0x10012098  size=?
-    before: g_IID_IDirect3D3                         GUID                 at 0x10012148
-         175 bytes ~  at 0x100121f9
-    after: g_IID_IDirect3DTexture2                  GUID                 at 0x100121f8  size=?
-    before: g_D3DClipConst2                          double               at 0x100122a8
          172 bytes  at 0x10017d2c
     after: PTR_s_england_10012944_10017d28          void*                at 0x10017d28  size=4
     before: PTR_s_italy_100128c4_10017dd8            void*                at 0x10017dd8
+         160 bytes  at 0x100120a8
+    after: g_IID_IDirectDraw4                       GUID                 at 0x10012098  size=16
+    before: g_IID_IDirect3D3                         GUID                 at 0x10012148
+         160 bytes  at 0x10012208
+    after: g_IID_IDirect3DTexture2                  GUID                 at 0x100121f8  size=16
+    before: g_D3DClipConst2                          double               at 0x100122a8
          159 bytes ~  at 0x10016879
     after: s_FATAL_ERROR_Unable_to_cr_10016874+1    undefined4           at 0x10016875  size=4
     before: s_s_3D_Adapter_Error_10016918            TerminatedCString    at 0x10016918
@@ -164,9 +161,6 @@ LARGEST GAPS (top 50)
          129 bytes ~  at 0x100177ef
     after: DAT_100177eb                             undefined4           at 0x100177eb  size=4
     before: DAT_10017870                             undefined1           at 0x10017870
-         127 bytes ~  at 0x10012179
-    after: g_Direct3DDeviceGUID                     GUID                 at 0x10012178  size=?
-    before: g_IID_IDirect3DTexture2                  GUID                 at 0x100121f8
          125 bytes ~  at 0x10017877
     after: DAT_10017873                             undefined4           at 0x10017873  size=4
     before: DAT_100178f4                             undefined4           at 0x100178f4
@@ -176,9 +170,15 @@ LARGEST GAPS (top 50)
          119 bytes ~  at 0x1000f63d
     after: PTR_caseD_41_1000f638+1                  undefined4           at 0x1000f639  size=4
     before: switchdataD_1000f6b4                     void*                at 0x1000f6b4
+         116 bytes ~  at 0x10012324
+    after: DAT_10012320                             undefined4           at 0x10012320  size=4
+    before: s_GetCurrentThread_10012398              TerminatedCString    at 0x10012398
+         115 bytes ~  at 0x10016931
+    after: s_FATAL_ERROR_Unable_to_at_1001692c+1    undefined4           at 0x1001692d  size=4
+    before: s_s_3D_Adapter_Error_100169a4            TerminatedCString    at 0x100169a4
 
 --------------------------------------------------------------------------------
-ALL EXACT GAPS (68) - size bounds are known precisely
+ALL EXACT GAPS (73) - size bounds are known precisely
 --------------------------------------------------------------------------------
       11,111 bytes  at 0x10003ca9  between switchdataD_10003ca8           and switchdataD_10006810
        9,004 bytes  at 0x1000ceb4  between switchdataD_1000ceb0           and switchdataD_1000f1e0
@@ -196,7 +196,10 @@ ALL EXACT GAPS (68) - size bounds are known precisely
          216 bytes  at 0x100021d8  between switchdataD_100021d4           and switchdataD_100022b0
          196 bytes  at 0x10017a2c  between PTR_s_dutch_belgian_10012c2c_1 and PTR_s_french_10012b74_10017af0
          172 bytes  at 0x10017d2c  between PTR_s_england_10012944_10017d2 and PTR_s_italy_100128c4_10017dd8
+         160 bytes  at 0x100120a8  between g_IID_IDirectDraw4             and g_IID_IDirect3D3
+         160 bytes  at 0x10012208  between g_IID_IDirect3DTexture2        and g_D3DClipConst2
          148 bytes  at 0x1000a4dc  between switchdataD_1000a4d8           and switchdataD_1000a570
+         112 bytes  at 0x10012188  between g_Direct3DDeviceGUID           and g_IID_IDirect3DTexture2
          112 bytes  at 0x10017010  between PTR_s_R6009_not_enough_space_f and DAT_10017080
           75 bytes  at 0x100022b1  between switchdataD_100022b0           and switchdataD_100022fc
           64 bytes  at 0x10006860  between switchdataD_1000685c           and switchdataD_100068a0
@@ -204,6 +207,7 @@ ALL EXACT GAPS (68) - size bounds are known precisely
           53 bytes  at 0x1000ce64  between switchdataD_1000ce60           and BYTE_1000ce99
           40 bytes  at 0x10006834  between switchdataD_10006830           and switchdataD_1000685c
           36 bytes  at 0x10006bd0  between switchdataD_10006bcc           and switchdataD_10006bf4
+          32 bytes  at 0x10012158  between g_IID_IDirect3D3               and g_Direct3DDeviceGUID
           25 bytes  at 0x1000cde0  between switchdataD_1000cddc           and PTR_caseD_7_1000cdf8+1
           24 bytes  at 0x10018164  between PTR_s_Sun_10018160             and PTR_s_Sunday_1001817c
           22 bytes  at 0x1000ce4a  between BYTE_1000ce49                  and switchdataD_1000ce60
@@ -228,6 +232,7 @@ ALL EXACT GAPS (68) - size bounds are known precisely
            4 bytes  at 0x10014200  between g_TextureFormatSelected        and g_InScene
            4 bytes  at 0x10060674  between g_MipMapFlag                   and CDX7TextureCache_10060678
            4 bytes  at 0x101386ac  between g_HWRedShift                   and g_AdapterDeviceId
+           4 bytes  at 0x10138fbc  between g_WindowHandle                 and g_PolygonVertexPtrs
            4 bytes  at 0x10139044  between g_BlueShift                    and g_StagingTextures
            4 bytes  at 0x101398cc  between g_UseHoldBuffer                and g_AdapterDriverName
            4 bytes  at 0x1013b8d4  between g_HWAlphaMask                  and g_VertexBuffer

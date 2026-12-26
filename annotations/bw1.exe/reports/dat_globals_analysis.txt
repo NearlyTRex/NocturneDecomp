@@ -3,20 +3,20 @@ DAT_ GLOBALS ANALYSIS REPORT
 ================================================================================
 
 Total DAT_ globals found: 344
-Filtered out (inside named data): 46
+Filtered out (inside named data): 43
 Outside the program image: 2
 Immediate constants (not real globals): 11
-Real globals remaining: 285
+Real globals remaining: 288
 
 Current type breakdown:
-  undefined4                     280
+  undefined4                     283
   undefined1                     4
   undefined2                     1
 
-DAT_ globals with type hints: 74 / 285
+DAT_ globals with type hints: 77 / 288
 
 --------------------------------------------------------------------------------
-HIGH CONFIDENCE INFERENCES (44)
+HIGH CONFIDENCE INFERENCES (43)
 --------------------------------------------------------------------------------
   DAT_005da15c                    addr=005da15c    current=undefined4      likely=double          refs=1
     nearby: g_DOUBLE_005da154 (double) at offset +8
@@ -26,21 +26,19 @@ HIGH CONFIDENCE INFERENCES (44)
     nearby: g_DOUBLE_005f8060 (double) at offset +8
   DAT_005f8070                    addr=005f8070    current=undefined4      likely=float           refs=1
     nearby: g_DOUBLE_005f8060 (double) at offset +16
-  DAT_00612488                    addr=00612488    current=undefined4      likely=SMRGLTextureBasic *  refs=1
+  DAT_00612488                    addr=00612488    current=undefined4      likely=SMRGLTextureBasic  refs=1
     nearby: g_CDocClassVersion (int) at offset -68
-  DAT_0061b4d4                    addr=0061b4d4    current=undefined4      likely=int             refs=2
-    nearby: g_CEventListPtr (CEventList*) at offset +4
-  DAT_00622fdc                    addr=00622fdc    current=undefined4      likely=SMRGLTextureBasic *  refs=1
+  DAT_00622fdc                    addr=00622fdc    current=undefined4      likely=SMRGLTextureBasic  refs=1
     nearby: g_EnvMapTexture (SMRGLTextureBasic) at offset +168
-  DAT_006264f8                    addr=006264f8    current=undefined4      likely=float10 *       refs=1
+  DAT_006264f8                    addr=006264f8    current=undefined4      likely=float10         refs=1
     nearby: g_INT_006264e0 (int) at offset +24
+  DAT_00628d54                    addr=00628d54    current=undefined4      likely=float10         refs=1
+    nearby: g_FLOAT10_00628d4a (float10) at offset +10
   DAT_00713638                    addr=00713638    current=undefined4      likely=float           refs=2
     nearby: g_SoftwareZBuffer (void*) at offset +12
-  DAT_007c3950                    addr=007c3950    current=undefined4      likely=int             refs=4
-    nearby: g_INT_ARRAY_007c394c (int[1]) at offset +4
-  DAT_01bc0788                    addr=01bc0788    current=undefined4      likely=SSoftwareEdge *  refs=2
+  DAT_01bc0788                    addr=01bc0788    current=undefined4      likely=SSoftwareEdge   refs=2
     nearby: g_INT_01bc0784 (int) at offset +4
-  DAT_01bc0d54                    addr=01bc0d54    current=undefined4      likely=uint *          refs=2
+  DAT_01bc0d54                    addr=01bc0d54    current=undefined4      likely=uint            refs=2
     nearby: g_DraculaBrideIndices[7] (undefined4) at offset +4
   DAT_01bc0dac                    addr=01bc0dac    current=undefined4      likely=float           refs=1
     nearby: g_DraculaBrideIndices[7] (undefined4) at offset +92
@@ -69,10 +67,10 @@ HIGH CONFIDENCE INFERENCES (44)
     nearby: g_INT_01d227f8 (int) at offset +4
   DAT_01d22804                    addr=01d22804    current=undefined4      likely=float           refs=1
     nearby: g_INT_01d227f8 (int) at offset +12
-  DAT_01d237fc                    addr=01d237fc    current=undefined4      likely=float *         refs=1
+  DAT_01d237fc                    addr=01d237fc    current=undefined4      likely=float           refs=1
   DAT_01d23800                    addr=01d23800    current=undefined4      likely=float           refs=1
   DAT_01d23804                    addr=01d23804    current=undefined4      likely=float           refs=1
-  DAT_01d23ffc                    addr=01d23ffc    current=undefined4      likely=float *         refs=1
+  DAT_01d23ffc                    addr=01d23ffc    current=undefined4      likely=float           refs=1
   DAT_01d24000                    addr=01d24000    current=undefined4      likely=float           refs=1
   DAT_01d24004                    addr=01d24004    current=undefined4      likely=float           refs=1
   DAT_01d24800                    addr=01d24800    current=undefined4      likely=float           refs=4
@@ -91,22 +89,24 @@ HIGH CONFIDENCE INFERENCES (44)
     nearby: g_FLOAT_01d247fc (float) at offset +68
   DAT_01d24844                    addr=01d24844    current=undefined4      likely=float           refs=4
     nearby: g_FLOAT_01d247fc (float) at offset +72
-  DAT_0202634c                    addr=0202634c    current=undefined4      likely=float           refs=2
+  DAT_0202634c                    addr=0202634c    current=undefined4      likely=int             refs=2
     nearby: g_INT_02026348 (int) at offset +4
-  DAT_02026350                    addr=02026350    current=undefined4      likely=float           refs=2
+  DAT_02026350                    addr=02026350    current=undefined4      likely=int             refs=2
     nearby: g_INT_02026348 (int) at offset +8
-  DAT_02026354                    addr=02026354    current=undefined4      likely=float           refs=2
+  DAT_02026354                    addr=02026354    current=undefined4      likely=int             refs=2
     nearby: g_INT_02026358 (int) at offset -4
   DAT_0202a848                    addr=0202a848    current=undefined4      likely=float           refs=2
     nearby: g_FLOAT_0202a844 (float) at offset +4
 
 --------------------------------------------------------------------------------
-MEDIUM CONFIDENCE INFERENCES (30)
+MEDIUM CONFIDENCE INFERENCES (31)
 --------------------------------------------------------------------------------
   DAT_005e0aa0                    addr=005e0aa0    current=undefined1      likely=byte            refs=1
     nearby: s_engine_font_cpp_005e0aa1 (TerminatedCString) at offset -1
   DAT_006106be                    addr=006106be    current=undefined4      likely=byte            refs=1
     nearby: g_PropertyNamePrefix (char[104]) at offset -2
+  DAT_006106bf                    addr=006106bf    current=undefined1      likely=array           refs=1
+    nearby: g_PropertyNamePrefix (char[104]) at offset -1
   DAT_00610db8                    addr=00610db8    current=undefined4      likely=byte            refs=1
     nearby: s_s_0123456789ABCDEFGHJKLM_00610d70+0x1f (undefined4) at offset +41
   DAT_00610eb8                    addr=00610eb8    current=undefined4      likely=byte            refs=1
@@ -161,8 +161,11 @@ MEDIUM CONFIDENCE INFERENCES (30)
     nearby: g_CHAR_ARRAY_02c9f690+1 (undefined4) at offset +19
 
 --------------------------------------------------------------------------------
-LOW CONFIDENCE INFERENCES (0)
+LOW CONFIDENCE INFERENCES (3)
 --------------------------------------------------------------------------------
+  DAT_00780000                    addr=00780000    current=undefined4      maybe=void *          refs=2
+  DAT_00858be4                    addr=00858be4    current=undefined4      maybe=void *          refs=2
+  DAT_02c9ff30                    addr=02c9ff30    current=undefined4      maybe=void *          refs=2
 
 --------------------------------------------------------------------------------
 NO TYPE HINTS (211)
@@ -178,10 +181,10 @@ NO TYPE HINTS (211)
   DAT_00606090                    addr=00606090    type=undefined4      refs=1  nearby: g_FLOAT_0060608c at +4
   DAT_00606098                    addr=00606098    type=undefined4      refs=1  nearby: g_FLOAT_00606094 at +4
   DAT_0060820c                    addr=0060820c    type=undefined4      refs=1  nearby: g_FLOAT_00608210 at -4
-  DAT_006106bf                    addr=006106bf    type=undefined1      refs=1  nearby: g_PropertyNamePrefix at -1
   DAT_0061132c                    addr=0061132c    type=undefined4      refs=1  nearby: g_GlobalFilters at +4
   DAT_0061134c                    addr=0061134c    type=undefined4      refs=1  nearby: g_PlayerFilters at +4
   DAT_0061b4bc                    addr=0061b4bc    type=undefined4      refs=2  nearby: g_CurrentAlphaValue at +4
+  DAT_0061b4d4                    addr=0061b4d4    type=undefined4      refs=2  nearby: g_CEventListPtr at +4
   DAT_0061b568                    addr=0061b568    type=undefined4      refs=1  nearby: g_INT_0061b564 at +4
   DAT_0061b56c                    addr=0061b56c    type=undefined4      refs=1  nearby: g_INT_0061b564 at +8
   DAT_0061b630                    addr=0061b630    type=undefined4      refs=1  nearby: g_ByteFillTable at -112
@@ -220,8 +223,8 @@ NO TYPE HINTS (211)
   DAT_00626884                    addr=00626884    type=undefined4      refs=1  nearby: s_EST_0062688c at -8
   DAT_00626888                    addr=00626888    type=undefined4      refs=1  nearby: s_EST_0062688c at -4
   DAT_00626a3c                    addr=00626a3c    type=undefined4      refs=1  nearby: g_ARRAY_PTR_00626a34[1] at +4
-  DAT_00780000                    addr=00780000    type=undefined4      refs=2
   DAT_007c390c                    addr=007c390c    type=undefined4      refs=1  nearby: g_CBirdClassInfo at -4
+  DAT_007c3950                    addr=007c3950    type=undefined4      refs=4  nearby: g_INT_ARRAY_007c394c at +4
   DAT_007c3954                    addr=007c3954    type=undefined4      refs=4  nearby: g_INT_ARRAY_007c394c at +8
   DAT_007dc5bc                    addr=007dc5bc    type=undefined4      refs=1  nearby: g_INT_007dc5b8 at +4
   DAT_007dc5c4                    addr=007dc5c4    type=undefined4      refs=1  nearby: g_INT_007dc5c0 at +4
@@ -239,7 +242,6 @@ NO TYPE HINTS (211)
   DAT_00858bd8                    addr=00858bd8    type=undefined4      refs=2
   DAT_00858bdc                    addr=00858bdc    type=undefined4      refs=1
   DAT_00858be0                    addr=00858be0    type=undefined4      refs=1
-  DAT_00858be4                    addr=00858be4    type=undefined4      refs=2
   DAT_00858be8                    addr=00858be8    type=undefined4      refs=1
   DAT_00858bec                    addr=00858bec    type=undefined4      refs=1
   DAT_00859ad8                    addr=00859ad8    type=undefined4      refs=1
@@ -369,6 +371,8 @@ NO TYPE HINTS (211)
   DAT_02c836bc                    addr=02c836bc    type=undefined4      refs=1  nearby: g_INT_02c836c0 at -4
   DAT_02c836c4                    addr=02c836c4    type=undefined4      refs=1  nearby: g_INT_02c836c0 at +4
   DAT_02c8a678                    addr=02c8a678    type=undefined4      refs=1  nearby: g_INT_02c8a67c at -4
+  DAT_02c8ae50                    addr=02c8ae50    type=undefined4      refs=1  nearby: g_AnyAddressIP at +4
+  DAT_02c8ae54                    addr=02c8ae54    type=undefined4      refs=1  nearby: g_HANDLE_02c8ae58 at -4
   DAT_02c9c7f8                    addr=02c9c7f8    type=undefined4      refs=1  nearby: g_INT_02c9c7e8 at +16
   DAT_02c9c7fc                    addr=02c9c7fc    type=undefined4      refs=1  nearby: g_INT_02c9c7e8 at +20
   DAT_02c9c800                    addr=02c9c800    type=undefined4      refs=1  nearby: g_INT_02c9c7e8 at +24
@@ -376,7 +380,6 @@ NO TYPE HINTS (211)
   DAT_02c9ca0c                    addr=02c9ca0c    type=undefined4      refs=1  nearby: g_INT_02c9cb08 at -252
   DAT_02c9f6b8                    addr=02c9f6b8    type=undefined4      refs=1  nearby: g_EnvironStringArea at -24
   DAT_02c9f6bc                    addr=02c9f6bc    type=undefined4      refs=1  nearby: g_EnvironStringArea at -20
-  DAT_02c9ff30                    addr=02c9ff30    type=undefined4      refs=2  nearby: g_INT_02c9ff60 at -48
   DAT_02c9ff34                    addr=02c9ff34    type=undefined4      refs=1  nearby: g_INT_02c9ff60 at -44
 
 --------------------------------------------------------------------------------
@@ -384,7 +387,7 @@ MOST REFERENCED DAT_ GLOBALS (top 50)
 --------------------------------------------------------------------------------
   DAT_01d2c900                    addr=01d2c900    refs=40    type=undefined4      nearby: g_MirrorTempPrimitive.vertices[3](+4)
   DAT_01d2d908                    addr=01d2d908    refs=15    type=undefined4    
-  DAT_007c3950                    addr=007c3950    refs=4     type=undefined4      likely=int  nearby: g_INT_ARRAY_007c394c(+4)
+  DAT_007c3950                    addr=007c3950    refs=4     type=undefined4      nearby: g_INT_ARRAY_007c394c(+4)
   DAT_007c3954                    addr=007c3954    refs=4     type=undefined4      nearby: g_INT_ARRAY_007c394c(+8)
   DAT_01d24804                    addr=01d24804    refs=4     type=undefined4      likely=float  nearby: g_FLOAT_01d247fc(+8)
   DAT_01d2483c                    addr=01d2483c    refs=4     type=undefined4      likely=float  nearby: g_FLOAT_01d247fc(+64)
@@ -403,31 +406,31 @@ MOST REFERENCED DAT_ GLOBALS (top 50)
   DAT_01d24814                    addr=01d24814    refs=3     type=undefined4      likely=float  nearby: g_FLOAT_01d247fc(+24)
   DAT_01d24848                    addr=01d24848    refs=3     type=undefined4      nearby: g_FLOAT_01d247fc(+76)
   DAT_01d2c118                    addr=01d2c118    refs=3     type=undefined4      nearby: g_SSoftwareEdge_01d2c0c8.base.depth_gradient(+36)
-  DAT_00858be4                    addr=00858be4    refs=2     type=undefined4    
+  DAT_00858be4                    addr=00858be4    refs=2     type=undefined4      likely=void *
   DAT_00858bd8                    addr=00858bd8    refs=2     type=undefined4    
-  DAT_01bc0d54                    addr=01bc0d54    refs=2     type=undefined4      likely=uint *  nearby: g_DraculaBrideIndices[7](+4)
+  DAT_01bc0d54                    addr=01bc0d54    refs=2     type=undefined4      likely=uint  nearby: g_DraculaBrideIndices[7](+4)
   DAT_01bc0da4                    addr=01bc0da4    refs=2     type=undefined4      nearby: g_DraculaBrideIndices[7](+84)
   DAT_01bc0da8                    addr=01bc0da8    refs=2     type=undefined4      nearby: g_DraculaBrideIndices[7](+88)
-  DAT_0061b4d4                    addr=0061b4d4    refs=2     type=undefined4      likely=int  nearby: g_CEventListPtr(+4)
-  DAT_00780000                    addr=00780000    refs=2     type=undefined4    
+  DAT_0061b4d4                    addr=0061b4d4    refs=2     type=undefined4      nearby: g_CEventListPtr(+4)
+  DAT_00780000                    addr=00780000    refs=2     type=undefined4      likely=void *
   DAT_01d33b89                    addr=01d33b89    refs=2     type=undefined4      likely=byte  nearby: g_CHAR_01d33b88(+1)
   DAT_01d33b8a                    addr=01d33b8a    refs=2     type=undefined4      nearby: g_CHAR_01d33b88(+2)
   DAT_01d33b8b                    addr=01d33b8b    refs=2     type=undefined4      nearby: g_CHAR_01d33b88(+3)
-  DAT_0202634c                    addr=0202634c    refs=2     type=undefined4      likely=float  nearby: g_INT_02026348(+4)
-  DAT_02026350                    addr=02026350    refs=2     type=undefined4      likely=float  nearby: g_INT_02026348(+8)
-  DAT_02026354                    addr=02026354    refs=2     type=undefined4      likely=float  nearby: g_INT_02026358(-4)
+  DAT_0202634c                    addr=0202634c    refs=2     type=undefined4      likely=int  nearby: g_INT_02026348(+4)
+  DAT_02026350                    addr=02026350    refs=2     type=undefined4      likely=int  nearby: g_INT_02026348(+8)
+  DAT_02026354                    addr=02026354    refs=2     type=undefined4      likely=int  nearby: g_INT_02026358(-4)
   DAT_0202a390                    addr=0202a390    refs=2     type=undefined4      nearby: g_INT_0202a38c(+4)
   DAT_0202a848                    addr=0202a848    refs=2     type=undefined4      likely=float  nearby: g_FLOAT_0202a844(+4)
   DAT_00626648                    addr=00626648    refs=2     type=undefined4      likely=byte  nearby: g_SpecialExitHandler(+4)
   DAT_006262e0                    addr=006262e0    refs=2     type=undefined1      likely=byte  nearby: g_StaticFilePoolStart(+12)
   DAT_006267e4                    addr=006267e4    refs=2     type=undefined4      nearby: g_MaxHandleCount(+4)
-  DAT_02c9ff30                    addr=02c9ff30    refs=2     type=undefined4      nearby: g_INT_02c9ff60(-48)
+  DAT_02c9ff30                    addr=02c9ff30    refs=2     type=undefined4      likely=void *  nearby: g_INT_02c9ff60(-48)
   DAT_00713638                    addr=00713638    refs=2     type=undefined4      likely=float  nearby: g_SoftwareZBuffer(+12)
   DAT_0061b4bc                    addr=0061b4bc    refs=2     type=undefined4      nearby: g_CurrentAlphaValue(+4)
-  DAT_01bc0788                    addr=01bc0788    refs=2     type=undefined4      likely=SSoftwareEdge *  nearby: g_INT_01bc0784(+4)
+  DAT_01bc0788                    addr=01bc0788    refs=2     type=undefined4      likely=SSoftwareEdge  nearby: g_INT_01bc0784(+4)
   DAT_01bc07d8                    addr=01bc07d8    refs=2     type=undefined4      nearby: g_INT_01bc0784(+84)
   DAT_006106be                    addr=006106be    refs=1     type=undefined4      likely=byte  nearby: g_PropertyNamePrefix(-2)
-  DAT_006106bf                    addr=006106bf    refs=1     type=undefined1      nearby: g_PropertyNamePrefix(-1)
+  DAT_006106bf                    addr=006106bf    refs=1     type=undefined1      likely=array  nearby: g_PropertyNamePrefix(-1)
   DAT_007c390c                    addr=007c390c    refs=1     type=undefined4      nearby: g_CBirdClassInfo(-4)
   DAT_007dc5bc                    addr=007dc5bc    refs=1     type=undefined4      nearby: g_INT_007dc5b8(+4)
   DAT_007dc5c4                    addr=007dc5c4    refs=1     type=undefined4      nearby: g_INT_007dc5c0(+4)
@@ -461,7 +464,7 @@ computed from a register value.
   DAT_00007f00
 
 --------------------------------------------------------------------------------
-FILTERED OUT - INSIDE NAMED DATA (46)
+FILTERED OUT - INSIDE NAMED DATA (43)
 --------------------------------------------------------------------------------
 These DAT_ globals fall within the address range of a named
 string, array, or struct and are not standalone globals.
@@ -509,7 +512,4 @@ string, array, or struct and are not standalone globals.
   DAT_0061b560                    inside s_invulnerableFlag_0061b520
   DAT_0062690c                    inside s_EST_0062688c
   DAT_0062698d                    inside s_EDT_0062690d
-  DAT_00628d54                    inside g_FLOAT10_00628d4a
-  DAT_02c8ae50                    inside g_AnyAddressIP
-  DAT_02c8ae54                    inside g_AnyAddressIP
 

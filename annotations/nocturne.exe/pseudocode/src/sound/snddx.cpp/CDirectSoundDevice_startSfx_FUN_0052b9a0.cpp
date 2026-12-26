@@ -25,7 +25,7 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_startSfx_FUN_0052b9a0(CDirectSoun
     g_CurrentLineNumber = 953;
     core_main_c_displayErrorAndQuit_FUN_004c8440("DirectSoundDevice::startSfx - invalid handle: %d",iVar1);
   }
-  iVar2 = (*((this_ptr->base).vtable)->setSfxPos)(&this_ptr->base,slot,-1);
+  iVar2 = (*((this_ptr->base).vtable)->applySfxChanges)(&this_ptr->base,slot,-1);
   iVar3 = 0;
   if (iVar2 != 0) {
     if (slot->sample == (CSfxSample *)0x0) {

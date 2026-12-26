@@ -16,7 +16,7 @@ int __cdecl core_sound_cpp_CSound_selectReverbPreset_FUN_0052ed40(CSound *this_p
   iVar2 = 0;
   shape_edittool_cpp_CPickList_ctor_FUN_00474c90(&CStack_174);
   do {
-    puVar1 = (uint *)((int)&PTR_s_OFF_00594c3d_005bed6c + iVar2);
+    puVar1 = (uint *)((int)&g_ReverbPresetTable[0].name + iVar2);
     iVar2 = iVar2 + 0x10;
     shape_edittool_cpp_CStrList_add_FUN_00473cb0(&CStack_174.base,(char *)*puVar1);
   } while (iVar2 != 0x1b0);

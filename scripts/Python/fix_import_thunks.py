@@ -117,6 +117,7 @@ import contextlib
 import argparse
 import os
 import struct
+from pathlib import Path
 
 import sibling_match
 from ghidra_session import exit_with, reported_transaction, save, snapshot_or_exit, start_pyghidra
@@ -350,8 +351,7 @@ def open_prototype_archive(path):
     defs = {}
     if os.path.exists(path):
         from ghidra.program.model.data import FileDataTypeManager, FunctionDefinition
-        from java.io import File
-        dtm = FileDataTypeManager.openFileArchive(File(path), False)
+        dtm = FileDataTypeManager.openFileArchive(Path(path), False)
         it = dtm.getAllDataTypes()
         while it.hasNext():
             dt = it.next()

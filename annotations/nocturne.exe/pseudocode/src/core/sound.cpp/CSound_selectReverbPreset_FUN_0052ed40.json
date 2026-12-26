@@ -144,11 +144,11 @@
   },
   "suspects": [
     {
-      "description": "Pointer value `&PTR_s_OFF_00594c3d_005bed6c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "description": "Pointer value `&g_ReverbPresetTable[0].name` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
       "line": 12,
-      "match": "(int)&PTR_s_OFF_00594c3d_005bed6c",
+      "match": "(int)&g_ReverbPresetTable[0].name",
       "severity": "moderate",
-      "text": "puVar1 = (uint *)((int)&PTR_s_OFF_00594c3d_005bed6c + iVar2);",
+      "text": "puVar1 = (uint *)((int)&g_ReverbPresetTable[0].name + iVar2);",
       "type": "pointer_truncation"
     },
     {
@@ -156,7 +156,7 @@
       "line": 12,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar1 = (uint *)((int)&PTR_s_OFF_00594c3d_005bed6c + iVar2);",
+      "text": "puVar1 = (uint *)((int)&g_ReverbPresetTable[0].name + iVar2);",
       "type": "pointer_cast"
     }
   ]

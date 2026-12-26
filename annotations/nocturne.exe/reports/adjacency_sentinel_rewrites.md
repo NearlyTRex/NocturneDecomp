@@ -8,8 +8,8 @@ globals so the sentinel never matches. See `docs/decompiler-artifacts.md` §16.
 
 - Rewrites applied: **67**
 - Functions touched: **21**
-- Pools indexed: **418**
-- Adjacency pairs in lookup: **418**
+- Pools indexed: **419**
+- Adjacency pairs in lookup: **419**
 
 ## Rewrites by function
 

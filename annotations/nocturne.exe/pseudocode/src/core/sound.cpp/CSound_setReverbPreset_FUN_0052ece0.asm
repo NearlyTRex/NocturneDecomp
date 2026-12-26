@@ -13,15 +13,15 @@
 ; Referenced Globals:
 ;   TerminatedCString s_core_sound_cpp_00594c03
 ;   TerminatedCString s_CSound_setReverbPreset_i_00594c15
-;   undefined4 DAT_005bed70
-;   undefined4 DAT_005bed74
-;   undefined4 DAT_005bed78
+;   undefined4 g_ReverbPresetTable[0].reverb.volume
+;   undefined4 g_ReverbPresetTable[0].reverb.decay_time
+;   undefined4 g_ReverbPresetTable[0].reverb.damping
 ;   char* g_CurrentFilename
 ;   int g_CurrentLineNumber
 ;
 ; Called Functions:
 ;   core_main.c_displayErrorAndQuit_FUN_004c8440
-;   core_sound.cpp_CSound_set3DListenerOrientRight_FUN_0052ecb0
+;   core_sound.cpp_CSound_setReverb_FUN_0052ecb0
 ;
 ; *****************************************************************************
 
@@ -39,13 +39,13 @@ section .text
     MOV EAX,EBX                         ; 0052ecee
         ;   Label: LAB_0052ecee
     SHL EAX,0x4                         ; 0052ecf0
-    PUSH dword ptr [EAX + 0x5bed78]     ; 0052ecf3 | DAT_005bed78
-    PUSH dword ptr [EAX + 0x5bed74]     ; 0052ecf9 | DAT_005bed74
+    PUSH dword ptr [EAX + 0x5bed78]     ; 0052ecf3 | g_ReverbPresetTable[0].reverb.damping
+    PUSH dword ptr [EAX + 0x5bed74]     ; 0052ecf9 | g_ReverbPresetTable[0].reverb.decay_time
     MOV EBX,dword ptr [ESP + 0x10]      ; 0052ecff
-    PUSH dword ptr [EAX + 0x5bed70]     ; 0052ed03 | DAT_005bed70
+    PUSH dword ptr [EAX + 0x5bed70]     ; 0052ed03 | g_ReverbPresetTable[0].reverb.volume
     PUSH EBX                            ; 0052ed09
-    CALL core_sound.cpp_CSound_set3DListenerOrientRight_FUN_0052ecb0 ; 0052ed0a
-        ;   XREF to: 0052ecb0 (UNCONDITIONAL_CALL)  ; void core_sound.cpp_CSound_set3DListenerOrientRight_FUN_0052ecb0(CSound * this_ptr, float listener_orient_x, float listener_orient_y, float listener_orient_z)
+    CALL core_sound.cpp_CSound_setReverb_FUN_0052ecb0 ; 0052ed0a
+        ;   XREF to: 0052ecb0 (UNCONDITIONAL_CALL)  ; void core_sound.cpp_CSound_setReverb_FUN_0052ecb0(CSound * this_ptr, float volume, float decay_time, float damping)
     ADD ESP,0x10                        ; 0052ed0f
     POP EBX                             ; 0052ed12
     RET                                 ; 0052ed13

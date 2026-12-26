@@ -122,11 +122,11 @@ The DirectSound shim returns `DSERR_UNSUPPORTED` when asked for `IKsPropertySet`
 dry, as the original did on a card without EAX. The voice-manager call is skipped for the same
 reason.
 
-To hear it, the shim or the recreation would need a reverb of its own, fed the three values per
-camera. `decay_time` is a time in seconds and carries over directly. `volume` and `damping` have
-no exact counterpart in OpenAL's EFX reverb. The usual mapping (volume to gain, damping to the
-high-frequency decay ratio) is a guess people have reported as sounding different
-([GameDev.net][gamedev]).
+To hear it, the shim or the recreation needs a reverb of its own, fed the three values per camera.
+[eax_reverb_implementation.md](eax_reverb_implementation.md) covers how the Sound Blaster Live!
+driver converts them, and proposes one. The usual mapping to OpenAL's EFX reverb (volume to gain,
+damping to the high-frequency decay ratio) differs from the driver's for damping, and people have
+reported it as sounding different ([GameDev.net][gamedev]).
 
 [wine]: https://goma.googlesource.com/wine/+/wine-1.9.5/dlls/dsound/tests/propset.c
 [bass]: https://help.thinbasic.com/tbass_seteaxparameters.html

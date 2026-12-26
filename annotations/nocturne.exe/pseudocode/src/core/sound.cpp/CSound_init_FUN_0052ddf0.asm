@@ -46,9 +46,9 @@
 ;   sound_sndmain.cpp_isSoundBusy_FUN_00528490
 ;   sound_sndmain.cpp_popSfxOptions_FUN_005263c0
 ;   sound_sndmain.cpp_pushSfxOptions_FUN_00526340
-;   sound_sndmain.cpp_set3DListenerOrientRight_FUN_00528630
 ;   sound_sndmain.cpp_set3DListenerVelocity_FUN_005277b0
 ;   sound_sndmain.cpp_setNextSfxChannel_FUN_005261b0
+;   sound_sndmain.cpp_setReverb_FUN_00528630
 ;   sound_sndmain.cpp_setSfxChannelVol_FUN_005272e0
 ;
 ; *****************************************************************************
@@ -82,8 +82,8 @@ section .text
     XOR EAX,EAX                         ; 0052de3e
     PUSH dword ptr [0x02dc9474]         ; 0052de40 | g_SoundReverb
     MOV [0x02dc946c],EAX                ; 0052de46 | g_FLOAT_02dc946c
-    CALL sound_sndmain.cpp_set3DListenerOrientRight_FUN_00528630 ; 0052de4b
-        ;   XREF to: 00528630 (UNCONDITIONAL_CALL)  ; void sound_sndmain.cpp_set3DListenerOrientRight_FUN_00528630(float orient_right_x, float orient_right_y, float orient_right_z)
+    CALL sound_sndmain.cpp_setReverb_FUN_00528630 ; 0052de4b
+        ;   XREF to: 00528630 (UNCONDITIONAL_CALL)  ; void sound_sndmain.cpp_setReverb_FUN_00528630(float volume, float decay_time, float damping)
     ADD ESP,0xc                         ; 0052de50
     CALL sound_sndmain.cpp_enableSoundSystem_FUN_00527e40 ; 0052de53
         ;   XREF to: 00527e40 (UNCONDITIONAL_CALL)  ; int sound_sndmain.cpp_enableSoundSystem_FUN_00527e40()

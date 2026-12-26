@@ -21,7 +21,7 @@ void __cdecl core_sound_cpp_CSound_init_FUN_0052ddf0(CSound *this_ptr)
   sound_sndmain_cpp_set3DListenerVelocity_FUN_005277b0(0.0,0.0,0.0);
   core_sound_cpp_updateListeners_FUN_0052c9d0();
   g_FLOAT_02dc946c = 0.0;
-  sound_sndmain_cpp_set3DListenerOrientRight_FUN_00528630
+  sound_sndmain_cpp_setReverb_FUN_00528630
             (g_SoundReverb.volume,g_SoundReverb.decay_time,g_SoundReverb.damping);
   sound_sndmain_cpp_enableSoundSystem_FUN_00527e40();
   iVar1 = sound_sndmain_cpp_isSoundBusy_FUN_00528490();

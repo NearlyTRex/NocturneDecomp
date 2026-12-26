@@ -23,7 +23,7 @@
     ],
     "convention": "__cdecl",
     "name": "sound_snddx.cpp_CDirectSoundDevice_poll_FUN_0052a970",
-    "signature": "int __cdecl sound_snddx_cpp_CDirectSoundDevice_poll_FUN_0052a970(CDirectSoundDevice *this_ptr,short *output_buffer,int num_samples)"
+    "signature": "int __cdecl sound_snddx_cpp_CDirectSoundDevice_poll_FUN_0052a970(CDirectSoundDevice *this_ptr)"
   },
   "function_calls": [
     {
@@ -100,9 +100,9 @@
     "call_site_count": 0,
     "call_sites": [],
     "confidence": "unknown",
-    "declared_params": 3,
-    "declared_stack_bytes": 12,
-    "estimated_params": 3,
+    "declared_params": 1,
+    "declared_stack_bytes": 4,
+    "estimated_params": 1,
     "matches_declared": true
   },
   "pcode_summary": {
@@ -166,10 +166,10 @@
     }
   },
   "stack_frame": {
-    "frame_size": 28,
+    "frame_size": 20,
     "local_size": 16,
     "param_offset": 4,
-    "param_size": 12,
+    "param_size": 4,
     "return_addr_offset": 0,
     "variables": [
       {
@@ -192,20 +192,6 @@
         "offset": 4,
         "size": 4,
         "type": "CDirectSoundDevice *"
-      },
-      {
-        "is_param": true,
-        "name": "output_buffer",
-        "offset": 8,
-        "size": 4,
-        "type": "short *"
-      },
-      {
-        "is_param": true,
-        "name": "num_samples",
-        "offset": 12,
-        "size": 4,
-        "type": "int"
       }
     ]
   },

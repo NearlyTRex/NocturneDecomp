@@ -13,6 +13,7 @@ This research documents the complete MP3 audio decoding and playback pipeline in
 - **[QUICK_REFERENCE.md](./QUICK_REFERENCE.md)** - Quick lookup guide for developers
 - **[sound_device.md](./sound_device.md)** - The `CSoundDevice` slots in nocedit and BW
 - **[eax.md](./eax.md)** - EAX 1.0 reverb: the property set, the payload, the 27 presets, per-camera choice, the port
+- **[eax_reverb_implementation.md](./eax_reverb_implementation.md)** - The original reverb algorithm, and a proposal for the shim and the recreation
 
 ## Key Findings
 

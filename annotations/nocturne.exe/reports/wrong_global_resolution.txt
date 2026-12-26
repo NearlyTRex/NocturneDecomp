@@ -12,8 +12,8 @@ SUMMARY
 ----------------------------------------------------------------------------------------------------
 
   Functions checked: 5559
-  Functions with suspicious globals: 779
-  Total suspicious global references: 1621
+  Functions with suspicious globals: 768
+  Total suspicious global references: 1607
 
   Most commonly misresolved globals:
     g_HeroActors                                       89 functions
@@ -23,11 +23,11 @@ SUMMARY
     g_CSfxOptions_ARRAY_02dc1b78                       18 functions
     g_LeadByteTable                                    16 functions
     g_CWeaponClassInfo                                 14 functions
-    g_ColorCubeLookup                                  12 functions
     g_CHeroClassInfo                                   10 functions
     g_CVectorTypeInfo_005993b0                         10 functions
     g_ColorTable16                                     10 functions
     g_ScreenBufferArray                                9 functions
+    g_ColorCubeLookup                                  9 functions
     g_CMoonInstance                                    9 functions
     g_ColorTable32                                     9 functions
     g_LightTable                                       8 functions
@@ -37,7 +37,7 @@ SUMMARY
     g_Hardware16BitPalette                             7 functions
     g_CoronaDepthBuffer                                7 functions
 
-  Raw .cpp files with issues: 779
+  Raw .cpp files with issues: 768
 
 ====================================================================================================
 DETAILED FINDINGS
@@ -2336,26 +2336,6 @@ core_fire.cpp_CFireball_render_FUN_00484390  [.cpp]  (4 suspicious globals)
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_game.cpp_CGame_processFrame_FUN_0049cc10  [.cpp]  (4 suspicious globals)
-  File: core/game.cpp
-
-  g_CDemonCameraInstance
-    Used at lines: 126, 134, 276
-    NOT found in function reference list
-
-  g_ColorCubeLookup
-    Used at lines: 363
-    NOT found in function reference list
-
-  g_HeroActors
-    Used at lines: 106, 113, 121, 122, 143, ...
-    NOT found in function reference list
-
-  g_ScreenshotFilename
-    Used at lines: 180, 181
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_game.cpp_setupMovieRecording_FUN_0049a240  [.cpp]  (4 suspicious globals)
   File: core/game.cpp
 
@@ -3340,19 +3320,19 @@ core_gabriela.cpp_staticInit_FUN_004954a0  [.cpp]  (3 suspicious globals)
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_game.cpp_CGame_processCheatCodes_FUN_004a0550  [.cpp]  (3 suspicious globals)
+core_game.cpp_CGame_processFrame_FUN_0049cc10  [.cpp]  (3 suspicious globals)
   File: core/game.cpp
 
   g_CDemonCameraInstance
-    Used at lines: 1565, 1599
+    Used at lines: 126, 134, 276
     NOT found in function reference list
 
   g_HeroActors
-    Used at lines: 295, 300, 301, 572, 606, ...
+    Used at lines: 106, 113, 121, 122, 143, ...
     NOT found in function reference list
 
-  g_InputHistory
-    Used at lines: 256, 256, 257, 260, 277, ...
+  g_ScreenshotFilename
+    Used at lines: 180, 181
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -4744,6 +4724,18 @@ core_game.cpp_CGame_beginFadeOut_FUN_004a3820  [.cpp]  (2 suspicious globals)
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
+core_game.cpp_CGame_processCheatCodes_FUN_004a0550  [.cpp]  (2 suspicious globals)
+  File: core/game.cpp
+
+  g_CDemonCameraInstance
+    Used at lines: 1565, 1599
+    NOT found in function reference list
+
+  g_HeroActors
+    Used at lines: 295, 300, 301, 572, 606, ...
+    NOT found in function reference list
+
+----------------------------------------------------------------------------------------------------
 core_gore.cpp_CGore_load_FUN_004b0820  [.cpp]  (2 suspicious globals)
   File: core/gore.cpp
 
@@ -5053,18 +5045,6 @@ core_setdir.cpp_CDemonSet_evaluateVirtualDirector_FUN_005125a0  [.cpp]  (2 suspi
 
   g_VDNearbyActorBoundingBoxes
     Used at lines: 225, 226, 227, 228, 230, ...
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-core_setdir.cpp_CDemonSet_renderVirtualDirectors_FUN_005138e0  [.cpp]  (2 suspicious globals)
-  File: core/setdir.cpp
-
-  g_ColorCubeLookup
-    Used at lines: 121
-    NOT found in function reference list
-
-  g_FLOAT_ARRAY_02663604
-    Used at lines: 59, 59, 131
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -5428,6 +5408,18 @@ sound_mp3.cpp_requantizeLayer3Samples_FUN_004e58d0  [.cpp]  (2 suspicious global
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
+sound_snddx.cpp_CDirectSoundDevice_applySfxChanges_FUN_0052b270  [.cpp]  (2 suspicious globals)
+  File: sound/snddx.cpp
+
+  g_DirectSoundHardwareSfxBuffers
+    Used at lines: 40, 47
+    NOT found in function reference list
+
+  g_INT_ARRAY_02dc9324
+    Used at lines: 41, 49
+    NOT found in function reference list
+
+----------------------------------------------------------------------------------------------------
 sound_snddx.cpp_CDirectSoundDevice_getSfxPlaybackPos_FUN_0052b880  [.cpp]  (2 suspicious globals)
   File: sound/snddx.cpp
 
@@ -5461,18 +5453,6 @@ sound_snddx.cpp_CDirectSoundDevice_killSfx_FUN_0052bae0  [.cpp]  (2 suspicious g
 
   g_INT_ARRAY_02dc9324
     Used at lines: 23, 38, 41
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-sound_snddx.cpp_CDirectSoundDevice_setSfxPos_FUN_0052b270  [.cpp]  (2 suspicious globals)
-  File: sound/snddx.cpp
-
-  g_DirectSoundHardwareSfxBuffers
-    Used at lines: 40, 47
-    NOT found in function reference list
-
-  g_INT_ARRAY_02dc9324
-    Used at lines: 41, 49
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -5756,22 +5736,6 @@ cockpit_drawsurf.cpp_setColorRGB_FUN_0045b800  [.cpp]  (1 suspicious globals)
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_actor.cpp_CDemonActor_ctor_FUN_00409d30  [.cpp]  (1 suspicious globals)
-  File: core/actor.cpp
-
-  g_CHAR_ARRAY_0077d250
-    Used at lines: 63
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-core_actor.cpp_CDemonActor_doCheckForInvalidPointers_FUN_0040bd90  [.cpp]  (1 suspicious globals)
-  File: core/actor.cpp
-
-  g_CHAR_ARRAY_0077d250
-    Used at lines: 37
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_actor.cpp_CDemonActor_handleFootstep_FUN_0040db50  [.cpp]  (1 suspicious globals)
   File: core/actor.cpp
 
@@ -5796,14 +5760,6 @@ core_actor.cpp_CDemonActor_rayIntersect_FUN_0040a740  [.cpp]  (1 suspicious glob
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_actor.cpp_CDemonActor_renderTargetPoints_FUN_0040add0  [.cpp]  (1 suspicious globals)
-  File: core/actor.cpp
-
-  g_ColorCubeLookup
-    Used at lines: 29
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_anvil.cpp_CAnvil_process_FUN_0040f610  [.cpp]  (1 suspicious globals)
   File: core/anvil.cpp
 
@@ -5825,14 +5781,6 @@ core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0  [.cpp]  (1 suspicious global
 
   g_CDemonCameraInstance
     Used at lines: 59
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-core_boxactor.cpp_CBoxActor_setupPhysicsBox_FUN_0041e4d0  [.cpp]  (1 suspicious globals)
-  File: core/boxactor.cpp
-
-  g_CHAR_ARRAY_0077d250
-    Used at lines: 23
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -6068,14 +6016,6 @@ core_dpart.cpp_CDemonPart_loadFromFile_FUN_004571f0  [.cpp]  (1 suspicious globa
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_dpart.cpp_setupTriangleEdgeInterpolation_FUN_00457640  [.cpp]  (1 suspicious globals)
-  File: core/dpart.cpp
-
-  g_RenderStateFlags
-    Used at lines: 103
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_dracbrid.cpp_CDraculaBride_getActorType_FUN_00458630  [.cpp]  (1 suspicious globals)
   File: core/dracbrid.cpp
 
@@ -6273,14 +6213,6 @@ core_enemy.cpp_CEnemy_countSameClassAttackingHero_FUN_0047a150  [.cpp]  (1 suspi
 
   g_HeroActors
     Used at lines: 31
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-core_enemy.cpp_CEnemy_releaseVictim_FUN_0047a090  [.cpp]  (1 suspicious globals)
-  File: core/enemy.cpp
-
-  g_CHAR_ARRAY_0077d250
-    Used at lines: 21
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -6868,22 +6800,6 @@ core_game.cpp_CGame_setGameRes_FUN_0049d870  [.cpp]  (1 suspicious globals)
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_game.cpp_checkCheatAndGiveWeapon_FUN_004a0430  [.cpp]  (1 suspicious globals)
-  File: core/game.cpp
-
-  g_InputHistory
-    Used at lines: 30, 40
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-core_game.cpp_checkCheatCode_FUN_004a0260  [.cpp]  (1 suspicious globals)
-  File: core/game.cpp
-
-  g_InputHistory
-    Used at lines: 30, 38
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_game.cpp_giveHeroWeaponAmmo_FUN_004a03a0  [.cpp]  (1 suspicious globals)
   File: core/game.cpp
 
@@ -7057,14 +6973,6 @@ core_hero.cpp_CHero_dtor_FUN_004b4800  [.cpp]  (1 suspicious globals)
 
   g_HeroActors
     Used at lines: 25, 26
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-core_hero.cpp_CHero_releaseFromGrab_FUN_004b4d50  [.cpp]  (1 suspicious globals)
-  File: core/hero.cpp
-
-  g_CHAR_ARRAY_0077d250
-    Used at lines: 18
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -8020,6 +7928,14 @@ core_setdir.cpp_CDemonSet_refreshThumbs_FUN_00513610  [.cpp]  (1 suspicious glob
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
+core_setdir.cpp_CDemonSet_renderVirtualDirectors_FUN_005138e0  [.cpp]  (1 suspicious globals)
+  File: core/setdir.cpp
+
+  g_FLOAT_ARRAY_02663604
+    Used at lines: 59, 59, 131
+    NOT found in function reference list
+
+----------------------------------------------------------------------------------------------------
 core_setdir.cpp_CDemonSet_saveThumbs_FUN_00513720  [.cpp]  (1 suspicious globals)
   File: core/setdir.cpp
 
@@ -8161,6 +8077,14 @@ core_sound.cpp_CSound_init_FUN_0052ddf0  [.cpp]  (1 suspicious globals)
 
   g_TrainRailNoiseHandle
     Used at lines: 50
+    NOT found in function reference list
+
+----------------------------------------------------------------------------------------------------
+core_sound.cpp_CSound_selectReverbPreset_FUN_0052ed40  [.cpp]  (1 suspicious globals)
+  File: core/sound.cpp
+
+  g_ReverbPresetTable
+    Used at lines: 19
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -8468,14 +8392,6 @@ core_weapon.cpp_CWeapon_process_FUN_00554030  [.cpp]  (1 suspicious globals)
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_weapon.cpp_CWeapon_setupPhysicsBox_FUN_00554660  [.cpp]  (1 suspicious globals)
-  File: core/weapon.cpp
-
-  g_CHAR_ARRAY_0077d250
-    Used at lines: 21
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_weather.cpp_CWeather_setOriginAndRotation_FUN_005557d0  [.cpp]  (1 suspicious globals)
   File: core/weather.cpp
 
@@ -8521,22 +8437,6 @@ core_zombie.cpp_CZombie_process_FUN_0055ef50  [.cpp]  (1 suspicious globals)
 
   g_HeroActors
     Used at lines: 479, 480, 483, 506, 507, ...
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-crt_errno.c_convertWindowsErrorToErrno_FUN_0056c6d0  [.cpp]  (1 suspicious globals)
-  File: crt/errno.c
-
-  g_DOUBLE_005c1da4
-    Used at lines: 30
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-crt_heap.c_ResizeBlockInPlace_FUN_0056afe8  [.cpp]  (1 suspicious globals)
-  File: crt/heap.c
-
-  g_CHAR_ARRAY_02de5460
-    Used at lines: 63, 71
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------

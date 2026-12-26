@@ -267,7 +267,7 @@ Every game struct in any build: its size there, `(placeholder)` where the build 
 | [CMoon](structs/CMoon.md) | 22240 ✓ | 928 ✓ | 2768 ✓ | 2768 ✓ | 2792 ✓ |
 | [CMorph](structs/CMorph.md) | 3116 | 3116 | 3116 | 3116 | 3116 |
 | [CMorphModel](structs/CMorphModel.md) | 1544 ✓ | 1544 ✓ | 1544 ✓ | 1544 ✓ | 1544 ✓ |
-| [CMotionController](structs/CMotionController.md) | 84 | 84 ✓ | 84 ✓ | 84 ✓ | 84 ✓ |
+| [CMotionController](structs/CMotionController.md) | 84 ✓ | 84 ✓ | 84 ✓ | 84 ✓ | 84 ✓ |
 | [CMotionList](structs/CMotionList.md) | 165128 | 165128 | 122408 | 119208 | 122408 |
 | [CMouse](structs/CMouse.md) | 608 ✓ | 608 ✓ | 608 ✓ | 608 ✓ | 608 ✓ |
 | [CMultiCram](structs/CMultiCram.md) | 4004 | 4004 | — | — | — |
@@ -627,7 +627,7 @@ Every game struct in any build: its size there, `(placeholder)` where the build 
 | [SRenderBufferEntry](structs/SRenderBufferEntry.md) | 280 | 280 | 280 | 280 | 280 |
 | [SRenderVertex](structs/SRenderVertex.md) | 48 | 48 | 48 | 48 | 48 |
 | [SResolutionEntry](structs/SResolutionEntry.md) | 8 | 8 | — | — | — |
-| [SReverbPreset](structs/SReverbPreset.md) | 16 | — | 16 | 16 | 16 |
+| [SReverbPreset](structs/SReverbPreset.md) | 16 | 16 | 16 | 16 | 16 |
 | [SReverbSettings](structs/SReverbSettings.md) | 12 | 12 | 12 | 12 | 12 |
 | [SRoom](structs/SRoom.md) | 68 ✓ | 68 ✓ | 68 ✓ | 68 ✓ | 68 ✓ |
 | [SS3DFaceMatch](structs/SS3DFaceMatch.md) | 60 | 60 | — | — | — |
@@ -644,7 +644,6 @@ Every game struct in any build: its size there, `(placeholder)` where the build 
 | [SSocket](structs/SSocket.md) | — | — | 4 | 4 | 4 |
 | [SSoftwareEdge](structs/SSoftwareEdge.md) | 72 | 72 | 80 | 80 | 80 |
 | [SSoundDeviceInfo](structs/SSoundDeviceInfo.md) | 280 | 280 | 280 | 280 | 280 |
-| [SSoundModeEntry](structs/SSoundModeEntry.md) | — | 16 | — | — | — |
 | [SSpatialGrid](structs/SSpatialGrid.md) | 16388 | 16388 | — | — | — |
 | [SSpatialTreeNode](structs/SSpatialTreeNode.md) | 32 | 32 | — | — | — |
 | [SStateMachine](structs/SStateMachine.md) | — | — | — | 2124 | — |

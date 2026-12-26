@@ -6,8 +6,9 @@
 #include "system/basetypes.h"
 
 // Forward declarations
+struct CSfxSample;
 struct CSoundDevice;
 
 // Function Definition: CSoundDevice_unlockSample
-typedef int CSoundDevice_unlockSample(struct CSoundDevice* this_ptr, int buffer_id);
+typedef void CSoundDevice_unlockSample(struct CSoundDevice* this_ptr, int buffer_id, int offset, int size, struct CSfxSample* sample);
 

@@ -12,12 +12,12 @@ SUMMARY
 ----------------------------------------------------------------------------------------------------
 
   Functions checked: 6911
-  Functions with suspicious globals: 95
-  Total suspicious global references: 152
+  Functions with suspicious globals: 88
+  Total suspicious global references: 143
 
   Most commonly misresolved globals:
     g_SfxOptions                                       13 functions
-    g_KeyboardState                                    9 functions
+    g_KeyboardState                                    7 functions
     g_CKeysPtr                                         6 functions
     g_WindowHeight                                     6 functions
     g_WindowWidth                                      6 functions
@@ -37,8 +37,8 @@ SUMMARY
     g_CommandTemplates                                 2 functions
     g_MirrorSceneCameraState                           2 functions
 
-  .keep files with issues: 61 (these need manual review)
-  Raw .cpp files with issues: 34
+  .keep files with issues: 58 (these need manual review)
+  Raw .cpp files with issues: 30
 
 ====================================================================================================
 DETAILED FINDINGS
@@ -281,30 +281,6 @@ engine_drender.cpp_CDemonRenderer_depthTest_FUN_0048dc50  [.keep]  (2 suspicious
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-shape_design.c_showFacetPartEditor_FUN_0045f1d0  [.keep]  (2 suspicious globals)
-  File: shape/design.c
-
-  g_KeyboardState
-    Used at lines: 159, 160, 166, 167, 173, ...
-    NOT found in function reference list
-
-  g_WireframeMode
-    Used at lines: 124, 339, 339
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_0049f060  [.keep]  (2 suspicious globals)
-  File: shape/edittool.cpp
-
-  g_ConfirmationMessageBuffer
-    Used at lines: 24, 31, 63
-    NOT found in function reference list
-
-  g_WindowWidth
-    Used at lines: 41, 52
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_dcamera.cpp_CDemonCamera_loadImage_FUN_0044f3e0  [.keep]  (1 suspicious globals)
   File: core/dcamera.cpp
 
@@ -318,14 +294,6 @@ core_dcamera.cpp_CDemonCamera_testVisibility_FUN_004544f0  [.keep]  (1 suspiciou
 
   g_MirrorCullCameraState
     Used at lines: 28
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-core_dpart.cpp_setupTriangleEdgeInterpolation_FUN_00482fb0  [.keep]  (1 suspicious globals)
-  File: core/dpart.cpp
-
-  g_RenderStateFlags
-    Used at lines: 107
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -537,14 +505,6 @@ core_stranger.cpp_CStranger_updateProceduralAnimation_FUN_005be520  [.keep]  (1 
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_texlist.cpp_CTextureList_previewTexture_FUN_005dc760  [.keep]  (1 suspicious globals)
-  File: core/texlist.cpp
-
-  g_KeyboardState
-    Used at lines: 18, 18, 19, 23, 24, ...
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_vehicle.cpp_CVehicle_process_FUN_005e7e80  [.keep]  (1 suspicious globals)
   File: core/vehicle.cpp
 
@@ -633,6 +593,14 @@ shape_design.c_renderVertexPointsWithLabels_FUN_0045bff0  [.keep]  (1 suspicious
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
+shape_design.c_showFacetPartEditor_FUN_0045f1d0  [.keep]  (1 suspicious globals)
+  File: shape/design.c
+
+  g_WireframeMode
+    Used at lines: 124, 339, 339
+    NOT found in function reference list
+
+----------------------------------------------------------------------------------------------------
 shape_design.c_showPointEditor_FUN_0045c6c0  [.keep]  (1 suspicious globals)
   File: shape/design.c
 
@@ -641,11 +609,11 @@ shape_design.c_showPointEditor_FUN_0045c6c0  [.keep]  (1 suspicious globals)
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-shape_meshlod.cpp_CLodMesh_replayLodGeneration_FUN_005173f0  [.keep]  (1 suspicious globals)
-  File: shape/meshlod.cpp
+shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_0049f060  [.keep]  (1 suspicious globals)
+  File: shape/edittool.cpp
 
-  g_ReplayLodFilename
-    Used at lines: 24, 25, 26, 27, 28, ...
+  g_WindowWidth
+    Used at lines: 41, 52
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -825,14 +793,6 @@ core_actor.cpp_CDemonActor_renderTargetPoints_FUN_00409b90  [.cpp]  (1 suspiciou
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_conveyor.cpp_CConveyor_renderTransparent_FUN_00441f60  [.cpp]  (1 suspicious globals)
-  File: core/conveyor.cpp
-
-  g_SourcePaletteData
-    Used at lines: 32, 32, 33
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_fire.cpp_CFireEffect_createRock_FUN_004c7e60  [.cpp]  (1 suspicious globals)
   File: core/fire.cpp
 
@@ -849,14 +809,6 @@ core_fire.cpp_CFireEffect_createShell_FUN_004c91e0  [.cpp]  (1 suspicious global
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_script.cpp_CScript_drawEditor_FUN_005645d0  [.cpp]  (1 suspicious globals)
-  File: core/script.cpp
-
-  g_CursorBlinkTimer
-    Used at lines: 37
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 crt_io.c_chdir_FUN_006012a0  [.cpp]  (1 suspicious globals)
   File: crt/io.c
 
@@ -870,22 +822,6 @@ crt_stdio.c_remove_FUN_00606600  [.cpp]  (1 suspicious globals)
 
   g_GetLastErrorFunc
     Used at lines: 20
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-crt_time.c_determine_dst_status_FUN_006079b4  [.cpp]  (1 suspicious globals)
-  File: crt/time.c
-
-  g_PositiveInfinity
-    Used at lines: 42
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-crt_unknown.c_FUN_00607858  [.cpp]  (1 suspicious globals)
-  File: crt/unknown.c
-
-  g_PositiveInfinity
-    Used at lines: 23
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------

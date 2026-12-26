@@ -13,7 +13,7 @@ int __cdecl sound_sndmain_cpp_enableSoundSystem_FUN_00527e40(void)
   uint uVar2;
   int iVar3;
   int iVar4;
-  uint uStack00000084;
+  uint uStack00000090;
   
   uVar2 = sound_sndmain_cpp_isSoundSystemActive_FUN_00528480();
   if (uVar2 == 0) {
@@ -70,17 +70,19 @@ int __cdecl sound_sndmain_cpp_enableSoundSystem_FUN_00527e40(void)
     (*g_CSoundDevicePtr->vtable->set3DListenerDistanceFactor)
               (g_CSoundDevicePtr,
                __BITCAST_DOUBLE(CONCAT44(g_Cached3DDistanceFactor._4_4_,g_Cached3DDistanceFactor._0_4_)));
-    (*g_CSoundDevicePtr->vtable->commitDeferredSettings)(g_CSoundDevicePtr);
+    (*g_CSoundDevicePtr->vtable->setReverb)
+              (g_CSoundDevicePtr,g_CachedReverb.volume,g_CachedReverb.decay_time,
+               g_CachedReverb.damping);
     g_SoundStartTime = wincore_winrun_cpp_getTime_FUN_00558a30();
     iVar3 = (*g_CSoundDevicePtr->vtable->start)(g_CSoundDevicePtr);
     if (iVar3 != 0) {
       g_SoundBusyFlag = 1;
-      uStack00000084 = 0x528062;
+      uStack00000090 = 0x528062;
       sound_sndmain_cpp_unlockSound_FUN_00528890();
       return 1;
     }
   }
-  uStack00000084 = 0x52806e;
+  uStack00000090 = 0x52806e;
   sound_sndmain_cpp_unlockSound_FUN_00528890();
   return 0;
 }

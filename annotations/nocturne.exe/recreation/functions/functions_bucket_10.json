@@ -20362,6 +20362,30 @@
           "name":"int",
           "ptr":0
         }
+      },
+      {
+        "name":"offset",
+        "type":{
+          "kind":"builtin",
+          "name":"int",
+          "ptr":0
+        }
+      },
+      {
+        "name":"size",
+        "type":{
+          "kind":"builtin",
+          "name":"int",
+          "ptr":0
+        }
+      },
+      {
+        "name":"sample",
+        "type":{
+          "kind":"class",
+          "name":"CSfxSample",
+          "ptr":1
+        }
       }
     ],
     "receiver":true,
@@ -20635,11 +20659,11 @@
     "cls":"CSound",
     "conv":"__cdecl",
     "instructions":10,
-    "method":"getSoundModeName",
-    "name":"core_sound.cpp_CSound_getSoundModeName_FUN_0052ec90",
+    "method":"getReverbPresetName",
+    "name":"core_sound.cpp_CSound_getReverbPresetName_FUN_0052ec90",
     "params":[
       {
-        "name":"sound_mode_index",
+        "name":"index",
         "type":{
           "kind":"builtin",
           "name":"int",

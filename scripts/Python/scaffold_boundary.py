@@ -78,7 +78,6 @@ PLATFORM_BOUNDARY = {
     "sound/sndmain.cpp:clearNextSfxFlagBits": "dropped: only editor code called it",
     "sound/sndmain.cpp:setNextSfxTrackedDoublePosition": "dropped: only editor code called it",
     "sound/sndmain.cpp:setNextSfxUserData": "dropped: nothing read the user data",
-    "sound/sndmain.cpp:set3DListenerOrientRight": "dropped: only the DirectSound device read it",
     "sound/sndmain.cpp:set3DListenerDistanceFactor": "dropped: its only caller passes 1.0, distances stay in feet",
     "sound/sndmain.cpp:isStreamableFile": "miniaudio streaming",
     "sound/sndmain.cpp:loadStreamingSoundFile": "miniaudio streaming",

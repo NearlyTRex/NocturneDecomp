@@ -105,9 +105,9 @@ void __cdecl CSound::killSound(CSound *this_ptr,uint sfx_handle);
 // Address: 0055af90
 float __cdecl CSound::getSoundDuration(CSound *this_ptr,char *sound_name);
 
-// Original: core_sound.cpp_CSound_getSoundModeName_FUN_0055b060
+// Original: core_sound.cpp_CSound_getReverbPresetName_FUN_0055b060
 // Address: 0055b060
-char * __cdecl CSound::getSoundModeName(CSound *this_ptr,int sound_mode_index);
+char * __cdecl CSound::getReverbPresetName(CSound *this_ptr,int index);
 
 // Original: core_sound.cpp_CSound_setReverb_FUN_0055b080
 // Address: 0055b080

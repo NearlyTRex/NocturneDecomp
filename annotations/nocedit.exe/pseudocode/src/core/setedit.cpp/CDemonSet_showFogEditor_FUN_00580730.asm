@@ -47,7 +47,7 @@
 ;   core_setedit.cpp_CDemonSet_loadOrBuildThumbnails_FUN_00576da0
 ;   core_setedit.cpp_CDemonSet_rebuildAllFogAndPVS_FUN_005805a0
 ;   core_setedit.cpp_CDemonSet_save_FUN_0057a2a0
-;   core_sound.cpp_CSound_getSoundModeName_FUN_005b3c70
+;   core_sound.cpp_CSound_getReverbPresetName_FUN_005b3c70
 ;   core_sound.cpp_CSound_selectReverbPreset_FUN_005b3d20
 ;   core_sound.cpp_CSound_setReverbPreset_FUN_005b3cc0
 ;   crt_stdio.c_sprintf_FUN_005fdbd0
@@ -257,8 +257,8 @@ section .text
     PUSH EDX                            ; 005809b4
     MOV ECX,dword ptr [0x00681ef8]      ; 005809b5 | g_CSoundInstance | g_CSoundPtr
     PUSH ECX                            ; 005809bb | g_CSoundInstance
-    CALL core_sound.cpp_CSound_getSoundModeName_FUN_005b3c70 ; 005809bc
-        ;   XREF to: 005b3c70 (UNCONDITIONAL_CALL)  ; char * core_sound.cpp_CSound_getSoundModeName_FUN_005b3c70(CSound * this_ptr, int sound_mode_index)
+    CALL core_sound.cpp_CSound_getReverbPresetName_FUN_005b3c70 ; 005809bc
+        ;   XREF to: 005b3c70 (UNCONDITIONAL_CALL)  ; char * core_sound.cpp_CSound_getReverbPresetName_FUN_005b3c70(CSound * this_ptr, int index)
     ADD ESP,0x8                         ; 005809c1
     PUSH EAX                            ; 005809c4
     PUSH 0x648787                       ; 005809c5 | = "R.  Default set reverb : %s"
@@ -386,8 +386,8 @@ section .text
     PUSH EDX                            ; 00580b3d
     MOV ECX,dword ptr [0x00681ef8]      ; 00580b3e | g_CSoundInstance | g_CSoundPtr
     PUSH ECX                            ; 00580b44 | g_CSoundInstance
-    CALL core_sound.cpp_CSound_getSoundModeName_FUN_005b3c70 ; 00580b45
-        ;   XREF to: 005b3c70 (UNCONDITIONAL_CALL)  ; char * core_sound.cpp_CSound_getSoundModeName_FUN_005b3c70(CSound * this_ptr, int sound_mode_index)
+    CALL core_sound.cpp_CSound_getReverbPresetName_FUN_005b3c70 ; 00580b45
+        ;   XREF to: 005b3c70 (UNCONDITIONAL_CALL)  ; char * core_sound.cpp_CSound_getReverbPresetName_FUN_005b3c70(CSound * this_ptr, int index)
     ADD ESP,0x8                         ; 00580b4a
     MOV EBX,dword ptr [EBX + 0x15aea4]  ; 00580b4d
     PUSH EAX                            ; 00580b53
@@ -883,8 +883,8 @@ section .text
     PUSH ESI                            ; 005810e0
     MOV EBX,dword ptr [0x00681ef8]      ; 005810e1 | g_CSoundInstance | g_CSoundPtr
     PUSH EBX                            ; 005810e7 | g_CSoundInstance
-    CALL core_sound.cpp_CSound_getSoundModeName_FUN_005b3c70 ; 005810e8
-        ;   XREF to: 005b3c70 (UNCONDITIONAL_CALL)  ; char * core_sound.cpp_CSound_getSoundModeName_FUN_005b3c70(CSound * this_ptr, int sound_mode_index)
+    CALL core_sound.cpp_CSound_getReverbPresetName_FUN_005b3c70 ; 005810e8
+        ;   XREF to: 005b3c70 (UNCONDITIONAL_CALL)  ; char * core_sound.cpp_CSound_getReverbPresetName_FUN_005b3c70(CSound * this_ptr, int index)
     ADD ESP,0x8                         ; 005810ed
     PUSH EAX                            ; 005810f0
     LEA EAX,[ESP + 0xc]                 ; 005810f1

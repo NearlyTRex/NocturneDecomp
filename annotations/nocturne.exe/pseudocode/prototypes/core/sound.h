@@ -121,13 +121,13 @@ float __cdecl CSound::getSoundDuration(CSound *this_ptr,char *sound_name);
 // Address: 0052ec80
 int __cdecl CSound::getReverbPresetCount(CSound *this_ptr);
 
-// Original: core_sound.cpp_CSound_getSoundModeName_FUN_0052ec90
+// Original: core_sound.cpp_CSound_getReverbPresetName_FUN_0052ec90
 // Address: 0052ec90
-char * __cdecl CSound::getSoundModeName(CSound *this_ptr,int sound_mode_index);
+char * __cdecl CSound::getReverbPresetName(CSound *this_ptr,int index);
 
-// Original: core_sound.cpp_CSound_set3DListenerOrientRight_FUN_0052ecb0
+// Original: core_sound.cpp_CSound_setReverb_FUN_0052ecb0
 // Address: 0052ecb0
-void __cdecl CSound::set3DListenerOrientRight(CSound *this_ptr,float listener_orient_x,float listener_orient_y,float listener_orient_z);
+void __cdecl CSound::setReverb(CSound *this_ptr,float volume,float decay_time,float damping);
 
 // Original: core_sound.cpp_CSound_setReverbPreset_FUN_0052ece0
 // Address: 0052ece0

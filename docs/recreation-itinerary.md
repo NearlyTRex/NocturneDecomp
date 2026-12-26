@@ -8130,7 +8130,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `playActorNonPositionalSoundWithDelay` 0x005b3aa0 (23)
     - BW: [x] bw1 0x0057d940 = bw2 0x0055aef0 = bw3 0x00560a70 (logic-change)
   - [ ] `getReverbPresetCount` 0x005b3c60 (2)
-  - [ ] `getSoundModeName` 0x005b3c70 (10)
+  - [ ] `getReverbPresetName` 0x005b3c70 (10)
   - [ ] `selectReverbPreset` 0x005b3d20 (50)
 
 ### `core/spike.cpp` (12 functions, 881 instructions, 1 done, 0 partial)
@@ -11164,7 +11164,7 @@ Sizes are in instructions.
 ### `sound/snddx.cpp`
 - [ ] `volumeToDirectSoundAttenuation` bw1 0x005779b0, bw2 0x00554f80, bw3 0x0055ab20 (60)
 - [ ] `clampDirectSoundFrequency` bw1 0x00577a50, bw2 0x00555020, bw3 0x0055abc0 (18)
-- [ ] `CDirectSoundDevice::commitDeferredSettings` bw1 0x0057a230, bw2 0x00557800, bw3 0x0055d360 (28, in nocturne)
+- [ ] `CDirectSoundDevice::commitDeferredSettings` bw1 0x0057a230, bw2 0x00557800, bw3 0x0055d360 (28)
 
 ### `sound/sndmain.cpp`
 - [ ] `findSfxSampleByName` bw1 0x0056e7f0, bw2 0x0054c180, bw3 0x00551ce0 (26, differs)
@@ -11185,7 +11185,7 @@ Sizes are in instructions.
 - [ ] `staticInit` bw3 0x0055a660 (2)
 
 ### `sound/sndwav.cpp`
-- [ ] `CWavOutDevice::commitDeferredSettings` bw1 0x0057b560, bw2 0x00558b30, bw3 0x0055e690 (1, in nocturne)
+- [ ] `CWavOutDevice::commitDeferredSettings` bw1 0x0057b560, bw2 0x00558b30, bw3 0x0055e690 (1)
 
 ### `support/codec.cpp`
 - [ ] `ungetBits` bw1 0x004425b0, bw2 0x004338a0, bw3 0x00440210 (19)

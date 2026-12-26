@@ -12,8 +12,8 @@ SUMMARY
 ----------------------------------------------------------------------------------------------------
 
   Functions checked: 6259
-  Functions with suspicious globals: 1188
-  Total suspicious global references: 2074
+  Functions with suspicious globals: 1179
+  Total suspicious global references: 2063
 
   Most commonly misresolved globals:
     g_CHero_PTR_ARRAY_01cedee4                         91 functions
@@ -37,7 +37,7 @@ SUMMARY
     g_ZBufferScanlineArray                             9 functions
     g_ColorTable32                                     9 functions
 
-  Raw .cpp files with issues: 1188
+  Raw .cpp files with issues: 1179
 
 ====================================================================================================
 DETAILED FINDINGS
@@ -2012,26 +2012,6 @@ core_fire.cpp_CFireball_render_FUN_00495ca0  [.cpp]  (4 suspicious globals)
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_game.cpp_CGame_processFrame_FUN_004b5190  [.cpp]  (4 suspicious globals)
-  File: core/game.cpp
-
-  g_CDemonCameraInstance
-    Used at lines: 122, 130
-    NOT found in function reference list
-
-  g_CHero_PTR_ARRAY_01cedee4
-    Used at lines: 101, 108, 116, 118, 139, ...
-    NOT found in function reference list
-
-  g_ColorCubeLookup
-    Used at lines: 396
-    NOT found in function reference list
-
-  g_ScreenshotFilename
-    Used at lines: 186, 187
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_game.cpp_CGame_processPointAndClickControls_FUN_004be8a0  [.cpp]  (4 suspicious globals)
   File: core/game.cpp
 
@@ -3441,6 +3421,22 @@ core_game.cpp_CGame_processCheatCodes_FUN_004b90d0  [.cpp]  (3 suspicious global
 
   g_HelpCharWidth
     Used at lines: 186, 207, 241, 267, 315, ...
+    NOT found in function reference list
+
+----------------------------------------------------------------------------------------------------
+core_game.cpp_CGame_processFrame_FUN_004b5190  [.cpp]  (3 suspicious globals)
+  File: core/game.cpp
+
+  g_CDemonCameraInstance
+    Used at lines: 122, 130
+    NOT found in function reference list
+
+  g_CHero_PTR_ARRAY_01cedee4
+    Used at lines: 101, 108, 116, 118, 139, ...
+    NOT found in function reference list
+
+  g_ScreenshotFilename
+    Used at lines: 186, 187
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -5712,18 +5708,6 @@ core_setdir.cpp_CDemonSet_renderVirtualDirectors_FUN_00539d60  [.cpp]  (2 suspic
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_setdir.cpp_CZThumb_render_FUN_00538a60  [.cpp]  (2 suspicious globals)
-  File: core/setdir.cpp
-
-  g_ColorCubeLookup
-    Used at lines: 51
-    NOT found in function reference list
-
-  g_ScreenBufferArray
-    Used at lines: 35
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_skeleton.cpp_CDeformableModel_ctor_FUN_00541020  [.cpp]  (2 suspicious globals)
   File: core/skeleton.cpp
 
@@ -6628,14 +6612,6 @@ core_actor.cpp_CDemonActor_rayIntersect_FUN_004093a0  [.cpp]  (1 suspicious glob
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_actor.cpp_CDemonActor_renderTargetPoints_FUN_00409af0  [.cpp]  (1 suspicious globals)
-  File: core/actor.cpp
-
-  g_ColorCubeLookup
-    Used at lines: 30
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_actor.cpp_copyToActorDebugBuffer_FUN_0040ada0  [.cpp]  (1 suspicious globals)
   File: core/actor.cpp
 
@@ -7164,35 +7140,11 @@ core_dcamera.cpp_CDemonCamera_beginBackgroundScene_FUN_0043c040  [.cpp]  (1 susp
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_dcamera.cpp_CDemonCamera_blendFogPlanes_FUN_00442710  [.cpp]  (1 suspicious globals)
-  File: core/dcamera.cpp
-
-  g_CameraImageDecompressBuffer
-    Used at lines: 32, 34
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-core_dcamera.cpp_CDemonCamera_clearFramebufferAndWorkBuffers_FUN_00443240  [.cpp]  (1 suspicious globals)
-  File: core/dcamera.cpp
-
-  g_CameraImageDecompressBuffer
-    Used at lines: 37
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 core_dcamera.cpp_CDemonCamera_computeVisibleFrustumBounds_FUN_00443610  [.cpp]  (1 suspicious globals)
   File: core/dcamera.cpp
 
   g_VisibleWaterTilesX
     Used at lines: 61
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-core_dcamera.cpp_CDemonCamera_copyFogPlaneToBuffer_FUN_004425d0  [.cpp]  (1 suspicious globals)
-  File: core/dcamera.cpp
-
-  g_CameraImageDecompressBuffer
-    Used at lines: 26, 35, 45
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -7425,14 +7377,6 @@ core_dpart.cpp_setupDepthOnlyEdgeInterpolation_FUN_00461e10  [.cpp]  (1 suspicio
 
   DAT_01ba51cc
     Used at lines: 32
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-core_dpart.cpp_setupTriangleEdgeInterpolation_FUN_00461c02  [.cpp]  (1 suspicious globals)
-  File: core/dpart.cpp
-
-  g_RenderStateFlags
-    Used at lines: 85
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -10428,6 +10372,14 @@ core_setdir.cpp_CZThumb_arrdtor1500_FUN_0053a7c0  [.cpp]  (1 suspicious globals)
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
+core_setdir.cpp_CZThumb_render_FUN_00538a60  [.cpp]  (1 suspicious globals)
+  File: core/setdir.cpp
+
+  g_ScreenBufferArray
+    Used at lines: 35
+    NOT found in function reference list
+
+----------------------------------------------------------------------------------------------------
 core_setdir.cpp_CZThumb_saveZBufferTable_FUN_00538470  [.cpp]  (1 suspicious globals)
   File: core/setdir.cpp
 
@@ -10652,7 +10604,7 @@ core_sound.cpp_CSound_findRandomSoundFile_FUN_005593d0  [.cpp]  (1 suspicious gl
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-core_sound.cpp_CSound_getSoundModeName_FUN_0055b060  [.cpp]  (1 suspicious globals)
+core_sound.cpp_CSound_getReverbPresetName_FUN_0055b060  [.cpp]  (1 suspicious globals)
   File: core/sound.cpp
 
   g_ReverbPresetTable
@@ -11300,22 +11252,6 @@ crt_unknown.c_FUN_005bd67c  [.cpp]  (1 suspicious globals)
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
-crt_unknown.c_FUN_005bed18  [.cpp]  (1 suspicious globals)
-  File: crt/unknown.c
-
-  g_CHAR_ARRAY_026807a0
-    Used at lines: 64, 72
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-crt_unknown.c_FUN_005c0300  [.cpp]  (1 suspicious globals)
-  File: crt/unknown.c
-
-  g_DOUBLE_0061f464
-    Used at lines: 30
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
 crt_unknown.c_FUN_005c0d60  [.cpp]  (1 suspicious globals)
   File: crt/unknown.c
 
@@ -11353,22 +11289,6 @@ crt_unknown.c_FUN_005c0e80  [.cpp]  (1 suspicious globals)
 
   g_LeadByteTable
     Used at lines: 16, 20
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-crt_unknown.c_FUN_005c16c8  [.cpp]  (1 suspicious globals)
-  File: crt/unknown.c
-
-  g_DOUBLE_006013ec
-    Used at lines: 22
-    NOT found in function reference list
-
-----------------------------------------------------------------------------------------------------
-crt_unknown.c_FUN_005c1824  [.cpp]  (1 suspicious globals)
-  File: crt/unknown.c
-
-  g_DOUBLE_006013ec
-    Used at lines: 39
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------

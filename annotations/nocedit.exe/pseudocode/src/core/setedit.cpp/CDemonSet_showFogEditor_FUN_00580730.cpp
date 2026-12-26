@@ -84,13 +84,13 @@ void __cdecl core_setedit_cpp_CDemonSet_showFogEditor_FUN_00580730(CDemonSet *th
       engine_2d_c_drawText_FUN_00401fd0("8.  Preview fog settings",0,0x84);
       engine_2d_c_drawText_FUN_00401fd0("9.  Precompute fog",0,0x8f);
       if (this_ptr->cameras[this_ptr->selected_camera_index].use_global_fog == 0) {
-        core_sound_cpp_CSound_getSoundModeName_FUN_005b3c70
+        core_sound_cpp_CSound_getReverbPresetName_FUN_005b3c70
                   (g_CSoundPtr,this_ptr->cameras[this_ptr->selected_camera_index].reverb_preset);
         _sprintf(local_140,"R.  Reverb for camera %s : %s",
                    this_ptr->cameras + this_ptr->selected_camera_index);
       }
       else {
-        core_sound_cpp_CSound_getSoundModeName_FUN_005b3c70
+        core_sound_cpp_CSound_getReverbPresetName_FUN_005b3c70
                   (g_CSoundPtr,this_ptr->default_master_reverb);
         _sprintf(local_140,"R.  Default set reverb : %s");
       }
@@ -364,7 +364,7 @@ void __cdecl core_setedit_cpp_CDemonSet_showFogEditor_FUN_00580730(CDemonSet *th
         shape_edittool_cpp_CStrList_add_FUN_004a2b80(&local_5e8.base,"ric-mt0a.wav");
         shape_edittool_cpp_CStrList_add_FUN_004a2b80(&local_5e8.base,"ric-ct0a.wav");
         window_flags = 0;
-        pcVar4 = core_sound_cpp_CSound_getSoundModeName_FUN_005b3c70(g_CSoundPtr,iVar5);
+        pcVar4 = core_sound_cpp_CSound_getReverbPresetName_FUN_005b3c70(g_CSoundPtr,iVar5);
         iVar10 = shape_edittool_cpp_CPickList_displayChoicesAndWaitForInput_FUN_004a3e20
                            (&local_5e8,pcVar4,iVar10,window_flags);
         if (iVar10 < 0) break;
