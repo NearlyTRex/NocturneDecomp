@@ -10,7 +10,7 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from ghidra_annotations.util.log import log_info
 from ghidra_annotations.annotations.pseudocode.json_cache import read_json
-from ghidra_annotations.annotations.pseudocode.analysis import (
+from ghidra_annotations.annotations.pseudocode.progress_svg import (
     create_compilation_overview_svg,
     create_all_files_compilation_svg
 )

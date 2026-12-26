@@ -126,8 +126,7 @@ STUBS = {
     "verify_globals_after_export": True, "verify_shims_after_export": True, "write_batched_files": [],
     "export_function_prototypes": None, "update_vtable_indirect_callers": None,
     "compile_functions_after_export": None, "run_static_analysis_after_export": None,
-    "run_static_analysis_suspects_pass": None, "generate_analysis_report": None, "generate_dat_report": None,
-    "generate_struct_detection_report": None, "generate_globals_gap_report": None,
+    "run_static_analysis_suspects_pass": None, "generate_analysis_report": None, "generate_dat_reports": None,
     "generate_adj_pointer_report": None, "generate_actor_cast_report": None, "generate_keep_sync_report": None,
     "generate_keep_drift_report": None,
 }
