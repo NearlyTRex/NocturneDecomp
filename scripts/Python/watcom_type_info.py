@@ -14,9 +14,7 @@ Watcom emits a 24-byte type signature, which this project calls
 
 The record is distinctive enough to find in any build with no help: three
 code pointers, a plausible size, and a pointer to a name in that exact
-mangling. On nocedit the scan finds all 252 records the type_info export
-knows, plus CMotionController and filebuf, which are labelled in Ghidra but
-which the export never linked to their names.
+mangling. On nocedit the scan finds all 254 records.
 
 Each record is labelled with the sibling's own label for that class where it
 has one, else `g_<Class>TypeInfo`.

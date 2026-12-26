@@ -109,6 +109,24 @@ def test_a_side_that_runs_ahead_is_skipped_until_the_frames_meet(tmp_path, capsy
     assert capsys.readouterr().out.count("frames compared: 0") == 2
 
 
+def test_an_event_past_the_end_of_the_other_trace_is_skew_or_nothing(tmp_path, capsys):
+    short = os.path.join(write(tmp_path, "s", "1 F s\n1 E cur door\n"), "nocturne_simtrace.log")
+    long = os.path.join(write(tmp_path, "l", "1 F s\n2 F s\n2 E cur door\n2 E cur later\n"), "nocturne_simtrace.log")
+    ntd.diff_sim(short, long)
+    out = capsys.readouterr().out
+    assert "host      1  guest      2  (+1 frames)  cur door" in out
+    assert "later" not in out and "seen on one machine only" not in out
+    ntd.diff_sim(long, short)
+    assert "host      2  guest      1  (-1 frames)  cur door" in capsys.readouterr().out
+
+
+def test_a_frame_line_cut_off_after_its_kind_still_compares(tmp_path, capsys):
+    whole = os.path.join(write(tmp_path, "w", "1 F s\n2 F s\n"), "nocturne_simtrace.log")
+    cut = os.path.join(write(tmp_path, "c", "1 F s\n2 F"), "nocturne_simtrace.log")
+    ntd.diff_sim(whole, cut)
+    assert "first header divergence at frame 2\n    host : 2 F s\n    guest: 2 F" in capsys.readouterr().out
+
+
 def test_the_rng_diff_walks_frames_where_one_side_drew_nothing(tmp_path, capsys):
     h = os.path.join(write(tmp_path, "h", rng = "1 0 +5\n2 1 +5\n4 2 +5\nbad\n"), "nocturne_rngtrace.log")
     g = os.path.join(write(tmp_path, "g", rng = "1 0 +5\n4 1 +5\n"), "nocturne_rngtrace.log")

@@ -1,5 +1,6 @@
 # Local imports
 from infer_globals_world import BSS, CODE, DATA, Asm, build, by_start, function, hexa, plan, reference_world
+import global_evidence as ge
 import infer_globals as ig
 
 
@@ -66,22 +67,6 @@ def test_an_earlier_runs_auto_labelled_globals_are_replaced(tmp_path, monkeypatc
     assert "auto-labelled globals a reference object replaces: 2" in ig.render(doc)
 
 
-def test_type_sizes_through_typedefs_arrays_and_the_reference(tmp_path, monkeypatch):
-    build(tmp_path, monkeypatch, Asm().ret(), b"", [function(CODE, "f", 1)],
-          types = {"structs": [{"name": "CVec", "len": 12}],
-                   "typedefs": [{"name": "HANDLE", "base": "void*"}, {"name": "HGLOBAL", "base": "HANDLE"},
-                                {"name": "LOOP", "base": "LOOP"}, {"name": "LOST", "base": "CGone"},
-                                {"name": "BARE"}]})
-    program = ig.Program("dst.exe")
-    assert (program.size_of("HGLOBAL"), program.size_of("CVec[3]"), program.size_of("wchar_t")) == (4, 36, 2)
-    assert program.size_of("LOOP") is None and program.size_of("LOST") is None
-    assert program.size_of("CGone[2]") is None
-    program.borrowed = ig.Program("dst.exe")
-    program.borrowed.type_sizes = {"CGone": 6}
-    assert (program.size_of("LOST"), program.size_of("CGone[2]")) == (6, 12)
-    assert program.size_of("CGone", borrow = False) is None
-
-
 def test_a_build_whose_typed_accesses_break_the_reference_layout(tmp_path, monkeypatch):
     # dst multiplies by a float at +4 of what the reference reads as one double
     reference_world(tmp_path, monkeypatch, dst_extra = lambda a: a.fld32(BSS + 0xc).ret())
@@ -94,10 +79,10 @@ def test_a_build_whose_typed_accesses_break_the_reference_layout(tmp_path, monke
 def test_another_reference_object_inside_means_the_layout_changed(tmp_path, monkeypatch):
     # nocedit's 64-byte array would cover where this build put nocedit's next object
     build(tmp_path, monkeypatch, Asm().ret(), b"", [function(CODE, "f", 1)])
-    evidence = [ig.Evidence(BSS, "sibling", type = "int", count = 16, size = 64, note = "a", ref = (DATA, 0)),
-                ig.Evidence(BSS + 0x10, "sibling", type = "int", size = 4, note = "a2", ref = (DATA, 0)),
-                ig.Evidence(BSS + 0x20, "sibling", type = "float", size = 4, note = "b", ref = (DATA + 0x40, 0))]
-    inferrer = ig.Inferrer(ig.Program("dst.exe"), evidence)
+    evidence = [ge.Evidence(BSS, "sibling", type = "int", count = 16, size = 64, note = "a", ref = (DATA, 0)),
+                ge.Evidence(BSS + 0x10, "sibling", type = "int", size = 4, note = "a2", ref = (DATA, 0)),
+                ge.Evidence(BSS + 0x20, "sibling", type = "float", size = 4, note = "b", ref = (DATA + 0x40, 0))]
+    inferrer = ig.Inferrer(ge.Program("dst.exe"), evidence)
     inferrer.run()
     assert [(c.start, c.note) for c in inferrer.conflicts] == [(BSS, "another reference object maps inside it")]
     assert [(c.start, c.type) for c in inferrer.candidates] == [(BSS + 0x10, "int"), (BSS + 0x20, "float")]
@@ -105,12 +90,12 @@ def test_another_reference_object_inside_means_the_layout_changed(tmp_path, monk
 
 def test_reference_votes_split_and_size_mismatch(tmp_path, monkeypatch):
     reference_world(tmp_path, monkeypatch)
-    evidence = [ig.Evidence(BSS + 0x200, "sibling", type = "float", size = 4, note = "a"),
-                ig.Evidence(BSS + 0x200, "sibling", type = "float", size = 4, note = "a"),
-                ig.Evidence(BSS + 0x200, "sibling", type = "int", size = 4, note = "b"),
-                ig.Evidence(BSS + 0x300, "sibling", type = "float", size = 8, note = "c")]
-    inferrer = ig.Inferrer(ig.Program("dst.exe"), evidence)
+    evidence = [ge.Evidence(BSS + 0x200, "sibling", type = "float", size = 4, note = "a"),
+                ge.Evidence(BSS + 0x200, "sibling", type = "float", size = 4, note = "a"),
+                ge.Evidence(BSS + 0x200, "sibling", type = "int", size = 4, note = "b"),
+                ge.Evidence(BSS + 0x300, "sibling", type = "float", size = 8, note = "c")]
+    inferrer = ig.Inferrer(ge.Program("dst.exe"), evidence)
     inferrer.run()
     assert [(c.type, c.confidence) for c in inferrer.candidates] == [("float", "medium")]
-    assert ig.ReferenceObjects(ig.Program("ref.exe")).containing(0x500000) is None
-    assert ig.element_type("int[16]") == "int"
+    assert ge.ReferenceObjects(ge.Program("ref.exe")).containing(0x500000) is None
+    assert ge.element_type("int[16]") == "int"

@@ -1,3 +1,4 @@
+import heapq
 import re
 from ghidra_annotations.util.log import log_error
 from ghidra_annotations.util.log import log_info
@@ -88,86 +89,55 @@ def find_by_name(dtm, name):
     return next((dt for dt in matches if not isinstance(dt, BuiltInDataType)), matches[0] if matches else None)
 
 
-def resolve_data_type_obj(current_program, type_name, type_category = None):
-
-    # Check type name
-    if not type_name:
+def _undefined_by_name(type_name):
+    """The undefined type a name such as undefined4 says, one byte when it gives no size, else None."""
+    if not type_name.startswith("undefined"):
         return None
+    match = re.fullmatch(r"undefined(\d+)", type_name)
+    return Undefined.getUndefinedDataType(int(match.group(1)) if match else 1)
 
-    # Handle exact type name first
-    original_type_name = type_name
-    if type_name == "undefined":
-        type_name = "undefined1"
 
-    # Track type information
-    is_pointer = "*" in type_name
-    pointer_depth = type_name.count("*")
-    base_type = None
-    array_length = 0
-    is_function_pointer = False
-    type_name_norm = normalize_data_type_name(type_name)
+def _exact_data_type(dtm, type_name, type_category):
+    """The program's type of exactly that name: in the category, by path, then in any category."""
+    data_type = dtm.getDataType(type_category, type_name) if type_category else None
+    return data_type or dtm.getDataType(type_name) or find_by_name(dtm, type_name)
 
-    # Check for array syntax
+
+def _base_data_type(dtm, type_name):
+    """The type a name stands for with its pointers left off, or None."""
+    base_name = normalize_data_type_name(type_name)
+    return (find_by_name(dtm, base_name) or get_string_data_type_obj(type_name)
+            or _undefined_by_name(base_name) or get_primitive_data_types().get(base_name))
+
+
+def resolve_data_type_obj(current_program, type_name, type_category = None):
+    """The data type a name stands for: None for no name, the default type for an unknown one."""
+    return _resolve_named(current_program, type_name, type_category) if type_name else None
+
+
+def _resolve_named(current_program, type_name, type_category):
+    # An array of whatever its element resolves to
     array_match = re.match(r'(.+)\[(\d+)\]$', type_name.strip())
     if array_match:
-        base_type = array_match.group(1).strip()
-        array_length = int(array_match.group(2))
-        type_name = base_type
-        type_name_norm = normalize_data_type_name(type_name)
+        element = _resolve_named(current_program, array_match.group(1).strip(), type_category)
+        return ArrayDataType(element, int(array_match.group(2)), element.getLength())
 
-    # Check for function pointer syntax
+    # A function pointer is a generic pointer to a function
     if re.match(r'.+\(\s*\*\s*\)\s*\(.+\)', type_name):
-        is_function_pointer = True
+        return PointerDataType(FunctionDefinitionDataType("FunctionPointer"))
 
-    # Try exact matches
+    # The program can hold the pointer itself ("CHero *"), which needs no wrapping
     dtm = current_program.getDataTypeManager()
-    data_type = None
+    data_type = _exact_data_type(dtm, type_name, type_category)
+    if data_type:
+        return data_type
 
-    # If this is an array, recursively resolve the base type first; resolving
-    # never fails, an unknown name comes back as DefaultDataType
-    if base_type is not None:
-        base_data_type = resolve_data_type_obj(current_program, base_type, type_category)
-        return ArrayDataType(base_data_type, array_length, base_data_type.getLength())
-
-    # Continue with normal resolution for non-array types
-    if type_category:
-        data_type = dtm.getDataType(type_category, original_type_name)
+    data_type = _base_data_type(dtm, type_name)
     if not data_type:
-        data_type = dtm.getDataType(original_type_name)
-
-    # Try searching by exact name in all categories, then by the normalized name
-    if not data_type:
-        data_type = find_by_name(dtm, original_type_name) or find_by_name(dtm, type_name_norm)
-
-    # Try strings
-    if not data_type:
-        data_type = get_string_data_type_obj(type_name)
-
-    # Try undefined
-    if not data_type:
-        if type_name_norm.startswith("undefined"):
-            match = re.match(r"undefined(\d+)", type_name_norm)
-            if match and match.end() == len(type_name_norm):
-                size = int(match.group(1))
-                data_type = Undefined.getUndefinedDataType(size)
-            else:
-                data_type = Undefined.getUndefinedDataType(1)
-
-    # Try primitives
-    if not data_type:
-        data_type = get_primitive_data_types().get(type_name_norm)
-
-    # Try pointer matching (only if not already an array)
-    if is_pointer and data_type:
-        for _ in range(pointer_depth):
-            data_type = PointerDataType(data_type)
-
-    # Handle function pointer as generic pointer to function
-    if is_function_pointer:
-        data_type = PointerDataType(FunctionDefinitionDataType("FunctionPointer"))
-
-    # Fallback to default data type
-    return data_type if data_type else DefaultDataType.dataType
+        return DefaultDataType.dataType
+    for _ in range(type_name.count("*")):
+        data_type = PointerDataType(data_type)
+    return data_type
 
 # A type's name, added to seen, and whether the name alone says the type: one
 # seen already, a typedef kept by name, or a primitive
@@ -341,95 +311,76 @@ def should_track_as_dependency(type_name):
             return False
     return True
 
-def resolve_circular_dependencies(type_deps, type_defs, depth=0, max_depth=100):
+def _check_dependencies_are_defined(type_deps, type_defs):
+    available_types = set(type_defs) | set(get_primitive_data_types())
+    missing_deps = {dep for deps in type_deps.values() for dep in deps
+                    if should_track_as_dependency(dep) and dep not in available_types}
+    if missing_deps:
+        log_error("Missing definitions for dependencies: %s" % sorted(missing_deps))
 
-    # Validate dependencies first (only on initial call)
-    if depth == 0:
-        missing_deps = set()
-        available_types = set(type_defs.keys()) | set(get_primitive_data_types().keys())
-        for type_name, deps in type_deps.items():
-            for dep in deps:
-                if should_track_as_dependency(dep) and dep not in available_types:
-                    missing_deps.add(dep)
-        if missing_deps:
-            log_error("Missing definitions for dependencies: %s" % sorted(missing_deps))
-
-    # Build adjacency list and in-degree count
-    graph = {}
-    in_degree = {}
-    all_types = set()
-
-    # Initialize with all types that have definitions, sorted for consistency
-    for type_name in sorted(type_defs.keys()):
-        all_types.add(type_name)
-
-    # Add any dependencies that might not be in our definitions
-    for type_name in sorted(type_deps.keys()):
-        all_types.add(type_name)
-        for dep in sorted(type_deps[type_name]):
-            all_types.add(dep)
-
-    # Initialize graph structures
-    for type_name in sorted(all_types):
-        graph[type_name] = set()
-        in_degree[type_name] = 0
-
-    # Build graph and calculate in-degrees
+def _order_by_dependency(type_deps, all_types):
+    """The types whose dependencies can all come first, in that order: Kahn's
+    algorithm, taking the first name of those ready. A type in a cycle, or
+    waiting on one, is left out."""
+    dependents = {type_name: set() for type_name in all_types}
+    waiting_on = dict.fromkeys(all_types, 0)
     for type_name, deps in type_deps.items():
         for dep in deps:
-            if dep in all_types and dep != type_name:
-                graph[dep].add(type_name)
-                in_degree[type_name] += 1
+            if dep != type_name:
+                dependents[dep].add(type_name)
+                waiting_on[type_name] += 1
 
-    # Modified Kahn's algorithm with deterministic ordering
-    queue = sorted([type_name for type_name in all_types if in_degree[type_name] == 0])
-    sorted_types = []
-    while queue:
+    ready = [type_name for type_name in all_types if waiting_on[type_name] == 0]
+    heapq.heapify(ready)
+    ordered = []
+    while ready:
+        current = heapq.heappop(ready)
+        ordered.append(current)
+        for dependent in dependents[current]:
+            waiting_on[dependent] -= 1
+            if waiting_on[dependent] == 0:
+                heapq.heappush(ready, dependent)
+    return ordered
 
-        # Always take the first item for deterministic ordering
-        current = queue.pop(0)
-        sorted_types.append(current)
+def _break_cycle(type_deps, remaining):
+    """Remove a self-dependency if a type in the cycle has one. Otherwise drop one
+    dependency inside the cycle: a type left unsorted still waits on another
+    unsorted type, so the first one always has such a dependency."""
+    self_dependent = [type_name for type_name in remaining if type_name in type_deps.get(type_name, set())]
+    if self_dependent:
+        type_name = self_dependent[0]
+        type_deps[type_name].discard(type_name)
+        log_info("Removed self-dependency: %s -> %s" % (type_name, type_name))
+        return
+    type_name = remaining[0]
+    dep_to_remove = sorted(type_deps[type_name] & set(remaining))[0]
+    type_deps[type_name].discard(dep_to_remove)
+    log_info("Broke potential cycle: %s -> %s" % (type_name, dep_to_remove))
 
-        # Sort neighbors for consistent processing order
-        neighbors = sorted(list(graph[current]))
-        for neighbor in neighbors:
-            in_degree[neighbor] -= 1
-            if in_degree[neighbor] == 0:
-                queue.append(neighbor)
-                queue.sort()
+def resolve_circular_dependencies(type_deps, type_defs, max_breaks=100):
+    """The defined types, each after the types it depends on. A dependency that
+    closes a cycle is removed from type_deps, at most max_breaks of them."""
+    _check_dependencies_are_defined(type_deps, type_defs)
+    all_types = set(type_defs) | set(type_deps)
+    all_types.update(dep for deps in type_deps.values() for dep in deps)
 
-    # Handle cycles deterministically
-    if len(sorted_types) != len(all_types):
-        log_info("Detected circular dependencies, attempting to resolve... (depth: %d)" % depth)
-        remaining = sorted(list(all_types - set(sorted_types)))
+    breaks = 0
+    ordered = _order_by_dependency(type_deps, all_types)
+    while len(ordered) != len(all_types):
+        remaining = sorted(all_types - set(ordered))
+        log_info("Detected circular dependencies, attempting to resolve... (depth: %d)" % breaks)
         log_info("Types in cycle: %s" % remaining)
-
-        # Check recursion depth
-        if depth >= max_depth:
-            log_warning("Maximum recursion depth (%d) exceeded while resolving circular dependencies" % max_depth)
+        if breaks >= max_breaks:
+            log_warning("Maximum number of broken dependencies (%d) exceeded while resolving circular dependencies"
+                        % max_breaks)
             log_warning("This indicates a complex circular dependency that cannot be automatically resolved")
             log_warning("Remaining types in cycle: %s" % remaining)
             log_error("Consider manually breaking the cycle by using forward declarations or pointers")
+        _break_cycle(type_deps, remaining)
+        breaks += 1
+        ordered = _order_by_dependency(type_deps, all_types)
 
-        # Remove a self-dependency if a type in the cycle has one. Otherwise drop
-        # one dependency inside the cycle: a type left unsorted still waits on
-        # another unsorted type, so the first one always has such a dependency.
-        self_dependent = [type_name for type_name in remaining if type_name in type_deps.get(type_name, set())]
-        if self_dependent:
-            type_name = self_dependent[0]
-            type_deps[type_name].discard(type_name)
-            log_info("Removed self-dependency: %s -> %s" % (type_name, type_name))
-        else:
-            type_name = remaining[0]
-            dep_to_remove = sorted(type_deps[type_name] & set(remaining))[0]
-            type_deps[type_name].discard(dep_to_remove)
-            log_info("Broke potential cycle: %s -> %s" % (type_name, dep_to_remove))
-
-        # Try again with modified dependencies
-        return resolve_circular_dependencies(type_deps, type_defs, depth + 1, max_depth)
-
-    # Filter to only include types we actually have definitions for
-    result = [t for t in sorted_types if t in type_defs]
+    result = [type_name for type_name in ordered if type_name in type_defs]
     log_info("Final apply order determined: %d types" % len(result))
     return result
 
@@ -437,125 +388,100 @@ def resolve_circular_dependencies(type_deps, type_defs, depth=0, max_depth=100):
 ## Data type categories
 #####################################################################
 
-# What a type needs before it: the types it must see whole (direct) and the
-# structures and unions it only points to, which a forward declaration covers.
-# Each type is walked once, which also ends any cycle. root_name is the type the
-# walk started from, so a pointer back to it is not reported as a dependency.
-def collect_type_dependencies_with_context(current_program, type_obj, seen_direct=None, seen_pointer=None, visited_ids=None, root_name=None):
-    if seen_direct is None:
-        seen_direct = set()
-    if seen_pointer is None:
-        seen_pointer = set()
-    if visited_ids is None:
-        visited_ids = set()
-    if type_obj is None:
-        return (seen_direct, seen_pointer)
+FUNCTION_DEFINITION_CLASSES = frozenset((
+    'FunctionDefinitionDataType', 'FunctionDefinitionDB', 'FunctionDefinition', 'FunctionDefDataType'))
 
-    # Already visited
-    dt_id = get_dependency_walk_key(type_obj)
-    if dt_id in visited_ids:
-        return (seen_direct, seen_pointer)
-    visited_ids.add(dt_id)
+def pointer_target(type_obj):
+    """What a chain of pointers (X*, X**, ...) ends in, None for nothing; any other type is its own target."""
+    while isinstance(type_obj, Pointer):
+        type_obj = type_obj.getDataType()
+    return type_obj
 
-    # Get type name
-    type_name = normalize_data_type_name(type_obj.getName())
-    if root_name is None:
-        root_name = type_name
+class _ContextWalk:
+    """What a type needs before it: the types it must see whole (direct) and the
+    structures and unions it only points to, which a forward declaration covers.
+    Each type is walked once, which also ends any cycle."""
 
-    # Typedefs
-    if isinstance(type_obj, TypeDef):
-        base_dt = type_obj.getDataType()
-        base_name = normalize_data_type_name(resolve_data_type_name(current_program, base_dt))
-        if should_track_as_dependency(base_name) and base_name != type_name:
-            # Typedef base types need direct includes
-            seen_direct.add(base_name)
-            collect_type_dependencies_with_context(current_program, base_dt, seen_direct, seen_pointer, visited_ids, root_name)
+    def __init__(self, current_program, root):
+        self.program = current_program
+        # The type the walk started from; a pointer back to it is not a dependency
+        self.root_name = normalize_data_type_name(root.getName())
+        self.direct = set()
+        self.pointer = set()
+        self.visited = set()
 
-    # Pointers
-    elif isinstance(type_obj, Pointer):
-        # Walk pointer chain to find ultimate pointed-to type
-        # This handles X*, X**, X***, etc.
-        pointed_dt = type_obj.getDataType()
-        while pointed_dt and isinstance(pointed_dt, Pointer):
-            pointed_dt = pointed_dt.getDataType()
-        if pointed_dt:
-            pointed_name = normalize_data_type_name(resolve_data_type_name(current_program, pointed_dt))
-            if should_track_as_dependency(pointed_name) and pointed_name != root_name:
-                # Only struct/union pointers can be forward declared in C
-                if isinstance(pointed_dt, (Structure, Union)):
-                    seen_pointer.add(pointed_name)
-                    # Don't recurse - forward declaration doesn't need transitive deps
-                else:
-                    seen_direct.add(pointed_name)
-                    # Recurse for non-struct/union (typedefs, func ptrs) to get their deps
-                    collect_type_dependencies_with_context(current_program, pointed_dt, seen_direct, seen_pointer, visited_ids, root_name)
+    def walk(self, type_obj):
+        key = get_dependency_walk_key(type_obj)
+        if key not in self.visited:
+            self.visited.add(key)
+            self._walk_new(type_obj, normalize_data_type_name(type_obj.getName()))
 
-    # Arrays
-    elif isinstance(type_obj, Array):
-        # Array element types need direct includes (for sizing). An array is
-        # named after its element ("CHero[4]"), so whoever reached the array
-        # already recorded the element under that name.
-        collect_type_dependencies_with_context(current_program, type_obj.getDataType(), seen_direct, seen_pointer, visited_ids, root_name)
-
-    # Structures / Unions
-    elif isinstance(type_obj, (Structure, Union)):
-        # Filler bytes are undefined and add no dependency
-        for comp in type_obj.getDefinedComponents():
-            comp_dt = comp.getDataType()
-            if comp_dt:
-                comp_name = normalize_data_type_name(resolve_data_type_name(current_program, comp_dt))
-
-                if isinstance(comp_dt, Pointer):
-                    # Pointer field - only struct/union pointers can be forward declared
-                    # Walk pointer chain to find ultimate pointed-to type
-                    # This handles X*, X**, X***, etc.
-                    pointed_dt = comp_dt.getDataType()
-                    while pointed_dt and isinstance(pointed_dt, Pointer):
-                        pointed_dt = pointed_dt.getDataType()
-                    if pointed_dt:
-                        pointed_name = normalize_data_type_name(resolve_data_type_name(current_program, pointed_dt))
-                        if should_track_as_dependency(pointed_name) and pointed_name != type_name:
-                            # Only struct/union can be forward declared in C
-                            # Typedefs, function types, etc. must be defined first
-                            if isinstance(pointed_dt, (Structure, Union)):
-                                seen_pointer.add(pointed_name)
-                                # Don't recurse - forward declaration doesn't need transitive deps
-                            else:
-                                seen_direct.add(pointed_name)
-                                # Recurse for non-struct/union (typedefs, func ptrs) to get their deps
-                                collect_type_dependencies_with_context(current_program, pointed_dt, seen_direct, seen_pointer, visited_ids, root_name)
-                else:
-                    # Non-pointer field - needs direct include for sizing
-                    if comp_name != type_name and should_track_as_dependency(comp_name):
-                        seen_direct.add(comp_name)
-                        # Only recurse into non-struct/union types (typedefs, arrays, etc.)
-                        # For struct/union fields, that type's header will include its own deps
-                        if not isinstance(comp_dt, (Structure, Union)):
-                            collect_type_dependencies_with_context(current_program, comp_dt, seen_direct, seen_pointer, visited_ids, root_name)
-
-    # Function definitions (check by class name since there are multiple classes)
-    else:
-        class_name = type_obj.__class__.__name__.rsplit('.', 1)[-1]
-        if class_name in ['FunctionDefinitionDataType', 'FunctionDefinitionDB', 'FunctionDefinition', 'FunctionDefDataType']:
+    def _walk_new(self, type_obj, type_name):
+        if isinstance(type_obj, TypeDef):
+            self._need(type_obj.getDataType(), type_name)
+        if isinstance(type_obj, Pointer):
+            self._need_target(type_obj, self.root_name)
+        if isinstance(type_obj, Array):
+            # An array is named after its element ("CHero[4]"), so whoever reached
+            # the array already recorded the element under that name.
+            self.walk(type_obj.getDataType())
+        if isinstance(type_obj, (Structure, Union)):
+            # Filler bytes are undefined and add no dependency
+            for component in type_obj.getDefinedComponents():
+                self._need_component(component.getDataType(), type_name)
+        # There are several function definition classes, so they go by name
+        if type_obj.__class__.__name__.rsplit('.', 1)[-1] in FUNCTION_DEFINITION_CLASSES:
             # Ghidra gives the return and every parameter a type, DataType.DEFAULT at least
-            for signature_dt in [type_obj.getReturnType()] + [p.getDataType() for p in type_obj.getArguments()]:
-                signature_name = normalize_data_type_name(resolve_data_type_name(current_program, signature_dt))
-                if not should_track_as_dependency(signature_name) or signature_name == type_name:
-                    continue
-                # Walk a pointer chain (X*, X**, ...) to its target. A pointer is
-                # named after its target ("CHero *"), so the target is the tracked
-                # name; a chain ending in nothing is "void*", which is not tracked.
-                pointed_dt = signature_dt
-                while isinstance(pointed_dt, Pointer):
-                    pointed_dt = pointed_dt.getDataType()
-                # A struct or union behind a pointer needs only a forward declaration
-                if pointed_dt is not signature_dt and isinstance(pointed_dt, (Structure, Union)):
-                    seen_pointer.add(signature_name)
-                else:
-                    seen_direct.add(signature_name)
-                    collect_type_dependencies_with_context(current_program, pointed_dt, seen_direct, seen_pointer, visited_ids, root_name)
+            for used in [type_obj.getReturnType()] + [p.getDataType() for p in type_obj.getArguments()]:
+                self._need_in_signature(used, type_name)
 
-    return (seen_direct, seen_pointer)
+    def _tracked_name(self, type_obj, own_name):
+        """The name a type is a dependency under, None when it is not one of the type named own_name."""
+        name = normalize_data_type_name(resolve_data_type_name(self.program, type_obj))
+        return name if name != own_name and should_track_as_dependency(name) else None
+
+    def _need(self, type_obj, own_name):
+        """A type used whole, and what it needs in turn."""
+        name = self._tracked_name(type_obj, own_name)
+        if name:
+            self.direct.add(name)
+            self.walk(type_obj)
+
+    def _need_target(self, pointer, own_name):
+        """What a pointer leads to. C can only declare a struct or union ahead; a
+        typedef or function type behind a pointer must be defined first."""
+        target = pointer_target(pointer)
+        if not isinstance(target, (Structure, Union)):
+            self._need(target, own_name)
+            return
+        name = self._tracked_name(target, own_name)
+        if name:
+            self.pointer.add(name)
+
+    def _need_in_signature(self, type_obj, own_name):
+        if isinstance(type_obj, Pointer):
+            self._need_target(type_obj, own_name)
+        else:
+            self._need(type_obj, own_name)
+
+    def _need_component(self, type_obj, own_name):
+        if isinstance(type_obj, Pointer):
+            self._need_target(type_obj, own_name)
+        elif isinstance(type_obj, (Structure, Union)):
+            # The header of a struct or union field includes what that type needs
+            name = self._tracked_name(type_obj, own_name)
+            if name:
+                self.direct.add(name)
+        elif type_obj:
+            self._need(type_obj, own_name)
+
+def collect_type_dependencies_with_context(current_program, type_obj):
+    """(names a type needs defined first, names a forward declaration is enough for)."""
+    if type_obj is None:
+        return set(), set()
+    walk = _ContextWalk(current_program, type_obj)
+    walk.walk(type_obj)
+    return walk.direct, walk.pointer
 
 def is_standard_ghidra_category(path):
     # Only the root "/" and single-level /foo.h paths are filtered — those

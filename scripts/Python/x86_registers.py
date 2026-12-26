@@ -19,9 +19,12 @@ IMPLICIT_WRITES = {
 }
 
 
+def whole_register(name):
+    """The general register a name stands for or is a part of (al -> EAX), or None."""
+    name = name.strip().upper()
+    return name if name in GENERAL_REGISTERS else SUB_REGISTERS.get(name)
+
+
 def written_register(ops):
     """The general register that an instruction's first operand is, or is a part of, or None."""
-    first = ops.split(',')[0].strip().upper()
-    if first in GENERAL_REGISTERS:
-        return first
-    return SUB_REGISTERS.get(first)
+    return whole_register(ops.split(',')[0])

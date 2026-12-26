@@ -2,13 +2,13 @@ import re
 
 from ghidra_annotations.util.annotations import clean_data, save_json_file
 from ghidra_annotations.util.log import log_info, log_warning
-from ghidra_annotations.util.string import extract_string_value, is_string_data_type_obj
+from ghidra_annotations.util.string import extract_string_value, is_string_data_type_obj, read_ascii_string
 from watcom_type_info import LIBRARY_CLASSES, type_name as game_type_name
 
 class StructSizeMismatchError(Exception):
     """A Ghidra struct size disagrees with the Watcom RTTI instance_size."""
 
-def normalize_class_name(class_name):
+def normalize_class_name(class_name: str) -> str:
     typo_map = {
         "fileManager": "CDemonFileManager",
         "fileManger": "CDemonFileManager",
@@ -364,14 +364,10 @@ def get_rtti_type_aliases():
 
 def resolve_ghidra_type_name(type_name, ghidra_struct_sizes, aliases):
     """Return the Ghidra type name backing an RTTI name, or None if absent."""
-    if type_name in ghidra_struct_sizes:
-        return type_name
-    alias = aliases.get(type_name)
-    if alias and alias in ghidra_struct_sizes:
-        return alias
-    # The name watcom_type_info gives a type nocedit does not have (CAmmo_Mana -> CAmmoMana)
-    named = game_type_name(type_name)
-    return named if named in ghidra_struct_sizes else None
+    # The last is the name watcom_type_info gives a type nocedit does not have
+    # (CAmmo_Mana -> CAmmoMana). A type with no size yet has nothing to compare.
+    names = (type_name, aliases.get(type_name), game_type_name(type_name))
+    return next((name for name in names if name and ghidra_struct_sizes.get(name)), None)
 
 def extract_type_name_from_string(string_value):
 
@@ -519,6 +515,203 @@ def read_watcom_typeinfo(current_program):
     return found
 
 
+def parent_chains(hierarchy, root):
+    """{class: its ancestors, the root first} for a class and everything below it."""
+    chains = {root: []}
+    pending = [root]
+    while pending:
+        parent = pending.pop()
+        for child in hierarchy.get(parent, ()):
+            chains[child] = chains[parent] + [parent]
+            pending.append(child)
+    return chains
+
+
+def ghidra_type_sizes(current_program):
+    """{type name: the lengths it is defined with, no zero among them}.
+
+    A name can live in more than one category (the system headers duplicate
+    tagRECT, _CONTEXT and friends across windef.h/winnt.h/wingdi.h), so every
+    size seen for a name is kept rather than letting the last one win."""
+    sizes = {}
+    for data_type in current_program.getDataTypeManager().getAllDataTypes():
+        lengths = sizes.setdefault(data_type.getName(), set())
+        if data_type.getLength() > 0:
+            lengths.add(data_type.getLength())
+    return sizes
+
+
+class StructSizeCheck:
+    """Compares the instance_size of each WatcomTypeInfo with the Ghidra type of
+    that name. Every record lands in exactly one bucket, so a shrinking checked
+    count is visible rather than reading as "all clear"."""
+
+    def __init__(self, sizes):
+        self.sizes = sizes
+        self.aliases = get_rtti_type_aliases()
+        self.matches = []
+        self.mismatches = []
+        self.unresolved = []
+        self.skipped = []
+
+    def check(self, type_name, expected):
+        # Every type with RTTI is the game's but the Watcom library's iostream
+        # classes, whichever program it is
+        if expected <= 0 or type_name in LIBRARY_CLASSES:
+            self.skipped.append(type_name)
+            return
+        ghidra_name = resolve_ghidra_type_name(type_name, self.sizes, self.aliases)
+        if ghidra_name is None:
+            self.unresolved.append("%s: no Ghidra type, WatcomTypeInfo=%d (0x%x)" % (type_name, expected, expected))
+        # The type is right if the binary's size is any the name is defined with
+        elif expected in self.sizes[ghidra_name]:
+            self.matches.append(type_name)
+        else:
+            self.mismatches.append("Size mismatch for %s: Ghidra %s=%s, WatcomTypeInfo=%d (0x%x)" % (
+                type_name, ghidra_name, ", ".join("%d (0x%x)" % (s, s) for s in sorted(self.sizes[ghidra_name])),
+                expected, expected))
+
+    def log_report(self):
+        log_info("=" * 60)
+        log_info("WATCOM RTTI STRUCT SIZE CHECK")
+        log_info("  %d checked and matching" % len(self.matches))
+        log_info("  %d mismatched" % len(self.mismatches))
+        log_info("  %d game type(s) with no Ghidra type (not checked)" % len(self.unresolved))
+        for msg in sorted(self.unresolved):
+            log_info("    " + msg)
+        log_info("  %d non-game type(s) skipped (CRT/Watcom stdlib): %s"
+                 % (len(self.skipped), ", ".join(sorted(self.skipped))))
+        # log_warning, not log_error: log_error exits, before the export or --allow-struct-size-mismatch
+        if self.mismatches:
+            log_warning("STRUCT SIZE MISMATCHES (%d):" % len(self.mismatches))
+            for msg in self.mismatches:
+                log_warning("  " + msg)
+        log_info("=" * 60)
+
+    def raise_on_mismatch(self):
+        """WatcomTypeInfo.instance_size is what the shipped binary was compiled with,
+        so a Ghidra struct that disagrees is a bug in the Ghidra definition, not a
+        difference of opinion. Fail hard rather than exporting pseudocode built on
+        a struct layout that is known to be wrong."""
+        if self.mismatches:
+            raise StructSizeMismatchError(
+                "Struct size mismatch: %d type(s) have Ghidra sizes that don't match "
+                "WatcomTypeInfo.instance_size in the binary. Fix the struct "
+                "definitions in Ghidra before exporting, or pass "
+                "--allow-struct-size-mismatch to export anyway.\n" % len(self.mismatches)
+                + "\n".join(self.mismatches))
+
+
+def program_strings(current_program):
+    """(address, text) of each defined string that is not empty."""
+    for data in current_program.getListing().getDefinedData(True):
+        if is_string_data_type_obj(data.getDataType()):
+            text = extract_string_value(data)
+            if text:
+                yield data.getAddress(), text
+
+
+def undefined_record_names(current_program, records, defined):
+    """(address, text) of each WatcomTypeInfo's class name that is not among the
+    defined strings: one Ghidra holds as a plain char array, say."""
+    space = current_program.getAddressFactory().getDefaultAddressSpace()
+    for address in sorted(set(records) - defined):
+        text = read_ascii_string(current_program.getMemory(), space.getAddress(address))
+        if text:
+            yield address, text
+        else:
+            log_info("WatcomTypeInfo at %s: no class name at %s (skipped)" % (records[address]["typeinfo_addr"], address))
+
+
+def add_type_name(types, type_name, address, record):
+    """List a type under the first string that names it, or under the name string of
+    its WatcomTypeInfo once one turns up: a nested type's short name can be in
+    several strings ("$buttonStruct$:CChemPuzzle$$" and "$buttonStruct$:CAudioRecPuzzle$$")."""
+    entry = types.setdefault(type_name, {"name": type_name, "addr": address})
+    if record and "typeinfo_addr" not in entry:
+        entry.update(addr=address, typeinfo_size=record["size"], typeinfo_addr=record["typeinfo_addr"])
+    log_info("Found type info at %s: '%s'" % (address, type_name))
+
+
+def add_method_references(current_program, methods_by_class, address, text):
+    """Record each Class::method a string names, with the functions that use the string and their source files."""
+    method_refs = find_class_method_references(text)
+    if not method_refs:
+        return
+    functions = get_functions_referencing_string(current_program, address)
+    files = collect_files_from_referencing_functions(current_program, functions)
+    for ref in method_refs:
+        method = methods_by_class.setdefault(ref["class"], {}).setdefault(ref["method"], {
+            "refs": {"string": set(), "function": set(), "file": set()}, "source": ref["full_ref"]})
+        method["refs"]["string"].add(str(address))
+        method["refs"]["function"].update(str(f.getEntryPoint()) for f in functions)
+        method["refs"]["file"].update(files)
+
+
+def sorted_references(methods):
+    """The methods of one class with their reference sets as sorted lists."""
+    return {name: {**method, "refs": {kind: sorted(found) for kind, found in method["refs"].items()}}
+            for name, method in methods.items()}
+
+
+def add_parents_and_files(types):
+    """Give each type its parent classes and its source file from the tables."""
+    parents = parent_chains(get_class_hierarchy(), "CDemonActor")
+    class_files = get_class_files()
+    for type_name, entry in types.items():
+        class_name = normalize_class_name(type_name)
+        entry["parents"] = parents.get(class_name, [])
+        entry["file"] = class_files.get(class_name)
+
+
+def log_summary(types):
+    log_info("Summary: %d types total" % len(types))
+    for label, listed in (("with", [t for t in types if t["addr"] is not None]),
+                          ("without", [t for t in types if t["addr"] is None])):
+        log_info("  %d types %s addresses, %d with method references"
+                 % (len(listed), label, sum(1 for t in listed if "methods" in t)))
+    log_info("  %d types with parent information" % sum(1 for t in types if t["parents"]))
+    log_info("  %d types with file information" % sum(1 for t in types if t["file"]))
+
+
+def collect_type_info(current_program, size_check):
+    """{type name: its record} for every type the program's strings, RTTI and file tables name."""
+    types = {}
+    methods_by_class = {}
+    records = read_watcom_typeinfo(current_program)
+
+    def add_name(address, text):
+        type_name = extract_type_name_from_string(text)
+        if type_name:
+            record = records.get(address)
+            add_type_name(types, type_name, address, record)
+            if record:
+                size_check.check(type_name, record["size"])
+        elif address in records:
+            log_info("WatcomTypeInfo at %s: %r names no type (skipped)" % (records[address]["typeinfo_addr"], text))
+
+    log_info("Scanning for type information strings")
+    defined = set()
+    for address, text in program_strings(current_program):
+        defined.add(str(address))
+        add_name(str(address), text)
+        add_method_references(current_program, methods_by_class, address, text)
+    for address, text in undefined_record_names(current_program, records, defined):
+        add_name(address, text)
+
+    for class_name, methods in methods_by_class.items():
+        types.setdefault(class_name, {"name": class_name, "addr": None})["methods"] = sorted_references(methods)
+
+    # The file tables are Nocturne's: a type they name is added only when this
+    # program defines it, so a build without the class (bw3 has no CBaron) does
+    # not list it.
+    for table_name in [*get_class_files(), *get_structure_files()]:
+        if table_name in size_check.sizes:
+            types.setdefault(table_name, {"name": table_name, "addr": None})
+    add_parents_and_files(types)
+    return types
+
+
 def export_type_info(current_program, path, allow_size_mismatch = False):
     """Export RTTI-derived type info and validate struct sizes against it.
 
@@ -526,246 +719,16 @@ def export_type_info(current_program, path, allow_size_mismatch = False):
     WatcomTypeInfo.instance_size fails the export; pass allow_size_mismatch to
     downgrade the failure to a report.
     """
+    size_check = StructSizeCheck(ghidra_type_sizes(current_program))
+    types = sorted(collect_type_info(current_program, size_check).values(), key=lambda t: t["name"])
+    log_summary(types)
+    size_check.log_report()
 
-    # Get class info
-    class_hierarchy = get_class_hierarchy()
-    class_files = get_class_files()
-    structure_files = get_structure_files()
-
-    # Build the parent chains
-    class_to_parents = {}
-    def build_hierarchy(class_name, parent_chain = None):
-        if parent_chain is None:
-            parent_chain = []
-        class_to_parents[class_name] = parent_chain[:]
-        if class_name in class_hierarchy:
-            children = class_hierarchy[class_name]
-            new_parent_chain = parent_chain + [class_name]
-            for child in children:
-                build_hierarchy(child, new_parent_chain)
-    build_hierarchy("CDemonActor")
-
-    # Gather type info
-    type_info_dict = {}
-    methods_by_class = {}
-    listing = current_program.getListing()
-    watcom_typeinfo_map = read_watcom_typeinfo(current_program)
-
-    # Build a map of Ghidra struct/class names to their defined sizes.
-    # Used to validate WatcomTypeInfo.instance_size against Ghidra definitions.
-    # A name can live in more than one category (the system headers duplicate
-    # tagRECT, _CONTEXT and friends across windef.h/winnt.h/wingdi.h), so keep
-    # every size seen for a name rather than letting the last one win, and
-    # accept the type if the binary's instance_size is any of them.
-    ghidra_struct_sizes = {}
-    defined_types = set()
-    dtm = current_program.getDataTypeManager()
-    for dt in dtm.getAllDataTypes():
-        dt_name = dt.getName()
-        defined_types.add(dt_name)
-        if dt_name and dt.getLength() > 0:
-            ghidra_struct_sizes.setdefault(dt_name, set()).add(dt.getLength())
-
-    # Buckets for the final size report
-    rtti_aliases = get_rtti_type_aliases()
-    size_mismatches = []
-    size_matches = []
-    size_unresolved = []
-    size_skipped = []
-
-    log_info("Scanning for type information strings")
-    for data in listing.getDefinedData(True):
-        if is_string_data_type_obj(data.getDataType()):
-            string_value = extract_string_value(data)
-            if string_value:
-                data_addr = data.getAddress()
-                data_addr_str = str(data_addr)
-
-                # Check for basic type info patterns
-                type_name = extract_type_name_from_string(string_value)
-                if type_name:
-                    if type_name not in type_info_dict:
-                        type_info_dict[type_name] = {
-                            "name": type_name,
-                            "addr": data_addr_str
-                        }
-
-                        # Look up this string address in the WatcomTypeInfo map
-                        if data_addr_str in watcom_typeinfo_map:
-                            typeinfo_data = watcom_typeinfo_map[data_addr_str]
-                            type_info_dict[type_name]["typeinfo_size"] = typeinfo_data["size"]
-                            type_info_dict[type_name]["typeinfo_addr"] = typeinfo_data["typeinfo_addr"]
-
-                            # Validate: Ghidra struct size must match binary's instance_size.
-                            # Every type with RTTI is the game's but the Watcom library's
-                            # iostream classes, whichever program it is.
-                            expected_size = typeinfo_data["size"]
-                            is_game_type = type_name not in LIBRARY_CLASSES
-                            ghidra_name = resolve_ghidra_type_name(
-                                type_name, ghidra_struct_sizes, rtti_aliases)
-                            if expected_size <= 0 or not is_game_type:
-                                size_skipped.append(type_name)
-                            elif ghidra_name is None:
-                                size_unresolved.append(
-                                    "%s: no Ghidra type, WatcomTypeInfo=%d (0x%x)" %
-                                    (type_name, expected_size, expected_size))
-                            else:
-                                ghidra_sizes = sorted(ghidra_struct_sizes[ghidra_name])
-                                if expected_size in ghidra_sizes:
-                                    size_matches.append(type_name)
-                                else:
-                                    msg = ("Size mismatch for %s: Ghidra %s=%s, "
-                                           "WatcomTypeInfo=%d (0x%x)" %
-                                           (type_name, ghidra_name,
-                                            ", ".join("%d (0x%x)" % (s, s)
-                                                      for s in ghidra_sizes),
-                                            expected_size, expected_size))
-                                    size_mismatches.append(msg)
-                    log_info("Found type info at %s: '%s'" % (data_addr, type_name))
-
-                # Look for Class::method references
-                method_refs = find_class_method_references(string_value)
-                if method_refs:
-                    referencing_functions = get_functions_referencing_string(current_program, data_addr)
-                    for ref in method_refs:
-                        class_name = ref['class']
-                        method_name = ref['method']
-
-                        # Initialize class entry if needed
-                        if class_name not in methods_by_class:
-                            methods_by_class[class_name] = {}
-
-                        # Initialize method entry if needed
-                        if method_name not in methods_by_class[class_name]:
-                            methods_by_class[class_name][method_name] = {
-                                "refs": {
-                                    "string": set(),
-                                    "function": set(),
-                                    "file": set()
-                                },
-                                "source": ref['full_ref']
-                            }
-
-                        # Add references
-                        method_entry_refs = methods_by_class[class_name][method_name]["refs"]
-                        method_entry_refs["string"].add(data_addr_str)
-                        method_entry_refs["function"].update(
-                            str(f.getEntryPoint()) for f in referencing_functions)
-                        method_entry_refs["file"].update(
-                            collect_files_from_referencing_functions(current_program, referencing_functions))
-
-    # Convert to lists
-    for methods in methods_by_class.values():
-        for method_entry in methods.values():
-            method_entry_refs = method_entry["refs"]
-            method_entry_refs["string"] = sorted(method_entry_refs["string"])
-            method_entry_refs["function"] = sorted(method_entry_refs["function"])
-            method_entry_refs["file"] = sorted(method_entry_refs["file"])
-
-    # Merge methods into type info
-    for class_name, methods in methods_by_class.items():
-        if class_name not in type_info_dict:
-            type_info_dict[class_name] = {
-                "name": class_name,
-                "addr": None
-            }
-        type_info_dict[class_name]["methods"] = methods
-
-    # The file tables are Nocturne's: a type they name is added only when this
-    # program defines it, so a build without the class (bw3 has no CBaron) does
-    # not list it.
-    log_info("Adding the program's types the file tables name")
-    for table_name in list(class_files) + list(structure_files):
-        if table_name not in type_info_dict and table_name in defined_types:
-            type_info_dict[table_name] = {
-                "name": table_name,
-                "addr": None
-            }
-            log_info("Added type from file mapping: %s" % table_name)
-
-    # Add parent and file information to each type
-    for type_name, type_info in type_info_dict.items():
-        normalized_name = normalize_class_name(type_name)
-
-        # Add parent information
-        if normalized_name in class_to_parents:
-            type_info["parents"] = class_to_parents[normalized_name]
-            log_info("Added parents for %s: %s" % (type_name, class_to_parents[normalized_name]))
-        else:
-            type_info["parents"] = []
-
-        # Add file information
-        if normalized_name in class_files and class_files[normalized_name]:
-            type_info["file"] = class_files[normalized_name]
-            log_info("Added file for %s: %s" % (type_name, class_files[normalized_name]))
-        else:
-            type_info["file"] = None
-
-    # Convert to list format and separate by whether they have addresses
-    types_with_addr = []
-    types_without_addr = []
-    for type_info in type_info_dict.values():
-        if type_info["addr"] is not None:
-            types_with_addr.append(type_info)
-        else:
-            types_without_addr.append(type_info)
-
-    # Merge both lists and sort by name
-    all_type_info = types_with_addr + types_without_addr
-    all_type_info.sort(key=lambda x: x["name"])
-
-    # Create summary
-    type_info_data = {
-        "type_info": all_type_info,
-        "count": len(type_info_dict)
-    }
-
-    # Log summary
-    types_with_methods_addr = sum(1 for info in types_with_addr if "methods" in info)
-    types_with_methods_no_addr = sum(1 for info in types_without_addr if "methods" in info)
-    types_with_parents = sum(1 for info in all_type_info if info.get("parents"))
-    types_with_files = sum(1 for info in all_type_info if info.get("file"))
-    log_info("Summary: %d types total" % len(type_info_dict))
-    log_info("  %d types with addresses, %d with method references" % (len(types_with_addr), types_with_methods_addr))
-    log_info("  %d types without addresses, %d with method references" % (len(types_without_addr), types_with_methods_no_addr))
-    log_info("  %d types with parent information" % types_with_parents)
-    log_info("  %d types with file information" % types_with_files)
-
-    # Report the struct size validation. Nothing here is silent: every type
-    # carrying a WatcomTypeInfo.instance_size lands in exactly one bucket, so a
-    # shrinking checked count is visible rather than reading as "all clear".
-    log_info("=" * 60)
-    log_info("WATCOM RTTI STRUCT SIZE CHECK")
-    log_info("  %d checked and matching" % len(size_matches))
-    log_info("  %d mismatched" % len(size_mismatches))
-    log_info("  %d game type(s) with no Ghidra type (not checked)" % len(size_unresolved))
-    for msg in sorted(size_unresolved):
-        log_info("    " + msg)
-    log_info("  %d non-game type(s) skipped (CRT/Watcom stdlib): %s"
-             % (len(size_skipped), ", ".join(sorted(size_skipped))))
-    # log_warning, not log_error: log_error exits, before the export or --allow-struct-size-mismatch
-    if size_mismatches:
-        log_warning("STRUCT SIZE MISMATCHES (%d):" % len(size_mismatches))
-        for msg in size_mismatches:
-            log_warning("  " + msg)
-    log_info("=" * 60)
-
-    # Export type info. This is written even when the check failed: the exported
-    # typeinfo_size is the binary's own instance_size, which is the ground truth
-    # you diff the Ghidra definition against to find what drifted.
+    # Written even when the check failed: the exported typeinfo_size is the
+    # binary's own instance_size, which is the ground truth you diff the Ghidra
+    # definition against to find what drifted.
     log_info("Exporting type info entries")
-    save_json_file(path, "type_info", clean_data(type_info_data))
+    save_json_file(path, "type_info", clean_data({"type_info": types, "count": len(types)}))
     log_info("Export complete")
-
-    # WatcomTypeInfo.instance_size is what the shipped binary was compiled with,
-    # so a Ghidra struct that disagrees is a bug in the Ghidra definition, not a
-    # difference of opinion. Fail hard rather than exporting pseudocode built on
-    # a struct layout that is known to be wrong. --allow-struct-size-mismatch
-    # downgrades this to the report above if an export is needed anyway.
-    if size_mismatches and not allow_size_mismatch:
-        raise StructSizeMismatchError(
-            "Struct size mismatch: %d type(s) have Ghidra sizes that don't match "
-            "WatcomTypeInfo.instance_size in the binary. Fix the struct "
-            "definitions in Ghidra before exporting, or pass "
-            "--allow-struct-size-mismatch to export anyway.\n" % len(size_mismatches)
-            + "\n".join(size_mismatches))
+    if not allow_size_mismatch:
+        size_check.raise_on_mismatch()

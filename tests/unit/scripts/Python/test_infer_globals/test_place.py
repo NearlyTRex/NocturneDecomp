@@ -7,6 +7,7 @@ import pytest
 # Local imports
 from infer_globals_world import (BSS, CODE, DATA, DEFAULT_BLOCKS, Asm, build, by_start, function, functions_of,
                                  hexa, plan, stack_param)
+import global_evidence as ge
 import infer_globals as ig
 
 
@@ -126,8 +127,8 @@ def test_an_array_with_nothing_after_it_is_a_lower_bound(tmp_path, monkeypatch):
     asm = Asm().indexed4(BSS).load_eax(BSS + 8).ret()
     build(tmp_path, monkeypatch, asm, b"", [function(CODE, "f", len(asm.code))],
           blocks = DEFAULT_BLOCKS[:3] + ((".bss", BSS, BSS + 0x100000, "RW-", False),))
-    program = ig.Program("dst.exe")
-    inferrer = ig.Inferrer(program, ig.Scanner(program).scan_all(), max_array = 0x20)
+    program = ge.Program("dst.exe")
+    inferrer = ig.Inferrer(program, ge.Scanner(program).scan_all(), max_array = 0x20)
     inferrer.run()
     assert [(c.count, c.bounded) for c in inferrer.candidates] == [(3, "last access (lower bound)")]
 
@@ -135,7 +136,7 @@ def test_an_array_with_nothing_after_it_is_a_lower_bound(tmp_path, monkeypatch):
 def test_an_empty_array_is_dropped(tmp_path, monkeypatch):
     asm = Asm().ret()
     build(tmp_path, monkeypatch, asm, b"", [function(CODE, "f", 1)])
-    inferrer = ig.Inferrer(ig.Program("dst.exe"), [ig.Evidence(BSS, "indexed", scale = 4, size = 4)])
+    inferrer = ig.Inferrer(ge.Program("dst.exe"), [ge.Evidence(BSS, "indexed", scale = 4, size = 4)])
     inferrer.sorted_keys = [BSS]
     inferrer.array_end = lambda base, t, elem: None
     inferrer.place_arrays()
@@ -166,7 +167,7 @@ def test_existing_definitions_and_labels(tmp_path, monkeypatch):
 
 def test_overlapping_candidates_are_refused(tmp_path, monkeypatch):
     build(tmp_path, monkeypatch, Asm().ret(), b"", [function(CODE, "f", 1)])
-    inferrer = ig.Inferrer(ig.Program("dst.exe"), [])
+    inferrer = ig.Inferrer(ge.Program("dst.exe"), [])
     assert inferrer.place(ig.Candidate(BSS + 4, "int", None, 4, "high", {}))
     assert not inferrer.place(ig.Candidate(BSS, "double", None, 8, "high", {}, note = "n"))
     assert not inferrer.place(ig.Candidate(BSS + 6, "short", None, 2, "high", {}))
@@ -177,7 +178,7 @@ def test_overlapping_candidates_are_refused(tmp_path, monkeypatch):
 def test_check_no_overlaps(tmp_path, monkeypatch):
     build(tmp_path, monkeypatch, Asm().ret(), b"", [function(CODE, "f", 1)],
           defined = {"applied_basic_types": [{"addr": hexa(BSS + 0x20), "len": 4, "type": "int"}]})
-    program = ig.Program("dst.exe")
+    program = ge.Program("dst.exe")
     fine = [ig.Candidate(BSS, "int", None, 4, "high", {}), ig.Candidate(BSS + 4, "int", None, 4, "high", {})]
     ig.check_no_overlaps(program, fine)
     with pytest.raises(ValueError, match = "candidates overlap"):
@@ -218,7 +219,7 @@ def test_contradicted_definitions(tmp_path, monkeypatch):
                                              {"addr": hexa(DATA + 0x44), "len": 4, "type": "int"},
                                              {"addr": hexa(DATA + 0x54), "len": 4, "type": "int"}]},
           labels = [(DATA + 0x44, "g_INT_00402044"), (DATA + 0x54, "g_Chosen")])
-    program = ig.Program("dst.exe")
+    program = ge.Program("dst.exe")
     weak = ig.Candidate(DATA, "double", None, 8, "medium", {})
     mixed = ig.Candidate(DATA, "double", None, 8, "high", {})
     clear = ig.Candidate(DATA + 0x10, "int", None, 4, "high", {})
