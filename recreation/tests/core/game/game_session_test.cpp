@@ -252,6 +252,16 @@ TEST_F(CGameSessionTest, TheSessionEndsInTheFrontEnd) {
     }
 }
 
+// A screen already in the front end's mode still goes back to software before the picture shows.
+TEST_F(CGameSessionTest, TheHardwareRendererIsTurnedOffBeforeTheFrontEndsPicture) {
+    int shown_before = 0;
+    EXPECT_CALL(game_screen_, reinitializeGraphicsSystem()).WillOnce([this, &shown_before] {
+        shown_before = frames_;
+    });
+    play();
+    EXPECT_EQ(shown_before, frames_);
+}
+
 // A board the options picked is selected again; the first board needs no selecting.
 TEST_F(CGameSessionTest, TheGraphicsBoardPickedIsSelected) {
     engine::CSpecial &special = game_parts_.getSpecial();

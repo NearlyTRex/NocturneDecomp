@@ -319,40 +319,4 @@ void CStranger::fireWeapon(CWeapon &weapon) {
     }
 }
 
-// Fire readies a throw, and with his guns drawn does no more. The original also checks no action
-// is under way, which its frame already makes sure of.
-// deferred: the rest of what his action button does with his guns away, quitting until then:
-//   standing or walking (getStateBlendWeight), a nearby door opened by the way it moves
-//   (tryOpenNearbyDoor, tryOpenDoor); then placing what he carries (tryPlaceObject), picking up
-//   (tryPickupObject), using an actor (tryInteract), talking (tryTalkToNearbyCharacter) and
-//   pushing a box (tryPushNearbyBox); then, empty-handed with his arms at rest
-//   (getLayerActionBlendWeight), a lever (tryPullLever), a ladder up or down (tryClimbLadder,
-//   tryDescendLadder), a usable actor (tryApproachNearbyActor) and a body part picked up, with
-//   those CHero and CStranger functions
-// nocedit 0x005c5b90
-// nocturne 0x0053fc60
-// bw1 0x00591120
-// bw2 0x0056e4d0
-void CStranger::handleActionButton() {
-    if (!getPlayerInput().action_state.fire || tryThrowDynamite() || guns_drawn_) {
-        return;
-    }
-    quitNotPorted("CStranger", "his action button with his guns away");
-}
-
-// deferred: his throw's speed, set to 10 (aim_speed_factor), with the tossing of
-//   CStranger::updateWeaponLayerActions and CStranger::getThrowDirection, which read it
-// nocedit 0x005c5e80
-// nocturne 0x0053ff50
-bool CStranger::tryThrowDynamite() {
-    CDemonActor *carried = getCarriedActor(kRightHand);
-    const bool held_out =
-        carried != nullptr && (carried->getAllowedMeleeAttackTypes() & kHeldOutAttack) != 0;
-    if (!held_out && (weapon_ == nullptr || weapon_->getWeaponType() != EWeaponType::kDynamite)) {
-        return false;
-    }
-    action_pending_ = kTossAction;
-    return true;
-}
-
 } // namespace nocturne::core

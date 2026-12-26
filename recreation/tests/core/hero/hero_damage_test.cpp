@@ -7,6 +7,7 @@
 #include "core/hero/herocontroltype.h"
 #include "core/inv/inventory.h"
 #include "tests/mocks/core/damagefixture.h"
+#include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testhero.h"
 
 #include <gmock/gmock.h>
@@ -69,6 +70,46 @@ TEST_F(CHeroDamageTest, ABlowHurtsAndLeavesTheHeroInvincible) {
     EXPECT_EQ(hero_.blow, EBlow::kHurt);
     EXPECT_EQ(hero_.getHitPoints(), 70.0F);
     EXPECT_TRUE(hero_.isInvincible());
+}
+
+// The way it is held is only posed for the ordinary grab, by a state for each side, or for both.
+class CHeroHeldTest : public CHeroDamageTest {
+protected:
+    [[nodiscard]] bool grab(int grab_type = CCharacter::kOrdinaryGrab) {
+        const bool can = hero_.canBeGrabbed(&grabber_, grab_type) != 0;
+        EXPECT_EQ(hero_.getGrabbed(&grabber_, grab_type) != 0, can);
+        EXPECT_EQ(hero_.getGrabber(), can ? &grabber_ : nullptr);
+        return can;
+    }
+
+    CTestActor grabber_{kTestBaseType};
+};
+
+TEST_F(CHeroHeldTest, WithoutTheStateItIsOnlyHeldAnotherWay) {
+    EXPECT_FALSE(grab()) << "without a model";
+    givenStates(hero_, {"STAND"});
+    EXPECT_FALSE(grab());
+    EXPECT_TRUE(grab(2));
+    EXPECT_EQ(hero_.getGrabbedType(), 2);
+    EXPECT_EQ(wanted(hero_), -1);
+}
+
+TEST_F(CHeroHeldTest, WithOneStateItIsHeldTheSameFromAnySide) {
+    givenStates(hero_, {"STAND", "GETGRABBED"});
+    EXPECT_TRUE(grab());
+    EXPECT_EQ(hero_.getGrabbedType(), CCharacter::kOrdinaryGrab);
+    EXPECT_EQ(wanted(hero_), 1);
+}
+
+TEST_F(CHeroHeldTest, WithAStateForEachSideItIsHeldFromTheGrabbers) {
+    givenStates(hero_, {"STAND", "GETGRABBED", "GETGRABBED_FRONT", "GETGRABBED_BACK"});
+    hero_.updateOrientationMatrix();
+    grabber_.setLocation({.position = {.z = 2.0F}});
+    EXPECT_TRUE(grab());
+    EXPECT_EQ(wanted(hero_), 2);
+    grabber_.setLocation({.position = {.z = -2.0F}});
+    EXPECT_TRUE(grab());
+    EXPECT_EQ(wanted(hero_), 3);
 }
 
 // A blow that does nothing starts the time again.

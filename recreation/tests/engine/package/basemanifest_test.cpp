@@ -72,6 +72,7 @@ protected:
                      .smoke = {},
                      .bullet_holes = {},
                      .blood = {},
+                     .walk_timeout = {},
                      .sets = {},
                      .weapons = {},
                      .battery_gauge = {},

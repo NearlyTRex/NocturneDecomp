@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <string_view>
 
 namespace nocturne::core {
 
@@ -90,6 +91,8 @@ protected:
     // His fire button, with his guns drawn and nothing else under way: a swing of a weapon hand
     // to hand, or his weapon fired once it is aimed.
     void handleFireButton();
+    // The action button: fire acts.
+    void handleActionButton();
     // A throw made ready, with dynamite drawn or an actor in his right hand he holds out to throw;
     // false with neither.
     bool tryThrowDynamite();
@@ -145,8 +148,14 @@ private:
     [[nodiscard]] int chooseWeaponPose(const SDrawnWeapon &drawn);
     // Reaching where a weapon is kept puts away the one held, then takes the one drawn in hand.
     void swapWeaponsAt(int reached, CWeapon *drawn);
-    // The action button: fire acts.
-    void handleActionButton();
+    // A closed door in front of him opened, or his reach for it begun.
+    bool openDoorInFront();
+    // An object of the classes in his reach taken up; false for none.
+    bool tryPickupObject(std::string_view class_names);
+    // What his right hand carries put down; false for nothing.
+    bool tryPlaceObject();
+    // His right arm turned to the handle of the lever he pulls, and let go as his motion ends.
+    void reachForLever();
     // Posed as his motion has him, his arms' layer action over it, and turned to what he reaches
     // for.
     void updateProceduralAnimation();
@@ -243,6 +252,8 @@ private:
     bool guns_drawn_ = false;
     CWeapon *weapon_ = nullptr;
     int action_pending_ = 0;
+    // The lever he reached for last, which his arm follows once it is pulled.
+    CDemonActor *pulled_lever_ = nullptr;
     // His jump's speed forward.
     float jump_speed_ = 0.0F;
     // How long he has been off the ground.

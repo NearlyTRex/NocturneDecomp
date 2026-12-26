@@ -10,6 +10,7 @@
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/werewolf/werewolf.h"
+#include "core/werewolf/werewolfstates.h"
 #include "core/werewolf/werewolftype.h"
 
 #include <optional>
@@ -18,18 +19,7 @@
 namespace nocturne::core {
 namespace {
 
-// Of its motions' states: those it stands and moves in, those it is hurt in then, those it eats
-// in and is hurt in then, each three to choose from, and burning, dying and dead.
-constexpr int kLastMovingState = 4;
-constexpr int kStalkState = 19;
-constexpr int kFirstHurtState = 16;
-constexpr int kFirstEatingState = 14;
-constexpr int kSecondEatingState = 15;
-constexpr int kFirstHurtEatingState = 9;
 constexpr int kLastHurtChoice = 2;
-constexpr int kBurningState = 22;
-constexpr int kDyingState = 12;
-constexpr int kDeadState = 13;
 // How much worse silver hurts it, and what flies off then.
 constexpr float kSilverHarm = 2.0F;
 constexpr int kSilverSparks = 5;
@@ -55,7 +45,7 @@ void CWerewolf::processDamage(SDamageInfo *damage_info) {
     classes_.getSounds().killSound(howl_sound_);
     if (damage_info->damage_type == EDamageType::kBurn) {
         playHowl();
-        getModel().setDesiredState(kBurningState, true);
+        getModel().setDesiredState(werewolf::kBlindState, true);
         CEnemy::processDamage(damage_info);
         return;
     }
@@ -70,7 +60,7 @@ void CWerewolf::processDamage(SDamageInfo *damage_info) {
     setHitPoints(getHitPoints() - damage_info->damage_amount);
     if (!(0.0F < getHitPoints())) {
         setHitPoints(0.0F);
-        if (!isInEitherState(kDeadState, kDyingState)) {
+        if (!isInEitherState(werewolf::kDeadState, werewolf::kDyingState)) {
             die();
         }
     } else {
@@ -83,7 +73,7 @@ void CWerewolf::processDamage(SDamageInfo *damage_info) {
 // A train's werewolf beside it falls facing it, if the last camera switch was from outside every
 // box.
 void CWerewolf::die() {
-    getModel().setDesiredState(kDyingState, true);
+    getModel().setDesiredState(werewolf::kDyingState, true);
     if (werewolf_type_ == EWerewolfType::kTrain && classes_.getSet().wasLastSwitchAreaInvalid()) {
         const float across = getLocation().position.x;
         common::CVector3f turn = getOrientation();
@@ -98,17 +88,18 @@ void CWerewolf::die() {
     spawnFlies(kDeathFlies, kDeathFliesPerMinute);
 }
 
-// One of three ways, as it moves or eats; a forest's werewolf doesn't, nor one doing anything else.
+// One of three ways, on all fours or as it stands, moves, attacks or eats; a forest's werewolf
+// doesn't, nor one doing anything else.
 void CWerewolf::flinch() {
     if (werewolf_type_ == EWerewolfType::kForest) {
         return;
     }
     const int state = getModel().getCurrentMotion().state_index;
     int first = 0;
-    if (state == kFirstEatingState || state == kSecondEatingState) {
-        first = kFirstHurtEatingState;
-    } else if (state <= kLastMovingState || state == kStalkState) {
-        first = kFirstHurtState;
+    if (werewolf::isOnFours(state)) {
+        first = werewolf::kFirstHurtOnFoursState;
+    } else if (state <= werewolf::kRightClawState || state == werewolf::kEatingState) {
+        first = werewolf::kFirstHurtState;
     } else {
         return;
     }

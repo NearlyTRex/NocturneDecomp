@@ -349,7 +349,8 @@ public:
                            .dir_z = dir_z,
                            .radius = radius,
                            .bottom_y = bottom_y,
-                           .top_y = top_y});
+                           .top_y = top_y,
+                           .ignored = ignored_});
         if (sweeps_.size() > sweep_results_.size()) {
             return kNothingSwept;
         }
@@ -443,7 +444,7 @@ public:
         float radius = 0.0F;
     };
 
-    // A sweep asked of the set.
+    // A sweep asked of the set, and the actors it passed by.
     struct SSweep {
         float start_x = 0.0F;
         float start_z = 0.0F;
@@ -452,6 +453,7 @@ public:
         float radius = 0.0F;
         float bottom_y = 0.0F;
         float top_y = 0.0F;
+        std::vector<CDemonActor *> ignored;
     };
 
     // What a sweep finds: how far along it something is met, the actor met and the push back.

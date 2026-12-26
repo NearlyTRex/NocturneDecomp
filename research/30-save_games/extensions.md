@@ -143,6 +143,31 @@ its own order and add up to its cube count.
 and reads it back the same way. In a BW save it goes after the field notes. A game without the
 automap skips the block by its count.
 
+### `Walks`
+
+A save keeps each character's motion, but no build keeps where a script had sent it, so one saved
+partway along a walk played its walk on for ever once loaded. The recreation writes a line for
+each character on a scripted walk, in any game:
+
+```
+"<walker>","<target>","<door>",<state>,<near>,<behind>,<timeout>,<turn>
+```
+
+| Field | Is |
+|---|---|
+| walker, target, door | actors' names; `(none)` for no target or no door |
+| state | 0 there, 1 walking, 2 running, 3 lost |
+| near | how near it is to come; below 0 to turn on the spot |
+| behind | how far off it hurries |
+| timeout | the seconds before it gives up; below 0 for never |
+| turn | 1 if, given up, it stays where it stands |
+
+**Reading:**
+- The block is read after the mission has started and the script's state is back.
+- A line that can't be read, or names an actor the mission doesn't have, is passed over.
+- An NPC still walking or running with no walk is then told to stand, as the decompilation does
+  (`LOAD_WALK`), which writes no block. That covers its saves and any from before the block.
+
 ### A new block
 
 - **Label:** pick one no other block uses.

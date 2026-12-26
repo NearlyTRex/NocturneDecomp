@@ -54,6 +54,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     base.smoke = SSmoke{.opacity = 0x4000};
     base.bullet_holes = SBulletHoles{.on_level_ground = true};
     base.blood = SBlood{.splat_opacity = 0x8000};
+    base.walk_timeout = SWalkTimeout{.walk = {}, .turn_seconds = 2.0};
     base.script = SScriptRun{.steps_per_frame = 1551};
     base.death = SDeath{.fades = false};
     base.automap = SAutomap{.completion_percent = 50};
@@ -91,6 +92,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     EXPECT_EQ(merged.smoke, base.smoke);
     EXPECT_EQ(merged.bullet_holes, base.bullet_holes);
     EXPECT_EQ(merged.blood, base.blood);
+    EXPECT_EQ(merged.walk_timeout, base.walk_timeout);
     EXPECT_EQ(merged.script, base.script);
     EXPECT_EQ(merged.death, base.death);
     EXPECT_EQ(merged.automap, base.automap);

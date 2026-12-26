@@ -21,7 +21,7 @@ struct SWerewolfBones {
 };
 
 // An enemy that runs the heroes down, howling, its eyes alight; one may be chained, and one leads
-// the pack. The virtual functions not ported yet quit when called.
+// the pack.
 class CWerewolf : public CEnemy {
 public:
     static const CDemonActorType kType;
@@ -70,6 +70,37 @@ private:
     void flinch();
     void playHowl();
 
+    // Its frame.
+    void advanceMotion(float delta_time);
+    // Blood from its jaw.
+    void spillMouthful();
+    void takeWalkSteps(float delta_time);
+    void walkAsScripted(int state);
+    void soundEating(int state);
+    void fitCylinder(int state);
+    void moveInState(float delta_time);
+    void pullChain();
+
+    // What it does in its motion's state, and in those of its attacks.
+    void act(float delta_time, int state);
+    void attack(int state, bool hunts_hero);
+    void stand(float delta_time, int state);
+    void chase(float delta_time, int state);
+    // The blow given its harm anew, and struck from the bone at its victim.
+    void drawBlow(SDamageInfo &blow);
+    void strikeFrom(int bone_index, float radius, SDamageInfo &blow);
+    // Whom, or which waypoint, it heads for.
+    [[nodiscard]] CDemonActor &chooseGoal(CCharacter &victim);
+    [[nodiscard]] CDemonActor &chooseWayPoint(CCharacter &victim);
+    [[nodiscard]] bool isRetreating() const;
+    void startNextPhase();
+    void closeIn(CDemonActor &goal, int state);
+    void approach(const CDemonActor &goal, int state);
+    void spreadOut();
+    [[nodiscard]] bool isPastChain(const CDemonActor &victim) const;
+    // Whether what it is chained to is a trap.
+    [[nodiscard]] bool isTrapped() const;
+
     CActor &classes_;
     SWerewolfBones bones_;
     // The original's one texture for every werewolf; each finds the same in the cache.
@@ -78,6 +109,8 @@ private:
     float howl_cooldown_ = 0.0F;
     // The handle of its last howl's sound, 0 for none.
     std::uint32_t howl_sound_ = 0;
+    // And of its eating's.
+    std::uint32_t eat_sound_ = 0;
 
     EWerewolfType werewolf_type_ = EWerewolfType::kTrain;
     bool eyes_lit_ = true;

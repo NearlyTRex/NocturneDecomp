@@ -95,7 +95,7 @@ TEST(CInventory, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CInventory::renderAllItems),
                                  void (CInventory::*)(const SInventoryHud &) const>);
     static_assert(std::is_same_v<decltype(&CInventory::checkHasMatchingKey),
-                                 int (CInventory::*)(std::uint32_t, int)>);
+                                 int (CInventory::*)(std::uint32_t) const>);
     static_assert(std::is_same_v<decltype(&CInventory::removeMatchingKeys),
                                  void (CInventory::*)(std::uint32_t)>);
     static_assert(std::is_same_v<decltype(&CInventory::toggleDetailView), void (CInventory::*)()>);
@@ -134,15 +134,10 @@ TEST(CInventory, AnInventoryStartsEmptyWithAFullBattery) {
     EXPECT_EQ(inventory.getBatteryCharge(), 100.0F);
 }
 
-// Without a key, only a door that wants none opens; saying so isn't ported yet.
 TEST(CInventory, WithoutAKeyOnlyAnUnlockedDoorOpens) {
-    CInventory inventory;
-    EXPECT_EQ(inventory.checkHasMatchingKey(0, 0), 1);
-    EXPECT_EQ(inventory.checkHasMatchingKey(0, 1), 1);
-    EXPECT_EQ(inventory.checkHasMatchingKey(4, 0), 0);
-    expectEachQuitsNotPorted("CInventory",
-                             {{"checkHasMatchingKey's messages",
-                               [&] { static_cast<void>(inventory.checkHasMatchingKey(4, 1)); }}});
+    const CInventory inventory;
+    EXPECT_EQ(inventory.checkHasMatchingKey(0), 1);
+    EXPECT_EQ(inventory.checkHasMatchingKey(4), 0);
 }
 
 // A hero's inventory, read for the hero Gabriel, with the item classes registered.
@@ -230,11 +225,11 @@ TEST_F(CInventoryLoadTest, InitializingDrawsAnAngleForEachPlace) {
 // Other items are passed over for a key.
 TEST_F(CInventoryLoadTest, ALockedDoorLooksForAKeyAmongTheItems) {
     load(text(2, -1, {"CTestItem \"Some_ammo\""}));
-    EXPECT_EQ(inventory_.checkHasMatchingKey(4, 0), 0);
+    EXPECT_EQ(inventory_.checkHasMatchingKey(4), 0);
     load(text(2, -1, {"CTestItem \"Some_ammo\"", "CKeyActor \"Key\""}));
     expectEachQuitsNotPorted("CInventory",
                              {{"checkHasMatchingKey's keys",
-                               [&] { static_cast<void>(inventory_.checkHasMatchingKey(4, 0)); }}});
+                               [&] { static_cast<void>(inventory_.checkHasMatchingKey(4)); }}});
 }
 
 // Items the file doesn't list as carried are made from their class and name.

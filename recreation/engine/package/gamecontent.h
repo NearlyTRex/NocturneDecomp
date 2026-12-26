@@ -724,6 +724,26 @@ struct SFlame {
     bool operator==(const SFlame &) const = default;
 };
 
+// How long a scripted walk is given: by its distance, held between the least and the most.
+struct SWalkTime {
+    double seconds_per_unit = 0.0;
+    double least_seconds = 0.0;
+    double most_seconds = 0.0;
+
+    bool operator==(const SWalkTime &) const = default;
+};
+
+// The scripted walks that give up in time, as the game has them. Nocturne's never do.
+struct SWalkTimeout {
+    // A walk to what isn't a character, its walker then put there, as BW1's to BW3's; none never
+    // gives up.
+    std::optional<SWalkTime> walk;
+    // A turn on the spot, ending as it stands, as BW3's; none never gives up.
+    std::optional<double> turn_seconds;
+
+    bool operator==(const SWalkTimeout &) const = default;
+};
+
 // The smoke of shots and put-out flames, as the game has it.
 struct SSmoke {
     // How solid a puff starts, up to 0xffff: Nocturne's, BW1's and BW2's whole, BW3's a quarter.
@@ -1455,6 +1475,7 @@ struct SGameContent {
     std::optional<SSmoke> smoke;
     std::optional<SBulletHoles> bullet_holes;
     std::optional<SBlood> blood;
+    std::optional<SWalkTimeout> walk_timeout;
     // [sets.<name>], by the set file's stem; "default" is the sets' without their own. None
     // shows no stats, as BW2 shows none.
     std::vector<SSetMeaning> sets;

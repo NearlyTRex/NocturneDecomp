@@ -28,8 +28,8 @@ namespace nocturne::core {
 // deferred: putting every hero's shoves, grab hold, Gabriella's throw, switch, pump, mask, ladder
 //   and held presses, Moloch's attacks and the Colonel's aim back at rest as the first hero is
 //   built (the decomp's hero_*_reset calls, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with
-//   CColonel::process, CGabriella::process, CHero::tryInteract for Moloch's attacks, and the grab
-//   escape and shoves in CHero
+//   CColonel::process, CGabriella::process, Moloch's blows, and the grab escape and shoves in
+//   CHero
 // deferred: a network game's session and respawn placeholder reset as the first hero is built,
 //   and a later hero with no placeholder of its own made at the first one's (the decomp's
 //   NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions and respawns

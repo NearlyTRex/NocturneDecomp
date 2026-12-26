@@ -77,11 +77,8 @@ constexpr float kMostSteer = 0.25F;
 // and stands with no way, noting it on the console, her motion's move dropped outside a long or
 // castle jump.
 // She falls, rises in a long jump, and stays where she is while sitting. Alive, her head turns
-// as her AI last turned it; her gestures, cape and hair follow.
-// deferred: a player's fire with her blades away interacting with an actor, a door, someone to
-//   talk to or a lever near her, and attacking when there is none, where the enhancements never
-//   attack (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract,
-//   tryOpenNearbyDoor, tryOpenDoor, tryTalkToNearbyCharacter, tryPullLever and executeLeverPull
+// as her AI last turned it; her gestures, cape and hair follow. A player's fire with her blades
+// away uses what is in front of her (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS).
 // deferred: while held, turning toward her grabber at half a turn a second, pulled to it at her
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition
@@ -191,8 +188,10 @@ bool CSvetlana::chooseMove(float turn_speed) {
 
 // Standing, or in her fighting stance with her blades drawn, unless she walks, runs or backs up;
 // draw puts her blades away or draws them, and fire attacks with her right hand until
-// performBladeAttack swaps hands. The original interacts only for a player's fire, but the game's
-// own sets fire only with her blades drawn.
+// performBladeAttack swaps hands, or with her blades away uses what is in front of her. With
+// nothing there the original's attacks all the same (the decomp's
+// NOCTURNE_AUTHENTIC_HERO_ACTIONS). It uses things only for a player's fire, but the game's own
+// sets fire only with her blades drawn.
 void CSvetlana::moveByControls(float turn_speed) {
     SPlayerInput &input = getPlayerInput();
     SPlayerActionState &action = input.action_state;
@@ -208,12 +207,11 @@ void CSvetlana::moveByControls(float turn_speed) {
         blades_drawn_ = !blades_drawn_;
         move = blades_drawn_ ? kFightingStanceState : kStandState;
     }
-    if (action.fire) {
-        if (!blades_drawn_) {
-            quitNotPorted("CHero", "tryInteract");
-        }
+    if (action.fire && blades_drawn_) {
         action.fire = false;
         move = kRightAttackState;
+    } else if (action.fire) {
+        static_cast<void>(interactWithWorld());
     }
     setTurnAngleAccumulator(input.turn_speed * turn_speed);
     CDeformableModelInstance &model = getModel();

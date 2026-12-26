@@ -11,7 +11,6 @@
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
-#include "core/actor/notported.h"
 #include "core/box/boundingbox3d.h"
 #include "core/charactr/damageinfo.h"
 #include "core/charactr/deathstate.h"
@@ -71,6 +70,14 @@ CCharacter::~CCharacter() = default;
 
 CDeformableModelInstance &CCharacter::getModel() {
     return model_;
+}
+
+common::CVector3f CCharacter::getBoneWorldPosition(int bone_index) {
+    common::CVector3f bone;
+    model_.getBoneModelPosition(&bone, bone_index);
+    common::CVector3f position;
+    localToWorldPoint(&position, &bone);
+    return position;
 }
 
 // A file before version 6 gives no most hit points, which are then the hit points it gives. The
@@ -167,6 +174,11 @@ void CCharacter::clearGrabbedType() {
 
 void CCharacter::clearGrabbedBy() {
     grabbed_by_ = nullptr;
+}
+
+void CCharacter::setGrabbedBy(CDemonActor *grabber, int grab_type) {
+    grabbed_by_ = grabber;
+    grabbed_type_ = grab_type;
 }
 
 void CCharacter::leaveGround() {
@@ -276,6 +288,16 @@ int CCharacter::isInvulnerable() {
 // bw2 0x00427a00
 // bw3 0x004307b0
 int CCharacter::isGrabbable(CDemonActor * /*grabber*/) {
+    return 0;
+}
+
+// No character is held but one whose class allows it. The original's one body for isGrabbable
+// also filled these slots.
+int CCharacter::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
+    return 0;
+}
+
+int CCharacter::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     return 0;
 }
 
@@ -555,8 +577,6 @@ void CCharacter::runDownSpeech(float delta_time) {
 //   with igniteBone
 // deferred: the gesture played on (advanceGesture), with initGesture
 // deferred: the stagger run down, with CCharacter::setStaggerAmount
-// deferred: what it carries put in its hands when its ground is unknown (computePickup; it quits
-//   here until then), with CCharacter::computePickup
 // deferred: a hero's bar recorded at its most hit points (the decomp's status_bar.h,
 //   NOCTURNE_AUTHENTIC_STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths and
 //   CCharacter::processDamage
@@ -583,8 +603,8 @@ bool CCharacter::processCharacter(float delta_time) {
     if (render_active_) {
         return false;
     }
-    if (ground_height_ == kNoFloor && isCarryingAnything()) {
-        quitNotPorted("CCharacter", "computePickup");
+    if (ground_height_ == kNoFloor) {
+        takeInHand();
     }
     CLocation location = getLocation();
     location.position.y = getPlatformPositionDelta().y + location.position.y;

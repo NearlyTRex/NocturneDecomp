@@ -175,6 +175,37 @@ float CMotionController::getStateBlendWeight(int desired_state_index) const {
     return tween_progress_ > 0.0F ? 1.0F - tween_progress_ : 1.0F;
 }
 
+// markerPositionToFrame's inverse for the motion playing.
+// nocedit 0x0052e2b0
+// nocturne 0x004e1e60
+// bw1 0x00525020
+// bw2 0x00503e60
+// bw3 0x004fc930
+float CMotionController::frameToMarkerPosition() const {
+    const SMotion &motion = getCurrentMotion();
+    const float frame = current_frame_number_;
+    if (!(frame > 0.0F)) {
+        return 0.0F;
+    }
+    if (!(frame < static_cast<float>(motion.frame_count))) {
+        return static_cast<float>(motion.markers.size() + 1);
+    }
+    int passed = 0;
+    int from = 0;
+    int to = motion.frame_count;
+    for (const int marker : motion.markers) {
+        if (frame < static_cast<float>(marker)) {
+            to = marker;
+            break;
+        }
+        from = marker;
+        ++passed;
+    }
+    const common::CExtendedFloat along = common::CExtendedFloat(frame - static_cast<double>(from)) /
+                                         common::CExtendedFloat(to - from);
+    return (common::CExtendedFloat(passed) + along).toFloat();
+}
+
 // A marker position counts the motion's markers from 1: from n to n + 1 the frame runs on from
 // marker n to marker n + 1, the motion's start standing before the first and its frame count after
 // the last. Kept to the motion's frames; at or below 0, or NaN, its first; from one past its

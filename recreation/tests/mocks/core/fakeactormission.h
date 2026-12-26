@@ -43,6 +43,15 @@ public:
         added_actors_.push_back(std::move(actor));
     }
 
+    // Kept, the latest last.
+    void markActorToDelete(CDemonActor &actor) override {
+        marked_actors_.push_back(&actor);
+    }
+
+    [[nodiscard]] const std::vector<const CDemonActor *> &getMarkedActors() const {
+        return marked_actors_;
+    }
+
     [[nodiscard]] std::span<const std::unique_ptr<CDemonActor>> getAddedActors() const {
         return added_actors_;
     }
@@ -64,6 +73,7 @@ private:
     std::vector<CDemonActor *> actors_;
     std::vector<std::unique_ptr<CDemonActor>> added_actors_;
     std::vector<const CDemonActor *> released_speakers_;
+    std::vector<const CDemonActor *> marked_actors_;
 };
 
 } // namespace nocturne::core

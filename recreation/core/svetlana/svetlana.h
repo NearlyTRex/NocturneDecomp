@@ -10,7 +10,7 @@
 
 namespace nocturne::core {
 
-// The hero Svetlana. The virtual functions not ported yet quit when called.
+// The hero Svetlana.
 class CSvetlana : public CHero {
 public:
     static const CDemonActorType kType;

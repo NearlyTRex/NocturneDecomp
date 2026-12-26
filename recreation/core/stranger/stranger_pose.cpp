@@ -1,21 +1,27 @@
 #include "common/error/error.h"
 #include "common/math/extendedfloat.h"
 #include "common/math/quaternion4f.h"
+#include "common/math/vector3f.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
+#include "core/actor/actorset.h"
 #include "core/actor/notported.h"
 #include "core/charactr/deathstate.h"
 #include "core/cloth/cloth.h"
 #include "core/cloth/clothlist.h"
+#include "core/lever/lever.h"
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/pose.h"
 #include "core/stranger/stranger.h"
 #include "core/stranger/stranger_functions.h"
 #include "core/stranger/strangerstates.h"
+#include "core/vecdir/vecdir.h"
 #include "core/xform/xform.h"
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <limits>
 #include <span>
@@ -46,12 +52,19 @@ constexpr float kLeanDownTo = -1.047198F;
 constexpr float kLeanUpFrom = 0.2617994F;
 constexpr float kLeanUpTo = 1.22173F;
 constexpr float kMostLean = 0.6F;
-// The states he turns toward what he reaches for in: picking up and putting down at his waist, a
-// crate, and pulling a lever.
+// The states he turns toward what he reaches for in, besides pulling a lever: picking up and
+// putting down at his waist, and a crate.
 constexpr auto kReachingStates = std::to_array(
     {EStrangerState::kPickUp, EStrangerState::kPickUpWaist, EStrangerState::kPutDownWaist,
      EStrangerState::kPickUpCrate, EStrangerState::kPickUpCrateShelf, EStrangerState::kPutDownCrate,
-     EStrangerState::kPutDownCrateShelf, EStrangerState::kPullLever});
+     EStrangerState::kPutDownCrateShelf});
+// How long his arm is, and the frames of his pull it reaches the handle over, from the first, and
+// lets go of it over, from kLetGoFrame.
+constexpr float kArmLength = 2.7F;
+constexpr float kReachedFrame = 10.0F;
+constexpr double kReachPerFrame = 0.10000000000000001;
+constexpr float kLetGoFrame = 15.0F;
+constexpr double kLetGoPerFrame = 0.066666666666666693;
 // The layer actions his upper body turns to his right arm's aim in.
 constexpr auto kAimingLayerActions = std::to_array(
     {stranger::kCoatPocketToAimShotgunLayerAction,
@@ -105,6 +118,18 @@ bool inSpan(std::span<const SLayerSpan> spans, int layer_action, float through) 
     });
 }
 
+float leverReachWeight(float frame) {
+    if (frame < kReachedFrame) {
+        return static_cast<float>(static_cast<double>(frame) * kReachPerFrame);
+    }
+    if (frame < kLetGoFrame) {
+        return 1.0F;
+    }
+    const auto weight = static_cast<float>(
+        1.0 - ((static_cast<double>(frame) - static_cast<double>(kLetGoFrame)) * kLetGoPerFrame));
+    return std::max(weight, 0.0F);
+}
+
 } // namespace
 
 // deferred: his turn on the spot blended into his pose (blendWithPoseData), with
@@ -112,10 +137,9 @@ bool inSpan(std::span<const SLayerSpan> spans, int layer_action, float through) 
 // deferred: his head pitched to his right arm's aim while the goggles are on (the decomp's
 //   NOCTURNE_AUTHENTIC_GOGGLE_LOOK: always, where the original did only with his guns drawn and a
 //   weapon), with the goggles
-// deferred: his body turned toward what he reaches for while picking up, putting down or pulling
-//   a lever (applyRotationToHierarchy), toward the lever's handle (CLever::getHandlePosition) and
-//   by the carried object's height (getCarriedObjectVerticalOffset), with CLever and the code
-//   that carries, his pose quitting in those states until then
+// deferred: his body turned toward what he reaches for while picking up or putting down, by the
+//   carried object's height (getCarriedObjectVerticalOffset), with the code that carries, his
+//   pose quitting in those states until then
 // deferred: draw_holsters2aimPistols blended into his upper body by the share he looks toward a
 //   nearby actor, with CHero::tryApproachNearbyActor
 // deferred: BW1 and BW2's, which are longer, with a read of their bodies
@@ -127,9 +151,50 @@ void CStranger::updateProceduralAnimation() {
     CDeformableModelInstance &model = getModel();
     model.updateAnimation();
     makeDrawDecision();
-    if (std::ranges::contains(kReachingStates, currentState())) {
+    const EStrangerState state = currentState();
+    if (state == EStrangerState::kPullLever) {
+        reachForLever();
+    } else if (std::ranges::contains(kReachingStates, state)) {
         quitNotPorted("CStranger", "turning toward what he reaches for");
     }
+}
+
+// Part of updateProceduralAnimation in the original. A handle nearer than his arm is long bends
+// his elbow. The original's lever last reached for is any hero's; one no longer in the set is
+// let be here.
+void CStranger::reachForLever() {
+    if (getLeverToPull() != nullptr) {
+        pulled_lever_ = getLeverToPull();
+    }
+    const auto actors = classes_.getSet().getActors();
+    const auto found = std::ranges::find(actors, pulled_lever_);
+    auto *const lever = found == actors.end() ? nullptr : castToClass<CLever>(*found);
+    if (lever == nullptr) {
+        return;
+    }
+    CDeformableModelInstance &model = getModel();
+    const int upper_arm = bones_.bones.right_upper_arm;
+    common::CVector3f world;
+    common::CVector3f handle;
+    worldToLocalPoint(&handle, lever->getHandlePosition(&world));
+    common::CVector3f shoulder;
+    model.getBoneModelPosition(&shoulder, upper_arm);
+    const common::CVector3f way{
+        .x = handle.x - shoulder.x, .y = handle.y - shoulder.y, .z = handle.z - shoulder.z};
+    const common::CVector3f angles = convertDirectionVectorToEulerAngles(way);
+    const float weight = leverReachWeight(model.getCurrentFrameNumber());
+    const auto turn = [&model, weight](const common::CQuaternion4f &rotation, int bone) {
+        model.applyRotationToHierarchy(rotation, weight, bone, blendWeightCallback);
+    };
+    const float distance = way.length();
+    if (distance < kArmLength) {
+        const auto bend = static_cast<float>(
+            std::acos(static_cast<double>(distance) / static_cast<double>(kArmLength)));
+        turn(quaternionFromAngleY(bend), upper_arm);
+        turn(quaternionFromAngleY(-bend), bones_.bones.right_forearm);
+    }
+    turn(quaternionFromAngleX(angles.x), upper_arm);
+    turn(quaternionFromAngleY(angles.y), upper_arm);
 }
 
 // A layer action from his stand is blended by how far through it he is, one back to it by how far

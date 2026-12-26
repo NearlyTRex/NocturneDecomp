@@ -51,6 +51,8 @@ struct SGameOwners {
     platform::IDisplay &display;
     // The player's clock, which a screenshot is named by.
     std::function<std::tm()> local_time;
+    // What the actors' messages are translated by.
+    const support::CNewMsg &messages;
 };
 
 // What a session plays with besides the game's own: the console it reports to, the scene camera,
@@ -146,6 +148,10 @@ public:
     // A line centred above the bottom of the screen for duration seconds, fading in its last;
     // empty text takes the line down.
     void displayMessage(std::string_view message, float duration);
+    // displayMessage of the key's text in the player's language.
+    void displayLocalizedMessage(std::string_view key, float duration);
+    // The line up now; empty for none.
+    [[nodiscard]] std::string_view getMessage() const;
     void setFudgeTarget(common::CVector3f *fudge_target, float fudge_step);
     // Brings the game up for play at its resolution, with the scene and its lights set up, then
     // plays until the session ends: 1 when the script ended the mission, otherwise 0.

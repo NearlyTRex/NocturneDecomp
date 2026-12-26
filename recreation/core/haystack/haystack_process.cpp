@@ -84,14 +84,11 @@ constexpr float kMostSteer = 0.25F;
 // controls say, turning two full turns a second, a third of that while the letterbox is up. Dead,
 // he lies still. He falls, moved by his motion, what pushed him and his velocity, standing his
 // ground while throwing a punch. Alive and not sparring, his head turns as his AI last turned it;
-// his gestures follow.
+// his gestures follow. A player's fire with his fists down uses what is in front of him (the
+// decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS).
 // deferred: the walk toward a walk or door target, standing, walking or running as it goes, and
 //   saying he is confused when it finds no path, with CCharacter::processWalking, which
 //   setWalkTarget and setDoorTarget start
-// deferred: a player's fire with his fists down interacting with an actor, a door, someone to talk
-//   to or a lever near him, and punching when there is none, where the enhancements never punch
-//   (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract, tryOpenNearbyDoor,
-//   tryOpenDoor, tryTalkToNearbyCharacter, tryPullLever and executeLeverPull
 // deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition
@@ -231,8 +228,10 @@ bool CHaystack::chooseMove(float turn_speed) {
 }
 
 // Standing, or in his fighting stance with his fists up, unless he walks, runs or backs up; draw
-// raises or drops his fists, and fire throws his next punch. The original interacts only for a
-// player's fire, but the game's own sets fire only with his fists up.
+// raises or drops his fists, and fire throws his next punch, or with his fists down uses what is
+// in front of him. With nothing there the original's punches all the same (the decomp's
+// NOCTURNE_AUTHENTIC_HERO_ACTIONS). It uses things only for a player's fire, but the game's own
+// sets fire only with his fists up.
 void CHaystack::moveByControls(float turn_speed) {
     SPlayerInput &input = getPlayerInput();
     SPlayerActionState &action = input.action_state;
@@ -248,12 +247,11 @@ void CHaystack::moveByControls(float turn_speed) {
         fists_raised_ = !fists_raised_;
         move = fists_raised_ ? kFightingStanceState : kStandState;
     }
-    if (action.fire) {
-        if (!fists_raised_) {
-            quitNotPorted("CHero", "tryInteract");
-        }
+    if (action.fire && fists_raised_) {
         action.fire = false;
         move = first_attack_next_ ? kFirstAttackState : kSecondAttackState;
+    } else if (action.fire) {
+        static_cast<void>(interactWithWorld());
     }
     setTurnAngleAccumulator(input.turn_speed * turn_speed);
     CDeformableModelInstance &model = getModel();

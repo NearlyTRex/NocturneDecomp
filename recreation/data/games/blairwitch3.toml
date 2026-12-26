@@ -299,6 +299,13 @@ tinted_by_backdrop = false
 ichor_colour = [0, 0x7f80, 0]
 splat_opacity = 0xffff
 
+# A scripted walk to a place gives up in time and is put there, and a turn ends where it is
+[features.walk_timeout]
+seconds_per_unit = 0.5
+least_seconds = 5.0
+most_seconds = 60.0
+turn_seconds = 2.0
+
 # ==================================================================================================
 # sets: what each set is in the game's terms, by its file's stem; default for the sets without
 # their own

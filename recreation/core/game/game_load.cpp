@@ -4,12 +4,14 @@
 #include "common/text/textlines.h"
 #include "common/text/textscanner.h"
 #include "core/actor/actor_functions.h"
+#include "core/actor/demonactor.h"
 #include "core/dfont/dfont.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
 #include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/saveblocks.h"
+#include "core/game/savedwalks.h"
 #include "core/game/savefile.h"
 #include "core/game/saveslots.h"
 #include "core/gore/gore.h"
@@ -17,6 +19,7 @@
 #include "core/level/levelloader.h"
 #include "core/loadingscreen.h"
 #include "core/mission/demonmission.h"
+#include "core/npc/npc.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
 #include "engine/dosio/dosio.h"
@@ -27,6 +30,7 @@
 
 #include <array>
 #include <format>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -85,15 +89,14 @@ std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
 // giving the file dialog (the decomp's NOCTURNE_AUTHENTIC_SAVE_SLOTS; the
 // NOCTURNE_AUTHENTIC_MENU its header also names gates the main menu's PLAY page, not the list),
 // and the editor font is the menu font while loading and put back
-// however the load ends (the decomp's NOCTURNE_AUTHENTIC_MENU_FONT).
-// dropped: CLZWDecompress::finalize, CLZWDictionary::dtor and CCodec::dtor, the temporary file's
-//   codec stream, which decompressSave's in-memory read has no need of
+// however the load ends (the decomp's NOCTURNE_AUTHENTIC_MENU_FONT). The walks scripts had
+// characters on go on, and an NPC walking in a save that holds none stands
+// (NOCTURNE_AUTHENTIC_LOAD_WALK).
+// dropped: CLZWDecompress::process, CLZWDecompress::finalize, CLZWDictionary::dtor and
+//   CCodec::dtor, the temporary file's codec stream, which decompressSave's in-memory read has no
+//   need of
 // deferred: the light filters the script added before its first wait put back (the decomp's
 //   NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD), with the shim's nocturne_light_filter_load_replay
-// deferred: each NPC with no walk under way whose motion is in its WALK or RUN state told to
-//   stand, as the save keeps the motion but not where a script sent it (the decomp's
-//   loaded_walkers.h, NOCTURNE_AUTHENTIC_LOAD_WALK), with CCharacter::setWalkTarget and
-//   CNPC::process's walking
 // deferred: BW1-3's field notes cleared before and after, and read at version 10, with
 //   CFieldNotes
 // deferred: BW3's .sav saves, their longer stats and the JustLoadedGame event raised before the
@@ -198,6 +201,11 @@ CGame::ESaveRead CGame::readSave(const SChapterSelectOwners &owners, std::string
         return ESaveRead::Failed;
     }
     readSaveState(owners.session, scanner, *version);
+    for (const std::unique_ptr<CDemonActor> &actor : owners.mission.getActors()) {
+        if (auto *npc = castToClass<CNPC>(actor.get()); npc != nullptr) {
+            npc->standUnlessSent();
+        }
+    }
     started_from_save_ = true;
     return ESaveRead::Started;
 }
@@ -250,7 +258,9 @@ void CGame::readSaveState(const SGameSessionOwners &session, common::CTextScanne
             "The set has changed since you saved you game last.\nThere "
             "might be problems with the virtual director.");
     }
-    session.automap.load(readSaveBlocks(scanner, kUnframedBlocks));
+    const std::vector<SSaveBlock> blocks = readSaveBlocks(scanner, kUnframedBlocks);
+    session.automap.load(blocks);
+    loadWalks(blocks, session.mission);
 }
 
 } // namespace nocturne::core

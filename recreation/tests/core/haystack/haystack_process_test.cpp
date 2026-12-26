@@ -3,6 +3,7 @@
 #include "common/random/watcomrandom.h"
 #include "core/actor/actor.h"
 #include "core/actor/demonactor.h"
+#include "core/charactr/character.h"
 #include "core/charactr/damageinfo.h"
 #include "core/game/letterbox.h"
 #include "core/haystack/haystack.h"
@@ -19,6 +20,7 @@
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testenemy.h"
+#include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/core/testhero.h"
 
 #include <gmock/gmock.h>
@@ -327,9 +329,16 @@ TEST_F(CHaystackControlTest, FireWithHisFistsUpThrowsHisSecondAttack) {
     EXPECT_FALSE(input().action_state.fire);
 }
 
-TEST_F(CHaystackControlTest, FireWithHisFistsDownInteracts) {
+TEST_F(CHaystackControlTest, FireWithHisFistsDownUsesWhatIsInFrontOfHim) {
+    CTestHero talker{classes_};
+    CTestFieldsArchive archive(talker, CCharacter::kType, 3, "100\n0\n\"Talk\"\n");
+    talker.CCharacter::archive(archive.get());
+    talker.setLocation({.position = {.z = 2.0F}});
+    actor_set_.setCharacters({&talker});
     input().action_state.fire = true;
-    expectEachQuitsNotPorted("CHero", {{"tryInteract", [&] { haystack_.process(kStep); }}});
+    EXPECT_CALL(actor_events_, executeCommands(Eq("Talk")));
+    haystack_.process(kStep);
+    EXPECT_EQ(wanted(), -1);
 }
 
 // Steered by the game.

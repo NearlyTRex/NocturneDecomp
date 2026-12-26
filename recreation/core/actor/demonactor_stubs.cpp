@@ -24,15 +24,6 @@ void CDemonActor::renderTargetPoints() {
     notPorted("renderTargetPoints");
 }
 
-float CDemonActor::evaluateTriggerCondition(CDemonActor * /*querying_actor*/,
-                                            common::CVector3f * /*query_position*/) {
-    notPorted("evaluateTriggerCondition");
-}
-
-int CDemonActor::processActionButton() {
-    notPorted("processActionButton");
-}
-
 int CDemonActor::processMeleeHit(int /*hit_type*/) {
     notPorted("processMeleeHit");
 }

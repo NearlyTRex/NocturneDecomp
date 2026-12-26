@@ -3,26 +3,20 @@
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
 #include "core/zombie/zombie.h"
+#include "core/zombie/zombiestates.h"
 
 #include <cstddef>
-#include <string>
 
 namespace nocturne::core {
 namespace {
 
-// Of its motions' states: hurt, dying, the two it lies dead in, and feeling about for its head.
-constexpr int kHurtState = 4;
-constexpr int kDyingState = 6;
-constexpr int kFirstDeadState = 7;
-constexpr int kSecondDeadState = 8;
-constexpr int kLookForHeadState = 9;
-// How long after a groan before the next.
+// How long after a groan before the next, and how long a blow keeps it from attacking.
 constexpr float kGroanSeconds = 2.0F;
+constexpr float kHurtSeconds = 1.2F;
 
 } // namespace
 
 // It lets go of its victim. Hurt, it groans; without its head, or no hit points left, it dies once.
-// deferred: 1.2 seconds without attacking, with CZombie::process
 // deferred: BW3's states, one later, and its being hurt only past its pain threshold
 //   (testPainThreshold), with BW3's zombie states
 // nocedit 0x005fc4f0
@@ -34,13 +28,14 @@ void CZombie::processDamage(SDamageInfo *damage_info) {
     processDismemberment(*damage_info);
     releaseVictim();
     setHitPoints(getHitPoints() - damage_info->damage_amount);
+    setAttackCooldown(kHurtSeconds);
     if (!isPartShown(kHead) || !(0.0F < getHitPoints())) {
         setHitPoints(0.0F);
-        if (!isInEitherState(kSecondDeadState, kFirstDeadState)) {
+        if (!isInEitherState(zombie::kDeadState, zombie::kFirstDeadState)) {
             die();
         }
     } else {
-        getModel().setDesiredState(kHurtState, true);
+        sendTo(zombie::kHurtState);
         if (pain_cooldown_ <= 0.0F) {
             pain_cooldown_ = kGroanSeconds;
             cryOut(female_ ? "f-zombie-hit?.wav" : "zom-s0?.wav");
@@ -63,13 +58,7 @@ void CZombie::processDamage(SDamageInfo *damage_info) {
 void CZombie::processDismemberment(SDamageInfo &damage_info) {
     constexpr float kTorsoChance = 0.02F;
     constexpr float kHalfZombieDamage = 999.0F;
-    const SLimbs limbs{.left_arm = parts_[kLeftArm],
-                       .left_forearm = parts_[kLeftForearm],
-                       .right_arm = parts_[kRightArm],
-                       .right_forearm = parts_[kRightForearm],
-                       .waist = parts_[kWaist],
-                       .torso = parts_[kTorso],
-                       .head = parts_[kHead]};
+    const SLimbs limbs = getLimbs();
     chooseHitPart(damage_info, limbs);
     if (loseHitPart(damage_info, limbs, kTorsoChance) && limbs.waist < 0) {
         damage_info.damage_amount = kHalfZombieDamage;
@@ -80,17 +69,14 @@ void CZombie::processDismemberment(SDamageInfo &damage_info) {
 // With an arm but no head, it feels about for it, where its skeleton has the motion.
 void CZombie::die() {
     dropAndClearTarget();
-    CDeformableModelInstance &model = getModel();
     const bool looks = !isPartShown(kHead) && (isPartShown(kRightArm) || isPartShown(kLeftArm)) &&
-                       model.getMotionList()->findMotionIndex("lookForHead", false) >= 0;
-    model.setDesiredState(looks ? kLookForHeadState : kDyingState, true);
+                       getModel().getMotionList()->findMotionIndex("lookForHead", false) >= 0;
+    sendTo(looks ? zombie::kLookForHeadState : zombie::kDyingState);
     silenceCry();
-    std::string sound = female_ ? "f-zombie-die?.wav" : "zom-d0?.wav";
-    static_cast<void>(playSound(sound.data()));
+    say(female_ ? "f-zombie-die?.wav" : "zom-d0?.wav");
     spawnFlies(kDeathFlies, kDeathFliesPerMinute);
 }
 
-// deferred: what it is on the way to pick up forgotten, with CZombie::processPickup
 // nocedit 0x005fbde0
 // nocturne 0x005618c0
 // bw1 0x005bdfa0
@@ -98,6 +84,7 @@ void CZombie::die() {
 // bw3 0x0058be30
 void CZombie::dropAndClearTarget() {
     dropAllCarriedObjects();
+    pickup_target_ = nullptr;
 }
 
 bool CZombie::isPartShown(std::size_t part) {

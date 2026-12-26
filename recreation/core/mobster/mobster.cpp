@@ -65,7 +65,6 @@ CMobster::~CMobster() = default;
 
 // The original keeps the bones for every mobster in one global, looking five of them up twice;
 // here each keeps its own, looked up once.
-// deferred: each hand's bone as where it carries, with getCarryObjToBodyXForm
 // deferred: no firing and no sounds playing, with CMobster::process
 // nocedit 0x00525340
 void CMobster::setup() {
@@ -79,7 +78,9 @@ void CMobster::setup() {
     for (std::size_t i = 0; i < kPartCount; ++i) {
         parts_[i] = parts.findPartByName(kPartNames[i], true);
     }
+    setCarryBone(kLeftHand, bones_.left_hand);
     setCarryPart(kLeftHand, parts_[kLeftForearm]);
+    setCarryBone(kRightHand, bones_.right_hand);
     setCarryPart(kRightHand, parts_[kRightForearm]);
     CEnemy::setup();
     if (post_ != nullptr) {

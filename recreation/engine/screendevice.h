@@ -48,6 +48,8 @@ public:
     // With Direct3D on, hands the current mode to the hardware renderer; when it refuses, turns
     // Direct3D off and sets the mode again for software.
     virtual void resetGraphicsSystem() = 0;
+    // With Direct3D on, turns the hardware renderer off and sets the mode again for software.
+    virtual void reinitializeGraphicsSystem() = 0;
     virtual void setupColorPalette() = 0;
     virtual void convertPaletteToDirectColor() = 0;
     // Points the rows at the surface the next swap shows, until closeScreenDevice.

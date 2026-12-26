@@ -264,11 +264,10 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
     CStranger hero(classes.get());
     const NotPortedCalls calls = {
         {"drop", [&] { hero.drop(nullptr, nullptr); }},
-        {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(hero.getCarryObjToBodyXForm(0, nullptr)); }},
     };
-    EXPECT_EQ(calls.size(), 3U);
+    EXPECT_EQ(calls.size(), 2U);
     expectEachQuitsNotPorted("CStranger", calls);
 }
 

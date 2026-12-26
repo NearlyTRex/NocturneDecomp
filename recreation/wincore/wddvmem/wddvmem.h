@@ -32,7 +32,7 @@ public:
     void cleanupGraphicsSystem();
     bool setScreenResolution(int width, int height, int bits_per_pixel) override;
     void resetGraphicsSystem() override;
-    void reinitializeGraphicsSystem();
+    void reinitializeGraphicsSystem() override;
     void openScreenDevice() override;
     void closeScreenDevice() override;
     void setupColorPalette() override;

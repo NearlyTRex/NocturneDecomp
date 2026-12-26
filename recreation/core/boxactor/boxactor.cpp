@@ -191,10 +191,10 @@ const common::CVector3f &CBoxActor::getPanelOrientation() const {
 }
 
 // The frame is still the first here, so only a model with no frames moves it: to -1.
-// deferred: no push sound playing yet, with CHero::tryPushNearbyBox and CHero::stopPushingBox
 // nocedit 0x00421830
 void CBoxActor::setup() {
     CDemonActor::setup();
+    push_sfx_handle_ = 0;
     const int frame_count = model_.preCache().getFrameCount();
     anim_frame_ = std::min(anim_frame_, static_cast<float>(frame_count - 1));
     if (physics_box_.getValidity() < 0) {
@@ -457,6 +457,12 @@ bool CBoxActor::canBePushed() const {
 
 CDemonActor *CBoxActor::getPushedBy() const {
     return pushed_by_;
+}
+
+// Part of CHero::tryPushNearbyBox in the original.
+void CBoxActor::startPush(CDemonActor &pusher) {
+    pushed_by_ = &pusher;
+    push_sfx_handle_ = playAmbientSound(push_sound_.data());
 }
 
 const CBox &CBoxActor::getPhysicsBox() const {

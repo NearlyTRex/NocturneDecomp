@@ -253,7 +253,8 @@ private:
                        .gamepad = gamepad_,
                        .content = pod_.getGameContent(),
                        .display = display_,
-                       .local_time = &getLocalTime}};
+                       .local_time = &getLocalTime,
+                       .messages = messages_}};
     engine::CIni ini_{game_files_};
     core::SIniDataOwners ini_owners_{.game = game_,
                                      .sound_main = sound_main_,

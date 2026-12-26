@@ -13,6 +13,7 @@
 #include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
+#include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/core/testhero.h"
 
@@ -239,23 +240,33 @@ TEST_F(CNPCRunningWalkTest, FallingBehindItRuns) {
     EXPECT_EQ(walkTo(0.0F, 1.0F, 2.0F, "stand"), kRun);
 }
 
-// Carrying something, it can't be posed yet.
-TEST_F(CNPCProcessTest, AnNPCCarryingSomethingQuits) {
-    character_.process(kFrame);
-    CTestActor crate(kTestBaseType);
-    crate.setActorName("Crate");
-    CTestFieldsArchive archive(
-        character_, CNPC::kType, 5,
-        "50\n2\n1\n\"Crate\"\n0\n\"(none)\"\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1.5\n"
-        "2\n\"The Mob\"\n80\n\"priest.dfm\"\n{\n0,0\n}\n0\n0\n");
-    archive.getClasses().setSavedVersion(CCharacter::kType, 6);
-    archive.addActor(crate);
-    character_.archive(archive.get());
-    ASSERT_TRUE(character_.isCarryingAnything());
-    character_.getModel().preCache();
-    character_.setLocation({});
-    expectEachQuitsNotPorted("CCharacter",
-                             {{"updateCarriedObjects", [this] { character_.process(kFrame); }}});
+// As a save leaves it in its walk's motion with nowhere to go.
+TEST_F(CNPCRunningWalkTest, WalkingWithNowhereToGoItIsToldToStand) {
+    const auto toldFrom = [this](std::string_view motion) {
+        play(motion);
+        character_.getModel().setDesiredState(-1, false);
+        character_.standUnlessSent();
+        return character_.getModel().getStateIndex();
+    };
+    EXPECT_EQ(toldFrom("walk"), 0);
+    EXPECT_EQ(toldFrom("run"), 0);
+    EXPECT_EQ(toldFrom("die_front"), -1);
+    character_.setWalkTarget(&target_, 1.0F, 5.0F);
+    EXPECT_EQ(toldFrom("walk"), -1);
+}
+
+TEST_F(CNPCWalkTest, WithNoRunItIsToldToStandAllTheSame) {
+    play("die_front");
+    character_.getModel().setDesiredState(-1, false);
+    character_.standUnlessSent();
+    EXPECT_EQ(character_.getModel().getStateIndex(), -1);
+}
+
+TEST(CNPCStandTest, WithNoModelYetItIsLeftBe) {
+    CTestClasses classes;
+    CNPC npc(classes.get());
+    npc.standUnlessSent();
+    EXPECT_EQ(npc.getModel().getStateIndex(), -1);
 }
 
 } // namespace

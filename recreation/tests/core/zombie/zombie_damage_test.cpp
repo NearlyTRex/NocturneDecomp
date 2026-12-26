@@ -6,6 +6,7 @@
 #include "core/zombie/zombie.h"
 #include "tests/mocks/core/damagefixture.h"
 #include "tests/mocks/core/testactor.h"
+#include "tests/mocks/core/zombiefixture.h"
 
 #include <gtest/gtest.h>
 
@@ -73,7 +74,7 @@ protected:
         return blow;
     }
 
-    CZombie zombie_{classes_};
+    CTestZombie zombie_{classes_};
 };
 
 // A blow that met neither head nor body does half its harm.
@@ -85,6 +86,13 @@ TEST_F(CZombieDamageTest, ABlowHurtsItAndItGroansOnce) {
     EXPECT_EQ(wanted(zombie_), kHurt);
     strike(zombie_, 10.0F);
     EXPECT_EQ(zombie_.getHitPoints(), 90.0F);
+}
+
+TEST_F(CZombieDamageTest, HurtItAttacksNoOneForAWhile) {
+    givenZombie();
+    ASSERT_FALSE(zombie_.isAttackCoolingDown());
+    strike(zombie_, 10.0F);
+    EXPECT_TRUE(zombie_.isAttackCoolingDown());
 }
 
 TEST_F(CZombieDamageTest, AnArmComesOffWithItsForearm) {

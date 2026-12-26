@@ -80,7 +80,8 @@ public:
                                                    .gamepad = gamepad_.input,
                                                    .content = content,
                                                    .display = game_display_,
-                                                   .local_time = [this] { return local_time_; }});
+                                                   .local_time = [this] { return local_time_; },
+                                                   .messages = messages_});
     }
 
     // The keys and buttons the game reads as held, by input code, and its mouse.
@@ -218,7 +219,8 @@ private:
                  .gamepad = gamepad_.input,
                  .content = content_,
                  .display = game_display_,
-                 .local_time = [this] { return local_time_; }}};
+                 .local_time = [this] { return local_time_; },
+                 .messages = messages_}};
 };
 
 } // namespace nocturne::core

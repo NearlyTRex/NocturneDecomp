@@ -6,12 +6,12 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
-#include "core/actor/notported.h"
 #include "core/charactr/deathstate.h"
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/pose.h"
 #include "core/skeleton/skeleton.h"
+#include "core/werewolf/werewolfstates.h"
 #include "core/xform/xform.h"
 #include "engine/3d/3d.h"
 #include "engine/drender/demonrenderer.h"
@@ -68,31 +68,30 @@ constexpr std::array<SGlowCorner, 4> kGlowCorners{{
 constexpr int kGlowRed = 0xffff;
 // A quarter opaque.
 constexpr int kGlowAlpha = 0x4000;
-// The werewolf's motion states for falling dead and lying dead; any before them is alive.
-constexpr int kDyingState = 12;
-constexpr int kDeadState = 13;
 
 } // namespace
 
-// A werewolf with no hero near, standing on nothing, waits.
-// deferred: stopping its eating sound while it waits, its phase, motion's signals, chase,
-//   pounces, bites, howls and blood pool, with CCharacter::processMotion and
-//   CCharacter::processWalking: its victim (updateVictim), its bite's reach (testAttackRadius),
-//   its patrol (updatePatrol), blood (CGore::spawnBloodBurst, createBloodPool), its body deleted
-//   (CDemonMission::markActorToDelete), its howl (playHowl) and its chain (processChainConstraint);
-//   it quits until then
-// deferred: chasing the hero netplay gives it rather than the local one (the decomp's
-//   nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
-// nocedit 0x005efde0
-// nocturne 0x00555c60
-// bw1 0x005af4a0
-// bw2 0x0058b950
-// bw3 0x0057d720
-void CWerewolf::process(float delta_time) {
-    if (!processCharacter(delta_time)) {
-        return;
+// Eating, it isn't sent anywhere, nor stopped.
+// nocedit 0x005f11a0
+// nocturne 0x00557020
+// bw1 0x005b0b70
+// bw2 0x0058d020
+// bw3 0x0057edf0
+void CWerewolf::setWalkTarget(CDemonActor *target, float min_distance, float max_distance) {
+    if (getModel().getCurrentMotion().state_index != werewolf::kEatingState) {
+        CCharacter::setWalkTarget(target, min_distance, max_distance);
     }
-    quitNotPorted("CWerewolf", "process");
+}
+
+// Its upper spine alone.
+// nocedit 0x005f1df0
+// nocturne 0x00557c70
+// bw1 0x005b17e0
+// bw2 0x0058dc90
+// bw3 0x0057fa60
+int CWerewolf::getTargetPoints(common::CVector3f *out_points_array) {
+    getModel().getBoneCachedModelPosition(out_points_array, bones_.spine3);
+    return 1;
 }
 
 // From its motion's state, by number rather than a character's by name; destroyed, it is dead.
@@ -107,9 +106,9 @@ EDeathState CWerewolf::getDeathState() {
         return EDeathState::DEATH_STATE_DEAD;
     }
     switch (getModel().getCurrentMotion().state_index) {
-    case kDyingState:
+    case werewolf::kDyingState:
         return EDeathState::DEATH_STATE_DYING;
-    case kDeadState:
+    case werewolf::kDeadState:
         return EDeathState::DEATH_STATE_DEAD;
     default:
         return EDeathState::DEATH_STATE_ALIVE;
@@ -121,8 +120,6 @@ constinit const CDemonActorType CWerewolf::kType =
     makeActorType("CWerewolf", &CEnemy::kType, &CWerewolf::create, kVersion);
 
 // It looks for its ground as widely as any character.
-// deferred: chasing the hero netplay gives it rather than the local one (the decomp's
-//   nocturne_net_sim_target_for), with CWerewolf::process
 // nocedit 0x005efc10
 // bw2 0x0058b780
 CWerewolf::CWerewolf(CActor &classes) : CEnemy(classes), classes_(classes) {
@@ -251,8 +248,6 @@ float CWerewolf::getHowlCooldown() const {
 
 // Drawn by the opaque pass and not yet a pool of blood, its eyes glow through the first 0.8 of
 // each turn of their phase, at its head as the opaque pass posed it.
-// deferred: the phase taken back by one once past 1, here before the glow, with
-//   CWerewolf::process, which alone takes it past
 // nocedit 0x005f1820
 // bw1 0x005b11c0
 // bw2 0x0058d670
@@ -260,6 +255,9 @@ float CWerewolf::getHowlCooldown() const {
 int CWerewolf::renderTransparent(const SActorRenderOwners &owners) {
     if (!wasRenderedOpaque() || hasLeftBloodPool()) {
         return 0;
+    }
+    if (1.0F < eye_glow_phase_) {
+        eye_glow_phase_ -= 1.0F;
     }
     if (eye_glow_phase_ <= kEyesGlowUntil) {
         engine::CDemonRenderer &renderer = owners.renderer;

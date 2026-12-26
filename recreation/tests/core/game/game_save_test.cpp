@@ -1,6 +1,8 @@
 #include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 #include "core/charactr/deathstate.h"
+#include "core/charactr/scriptedwalk.h"
+#include "core/charactr/walkstate.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
 #include "core/dmodel/keyframedmodel.h"
@@ -137,6 +139,22 @@ TEST_F(CGameSaveTest, WhatTheAutomapHasSeenFollowsTheLastSection) {
     EXPECT_EQ(readSave(written_.begin()->first),
               expected("// Hero count, local hero index, hero list\n1, 0\nHero\n") +
                   "//-- BEGIN Automap 3\nset.geo\n1,1,1,0\n1\n//-- END Automap\n");
+}
+
+TEST_F(CGameSaveTest, WhereAScriptSentAWalkerFollowsTheLastSection) {
+    hero_->resumeWalk({.target = hero_,
+                       .door = nullptr,
+                       .state = EWalkState::kWalking,
+                       .min_distance = 1.5F,
+                       .max_distance = 5.0F,
+                       .timeout = 2.0F,
+                       .is_turn = false});
+    game_.saveGame(session_, "slot.noc");
+    ASSERT_EQ(written_.size(), 1U);
+    EXPECT_EQ(readSave(written_.begin()->first),
+              expected("// Hero count, local hero index, hero list\n1, 0\nHero\n") +
+                  "//-- BEGIN Walks 1\n\"Hero\",\"Hero\",\"(none)\",1,1.5,5,2,0\n"
+                  "//-- END Walks\n");
 }
 
 // A hero taken off the mission is written as none.

@@ -130,6 +130,8 @@ TEST_F(C2dTest, AScreenWithNoRoomIsFatal) {
 TEST_F(C2dTest, ResettingTheGraphicsIsTheScreens) {
     EXPECT_CALL(screen_, resetGraphicsSystem());
     two_d_.resetGraphicsSystem();
+    EXPECT_CALL(screen_, reinitializeGraphicsSystem());
+    two_d_.reinitializeGraphicsSystem();
 }
 
 TEST_F(C2dTest, AMissingPaletteIsFatal) {

@@ -13,6 +13,7 @@
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/skeleton.h"
 
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -33,6 +34,7 @@ constexpr int kFirstWayToDieState = 9;
 constexpr int kSecondWayToDieState = 10;
 constexpr int kDyingState = 11;
 constexpr int kDeadState = 12;
+constexpr std::size_t kLeftHand = 0;
 // How long nothing harms her after a blow, and how soon after one she cries out.
 constexpr float kInvincibleSeconds = 0.5F;
 constexpr float kSoonestCry = 0.25F;
@@ -102,7 +104,6 @@ CGabriella::~CGabriella() = default;
 
 // Her model is named again and found a third time. The original keeps the bones and motions for
 // every Gabriella in one global; here each keeps her own.
-// deferred: her left hand as the bone her first hand carries at, with getCarryObjToBodyXForm
 // nocedit 0x004d2c40
 void CGabriella::setup() {
     CHero::setup();
@@ -112,6 +113,7 @@ void CGabriella::setup() {
     coat_.load("gabcoat.cth");
     coat_.setup(getLocation().position, getOrientation(), &model);
     parts_.bones = findHeroBones(*model.getSkeletonPtr());
+    setCarryBone(kLeftHand, parts_.bones.left_hand);
     const CMotionList &motions = *model.getMotionList();
     parts_.draw_motion = motions.findMotionIndex("gab draw", true);
     parts_.shoot_motion = motions.findMotionIndex("gab shoot", true);

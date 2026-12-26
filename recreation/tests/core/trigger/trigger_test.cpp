@@ -268,12 +268,9 @@ TEST_F(CTriggerTest, TheFunctionsNotPortedYetQuit) {
     CTrigger trigger(classes_.get());
     const NotPortedCalls calls = {
         {"getTargetPoints", [&] { static_cast<void>(trigger.getTargetPoints(nullptr)); }},
-        {"evaluateTriggerCondition",
-         [&] { static_cast<void>(trigger.evaluateTriggerCondition(nullptr, nullptr)); }},
-        {"processActionButton", [&] { static_cast<void>(trigger.processActionButton()); }},
         {"onLaserHit", [&] { trigger.onLaserHit(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 4U);
+    EXPECT_EQ(calls.size(), 2U);
     expectEachQuitsNotPorted("CTrigger", calls);
 }
 
@@ -527,6 +524,38 @@ TEST_F(CTriggerProcessTest, ABulletSetsABulletTriggerOff) {
     expectProcessRuns("off");
     read({.cause = 5});
     trigger_.onProjectileHit();
+    expectProcessRuns("off");
+}
+
+// Its edges count, whatever its shape, and where it stands.
+TEST_F(CTriggerProcessTest, TheActionButtonFindsItsTriggerFromInItsBox) {
+    read({.cause = 3, .shape = 1});
+    place(trigger_, {.x = 10.0F});
+    const auto answer = [&](float x, float y, float z) {
+        common::CVector3f at{.x = 10.0F + x, .y = y, .z = z};
+        return trigger_.evaluateTriggerCondition(&hero_, &at);
+    };
+    EXPECT_EQ(answer(1.0F, 3.0F, 1.0F), 0.0F);
+    EXPECT_EQ(answer(-1.0F, 0.0F, -1.0F), 0.0F);
+    EXPECT_EQ(answer(1.5F, 1.0F, 0.0F), -1.0F);
+    EXPECT_EQ(answer(-1.5F, 1.0F, 0.0F), -1.0F);
+    EXPECT_EQ(answer(0.0F, 3.5F, 0.0F), -1.0F);
+    EXPECT_EQ(answer(0.0F, -0.5F, 0.0F), -1.0F);
+    EXPECT_EQ(answer(0.0F, 1.0F, 1.5F), -1.0F);
+    EXPECT_EQ(answer(0.0F, 1.0F, -1.5F), -1.0F);
+    read({.cause = 0});
+    place(trigger_, {.x = 10.0F});
+    EXPECT_EQ(answer(0.0F, 1.0F, 0.0F), -1.0F);
+}
+
+// For the next frame alone; any trigger takes the button.
+TEST_F(CTriggerProcessTest, TheActionButtonSetsItsTriggerOff) {
+    read({.cause = 3});
+    EXPECT_EQ(trigger_.processActionButton(), 1);
+    expectProcessRuns("on");
+    expectProcessRuns("off");
+    read({.cause = 4});
+    EXPECT_EQ(trigger_.processActionButton(), 1);
     expectProcessRuns("off");
 }
 

@@ -2,8 +2,12 @@
 
 #include "common/math/vector3i.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
+#include "core/charactr/character.h"
+#include "core/gore/bloodtype.h"
+#include "core/gore/goreeffects.h"
 
 #include <string>
 
@@ -39,7 +43,7 @@ int drawScale(CActor &classes) {
 constinit const CDemonActorType CEnemy::kType =
     makeActorType("CEnemy", &CCharacter::kType, nullptr, kVersion);
 
-// deferred: the special form and the attack cooldown, with each enemy's process
+// deferred: the special form, with CMimic::beginMorph, which gives it
 // dropped: counting the enemies of its class attacking the hero, or the one netplay gives it to
 //   chase (the decomp's nocturne_net_sim_target_for), CEnemy::countSameClassAttackingHero, which
 //   nothing calls
@@ -170,6 +174,44 @@ float CEnemy::getVictimHeight() const {
 
 CDemonActor *CEnemy::getVictim() const {
     return victim_;
+}
+
+CCharacter *CEnemy::getVictimCharacter() const {
+    return castToClass<CCharacter>(victim_);
+}
+
+void CEnemy::clearVictim() {
+    victim_ = nullptr;
+}
+
+void CEnemy::turnOn(CCharacter &victim) {
+    victim_ = &victim;
+}
+
+void CEnemy::setGuardDistance(float guard_distance) {
+    guard_distance_ = guard_distance;
+}
+
+void CEnemy::leaveBloodPool() {
+    if (left_blood_pool_ || getStandingPlatform() != nullptr) {
+        return;
+    }
+    classes_.getGoreEffects().createBloodPool(getBoneWorldPosition(kRootBone), EBloodType::kRed);
+    left_blood_pool_ = true;
+}
+
+bool CEnemy::isAttackCoolingDown() const {
+    return attack_cooldown_ > 0.0F;
+}
+
+void CEnemy::setAttackCooldown(float seconds) {
+    attack_cooldown_ = seconds;
+}
+
+void CEnemy::passAttackCooldown(float delta_time) {
+    if (isAttackCoolingDown()) {
+        attack_cooldown_ -= delta_time;
+    }
 }
 
 } // namespace nocturne::core

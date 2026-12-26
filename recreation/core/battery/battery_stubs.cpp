@@ -31,20 +31,4 @@ CBoundingBox3D *CBattery::getBoundingBox(CBoundingBox3D * /*out_box*/) {
     notPorted("getBoundingBox");
 }
 
-int CBattery::canPickup(CDemonActor * /*picker*/) {
-    notPorted("canPickup");
-}
-
-void CBattery::pickup(CDemonActor * /*carrier*/) {
-    notPorted("pickup");
-}
-
-void CBattery::onDropped(common::CVector3f * /*drop_position*/) {
-    notPorted("onDropped");
-}
-
-CDemonActor *CBattery::getCarrier() {
-    notPorted("getCarrier");
-}
-
 } // namespace nocturne::core

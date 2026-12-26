@@ -37,8 +37,11 @@ public:
     // Throws the lever that far on, running its off commands as it reaches off and its on
     // commands as it reaches on, and throws its linked lever and the levers linked to it with it.
     void setState(float new_state);
+    // Sets it moving to its other end.
     void activate();
+    // Where its handle's end is in the world, as far as it is thrown.
     common::CVector3f *getHandlePosition(common::CVector3f *out_position);
+    // Whether the point is on a side the lever is pulled from.
     int isAccessibleFrom(common::CVector3f *world_position);
 
     [[nodiscard]] const CKeyFramedModelInstance &getModel() const;

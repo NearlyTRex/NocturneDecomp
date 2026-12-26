@@ -87,7 +87,9 @@ public:
                                SDamageInfo *damage_info, common::CVector3f *out_hit);
     virtual void processDamage(SDamageInfo *damage_info);
     virtual EDeathState getDeathState();
+    // The actor's point drawn to where the character holds what it grabs; 0 when it holds nothing.
     virtual int attractActorToward(CDemonActor *actor, common::CVector3f *target_local_point);
+    // Where that is, and whether it is holding anything.
     virtual int canBeAttracted(common::CVector3f *out_attract_position);
     virtual int getPartDominantBone(int part_index);
     // The door to walk to, stand at and turn to.
@@ -99,12 +101,13 @@ public:
     // What the hand holds is let go, thrown in the direction, which is in the character's space,
     // or just dropped with none.
     virtual void dropCarriedObject(int hand_index, common::CVector3f *drop_direction);
+    // Where what the hand carries goes in the character's space.
     virtual common::CMatrix3x4f *getCarryObjToBodyXForm(int hand_index,
                                                         common::CMatrix3x4f *out_matrix);
     // A walk to the target, to within the least distance of it and hurrying past the most; to
-    // what isn't a character it gives up in time. None stops the walk.
+    // what isn't a character it may give up in time, by the game. None stops the walk.
     virtual void setWalkTarget(CDemonActor *target, float min_distance, float max_distance);
-    // Turning on the spot to face the target, given up in time where it stands.
+    // Turning on the spot to face the target, by the game given up in time where it stands.
     virtual void setWalkTargetImmediate(CDemonActor *target);
     // The seconds before a walk gives up and puts it on its target; below 0 for none.
     virtual void setWalkTimeout(float timeout);
@@ -139,6 +142,7 @@ public:
     void addDamageDecal();
     // Blood from each stake now and then.
     void processDamageDecals();
+    // Once the part is gone, a drop from the bone as likely as the chance: to its side, or up.
     void spawnGoreAtBone(int part_index, int bone_index, float chance);
     void spawnBloodAtBone(int part_index, int bone_index, float chance);
     void shatter();
@@ -170,8 +174,10 @@ public:
     // How long its line lasts; when that runs out, the script's speaker is let go of it.
     void setSpeechTimer(float seconds);
     [[nodiscard]] float getSpeechTimer() const;
+    // The object taken up in the hand, unless the hand's part is gone, brought there over the time.
     void pickupObjectNow(int hand_index, CDemonActor *object, float blend_time);
     void dropAllCarriedObjects();
+    // What it carries moved with its hands as they are posed.
     void updateCarriedObjects(float delta_time);
     [[nodiscard]] bool isCarryingAnything() const;
     int initGesture(char *motion_name);
@@ -216,6 +222,10 @@ public:
 
     // The character's body and the motions it plays.
     [[nodiscard]] CDeformableModelInstance &getModel();
+    // Where the bone is in the world as the model is posed.
+    [[nodiscard]] common::CVector3f getBoneWorldPosition(int bone_index);
+    // The bone the rest of a skeleton hangs from.
+    static constexpr int kRootBone = 0;
     [[nodiscard]] float getHitPoints() const;
     [[nodiscard]] float getMaxHitPoints() const;
     void setHitPoints(float hit_points);
@@ -257,9 +267,14 @@ public:
     [[nodiscard]] CDemonActor *getWalkTarget() const;
     [[nodiscard]] EWalkState getWalkState() const;
     [[nodiscard]] float getWalkTimeout() const;
+    // The walk a script has it on, there or not; none for none. And one taken up where a save
+    // left it.
+    [[nodiscard]] std::optional<SScriptedWalk> getScriptedWalk() const;
+    void resumeWalk(const SScriptedWalk &walk);
     // How far its motion steps it this frame and how far it may turn, which its walk goes by;
     // each character's frame gives them before it walks.
     void setWalkSteps(float walk_step, float turn_step);
+    [[nodiscard]] float getTurnStep() const;
 
     // How near a hero must come for a character standing on nothing to move: within max across,
     // and min above or below.
@@ -289,6 +304,12 @@ protected:
     void clearGrabbedType();
     // Nothing grabbing it, however it was held.
     void clearGrabbedBy();
+    void setGrabbedBy(CDemonActor *grabber, int grab_type);
+    // Whether its model still shows the part; false without a model.
+    [[nodiscard]] bool hasPart(int part_index) const;
+    // Whether a stake is stuck in it, and in the part.
+    [[nodiscard]] bool hasDamageDecals() const;
+    [[nodiscard]] bool hasDamageDecalIn(int part_index) const;
     // Off the ground, as a jump leaves it, until it next finds it.
     void leaveGround();
     // On the ground, as a landing finds it.
@@ -308,10 +329,14 @@ protected:
     };
     // One of the layer actions added, in the order they were.
     [[nodiscard]] const SLayerAction &getLayerAction(int index) const;
+    // Whether it has somewhere, or a door, a script sent it to.
+    [[nodiscard]] bool isScriptedWalk() const;
     // The nearest hero's time in its way started over.
     void resetHeroProximityTimer();
     // The part whose loss makes the hand drop what it holds.
     void setCarryPart(std::size_t hand, int part_index);
+    // The bone the hand holds things by; it can take nothing up without one.
+    void setCarryBone(std::size_t hand, int bone_index);
     // Whether the motion playing is in one of the two states.
     [[nodiscard]] bool isInEitherState(int first, int second);
     // A cry by its sound's name, unless the last still sounds, or cutting that off.
@@ -367,9 +392,24 @@ private:
     float hit_points_ = kFullHitPoints;
     float max_hit_points_ = kFullHitPoints;
     std::array<CDemonActor *, kCarryHands> carried_actors_{};
-    // None but in a class that gives them.
-    static constexpr int kNoPart = -1;
-    std::array<int, kCarryHands> carry_parts_{kNoPart, kNoPart};
+    // How a hand holds what it carries: its bone and part, which only a class that gives them has;
+    // where the object was in the bone's space as it was taken up; and how far it has been
+    // brought from there into the hand, to 1, and how fast.
+    struct SCarryGrip {
+        static constexpr int kNone = -1;
+        int bone = kNone;
+        int part = kNone;
+        common::CMatrix3x4f initial_transform;
+        float blend = 1.0F;
+        float blend_speed = 0.0F;
+    };
+    std::array<SCarryGrip, kCarryHands> carry_grips_;
+    [[nodiscard]] const common::CMatrix3x4f &getCarryBoneMatrix(std::size_t hand) const;
+    void computePickup(std::size_t hand, float blend_time);
+    // What it carries taken up where it is, at once.
+    void takeInHand();
+    // The object's place, as the hand holds it, still on the way there from where it was taken up.
+    void bringToHand(std::size_t hand, common::CMatrix3x4f &held, float delta_time);
     // A stake in a part, and its place in a bone's space.
     struct SDamageDecal {
         int part_index = 0;
@@ -379,7 +419,8 @@ private:
     };
     // Where the stake is in the character's space as it is posed.
     [[nodiscard]] common::CMatrix3x4f placeDecal(const SDamageDecal &decal) const;
-    [[nodiscard]] bool hasPart(int part_index) const;
+    // Once the part is gone, a drop from the bone going the way, in the character's space.
+    void dripWherePartWas(int part_index, int bone_index, float chance, common::CVector3f way);
     static constexpr std::size_t kMaxDamageDecals = 5;
     std::vector<SDamageDecal> damage_decals_;
     float sound_cooldown_ = 0.0F;
@@ -451,7 +492,6 @@ private:
     // near it steps straight onto its point.
     [[nodiscard]] float scaleScriptedStep(float heading_error) const;
     [[nodiscard]] float getArrivalWindow() const;
-    [[nodiscard]] bool isScriptedWalk() const;
     SWalkPin walk_pin_;
 
     // Another waypoint to wander to, one of those the pattern names that are some way off.

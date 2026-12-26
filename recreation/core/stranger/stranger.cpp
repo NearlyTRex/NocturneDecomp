@@ -49,6 +49,8 @@ constexpr int kActionVersion = 8;
 constexpr int kLayerActionVersion = 9;
 // The frame of his pickup motion at which his arm is at full reach.
 constexpr float kPickupReachFrame = 22.0F;
+constexpr std::size_t kLeftHand = 0;
+constexpr std::size_t kRightHand = 1;
 // The motion a reset stands him in.
 constexpr std::string_view kStandMotion = "stand";
 constexpr std::string_view kCoatCloth = "strcoat.cth";
@@ -160,7 +162,6 @@ EDeathState CStranger::getDeathState() {
 // own. Each bone, motion and part is fatal when his model hasn't it. His states are found by name,
 // where the original's code numbered them as its own game's skeleton did; one his skeleton lacks
 // is none. Measured in the pickup pose, he is then posed as his motion has him.
-// deferred: his hands as the bones each hand carries at, with getCarryObjToBodyXForm
 // deferred: clearing his grab timer, ladder blend, fall speed and goggle sounds, with the steps
 //   that read them
 // nocedit 0x005bb4b0
@@ -168,6 +169,8 @@ void CStranger::setup() {
     CHero::setup();
     CDeformableModelInstance &model = getModel();
     bones_ = findStrangerBones(*model.getSkeletonPtr());
+    setCarryBone(kLeftHand, bones_.bones.left_hand);
+    setCarryBone(kRightHand, bones_.bones.right_hand);
     const CMotionList &motions = *model.getMotionList();
     std::ranges::transform(
         stranger::kStateNames, state_indices_.begin(),

@@ -1,5 +1,7 @@
 #include "core/lever/lever.h"
 
+#include "common/math/vector3f.h"
+#include "common/math/vector3i.h"
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
@@ -14,6 +16,8 @@
 #include "core/event/eventconditions.h"
 #include "core/event/rulelist.h"
 
+#include <cmath>
+#include <cstddef>
 #include <memory>
 #include <string>
 
@@ -36,6 +40,10 @@ constexpr float kPullSpeed = 6.0F;
 // Below the first a lever counts as off, and above the second as on.
 constexpr float kOffBelow = 0.1F;
 constexpr float kOnAbove = 0.9F;
+// A lever thrown less than so far is pulled on, and any other off.
+constexpr float kHalfThrown = 0.5F;
+// The model's vertices are in 256ths of a unit.
+constexpr float kVertexScale = 1.0F / 256.0F;
 
 } // namespace
 
@@ -186,6 +194,52 @@ void CLever::throwLinkedLevers() {
             lever->setState(param_);
         }
     }
+}
+
+// nocedit 0x00504c90
+// nocturne 0x004c6500
+// bw1 0x004ff570
+// bw2 0x004e20e0
+// bw3 0x004e0630
+void CLever::activate() {
+    moving_ = true;
+    move_to_pct_ = param_ < kHalfThrown ? 1.0F : 0.0F;
+}
+
+// From level with it, a lever pulled from one side can't be reached.
+// nocedit 0x00505080
+// nocturne 0x004c68f0
+// bw1 0x004ff970
+// bw2 0x004e24e0
+// bw3 0x004e0a30
+int CLever::isAccessibleFrom(common::CVector3f *world_position) {
+    if (allowed_sides_ == ELeverOpenSides::kBoth) {
+        return 1;
+    }
+    common::CVector3f local;
+    worldToLocalPoint(&local, world_position);
+    const bool reachable =
+        allowed_sides_ == ELeverOpenSides::kPositiveZ ? local.z > 0.0F : local.z < 0.0F;
+    return reachable ? 1 : 0;
+}
+
+// The vertex of the frame nearest to how far it is thrown, halfway going to the even one.
+// nocedit 0x00504dd0
+// nocturne 0x004c6640
+// bw1 0x004ff6b0
+// bw2 0x004e2220
+// bw3 0x004e0770
+common::CVector3f *CLever::getHandlePosition(common::CVector3f *out_position) {
+    const CKeyFramedModel &model = model_.getModelPtr();
+    const double frame = std::nearbyint(static_cast<double>(model.getFrameCount() - 1) *
+                                        static_cast<double>(param_));
+    const common::CVector3i &vertex = model.getFrameVertices(
+        static_cast<int>(frame))[static_cast<std::size_t>(end_vertex_index_)];
+    common::CVector3f local{.x = static_cast<float>(vertex.x) * kVertexScale,
+                            .y = static_cast<float>(vertex.y) * kVertexScale,
+                            .z = static_cast<float>(vertex.z) * kVertexScale};
+    localToWorldPoint(out_position, &local);
+    return out_position;
 }
 
 // nocedit 0x00505060

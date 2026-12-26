@@ -208,6 +208,16 @@ int CSpecial::setResolutionAndColorTable(int width, int height, int bits_per_pix
     return 1;
 }
 
+// Turns the hardware renderer off until the next setResolutionAndColorTable.
+// nocedit 0x005b75b0
+int CSpecial::restoreVideoMode() {
+    if (!use_external_renderer_) {
+        return 0;
+    }
+    use_external_renderer_ = false;
+    return renderer_.restoreVideoMode();
+}
+
 // nocedit 0x005b75e0
 int CSpecial::drawPolygon(std::span<platform::SRenderVertex> vertices, int render_flags) {
     if (!use_external_renderer_) {

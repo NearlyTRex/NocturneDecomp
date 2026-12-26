@@ -6,6 +6,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/game/game.h"
 #include "core/hero/herobones.h"
+#include "core/hero/herocontroltype.h"
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/skeleton.h"
@@ -32,8 +33,6 @@ constexpr float kInvincibleSeconds = 3.0F;
 constinit const CDemonActorType CSvetlana::kType =
     makeActorType("CSvetlana", &CHero::kType, &CSvetlana::create, kVersion);
 
-// deferred: a player Svetlana grabbed through CHero::getGrabbed, where the original refuses every
-//   grab, which the NPC keeps (the decomp's hero_svetlana.h), with CSvetlana::getGrabbed
 // nocedit 0x005d8850
 // bw1 0x00592e00
 // bw2 0x005701c0
@@ -112,6 +111,17 @@ void CSvetlana::drawWeapon(int drawn) {
 // nocedit 0x005d9ed0
 int CSvetlana::isWeaponDrawn() {
     return blades_drawn_ ? 1 : 0;
+}
+
+// Only a player's is held as any hero is: the original refused every grab (the decomp's
+// NOCTURNE_AUTHENTIC_HERO_ACTIONS).
+// nocedit 0x005d9ec0
+// nocturne 0x00543020
+// bw1 0x00594650
+// bw2 0x00571a00
+int CSvetlana::getGrabbed(CDemonActor *grabber, int grab_type) {
+    return getControlType() == EHeroControlType::kPlayer ? CHero::getGrabbed(grabber, grab_type)
+                                                         : 0;
 }
 
 // nocedit 0x005d8840

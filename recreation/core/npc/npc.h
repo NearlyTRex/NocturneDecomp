@@ -35,6 +35,8 @@ public:
     [[nodiscard]] bool isShootable() const;
     // Whether, once dead, it has left its pool of blood.
     [[nodiscard]] bool hasLeftBloodPool() const;
+    // Told to stand if its motion walks or runs with no walk under way.
+    void standUnlessSent();
 
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);

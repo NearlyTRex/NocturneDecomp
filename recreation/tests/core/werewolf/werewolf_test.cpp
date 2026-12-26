@@ -3,19 +3,21 @@
 #include "core/charactr/deathstate.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/werewolf/werewolf.h"
+#include "core/werewolf/werewolfstates.h"
 #include "core/werewolf/werewolftype.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/drawncharacterfixture.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/core/testhero.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -146,45 +148,12 @@ TEST_F(CWerewolfArchiveTest, AVersionOneWerewolfHasItsGuardDistanceAndMotion) {
     EXPECT_EQ(werewolf_.getWerewolfType(), EWerewolfType::kTrain);
 }
 
-TEST(CWerewolf, TheFunctionsNotPortedYetQuit) {
-    CTestClasses classes;
-    CWerewolf werewolf(classes.get());
-    const NotPortedCalls calls = {
-        {"getTargetPoints", [&] { static_cast<void>(werewolf.getTargetPoints(nullptr)); }},
-        {"setWalkTarget", [&] { werewolf.setWalkTarget(nullptr, 0.0F, 0.0F); }},
-    };
-    expectEachQuitsNotPorted("CWerewolf", calls);
-}
-
-// A werewolf at the origin over ground two below, as its first frame finds it.
-class CWerewolfProcessTest : public ::testing::Test {
-protected:
-    CWerewolfProcessTest() {
-        classes_.getSet().setGround(-2.0F, nullptr, {.y = 1.0F});
-        classes_.getMission().setHeroes({&hero_});
-    }
-
-    CTestClasses classes_;
-    CWerewolf werewolf_{classes_.get()};
-    CTestHero hero_{classes_.get()};
-};
-
-TEST_F(CWerewolfProcessTest, AWerewolfWithNoHeroNearWaitsHavingFoundItsGround) {
-    hero_.setLocation({.position = {.x = 1000.0F}});
-    werewolf_.process(0.1F);
-    EXPECT_EQ(classes_.getSet().getGroundProbes().size(), 1U);
-    EXPECT_EQ(werewolf_.getGroundHeight(), -2.0F);
-}
-
-TEST_F(CWerewolfProcessTest, AWerewolfWithAHeroNearMovesOn) {
-    expectEachQuitsNotPorted("CWerewolf", {{"process", [&] { werewolf_.process(0.1F); }}});
-}
-
-// A werewolf whose motions each take the state of their number, from 1 to 14, past the dead one.
+// A werewolf whose motions each take the state of their number, from 1 to 19, past the dead one.
 class CWerewolfDeathStateTest : public CCharacterModelFixture {
 protected:
     static constexpr auto kMotions = std::to_array<std::string_view>(
-        {"m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14"});
+        {"m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14",
+         "m15", "m16", "m17", "m18", "m19"});
 
     CWerewolfDeathStateTest() {
         givenCharacterModel("wolfbrn.dfm", kWerewolfBones, kOnePart, "", kMotions);
@@ -205,6 +174,18 @@ TEST_F(CWerewolfDeathStateTest, ItsMotionsStateNumberSaysHowFarThroughDyingItIs)
     EXPECT_EQ(deathStateIn(12), EDeathState::DEATH_STATE_DYING);
     EXPECT_EQ(deathStateIn(13), EDeathState::DEATH_STATE_DEAD);
     EXPECT_EQ(deathStateIn(14), EDeathState::DEATH_STATE_ALIVE);
+}
+
+// State 19 is of eating.
+TEST_F(CWerewolfDeathStateTest, EatingItIsSentNowhere) {
+    constexpr int kEating = 19;
+    CTestActor target(kTestBaseType);
+    werewolf_.getModel().jumpToMotion(kEating - 1, 0.0F);
+    werewolf_.setWalkTarget(&target, 1.0F, 5.0F);
+    EXPECT_EQ(werewolf_.getWalkTarget(), nullptr);
+    werewolf_.getModel().jumpToMotion(0, 0.0F);
+    werewolf_.setWalkTarget(&target, 1.0F, 5.0F);
+    EXPECT_EQ(werewolf_.getWalkTarget(), &target);
 }
 
 TEST_F(CWerewolfDeathStateTest, ADestroyedWerewolfIsDeadWhateverItsMotion) {
@@ -262,6 +243,49 @@ TEST_F(CWerewolfDrawTest, ItsEyesAreDarkForTheRest) {
     drawBody();
     EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
     EXPECT_FALSE(eyesGlowed());
+}
+
+// Two seconds turn it once, which its drawing takes back off.
+TEST_F(CWerewolfDrawTest, ItsEyesPhaseStartsOver) {
+    CTestHero hero(classes_);
+    actor_mission_.setHeroes({&hero});
+    setUpWithEyes(true);
+    const float phase = character_.getEyeGlowPhase();
+    character_.process(2.0F);
+    drawBody();
+    EXPECT_NEAR(character_.getEyeGlowPhase(), phase + 1.0F, 1e-6F);
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
+    EXPECT_NEAR(character_.getEyeGlowPhase(), phase, 1e-6F);
+    EXPECT_TRUE(eyesGlowed());
+}
+
+// Once drawn, and stopped as it does something else.
+TEST_F(CWerewolfDrawTest, SeenEatingItIsHeard) {
+    constexpr std::uint32_t kSound = 7;
+    CTestHero hero(classes_);
+    actor_mission_.setHeroes({&hero});
+    first_motion_in_state_zero_ = true;
+    givenDrawableModel("eater.dfm", kWerewolfBones,
+                       std::to_array<std::string_view>(
+                           {"m0",  "m1",  "m2",  "m3",  "m4",  "m5",  "m6",  "m7",  "m8",  "m9",
+                            "m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18", "m19"}));
+    character_.getModel().init("eater.dfm");
+    setUpWithEyes(true);
+    const auto eat = [this] {
+        character_.getModel().jumpToMotion(werewolf::kEatingState, 0.0F);
+        character_.process(0.01F);
+    };
+    EXPECT_CALL(actor_sounds_, playActorSound).Times(0);
+    eat();
+    ::testing::Mock::VerifyAndClearExpectations(&actor_sounds_);
+    drawBody();
+    EXPECT_CALL(actor_sounds_,
+                playActorSound(&character_, ::testing::Eq("werewolf-eat.wav"), ::testing::_))
+        .WillOnce(::testing::Return(kSound));
+    eat();
+    EXPECT_CALL(actor_sounds_, killSound(kSound));
+    character_.getModel().jumpToMotion(werewolf::kHowlState, 0.0F);
+    character_.process(0.01F);
 }
 
 TEST_F(CWerewolfDrawTest, AWerewolfTheOpaquePassLeftOutIsNotDrawn) {

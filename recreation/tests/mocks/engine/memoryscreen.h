@@ -67,6 +67,7 @@ public:
         return !refuse_modes && (largest_width == 0 || width <= largest_width);
     }
     void resetGraphicsSystem() override {}
+    void reinitializeGraphicsSystem() override {}
     void setupColorPalette() override {}
     void convertPaletteToDirectColor() override {}
     void openScreenDevice() override {}

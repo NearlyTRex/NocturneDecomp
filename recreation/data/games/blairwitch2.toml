@@ -295,6 +295,12 @@ tinted_by_backdrop = false
 ichor_colour = [0x9000, 0x9a80, 0xb100]
 splat_opacity = 0x8000
 
+# A scripted walk to a place gives up in time and is put there; a turn takes as long as it takes
+[features.walk_timeout]
+seconds_per_unit = 0.5
+least_seconds = 5.0
+most_seconds = 60.0
+
 # ==================================================================================================
 # weapons: each weapon a hero holds, by the missions or the cheats, by its class and model. The
 # language's itemlist.txt names and describes a model it has a row for, as it has for all of

@@ -71,6 +71,9 @@ SGameContent fullContent() {
     content.bullet_holes =
         SBulletHoles{.on_level_ground = true, .opacity = 0x8000, .tinted_by_backdrop = false};
     content.blood = SBlood{.ichor_colour = {0x9000, 0x9a80, 0xb100}, .splat_opacity = 0x8000};
+    content.walk_timeout = SWalkTimeout{
+        .walk = SWalkTime{.seconds_per_unit = 0.75, .least_seconds = 4.5, .most_seconds = 90.0},
+        .turn_seconds = 2.5};
     content.difficulty = SDifficulty{.options = true};
     content.script = SScriptRun{.steps_per_frame = 1551};
     content.death = SDeath{.fades = false};
@@ -293,6 +296,25 @@ TEST(GameContentFile, AnInventoryTableOfTheViewAloneLeavesThePlace) {
     EXPECT_EQ(content->inventory_detail_view, true);
     EXPECT_EQ(content->inventory_panel, std::nullopt);
     EXPECT_EQ(formatGameContentTables(*content), "\n[hud.inventory]\ndetail_view = true\n");
+}
+
+// Over a game whose walks give up, it has them never do so.
+TEST(GameContentFile, AnEmptyWalkTimeoutIsKept) {
+    const auto content = parseGameContent("[features.walk_timeout]\n");
+    ASSERT_TRUE(content.has_value()) << content.error();
+    EXPECT_EQ(content->walk_timeout, SWalkTimeout{});
+    EXPECT_EQ(formatGameContentTables(*content), "\n[features.walk_timeout]\n");
+}
+
+TEST(GameContentFile, EachGamesWalksGiveUpAsItsBinarysDo) {
+    const SWalkTime walk{.seconds_per_unit = 0.5, .least_seconds = 5.0, .most_seconds = 60.0};
+    EXPECT_EQ(getShippedGameContent("nocturne").walk_timeout, std::nullopt);
+    EXPECT_EQ(getShippedGameContent("blairwitch1").walk_timeout,
+              (SWalkTimeout{.walk = walk, .turn_seconds = {}}));
+    EXPECT_EQ(getShippedGameContent("blairwitch2").walk_timeout,
+              (SWalkTimeout{.walk = walk, .turn_seconds = {}}));
+    EXPECT_EQ(getShippedGameContent("blairwitch3").walk_timeout,
+              (SWalkTimeout{.walk = walk, .turn_seconds = 2.0}));
 }
 
 // A weapon needs only its id and class.
@@ -596,6 +618,21 @@ INSTANTIATE_TEST_SUITE_P(
                  "features: blood: ichor_colour: not from 0 to 65535"},
         SBadCase{"[features.blood]\nichor_colour = [0, 1, 2]",
                  "features: blood: splat_opacity: missing"},
+        SBadCase{"[features.walk_timeout]\nseconds = 1",
+                 "features: walk_timeout: seconds: not a key this file takes"},
+        SBadCase{"[features.walk_timeout]\nturn_seconds = 'two'",
+                 "features: walk_timeout: turn_seconds: not a number"},
+        SBadCase{"[features.walk_timeout]\nturn_seconds = 0",
+                 "features: walk_timeout: turn_seconds: not more than 0"},
+        SBadCase{"[features.walk_timeout]\nseconds_per_unit = 0.5",
+                 "features: walk_timeout: seconds_per_unit, least_seconds, most_seconds: some "
+                 "without the others"},
+        SBadCase{"[features.walk_timeout]\nseconds_per_unit = 0.5\nleast_seconds = 5",
+                 "features: walk_timeout: seconds_per_unit, least_seconds, most_seconds: some "
+                 "without the others"},
+        SBadCase{"[features.walk_timeout]\nseconds_per_unit = 0.5\nleast_seconds = 5\n"
+                 "most_seconds = 4",
+                 "features: walk_timeout: most_seconds: less than least_seconds"},
         SBadCase{"[features.difficulty]\nlines = 1",
                  "features: difficulty: lines: not a key this file takes"},
         SBadCase{"[features.difficulty]", "features: difficulty: options: missing"},

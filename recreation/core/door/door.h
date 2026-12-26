@@ -52,8 +52,11 @@ public:
     void setSwingRange(float swing_range);
     common::CVector3f *getOpenStandPos(common::CVector3f *out_pos, common::CVector3f *direction,
                                        common::CVector3f *actor_pos);
-    int getMoveType(CDemonActor *opener);
-    std::uint32_t onLocked();
+    // How it moves for the opener, by the side it is on; locked from that side only, it rattles and
+    // says so. An unknown type is fatal.
+    EDoorMove getMoveType(CDemonActor *opener);
+    // Rattled, unless it still rattles.
+    void onLocked();
 
     [[nodiscard]] const CKeyFramedModelInstance &getModel() const;
     [[nodiscard]] EDoorType getDoorType() const;
@@ -114,6 +117,7 @@ private:
     std::string open_sound_;
     std::string close_sound_;
     std::string locked_sound_ = "door-locked.wav";
+    std::uint32_t locked_sfx_handle_ = 0;
     int key_mask_ = 0;
     common::CVector3f original_position_;
     common::CVector3f original_orientation_;

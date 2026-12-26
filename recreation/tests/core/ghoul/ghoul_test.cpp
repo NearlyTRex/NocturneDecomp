@@ -4,7 +4,6 @@
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
 #include "tests/mocks/core/actorrenderfixture.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/core/testhero.h"
@@ -52,6 +51,7 @@ TEST(CGhoul, PublicInterface) {
         std::is_same_v<decltype(&CGhoul::canBeAttracted), int (CGhoul::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CGhoul::getTargetPoint),
                                  common::CVector3f *(CGhoul::*)(common::CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CGhoul::findDarkWayPoint), void (CGhoul::*)(float)>);
 }
 
 TEST(CGhoul, ItsRecordIsVersion7UnderCEnemyAndMissionsCanCreateOne) {
@@ -136,9 +136,9 @@ TEST_F(CGhoulArchiveTest, AVersionOneGhoulHasItsSpeedAndModel) {
 }
 
 // A ghoul at the origin over ground two below, as its first frame finds it.
-class CGhoulProcessTest : public ::testing::Test {
+class CGhoulWaitTest : public ::testing::Test {
 protected:
-    CGhoulProcessTest() {
+    CGhoulWaitTest() {
         classes_.getSet().setGround(-2.0F, nullptr, {.y = 1.0F});
         classes_.getMission().setHeroes({&hero_});
     }
@@ -148,13 +148,13 @@ protected:
     CTestHero hero_{classes_.get()};
 };
 
-TEST_F(CGhoulProcessTest, AGhoulMovesForAHeroFiftyByAHundred) {
+TEST_F(CGhoulWaitTest, AGhoulMovesForAHeroFiftyByAHundred) {
     EXPECT_EQ(ghoul_.getDetectionRange().min, 50.0F);
     EXPECT_EQ(ghoul_.getDetectionRange().max, 100.0F);
 }
 
 // Its ground is looked for three quarters of a unit about it.
-TEST_F(CGhoulProcessTest, AGhoulWithNoHeroNearWaitsHavingFoundItsGround) {
+TEST_F(CGhoulWaitTest, AGhoulWithNoHeroNearWaitsHavingFoundItsGround) {
     hero_.setLocation({.position = {.x = 100.0F}});
     ghoul_.process(0.1F);
     ASSERT_EQ(classes_.getSet().getGroundProbes().size(), 1U);
@@ -163,26 +163,10 @@ TEST_F(CGhoulProcessTest, AGhoulWithNoHeroNearWaitsHavingFoundItsGround) {
     EXPECT_FALSE(ghoul_.isOnGround());
 }
 
-TEST_F(CGhoulProcessTest, AGhoulWithAHeroFiftyAboveWaits) {
+TEST_F(CGhoulWaitTest, AGhoulWithAHeroFiftyAboveWaits) {
     hero_.setLocation({.position = {.y = 50.5F}});
     ghoul_.process(0.1F);
     EXPECT_EQ(ghoul_.getGroundHeight(), -2.0F);
-}
-
-TEST_F(CGhoulProcessTest, AGhoulWithAHeroNearMovesOn) {
-    hero_.setLocation({.position = {.x = 99.0F, .y = 50.0F}});
-    expectEachQuitsNotPorted("CGhoul", {{"process", [&] { ghoul_.process(0.1F); }}});
-}
-
-TEST(CGhoul, TheFunctionsNotPortedYetQuit) {
-    CTestClasses classes;
-    CGhoul ghoul(classes.get());
-    const NotPortedCalls calls = {
-        {"processDamage", [&] { ghoul.processDamage(nullptr); }},
-        {"canBeAttracted", [&] { static_cast<void>(ghoul.canBeAttracted(nullptr)); }},
-        {"getTargetPoint", [&] { static_cast<void>(ghoul.getTargetPoint(nullptr)); }},
-    };
-    expectEachQuitsNotPorted("CGhoul", calls);
 }
 
 // A ghoul from a version 7 file that left its body, in view, whose box is tested only once it is

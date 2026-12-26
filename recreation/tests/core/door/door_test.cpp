@@ -684,8 +684,9 @@ TEST(CDoor, PublicInterface) {
         std::is_same_v<decltype(&CDoor::getOpenStandPos),
                        common::CVector3f *(CDoor::*)(common::CVector3f *, common::CVector3f *,
                                                      common::CVector3f *)>);
-    static_assert(std::is_same_v<decltype(&CDoor::getMoveType), int (CDoor::*)(CDemonActor *)>);
-    static_assert(std::is_same_v<decltype(&CDoor::onLocked), std::uint32_t (CDoor::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CDoor::getMoveType), EDoorMove (CDoor::*)(CDemonActor *)>);
+    static_assert(std::is_same_v<decltype(&CDoor::onLocked), void (CDoor::*)()>);
 }
 
 } // namespace

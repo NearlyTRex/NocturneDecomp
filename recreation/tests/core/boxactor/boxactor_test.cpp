@@ -235,6 +235,17 @@ TEST_F(CBoxActorArchiveTest, AVersionNineBoxsNameIsPassedOver) {
     EXPECT_EQ(box_.getConstrainExtentsActor(), nullptr);
 }
 
+TEST_F(CBoxActorArchiveTest, ABoxIsPushedSoundingOfIt) {
+    read(15, "\"CRE.KFM\"\n0\n0\n0,0,0\n\"\"\n\"\"\n0\n\"(none)\"\n1\n\"(none)\"\n0\n{\nv\n1\ns\n"
+             "0,0,0\n0,0,0\n0,0,0\n0\n0,0,0\n0,0,0\n0\n}\n1\n1\n0\n0\n\"(none)\"\n\"\"\n0\n"
+             "\"scrape.wav\"\n1\n");
+    EXPECT_EQ(box_.getPushedBy(), nullptr);
+    EXPECT_CALL(classes_.getSounds(),
+                playTrackedActorSound(&box_, std::string_view("scrape.wav"), _));
+    box_.startPush(hero_);
+    EXPECT_EQ(box_.getPushedBy(), &hero_);
+}
+
 // Only a hero picks up what can't be carried; anyone picks up what can.
 TEST_F(CBoxActorArchiveTest, AHeroPicksUpWhatOthersCantUnlessItIsCarried) {
     read(7, std::string(kFirstBox) +

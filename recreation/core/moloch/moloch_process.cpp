@@ -52,14 +52,10 @@ constexpr double kNearLeader = 6.0;
 // deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition
-// deferred: a player's fire interacting with an actor, a door, someone to talk to or a lever near
-//   him, which the original never does (the decomp's hero_interact.h
-//   nocturne_hero_fire_interact, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract,
-//   tryOpenNearbyDoor, tryTalkToNearbyCharacter and tryPullLever
 // deferred: a player's fire with nothing to interact with attacking in demon form, alternating
 //   PUNCH and OVERHEADSMASH from the stand with the hit landing at a fixed frame from either hand
 //   bone, and morphs held off while attacking (the decomp's nocturne_moloch_fire, _attack_hit and
-//   _is_attacking, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract
+//   _is_attacking, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with his blows
 // deferred: a player's Moloch's per-frame hero additions, the death check, health items and
 //   regeneration (the decomp's hero_frame.h nocturne_hero_frame,
 //   NOCTURNE_AUTHENTIC_HERO_ACTIONS), with the heroes' per-frame update
@@ -129,7 +125,9 @@ void CMoloch::walkAsScripted() {
 }
 
 // Standing unless he walks or backs up. Draw starts a morph unless one is under way. Fire is only
-// ever a player's: the game's steering sets none.
+// ever a player's, the game's steering setting none, and uses what is in front of him, where the
+// original's does nothing (the decomp's nocturne_hero_fire_interact,
+// NOCTURNE_AUTHENTIC_HERO_ACTIONS).
 void CMoloch::moveByControls(float turn_speed) {
     SPlayerInput &input = getPlayerInput();
     SPlayerActionState &action = input.action_state;
@@ -143,8 +141,8 @@ void CMoloch::moveByControls(float turn_speed) {
         }
         action.draw = false;
     }
-    if (action.fire) {
-        quitNotPorted("CHero", "tryInteract");
+    if (action.fire && interactWithWorld()) {
+        action.fire = false;
     }
     setTurnAngleAccumulator(input.turn_speed * turn_speed);
     CDeformableModelInstance &model = getModel();

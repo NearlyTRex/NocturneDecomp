@@ -6,8 +6,10 @@
 #include "core/actor/actormission.h"
 #include "core/actor/notported.h"
 #include "core/charactr/character.h"
+#include "core/charactr/scriptedwalk.h"
 #include "core/charactr/walkstate.h"
 #include "core/door/door.h"
+#include "core/game/game.h"
 #include "core/hero/hero.h"
 #include "core/hero/hero_functions.h"
 #include "core/hero/herosteering.h"
@@ -18,9 +20,12 @@
 #include "core/vecdir/vecdir.h"
 #include "core/waypoint/waypoint.h"
 #include "engine/console/console.h"
+#include "engine/package/gamecontent.h"
 
+#include <algorithm>
 #include <cmath>
 #include <format>
+#include <optional>
 
 namespace nocturne::core {
 
@@ -87,13 +92,25 @@ constexpr float kFreeAfter = 2.0F;
 constexpr int kSidestepTries = 4;
 constexpr float kPi = 3.14159265F;
 
-// BW1-3's fallback for a walk that never gets there: one to what isn't a character gives up after
-// half its distance in seconds, no fewer than the least nor more than the most; a turn on the spot
-// after the turn's time.
-constexpr double kWalkTimeoutPerDistance = 0.5;
-constexpr float kLeastWalkTimeout = 5.0F;
-constexpr float kMostWalkTimeout = 60.0F;
-constexpr float kTurnTimeout = 2.0F;
+[[nodiscard]] engine::SWalkTimeout getWalkTimeouts(const CGame &game) {
+    return game.getContent().walk_timeout.value_or(engine::SWalkTimeout{});
+}
+
+// The seconds a walk from the one to the other is given: BW1-3's fallback for one that never gets
+// there.
+[[nodiscard]] float timeWalk(const engine::SWalkTime &time, const common::CVector3f &from,
+                             const common::CVector3f &to) {
+    const CExtendedFloat across = CExtendedFloat(from.x) - CExtendedFloat(to.x);
+    const CExtendedFloat height = CExtendedFloat(from.y) - CExtendedFloat(to.y);
+    const CExtendedFloat depth = CExtendedFloat(from.z) - CExtendedFloat(to.z);
+    const CExtendedFloat by_distance =
+        ((across * across) + (height * height) + (depth * depth)).sqrt() *
+        CExtendedFloat(time.seconds_per_unit);
+    if (!(by_distance >= CExtendedFloat(time.least_seconds))) {
+        return static_cast<float>(time.least_seconds);
+    }
+    return std::min(by_distance.toFloat(), static_cast<float>(time.most_seconds));
+}
 
 // The value held to the most each way; NaN held to the least.
 float holdTo(float value, float most) {
@@ -162,9 +179,9 @@ void CCharacter::resetHeroProximityTimer() {
     hero_proximity_timer_ = 0.0F;
 }
 
-// A character on its way to a target stands as it is stopped. A walk to what isn't a character
-// times out, BW1-3's fallback for one that never gets there; the original set no timeout. That it
-// is no turn on the spot is forgotten here, where BW3 kept it until a timeout.
+// A character on its way to a target stands as it is stopped. In a game whose walks time out,
+// BW1-3's, one to what isn't a character does; Nocturne's never do. That it is no turn on the
+// spot is forgotten here, where BW3 kept it until a timeout.
 // deferred: BW2's basic enemies given twice the time, with BW2's characters
 // nocedit 0x0042c920
 // nocturne 0x00428ab0
@@ -183,32 +200,17 @@ void CCharacter::setWalkTarget(CDemonActor *target, float min_distance, float ma
         setWalkTimeout(kNoWalkTimeout);
     } else {
         walk_state_ = EWalkState::kWalking;
-        if (isOfClass(target, "CCharacter")) {
-            setWalkTimeout(kNoWalkTimeout);
-        } else {
-            const common::CVector3f &from = getLocation().position;
-            const common::CVector3f &to = target->getLocation().position;
-            const CExtendedFloat across = CExtendedFloat(from.x) - CExtendedFloat(to.x);
-            const CExtendedFloat height = CExtendedFloat(from.y) - CExtendedFloat(to.y);
-            const CExtendedFloat depth = CExtendedFloat(from.z) - CExtendedFloat(to.z);
-            const CExtendedFloat half_distance =
-                ((across * across) + (height * height) + (depth * depth)).sqrt() *
-                CExtendedFloat(kWalkTimeoutPerDistance);
-            float timeout = half_distance.toFloat();
-            if (!(half_distance >= CExtendedFloat(kLeastWalkTimeout))) {
-                timeout = kLeastWalkTimeout;
-            } else if (timeout > kMostWalkTimeout) {
-                timeout = kMostWalkTimeout;
-            }
-            setWalkTimeout(timeout);
-        }
+        const std::optional<engine::SWalkTime> time = getWalkTimeouts(classes_.getGame()).walk;
+        setWalkTimeout(time && !isOfClass(target, "CCharacter")
+                           ? timeWalk(*time, getLocation().position, target->getLocation().position)
+                           : kNoWalkTimeout);
     }
     walk_to_target_ = target;
     walk_min_distance_ = min_distance;
     walk_max_distance_ = max_distance;
 }
 
-// BW3's turn times out, its fallback for one that never ends; the original set no timeout.
+// In a game whose turns time out, BW3's, it does; the others' never do.
 // nocedit 0x0042c9d0
 // nocturne 0x00428b60
 // bw3 0x004315c0
@@ -217,7 +219,8 @@ void CCharacter::setWalkTargetImmediate(CDemonActor *target) {
     walk_min_distance_ = -1.0F;
     walk_to_target_ = target;
     walk_max_distance_ = kNoWalkMaxDistance;
-    setWalkTimeout(kTurnTimeout);
+    const std::optional<double> seconds = getWalkTimeouts(classes_.getGame()).turn_seconds;
+    setWalkTimeout(seconds ? static_cast<float>(*seconds) : kNoWalkTimeout);
     walk_immediate_ = true;
 }
 
@@ -270,9 +273,36 @@ float CCharacter::getWalkTimeout() const {
     return walk_timeout_;
 }
 
+std::optional<SScriptedWalk> CCharacter::getScriptedWalk() const {
+    if (!isScriptedWalk()) {
+        return std::nullopt;
+    }
+    return SScriptedWalk{.target = walk_to_target_,
+                         .door = door_target_,
+                         .state = walk_state_,
+                         .min_distance = walk_min_distance_,
+                         .max_distance = walk_max_distance_,
+                         .timeout = walk_timeout_,
+                         .is_turn = walk_immediate_};
+}
+
+void CCharacter::resumeWalk(const SScriptedWalk &walk) {
+    walk_to_target_ = walk.target;
+    door_target_ = walk.door;
+    walk_state_ = walk.state;
+    walk_min_distance_ = walk.min_distance;
+    walk_max_distance_ = walk.max_distance;
+    walk_timeout_ = walk.timeout;
+    walk_immediate_ = walk.is_turn;
+}
+
 void CCharacter::setWalkSteps(float walk_step, float turn_step) {
     walk_step_ = walk_step;
     turn_step_ = turn_step;
+}
+
+float CCharacter::getTurnStep() const {
+    return turn_step_;
 }
 
 bool CCharacter::isScriptedWalk() const {

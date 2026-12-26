@@ -113,7 +113,8 @@ bool CWddVMem::setScreenResolution(int width, int height, int bits_per_pixel) {
 
 // The DirectDraw objects it released and recreated belong to the display adapter. The original
 // also cleared the renderer's flag on a refusal, which the refused mode has cleared already.
-// deferred: marking the graphics as reset, with reinitializeGraphicsSystem and videoRestore
+// dropped: marking the graphics as reset, which only videoRestore read, to restore DirectDraw
+//   surfaces the display doesn't have
 // nocedit 0x005ed2a0
 void CWddVMem::resetGraphicsSystem() {
     if (!special_.getUseDirect3D()) {
@@ -133,6 +134,17 @@ void CWddVMem::resetGraphicsSystem() {
         return;
     }
     special_.setUseDirect3D(false);
+    setScreenResolution(window_width_, window_height_, bits_per_pixel_);
+}
+
+// The DirectDraw objects it released and recreated belong to the display adapter. Setting the
+// mode again takes the rows back from the renderer's image.
+// nocedit 0x005ed4b0
+void CWddVMem::reinitializeGraphicsSystem() {
+    if (!special_.getUseDirect3D()) {
+        return;
+    }
+    special_.restoreVideoMode();
     setScreenResolution(window_width_, window_height_, bits_per_pixel_);
 }
 

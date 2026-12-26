@@ -11,6 +11,7 @@
 #include "core/playerinput.h"
 
 #include <cstdint>
+#include <string_view>
 
 namespace nocturne::core {
 
@@ -41,7 +42,9 @@ public:
               float impact_force) override;
     int isInvulnerable() override;
     int isGrabbable(CDemonActor *grabber) override;
+    // Any way but the ordinary one, which its skeleton needs a state for.
     int canBeGrabbed(CDemonActor *grabber, int grab_type) override;
+    // Held by the grabber from now, posed so; 0 when it can't be.
     int getGrabbed(CDemonActor *grabber, int grab_type) override;
     void releaseFromGrab() override;
     virtual void createDefaultWeapon();
@@ -51,13 +54,25 @@ public:
     // Whether the hero's flashlight is on: only the Stranger has one to switch.
     [[nodiscard]] virtual bool isFlashlightOn() const;
 
-    int tryInteract();
-    int tryTalkToNearbyCharacter();
-    int tryOpenNearbyDoor();
-    int tryOpenDoor();
-    int tryPullLever();
-    int executeLeverPull();
-    int tryPushNearbyBox();
+    // What each found to do with what is in front of the hero; false for nothing.
+    // The actor answering the action button nearest used, which takes the button.
+    bool tryInteract();
+    // A character with something to say when talked to, talked to.
+    bool tryTalkToNearbyCharacter();
+    // A closed door, for tryOpenDoor to open: how it moves. kByItself once its rules have run, or
+    // it opens by itself; kNone for none, or one that won't open.
+    EDoorMove tryOpenNearbyDoor();
+    // The door found opened, with a key when it takes one; false, said and heard, without it.
+    bool tryOpenDoor();
+    // A lever for executeLeverPull to pull. True takes the action button; false too for one whose
+    // rules ran instead.
+    bool tryPullLever();
+    bool executeLeverPull();
+    // A box to push, now or already.
+    bool tryPushNearbyBox();
+    // For a hero whose body plays no part in it: the first of an actor to use, a door to open,
+    // someone to talk to and a lever to pull, done at once.
+    bool interactWithWorld();
     void stopPushingBox();
     int tryApproachNearbyActor();
     void stopNearbyInteraction();
@@ -110,6 +125,9 @@ protected:
     void passInvincibility(float delta_time);
 
 private:
+    // Whether its skeleton, once its model is loaded, has the state.
+    [[nodiscard]] bool hasMotionState(std::string_view state_name);
+
     CActor &classes_;
     // Kept at the hero, for those following it to find their way by.
     CPathMap path_map_;

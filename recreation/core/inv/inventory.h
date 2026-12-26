@@ -118,7 +118,8 @@ public:
     void renderSelectedItems(const SInventoryHud &hud, const SInventoryPanelOwners &owners);
     // The panels' text and the health bar, over the finished scene.
     void renderAllItems(const SInventoryHud &hud) const;
-    int checkHasMatchingKey(std::uint32_t key_mask, int show_message);
+    // Whether it holds a key to a door taking those; a door taking none opens to anyone.
+    [[nodiscard]] int checkHasMatchingKey(std::uint32_t key_mask) const;
     void removeMatchingKeys(std::uint32_t key_mask);
     // The panels between their counts alone and their name and description; a panel up is shown
     // afresh.
