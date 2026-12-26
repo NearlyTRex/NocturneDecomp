@@ -6839,6 +6839,70 @@ def _struct_divergence_offset_64bit(layout):
     return result
 
 
+def _split_sum(expr):
+    """The terms of an expression split on its top-level '+' only: a base-shift
+    walker is `field-path + index`, and splitting on '-' as well would shred the
+    '->' inside the field path."""
+    terms, depth = [''], 0
+    for ch in expr:
+        if ch == '+' and depth == 0:
+            terms.append('')
+            continue
+        depth += (ch in '([') - (ch in ')]')
+        terms[-1] += ch
+    return terms
+
+
+def _walker_owners(code, var_types, layout):
+    """{local: the struct field its pointer was derived from}, for the two-step
+    walker form (`pcVar8 = obj->field + i; *(T*)(pcVar8 + 0xNN);`)."""
+    owners = {}
+    for line in code.split('\n'):
+        s = line.strip()
+        assigned = None if s.startswith(('//', '/*', '*')) else _SFO_LOCAL_ASSIGN_RE.match(s)
+        if not assigned:
+            continue
+        found = (_sfo_field_owner_offset(term.strip(), var_types, layout) for term in _split_sum(assigned.group(2)))
+        owner = next(filter(None, found), None)
+        if owner:
+            owners[assigned.group(1)] = owner
+    return owners
+
+
+def _baked_offsets(line, var_types, owners, layout):
+    """(the cast's text, base expression, constant, the field the base points at)
+    of each `*(T *)(base + 0xNN)` in a line whose base is a struct's field."""
+    for deref in _SFO_DEREF_START_RE.finditer(line):
+        inner = _extract_balanced_parens(line[deref.end() - 1:])
+        split = _sfo_split_ptr_const(inner[1:-1]) if inner else None
+        if not split or split[1] <= 0:
+            continue
+        base = split[0].strip()
+        field = owners.get(base) or _sfo_field_owner_offset(split[0], var_types, layout)
+        if field:
+            yield deref.group(0), base, split[1], field
+
+
+def _stale_sibling(layout, unstable, const, field):
+    """The field a baked offset reaches when that moves on a 64-bit build, else None."""
+    owner, base_off, length, is_address, _fptr = field
+    # Only an array (decays to its address) or an explicit `&field`
+    # forms a struct-base pointer; a scalar/pointer field's value + off
+    # walks the pointed-to buffer, not the struct.
+    if not is_address or owner not in unstable:
+        return None
+    # The offset must cross OUT of the base field into a sibling. An
+    # access that stays within the base array (`dll_identifier + 0xfe`,
+    # 0xfe < 256) is ordinary in-array byte indexing — the compiler
+    # relocates the named field correctly, so it is width-stable, not a
+    # baked cross-field offset.
+    if const < length or base_off + const < _struct_divergence_offset_64bit(layout)[owner]:
+        return None
+    # Require the offset to land on a real field of the 32-bit layout —
+    # a genuine field access, not past-struct pointer math.
+    return _sfo_field_at_offset(layout, owner, base_off + const)
+
+
 def identify_stale_struct_offset_64bit(code, struct_layout_map=None):
     """Flag `*(T *)(base + 0xNN)` raw struct-offset derefs that go stale at 64-bit.
 
@@ -6876,114 +6940,29 @@ def identify_stale_struct_offset_64bit(code, struct_layout_map=None):
     Returns:
         List of suspect dicts (type stale_struct_offset_64bit).
     """
-    suspects = []
     if not code or not struct_layout_map:
-        return suspects
+        return []
     unstable = _struct_grows_at_64bit(struct_layout_map)
-    if not unstable:
-        return suspects
-    div = _struct_divergence_offset_64bit(struct_layout_map)
-    var_types = _sfo_resolve_var_types(code)
+    var_types = _sfo_resolve_var_types(code) if unstable else None
     if not var_types:
-        return suspects
-
-    # Two-step walker form: map a local to the struct field its pointer was
-    # derived from (`pcVar8 = obj->field + i; *(T*)(pcVar8 + 0xNN);`).
-    local_owner = {}
-    for line in code.split('\n'):
-        s = line.strip()
-        if s.startswith('//') or s.startswith('/*') or s.startswith('*'):
-            continue
-        am = _SFO_LOCAL_ASSIGN_RE.match(s)
-        if not am:
-            continue
-        # Split the RHS on top-level '+' only — a base-shift walker is
-        # `field-path + index`, and splitting on '-' as well
-        # would shred the '->' inside the field path.
-        depth, term, terms = 0, '', []
-        for ch in am.group(2):
-            if ch in '([':
-                depth += 1
-                term += ch
-            elif ch in ')]':
-                depth -= 1
-                term += ch
-            elif ch == '+' and depth == 0:
-                terms.append(term)
-                term = ''
-            else:
-                term += ch
-        terms.append(term)
-        for term in terms:
-            ext = _sfo_field_owner_offset(
-                term.strip(), var_types, struct_layout_map)
-            if ext:
-                local_owner[am.group(1)] = ext
-                break
-
-    seen = set()
+        return []
+    owners = _walker_owners(code, var_types, struct_layout_map)
+    suspects, seen = [], set()
     for line_no, line in enumerate(code.split('\n'), 1):
         s = line.strip()
-        if s.startswith('//') or s.startswith('/*'):
+        if s.startswith(('//', '/*')):
             continue
-        for dm in _SFO_DEREF_START_RE.finditer(line):
-            start, depth, j = dm.end(), 1, dm.end()
-            while j < len(line):
-                if line[j] == '(':
-                    depth += 1
-                elif line[j] == ')':
-                    depth -= 1
-                    if depth == 0:
-                        break
-                j += 1
-            if depth != 0:
+        for cast, base, const, field in _baked_offsets(line, var_types, owners, struct_layout_map):
+            sib = _stale_sibling(struct_layout_map, unstable, const, field)
+            if sib is None or (line_no, base, const) in seen:
                 continue
-            split = _sfo_split_ptr_const(line[start:j])
-            if not split:
-                continue
-            base_expr, const = split
-            if const <= 0:
-                continue
-            ext = None
-            bm = re.match(r'^([A-Za-z_]\w*)$', base_expr.strip())
-            if bm and bm.group(1) in local_owner:
-                ext = local_owner[bm.group(1)]
-            if ext is None:
-                ext = _sfo_field_owner_offset(
-                    base_expr, var_types, struct_layout_map)
-            if ext is None:
-                continue
-            owner, base_off, flen, addr, _fptr = ext
-            # Only an array (decays to its address) or an explicit `&field`
-            # forms a struct-base pointer; a scalar/pointer field's value + off
-            # walks the pointed-to buffer, not the struct.
-            if not addr or owner not in unstable:
-                continue
-            # The offset must cross OUT of the base field into a sibling. An
-            # access that stays within the base array (`dll_identifier + 0xfe`,
-            # 0xfe < 256) is ordinary in-array byte indexing — the compiler
-            # relocates the named field correctly, so it is width-stable, not a
-            # baked cross-field offset.
-            if const < flen:
-                continue
-            accessed = base_off + const
-            dvg = div[owner]
-            if accessed < dvg:
-                continue
-            # Require the offset to land on a real field of the 32-bit layout —
-            # a genuine field access, not past-struct pointer math.
-            sib = _sfo_field_at_offset(struct_layout_map, owner, accessed)
-            if sib is None:
-                continue
-            key = (line_no, base_expr.strip(), const)
-            if key in seen:
-                continue
-            seen.add(key)
-            cast_ptr = '**' in re.sub(r'\s+', '', dm.group(0))
+            seen.add((line_no, base, const))
+            owner = field[0]
+            diverges = _struct_divergence_offset_64bit(struct_layout_map)[owner]
             suspects.append({
                 'line': line_no,
                 'type': 'stale_struct_offset_64bit',
-                'match': '*(...)(%s + 0x%x)' % (base_expr.strip(), const),
+                'match': '*(...)(%s + 0x%x)' % (base, const),
                 'text': s[:120],
                 'description': (
                     '*(...)(%s + 0x%x) reaches field %s (0x%x) of %s via a baked '
@@ -6991,12 +6970,11 @@ def identify_stale_struct_offset_64bit(code, struct_layout_map=None):
                     'pointer/unstable field at 0x%x); on the 64-bit build field '
                     'offsets at/after 0x%x shift, so this reads/writes the wrong '
                     'bytes%s. De-pun to named field access on a %s * (§de-pun/§12).'
-                    % (base_expr.strip(), const, sib['name'], sib['offset'],
-                       owner, owner, dvg, dvg,
+                    % (base, const, sib['name'], sib['offset'],
+                       owner, owner, diverges, diverges,
                        ' (and the accessed value is itself a pointer)'
-                       if cast_ptr else '', owner)),
-                'severity': SUSPECT_SEVERITY.get(
-                    'stale_struct_offset_64bit', 'moderate'),
+                       if '**' in re.sub(r'\s+', '', cast) else '', owner)),
+                'severity': SUSPECT_SEVERITY.get('stale_struct_offset_64bit', 'moderate'),
             })
     return suspects
 

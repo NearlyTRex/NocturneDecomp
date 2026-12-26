@@ -2,73 +2,13 @@
 import json
 import runpy
 import sys
-import types
 
 # Third-party imports
 import pytest
 
 # Local imports
 import scaffold_recreation as sr
-
-
-def builtin(name, **extra):
-    return {"kind": "builtin", "name": name, **extra}
-
-
-def ref(kind, name, **extra):
-    return {"kind": kind, "name": name, **extra}
-
-
-def param(name, type_ref):
-    return {"name": name, "type": type_ref}
-
-
-def fn(addr, tu, method, cls = None, ret = None, params = (), **extra):
-    owner = f"{cls}_" if cls else ""
-    return {"addr": addr, "tu": tu, "method": method, "cls": cls, "name": f"{owner}{method}_FUN_{addr}",
-            "ret": ret or builtin("void"), "params": list(params), **extra}
-
-
-def vtable(addr, owner, *slots):
-    return {"addr": addr, "owner": owner, "slots": [{"addr": a, "offset": o, **extra} for o, a, extra in slots]}
-
-
-def slot(offset, addr, **extra):
-    return (offset, addr, extra)
-
-
-@pytest.fixture(name = "world")
-def fixture_world(tmp_path, monkeypatch):
-    """Writes nocedit's recreation buckets, nocturne's TUs and the verified mapping, then builds the Model."""
-    annotations = tmp_path / "annotations"
-    output = tmp_path / "recreation"
-    output.mkdir()
-    monkeypatch.setattr(sr, "ANNOTATIONS", str(annotations))
-    monkeypatch.setattr(sr, "OUTPUT", str(output))
-
-    def build(types_ = (), functions = (), vtables = (), descriptors = (), game_tus = None, unpaired = ()):
-        for part, items in (("types", types_), ("functions", functions), ("vtables", vtables),
-                            ("descriptors", descriptors)):
-            folder = annotations / "nocedit.exe" / "recreation" / part
-            folder.mkdir(parents = True, exist_ok = True)
-            (folder / f"{part}_bucket_0.json").write_text(json.dumps(list(items)))
-        folder = annotations / "nocturne.exe" / "recreation" / "functions"
-        folder.mkdir(parents = True, exist_ok = True)
-        tus = sorted({f["tu"] for f in functions}) if game_tus is None else game_tus
-        (folder / "functions_bucket_0.json").write_text(json.dumps([{"tu": tu} for tu in tus]))
-        reports = annotations / "nocturne.exe" / "reports"
-        reports.mkdir(parents = True, exist_ok = True)
-        pairs = [{"a": f["addr"]} for f in functions if f["addr"] not in unpaired]
-        (reports / "sibling_verified_mapping.json").write_text(json.dumps({"pairs": pairs}))
-        return sr.Model()
-    return build
-
-
-def render(model, root):
-    scaffold = sr.Scaffold(model)
-    files = {}
-    scaffold.render(files.__setitem__, str(root))
-    return scaffold, files
+from scaffold_world import body, builtin, fn, param, ref, render, slot, vtable
 
 
 # --- the model ----------------------------------------------------------------------------------
@@ -138,63 +78,6 @@ def test_a_function_is_public_when_called_or_referenced_from_outside(world):
                   game_tus = ["core/a.cpp", "core/b.cpp", "crt/start.cpp"])
     public = {f["method"] for f in model.in_scope.values() if model.is_public(f)}
     assert public == {"go", "loop", "crtcall", "taken"}
-
-
-# --- spelling types -----------------------------------------------------------------------------
-
-def declarations(module = "core"):
-    model = types.SimpleNamespace(types = {"HANDLE_T": {"kind": "typedef", "target": builtin("int", ptr = 1)},
-                                           "BROKEN_T": {"kind": "typedef"}})
-    scaffold = types.SimpleNamespace(model = model, type_home = {"CActor": "core/actor.cpp", "SVec": "engine/vec.cpp"},
-                                     funcdef_alias = {"Callback_t": ("CActor::Callback", "core/actor/actor.h")})
-    return sr.Declarations(scaffold, module)
-
-
-@pytest.mark.parametrize("type_ref, spelled", [
-    (builtin("int"), "int"),
-    (builtin("dword", ptr = 1), "std::uint32_t *"),
-    (builtin("char", ptr = 1, array = [4]), "char **"),
-    (ref("system", "uint"), "std::uint32_t"),
-    (ref("system", "_FILE", ptr = 1), "std::FILE *"),
-    (ref("system", "LPVOID", ptr = 1), "void **"),
-    (ref("typedef", "HANDLE_T", ptr = 1), "int **"),
-    (ref("class", "CActor"), "CActor"),
-    (ref("struct", "SVec", ptr = 1), "engine::SVec *"),
-    (ref("funcdef", "Callback_t", ptr = 1), "CActor::Callback *"),
-])
-def test_each_kind_of_type_is_spelled_portably(type_ref, spelled):
-    decls = declarations()
-    assert decls.type_ref(type_ref) == spelled
-
-
-def test_spelling_records_the_includes_and_modules_it_needs():
-    decls = declarations()
-    for type_ref in (builtin("dword"), ref("system", "_FILE"), ref("struct", "SVec"), ref("funcdef", "Callback_t")):
-        decls.type_ref(type_ref)
-    assert decls.system_includes == {"<cstdint>", "<cstdio>"}
-    assert decls.fwd_modules == {"engine"} and decls.headers == {"core/actor/actor.h"}
-
-
-@pytest.mark.parametrize("type_ref, message", [
-    (builtin("float10"), "builtin float10"),
-    (ref("system", "HWND", header = "windef"), "platform type HWND (windef.h)"),
-    (ref("system", "HDC"), "platform type HDC (?.h)"),
-    (ref("typedef", "BROKEN_T"), "typedef BROKEN_T"),
-    (ref("class", "CNowhere"), "CNowhere has no home"),
-    (ref("funcdef", "Other_t"), "funcdef Other_t"),
-    (ref("pointer", "x"), "pointer type x"),
-])
-def test_a_type_with_no_portable_spelling_is_unmappable(type_ref, message):
-    with pytest.raises(sr.Unmappable, match = message.replace("(", r"\(").replace(")", r"\)").replace("?", r"\?")):
-        declarations().type_ref(type_ref)
-
-
-def test_parameters_get_legal_unique_names():
-    decls = declarations()
-    params = [param("new", builtin("int")), param("x", builtin("char", ptr = 1)), param("x", builtin("int"))]
-    assert decls.parameters(params, variadic = True) == ["int new_", "char *x", "int x_", "..."]
-    assert decls.parameters([], variadic = False) == []
-    assert decls.types_only(params) == ["int", "char *", "int"]
 
 
 # --- a hierarchy ----------------------------------------------------------------------------------
@@ -317,12 +200,6 @@ def fixture_zoo(world, tmp_path):
     (root / "platform").mkdir(parents = True)
     (root / "platform" / "fwd.h").write_text("namespace nocturne::platform {\nstruct SNetworkAddr;\n}\n")
     return render(model, root)
-
-
-def body(text):
-    """A header's declarations: the lines inside its namespace, blank lines dropped."""
-    lines = [ln for ln in text.splitlines() if ln.strip()]
-    return lines[lines.index(next(ln for ln in lines if ln.startswith("namespace"))) + 1:-1]
 
 
 def test_the_scaffold_plans_one_header_and_test_per_class_and_tu(zoo):
@@ -464,15 +341,6 @@ def test_an_abstract_base_needs_two_tables_that_share_a_slot(world, tmp_path):
                               vtable("3", "CC", slot(0, "c1"))])
     scaffold = sr.Scaffold(model)
     assert "CBase" not in scaffold.vtable_of and "COnly" not in scaffold.vtable_of
-
-
-def test_a_parent_the_scaffold_does_not_declare_is_reported(world, tmp_path):
-    model = world([{"name": "CA", "kind": "class", "parent": "CGhost"}],
-                  [fn("a1", "core/a.cpp", "go", cls = "CA", receiver = True, callers = ["b1"]),
-                   fn("b1", "core/b.cpp", "use")])
-    scaffold, files = render(model, tmp_path / "out")
-    assert scaffold.report["parent outside the scaffold"] == ["CA : CGhost"]
-    assert body(files["core/a/a.h"]) == ["class CA {", "public:", "    void go();", "};"]
 
 
 def test_a_class_with_no_home_is_reported_and_not_declared(world, tmp_path):

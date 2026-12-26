@@ -33,7 +33,7 @@ def _call_re(func_name):
     return re.compile(r'(?<![A-Za-z0-9])' + func_name + r'_FUN_[0-9a-fA-F]{8}\b')
 
 
-def _build_class_hierarchy(headers_dir):
+def build_class_hierarchy(headers_dir):
     """Parse struct definitions to find inheritance via 'base' member at offset 0x0."""
     hierarchy = {}
     for h in glob.glob(os.path.join(headers_dir, '*.h')):
@@ -55,7 +55,7 @@ def _build_class_hierarchy(headers_dir):
     return hierarchy
 
 
-def _get_ancestor_chain(class_name, hierarchy):
+def ancestor_chain(class_name, hierarchy):
     """Return list from class up to root, stopping where a base repeats."""
     chain = []
     current = class_name
@@ -73,7 +73,7 @@ def _is_compatible_type(cast_type, expected_type, hierarchy):
     Upcasts (e.g. CDemonActor when CCharacter is expected) are flagged
     because they lose type info and cause bad field access downstream.
     """
-    return expected_type in _get_ancestor_chain(cast_type, hierarchy)
+    return expected_type in ancestor_chain(cast_type, hierarchy)
 
 
 def _build_classinfo_map(globals_dir):
@@ -201,7 +201,7 @@ def generate_actor_cast_report(pseudocode_src_dir, reports_dir):
     headers_dir = os.path.join(pseudocode_dir, 'include', 'types', 'classes')
     globals_dir = os.path.join(pseudocode_dir, 'include', 'globals')
 
-    hierarchy = _build_class_hierarchy(headers_dir)
+    hierarchy = build_class_hierarchy(headers_dir)
     log_info("Actor cast report: %d classes in hierarchy" % len(hierarchy))
 
     classinfo_map = _build_classinfo_map(globals_dir)
@@ -302,9 +302,9 @@ def generate_actor_cast_report(pseudocode_src_dir, reports_dir):
             lines.append("-" * 80)
             for m in file_mismatches:
                 expected_chain = ' -> '.join(
-                    _get_ancestor_chain(m['expected_class'], hierarchy))
+                    ancestor_chain(m['expected_class'], hierarchy))
                 cast_chain = ' -> '.join(
-                    _get_ancestor_chain(m['cast_type'], hierarchy))
+                    ancestor_chain(m['cast_type'], hierarchy))
                 lines.append("")
                 lines.append("  Line %d: %s()" % (m['line_no'], m['function']))
                 lines.append("    Expected class: %-20s (%s)" % (

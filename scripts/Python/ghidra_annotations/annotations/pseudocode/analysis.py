@@ -30,38 +30,21 @@ import math
 import os
 import re
 from collections import Counter, defaultdict
-from collections import OrderedDict
 from ghidra_annotations.util.log import log_info
+from ghidra_annotations.annotations.pseudocode.annotation_quality import generate_annotation_quality_report
+from ghidra_annotations.annotations.pseudocode.movsd_report import generate_movsd_report
 from ghidra_annotations.annotations.pseudocode.pass_by_value import analyze_single_file, format_report
+from ghidra_annotations.annotations.pseudocode.report_common import (
+    fmt_num, is_crt_or_entry, pseudocode_base, write_report
+)
+from ghidra_annotations.annotations.pseudocode.vtable_union_report import generate_vtable_union_mismatch_report
 from ghidra_annotations.annotations.pseudocode.suspects import has_only_safe_suspects
 from ghidra_annotations.annotations.pseudocode.struct_report import generate_struct_report
-
-
-def _write_report(path, text, what, detail='', newline=None):
-    """Write a report and log it; a failed write is logged, not raised."""
-    with open(path, 'w', newline=newline, encoding='utf-8') as f:
-        f.write(text)
-    log_info("Wrote %s: %s%s" % (what, path, detail))
-
-
-def _pseudocode_base(path):
-    """The nearest directory named 'pseudocode' at or above `path`, or None."""
-    while path and os.path.basename(path) != 'pseudocode':
-        parent = os.path.dirname(path)
-        if parent == path:
-            return None
-        path = parent
-    return path or None
 
 
 # =============================================================================
 # SVG Graph Generation (no external dependencies)
 # =============================================================================
-
-def fmt_num(n):
-    """Format a number with comma separators (e.g., 1234 -> '1,234')."""
-    return '{:,}'.format(n)
-
 
 def create_pie_chart_svg(data, title, filename, output_path, colors=None):
     """Generate an SVG pie chart.
@@ -174,7 +157,7 @@ def create_pie_chart_svg(data, title, filename, output_path, colors=None):
 
     svg_parts.append('</svg>')
 
-    _write_report(os.path.join(output_path, filename), '\n'.join(svg_parts), "SVG pie chart")
+    write_report(os.path.join(output_path, filename), '\n'.join(svg_parts), "SVG pie chart")
 
 
 # The width of the bars in the overall progress SVG
@@ -208,7 +191,7 @@ def create_overall_progress_svg(functions, compilation_results, output_path):
         return
 
     # Filter out CRT and entry functions
-    functions = [f for f in functions if not _is_crt_or_entry(f.get('_virtual_file', ''))]
+    functions = [f for f in functions if not is_crt_or_entry(f.get('_virtual_file', ''))]
     total = len(functions)
 
     # Calculate decompilation stats (effectively clean = zero suspects or only safe intrinsics)
@@ -306,7 +289,7 @@ def create_overall_progress_svg(functions, compilation_results, output_path):
 
     svg_parts.append('</svg>')
 
-    _write_report(output_path, '\n'.join(svg_parts), "overall progress SVG")
+    write_report(output_path, '\n'.join(svg_parts), "overall progress SVG")
 
 
 def create_all_files_decompilation_svg(files, output_path):
@@ -320,7 +303,7 @@ def create_all_files_decompilation_svg(files, output_path):
         return
 
     # Filter out CRT and entry files
-    files = {k: v for k, v in files.items() if not _is_crt_or_entry(k)}
+    files = {k: v for k, v in files.items() if not is_crt_or_entry(k)}
 
     # Sort by clean percentage (descending), then by name
     sorted_files = sorted(
@@ -434,7 +417,7 @@ def create_all_files_decompilation_svg(files, output_path):
 
     svg_parts.append('</svg>')
 
-    _write_report(output_path, '\n'.join(svg_parts), "all files decompilation SVG")
+    write_report(output_path, '\n'.join(svg_parts), "all files decompilation SVG")
 
 
 def _compiled_by_file(results, src_dir):
@@ -457,7 +440,7 @@ def _compiled_by_file(results, src_dir):
         counts['total'] += 1
         counts['success' if result.get('success', False) else 'failed'] += 1
 
-    return {k: v for k, v in virtual_files.items() if not _is_crt_or_entry(k)}
+    return {k: v for k, v in virtual_files.items() if not is_crt_or_entry(k)}
 
 
 def create_all_files_compilation_svg(results, src_dir, output_path):
@@ -583,7 +566,7 @@ def create_all_files_compilation_svg(results, src_dir, output_path):
 
     svg_parts.append('</svg>')
 
-    _write_report(output_path, '\n'.join(svg_parts), "all files compilation SVG")
+    write_report(output_path, '\n'.join(svg_parts), "all files compilation SVG")
 
 
 def create_compilation_overview_svg(results, output_path):
@@ -766,7 +749,7 @@ def create_compilation_overview_svg(results, output_path):
 
     svg_parts.append('</svg>')
 
-    _write_report(output_path, '\n'.join(svg_parts), "compilation progress SVG")
+    write_report(output_path, '\n'.join(svg_parts), "compilation progress SVG")
 
 
 def generate_graphs(functions, files, output_path):
@@ -798,7 +781,7 @@ def generate_graphs(functions, files, output_path):
     # For the remaining per-function charts, drop CRT/entry — they're not
     # part of the reverse-engineering scope and their suspects skew the
     # remaining-work view.
-    functions = [f for f in functions if not _is_crt_or_entry(f.get('_virtual_file', ''))]
+    functions = [f for f in functions if not is_crt_or_entry(f.get('_virtual_file', ''))]
 
     # 1. Overall completion pie chart
     total_funcs = len(functions)
@@ -925,11 +908,6 @@ def analyze_by_virtual_file(functions):
     return dict(files)
 
 
-def _is_crt_or_entry(vfile):
-    """Check if a virtual file is a CRT or entry function (excluded from reports)."""
-    return vfile.startswith('crt/') or vfile == 'entry'
-
-
 def _is_effectively_clean(func):
     """Check if a function is clean for reporting purposes.
 
@@ -962,7 +940,7 @@ def generate_virtual_file_report(files, output_path):
     """Generate report showing virtual file completion status."""
 
     # Filter out CRT and entry files
-    files = {k: v for k, v in files.items() if not _is_crt_or_entry(k)}
+    files = {k: v for k, v in files.items() if not is_crt_or_entry(k)}
 
     lines = []
     lines.append("=" * 100)
@@ -1035,7 +1013,7 @@ def generate_virtual_file_report(files, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "virtual_file_completion.txt"), report_text,
+    write_report(os.path.join(output_path, "virtual_file_completion.txt"), report_text,
                   "virtual file completion report")
 
     return report_text
@@ -1045,7 +1023,7 @@ def generate_function_breakdown(functions, output_path):
     """Generate detailed function-by-function breakdown."""
     # Exclude CRT and entry functions — we're not reversing those, so their
     # suspects are noise in the remaining-work breakdown.
-    functions = [f for f in functions if not _is_crt_or_entry(f.get('_virtual_file', ''))]
+    functions = [f for f in functions if not is_crt_or_entry(f.get('_virtual_file', ''))]
 
     lines = []
     lines.append("=" * 120)
@@ -1114,7 +1092,7 @@ def generate_function_breakdown(functions, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "function_suspect_breakdown.txt"), report_text,
+    write_report(os.path.join(output_path, "function_suspect_breakdown.txt"), report_text,
                   "function breakdown report")
 
     return report_text
@@ -1123,7 +1101,7 @@ def generate_function_breakdown(functions, output_path):
 def generate_suspect_type_analysis(functions, output_path):
     """Analyze suspects by type across all functions."""
     # Exclude CRT and entry functions — they're out of scope for RE work.
-    functions = [f for f in functions if not _is_crt_or_entry(f.get('_virtual_file', ''))]
+    functions = [f for f in functions if not is_crt_or_entry(f.get('_virtual_file', ''))]
 
     lines = []
     lines.append("=" * 100)
@@ -1184,7 +1162,7 @@ def generate_suspect_type_analysis(functions, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "suspect_type_analysis.txt"), report_text,
+    write_report(os.path.join(output_path, "suspect_type_analysis.txt"), report_text,
                   "suspect type analysis")
 
     return report_text
@@ -1199,8 +1177,8 @@ def generate_easy_wins_list(functions, files, output_path):
     """Generate prioritized list of easy wins."""
 
     # Filter out CRT and entry functions and files
-    non_crt_functions = [f for f in functions if not _is_crt_or_entry(f.get('_virtual_file', ''))]
-    non_crt_files = {k: v for k, v in files.items() if not _is_crt_or_entry(k)}
+    non_crt_functions = [f for f in functions if not is_crt_or_entry(f.get('_virtual_file', ''))]
+    non_crt_files = {k: v for k, v in files.items() if not is_crt_or_entry(k)}
 
     lines = []
     lines.append("=" * 100)
@@ -1299,7 +1277,7 @@ def generate_easy_wins_list(functions, files, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "easy_wins.txt"), report_text, "easy wins list")
+    write_report(os.path.join(output_path, "easy_wins.txt"), report_text, "easy wins list")
 
     return report_text
 
@@ -1405,7 +1383,7 @@ def generate_stack_pattern_report(functions, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "stack_pattern_analysis.txt"), report_text,
+    write_report(os.path.join(output_path, "stack_pattern_analysis.txt"), report_text,
                   "stack pattern analysis")
 
     return report_text
@@ -1615,7 +1593,7 @@ def generate_param_mismatch_report(functions, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "param_mismatch_analysis.txt"), report_text,
+    write_report(os.path.join(output_path, "param_mismatch_analysis.txt"), report_text,
                   "parameter mismatch analysis")
 
     return report_text
@@ -1746,7 +1724,7 @@ def generate_compilation_summary_report(functions, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "compilation_summary.txt"), report_text,
+    write_report(os.path.join(output_path, "compilation_summary.txt"), report_text,
                   "compilation summary report")
 
     return report_text
@@ -1765,7 +1743,7 @@ def generate_compilation_detailed_report(functions, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "compilation_detailed.txt"), report_text,
+    write_report(os.path.join(output_path, "compilation_detailed.txt"), report_text,
                   "compilation detailed report")
 
     return report_text
@@ -1813,7 +1791,7 @@ def generate_compilation_by_function_report(functions, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "compilation_by_function.txt"), report_text,
+    write_report(os.path.join(output_path, "compilation_by_function.txt"), report_text,
                   "compilation by-function report")
 
     return report_text
@@ -1830,7 +1808,7 @@ def generate_suspect_by_function_report(functions, output_path):
         output_path: Directory to write report
     """
     # Exclude CRT and entry functions — out of scope for RE work.
-    functions = [f for f in functions if not _is_crt_or_entry(f.get('_virtual_file', ''))]
+    functions = [f for f in functions if not is_crt_or_entry(f.get('_virtual_file', ''))]
 
     lines = []
     lines.append("=" * 100)
@@ -1885,7 +1863,7 @@ def generate_suspect_by_function_report(functions, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "suspect_by_function.txt"), report_text,
+    write_report(os.path.join(output_path, "suspect_by_function.txt"), report_text,
                   "suspect by-function report")
 
     return report_text
@@ -1904,7 +1882,7 @@ def generate_csv_data(functions, files, output_path):
             vfile, data['total_count'], data['clean_count'], data['remaining'],
             "%.1f" % data['clean_percent'], data['total_lines'], data['suspect_count']
         ])
-    _write_report(os.path.join(output_path, "virtual_files.csv"), out.getvalue(),
+    write_report(os.path.join(output_path, "virtual_files.csv"), out.getvalue(),
                   "virtual files CSV", newline='')
 
     # Functions CSV
@@ -1924,15 +1902,15 @@ def generate_csv_data(functions, files, output_path):
             '|'.join(complexity.get('suspect_types', [])),
             complexity.get('complexity_score', 0)
         ])
-    _write_report(os.path.join(output_path, "functions.csv"), out.getvalue(),
+    write_report(os.path.join(output_path, "functions.csv"), out.getvalue(),
                   "functions CSV", newline='')
 
 
 def generate_summary_report(functions, files, output_path):
     """Generate the main analysis summary report."""
     # Filter out CRT and entry functions/files from report stats
-    functions = [f for f in functions if not _is_crt_or_entry(f.get('_virtual_file', ''))]
-    files = {k: v for k, v in files.items() if not _is_crt_or_entry(k)}
+    functions = [f for f in functions if not is_crt_or_entry(f.get('_virtual_file', ''))]
+    files = {k: v for k, v in files.items() if not is_crt_or_entry(k)}
 
     # Calculate statistics
     total_functions = len(functions)
@@ -2055,7 +2033,7 @@ def generate_summary_report(functions, files, output_path):
         if len(funcs_with_type) > 10:
             report_lines.append("    ... and %d more" % (len(funcs_with_type) - 10))
 
-    _write_report(os.path.join(output_path, "analysis_report.txt"), "\n".join(report_lines),
+    write_report(os.path.join(output_path, "analysis_report.txt"), "\n".join(report_lines),
                   "analysis report")
 
     # Generate file lists
@@ -2075,13 +2053,13 @@ def generate_summary_report(functions, files, output_path):
 
     # List of clean function .cpp paths (sorted by name for consistency)
     clean_funcs_sorted = sorted(clean_funcs, key=lambda x: x.get('function', {}).get('name', ''))
-    _write_report(os.path.join(output_path, "zero_suspect_functions.txt"),
+    write_report(os.path.join(output_path, "zero_suspect_functions.txt"),
                   ''.join(make_relative(func.get('_cpp_path', '')) + '\n' for func in clean_funcs_sorted),
                   "zero-suspect function list")
 
     # List of all functions sorted by complexity (easiest first)
     functions_sorted = sorted(functions, key=lambda x: x.get('complexity', {}).get('complexity_score', 0))
-    _write_report(os.path.join(output_path, "functions_by_complexity.txt"),
+    write_report(os.path.join(output_path, "functions_by_complexity.txt"),
                   ''.join(make_relative(func.get('_cpp_path', '')) + '\n' for func in functions_sorted),
                   "functions-by-complexity list")
 
@@ -2112,640 +2090,8 @@ def generate_pass_by_value_report(functions, output_path):
 
     report_text = format_report(all_call_sites, total_movsd, pbv_count)
 
-    _write_report(os.path.join(output_path, "pass_by_value_report.txt"), report_text,
+    write_report(os.path.join(output_path, "pass_by_value_report.txt"), report_text,
                   "pass-by-value report")
-
-    return report_text
-
-
-def _get_function_display_name(func):
-    """Extract the meaningful part of a function name (without file prefix and address suffix).
-
-    Names follow the pattern: {file_prefix}_{name}_FUN_{hex_addr}
-    Returns the {name} part, or 'FUN_{hex_addr}' if there is no meaningful name.
-    """
-    name = func.get('function', {}).get('name', '')
-    # Strip trailing _FUN_XXXXXXXX
-    m = re.match(r'^(.+?)(_FUN_[0-9a-fA-F]+)$', name)
-    if not m:
-        return name
-    prefix_and_name = m.group(1)
-    fun_suffix = m.group(2)
-
-    # Try to strip the virtual file prefix
-    vfile = func.get('_virtual_file', '')
-    if vfile:
-        file_prefix = vfile.replace(os.sep, '_')
-        if prefix_and_name == file_prefix:
-            # Unnamed function: name is just file_prefix + _FUN_XXXX
-            return fun_suffix[1:]  # Strip leading underscore -> 'FUN_XXXX'
-        expected = file_prefix + '_'
-        if prefix_and_name.startswith(expected):
-            remainder = prefix_and_name[len(expected):]
-            return remainder if remainder else fun_suffix[1:]
-    return prefix_and_name
-
-
-def _is_unnamed_function(func):
-    """Check if a function still has a Ghidra auto-generated name (FUN_XXXXXXXX).
-
-    Detects both bare unnamed functions (file_prefix_FUN_XXXX) and class methods
-    where only the class name is known but the method name is still auto-generated
-    (file_prefix_ClassName_FUN_XXXX).
-    """
-    name = func.get('function', {}).get('name', '')
-    vfile = func.get('_virtual_file', '')
-    if not vfile:
-        return bool(re.match(r'^FUN_[0-9a-fA-F]+$', name))
-
-    file_prefix = vfile.replace(os.sep, '_')
-    expected_unnamed = file_prefix + '_FUN_'
-    if name.startswith(expected_unnamed):
-        rest = name[len(expected_unnamed):]
-        return bool(re.match(r'^[0-9a-fA-F]+$', rest))
-
-    # Also detect class methods with no real method name:
-    # e.g. core_gabriela_cpp_CGabriella_FUN_004d4890
-    # The part after file_prefix must be a single class name (C/S + PascalCase,
-    # no underscores) followed by _FUN_XXXX. This avoids matching real names like
-    # CGabriella_process_FUN_XXXX, and named functions that merely start with a
-    # capital, like tridx7's APIDLLkill_FUN_10002460.
-    stripped = name[len(file_prefix) + 1:] if name.startswith(file_prefix + '_') else None
-    return bool(stripped and re.match(r'^[CS][A-Z][A-Za-z0-9]*_FUN_[0-9a-fA-F]+$', stripped))
-
-
-def _build_caller_counts(functions):
-    """Build a map of function address -> number of callers by inverting function_calls."""
-    caller_counts = defaultdict(int)
-    for func in functions:
-        seen_addrs = set()
-        for call in func.get('function_calls', []):
-            addr = call.get('addr', '')
-            if addr and addr not in seen_addrs:
-                caller_counts[addr] += 1
-                seen_addrs.add(addr)
-    return caller_counts
-
-
-def generate_annotation_quality_report(functions, output_path):
-    """Generate report on annotation quality issues to prioritize manual annotation work.
-
-    Identifies unnamed functions, unnamed parameters, and type correctness issues
-    based on heuristic analysis of suspects and stack frame data.
-
-    Args:
-        functions: List of function data dicts (from load_function_data)
-        output_path: Directory to write report
-    """
-    # Filter out CRT/entry functions
-    non_crt = [f for f in functions if not _is_crt_or_entry(f.get('_virtual_file', ''))]
-
-    # Build caller count index for prioritization
-    caller_counts = _build_caller_counts(functions)
-
-    # =========================================================================
-    # Collect data for all sections
-    # =========================================================================
-
-    # 1. Unnamed functions (FUN_XXXXXXXX auto-names)
-    unnamed_functions = []
-    for func in non_crt:
-        if _is_unnamed_function(func):
-            func_info = func.get('function', {})
-            addr = func_info.get('address', '')
-            unnamed_functions.append({
-                'func': func,
-                'name': func_info.get('name', ''),
-                'addr': addr,
-                'convention': func_info.get('convention', '?'),
-                'vfile': func.get('_virtual_file', ''),
-                'callers': caller_counts.get(addr, 0),
-            })
-
-    # 2. Unnamed parameters (param_N pattern)
-    unnamed_params = []
-    for func in non_crt:
-        sf = func.get('stack_frame', {})
-        params = [v for v in sf.get('variables', []) if v.get('is_param')]
-        unnamed = [p for p in params if re.match(r'^param_\d+$', p.get('name', ''))]
-        if unnamed:
-            named = [p for p in params if not re.match(r'^param_\d+$', p.get('name', ''))]
-            func_info = func.get('function', {})
-            unnamed_params.append({
-                'func': func,
-                'name': func_info.get('name', ''),
-                'display_name': _get_function_display_name(func),
-                'addr': func_info.get('address', ''),
-                'vfile': func.get('_virtual_file', ''),
-                'unnamed': [(p.get('name', ''), p.get('type', '')) for p in unnamed],
-                'named': [(p.get('name', ''), p.get('type', '')) for p in named],
-                'unnamed_count': len(unnamed),
-                'total_params': len(params),
-            })
-
-    # 3. Type correctness issues
-    wrong_return_void = []       # void + extraout_EAX
-    wrong_return_wide = []       # non-void + extraout_EDX (64-bit return)
-    missing_params_reg = []      # in_EAX, in_ECX, in_EDX
-    wrong_convention = []        # unaff_*
-    undefined_types = []         # undefined4/2/1 in variables
-    missing_params_stack = []    # in_stack_*
-
-    # Separate lists for functions with .keep/.mmx/by-value struct overrides
-    wrong_convention_keep = []
-    wrong_convention_mmx = []
-    wrong_convention_byvalue = []
-    missing_params_stack_keep = []
-    missing_params_stack_mmx = []
-    missing_params_stack_byvalue = []
-    undefined_types_keep = []
-    undefined_types_mmx = []
-    undefined_types_byvalue = []
-
-    def _classify_func(func):
-        """Return 'keep', 'mmx', 'byvalue', or None based on function overrides."""
-        cpp_path = func.get('_cpp_path', '')
-        if '.keep.' in cpp_path:
-            return 'keep'
-        if '.mmx.' in cpp_path:
-            return 'mmx'
-        suspects = func.get('suspects', [])
-        for s in suspects:
-            if s.get('type', '') in ('mmx_assembly', 'byvalue_struct_passing'):
-                return 'byvalue' if s['type'] == 'byvalue_struct_passing' else 'mmx'
-        return None
-
-    for func in non_crt:
-        func_info = func.get('function', {})
-        suspects = func.get('suspects', [])
-        sig = func_info.get('signature', '')
-
-        suspect_types = defaultdict(list)
-        for s in suspects:
-            suspect_types[s.get('type', '')].append(s.get('match', ''))
-
-        display_name = _get_function_display_name(func)
-        addr = func_info.get('address', '')
-        vfile = func.get('_virtual_file', '')
-
-        # Wrong return type: void function with extraout_EAX/EDX/EAX_EAX
-        if 'extra_output' in suspect_types:
-            matches = suspect_types['extra_output']
-            eax_matches = [m for m in matches if 'EAX' in m]
-            is_void = sig.startswith('void ')
-            if is_void and eax_matches:
-                suggested = 'int' if any('EAX_EAX' not in m for m in eax_matches) else 'longlong'
-                wrong_return_void.append({
-                    'name': func_info.get('name', ''),
-                    'display_name': display_name,
-                    'addr': addr,
-                    'vfile': vfile,
-                    'matches': eax_matches,
-                    'signature': sig,
-                    'suggested': 'Likely returns %s or void*' % suggested,
-                })
-            # Wide return: non-void + extraout_EDX suggests EDX:EAX 64-bit return
-            edx_matches = [m for m in matches if m.startswith('extraout_EDX')]
-            if not is_void and edx_matches:
-                wrong_return_wide.append({
-                    'name': func_info.get('name', ''),
-                    'display_name': display_name,
-                    'addr': addr,
-                    'vfile': vfile,
-                    'matches': edx_matches,
-                    'signature': sig,
-                    'suggested': 'Likely returns 64-bit value (longlong) via EDX:EAX',
-                })
-
-        # Missing register params: in_EAX, in_ECX, in_EDX
-        if 'register_param' in suspect_types:
-            matches = suspect_types['register_param']
-            # Suggest calling convention based on which registers
-            has_ecx = any('ECX' in m for m in matches)
-            has_edx = any('EDX' in m for m in matches)
-            if has_ecx and not has_edx:
-                conv_hint = '__thiscall (ECX = this pointer)'
-            elif has_ecx and has_edx:
-                conv_hint = '__fastcall (ECX, EDX params)'
-            else:
-                conv_hint = 'register-based calling convention'
-            missing_params_reg.append({
-                'name': func_info.get('name', ''),
-                'display_name': display_name,
-                'addr': addr,
-                'vfile': vfile,
-                'matches': matches,
-                'signature': sig,
-                'suggested': 'Likely %s' % conv_hint,
-            })
-
-        # Wrong calling convention: unaff_*
-        if 'unaffected_reg' in suspect_types:
-            matches = suspect_types['unaffected_reg']
-            entry = {
-                'name': func_info.get('name', ''),
-                'display_name': display_name,
-                'addr': addr,
-                'vfile': vfile,
-                'matches': matches,
-                'signature': sig,
-                'suggested': 'Calling convention may be wrong (preserved registers being used)',
-            }
-            cls = _classify_func(func)
-            if cls == 'keep':
-                wrong_convention_keep.append(entry)
-            elif cls == 'mmx':
-                wrong_convention_mmx.append(entry)
-            elif cls == 'byvalue':
-                wrong_convention_byvalue.append(entry)
-            else:
-                wrong_convention.append(entry)
-
-        # Missing stack params: in_stack_*
-        if 'stack_param' in suspect_types:
-            matches = suspect_types['stack_param']
-            entry = {
-                'name': func_info.get('name', ''),
-                'display_name': display_name,
-                'addr': addr,
-                'vfile': vfile,
-                'matches': matches,
-                'signature': sig,
-                'suggested': 'Signature is missing stack parameters entirely',
-            }
-            cls = _classify_func(func)
-            if cls == 'keep':
-                missing_params_stack_keep.append(entry)
-            elif cls == 'mmx':
-                missing_params_stack_mmx.append(entry)
-            elif cls == 'byvalue':
-                missing_params_stack_byvalue.append(entry)
-            else:
-                missing_params_stack.append(entry)
-
-        # Undefined types in stack variables
-        sf = func.get('stack_frame', {})
-        undef_vars = []
-        for v in sf.get('variables', []):
-            vtype = v.get('type', '')
-            if re.search(r'\bundefined\d*\b', vtype):
-                undef_vars.append((v.get('name', ''), vtype, v.get('is_param', False)))
-        if undef_vars:
-            param_undefs = [(n, t) for n, t, ip in undef_vars if ip]
-            local_undefs = [(n, t) for n, t, ip in undef_vars if not ip]
-            entry = {
-                'name': func_info.get('name', ''),
-                'display_name': display_name,
-                'addr': addr,
-                'vfile': vfile,
-                'param_undefs': param_undefs,
-                'local_undefs': local_undefs,
-                'total_undefs': len(undef_vars),
-            }
-            cls = _classify_func(func)
-            if cls == 'keep':
-                undefined_types_keep.append(entry)
-            elif cls == 'mmx':
-                undefined_types_mmx.append(entry)
-            elif cls == 'byvalue':
-                undefined_types_byvalue.append(entry)
-            else:
-                undefined_types.append(entry)
-
-    # Count functions with any type issue (deduplicate by address)
-    type_issue_addrs = set()
-    for lst in [wrong_return_void, wrong_return_wide, missing_params_reg,
-                wrong_convention, undefined_types, missing_params_stack]:
-        for entry in lst:
-            type_issue_addrs.add(entry['addr'])
-
-    # =========================================================================
-    # Build report
-    # =========================================================================
-    lines = []
-    lines.append("=" * 100)
-    lines.append("ANNOTATION QUALITY REPORT")
-    lines.append("=" * 100)
-    lines.append("")
-    lines.append("This report identifies functions, parameters, and types that still use Ghidra")
-    lines.append("default names or show signs of incorrect type assignments. Use it to prioritize")
-    lines.append("manual annotation work.")
-    lines.append("(CRT/entry functions are excluded)")
-    lines.append("")
-
-    # ---- Section 1: Summary Statistics ----
-    total = len(non_crt)
-    unnamed_func_count = len(unnamed_functions)
-    unnamed_param_count = len(unnamed_params)
-    type_issue_count = len(type_issue_addrs)
-
-    lines.append("=" * 100)
-    lines.append("SUMMARY STATISTICS")
-    lines.append("=" * 100)
-    lines.append("")
-    lines.append("  Total functions analyzed:          %s" % fmt_num(total))
-    lines.append("  Unnamed functions (FUN_):          %s (%4.1f%%)" % (
-        fmt_num(unnamed_func_count),
-        unnamed_func_count * 100.0 / total if total else 0))
-    lines.append("  Functions with unnamed params:     %s (%4.1f%%)" % (
-        fmt_num(unnamed_param_count),
-        unnamed_param_count * 100.0 / total if total else 0))
-    lines.append("  Functions with type issues:        %s (%4.1f%%)" % (
-        fmt_num(type_issue_count),
-        type_issue_count * 100.0 / total if total else 0))
-    lines.append("  (Name/address mismatches and duplicate names are reported at the end)")
-    lines.append("")
-    excluded_count = len(set(
-        e['addr'] for lst in [
-            wrong_convention_keep, wrong_convention_mmx, wrong_convention_byvalue,
-            missing_params_stack_keep, missing_params_stack_mmx, missing_params_stack_byvalue,
-            undefined_types_keep, undefined_types_mmx, undefined_types_byvalue,
-        ] for e in lst
-    ))
-
-    lines.append("  Type issue breakdown:")
-    lines.append("    Wrong return type (void):          %d" % len(wrong_return_void))
-    lines.append("    Wrong return type (wide/64-bit):   %d" % len(wrong_return_wide))
-    lines.append("    Missing register params:           %d" % len(missing_params_reg))
-    lines.append("    Wrong calling convention:          %d" % len(wrong_convention))
-    lines.append("    Undefined types in variables:      %d" % len(undefined_types))
-    lines.append("    Unresolved stack params:           %d" % len(missing_params_stack))
-    lines.append("")
-    lines.append("  Excluded (.keep / MMX / by-value):   %d functions" % excluded_count)
-    lines.append("    Wrong calling convention:          %d" % (
-        len(wrong_convention_keep) + len(wrong_convention_mmx) + len(wrong_convention_byvalue)))
-    lines.append("    Undefined types in variables:      %d" % (
-        len(undefined_types_keep) + len(undefined_types_mmx) + len(undefined_types_byvalue)))
-    lines.append("    Unresolved stack params:           %d" % (
-        len(missing_params_stack_keep) + len(missing_params_stack_mmx) + len(missing_params_stack_byvalue)))
-    lines.append("")
-
-    # ---- Section 2: Unnamed Functions ----
-    lines.append("=" * 100)
-    lines.append("UNNAMED FUNCTIONS (still using FUN_XXXXXXXX or ClassName_FUN_XXXXXXXX)")
-    lines.append("=" * 100)
-    lines.append("")
-    lines.append("Sorted by caller count (most-referenced first = highest priority to name).")
-    lines.append("")
-
-    # Group by virtual file, sorted by max callers in group
-    by_vfile = defaultdict(list)
-    for entry in unnamed_functions:
-        by_vfile[entry['vfile']].append(entry)
-
-    # Sort groups by max caller count descending
-    sorted_vfiles = sorted(by_vfile.keys(),
-                           key=lambda vf: max(e['callers'] for e in by_vfile[vf]),
-                           reverse=True)
-
-    for vfile in sorted_vfiles:
-        entries = sorted(by_vfile[vfile], key=lambda e: -e['callers'])
-        lines.append("  %s (%d unnamed)" % (vfile, len(entries)))
-        for entry in entries:
-            lines.append("    0x%-8s  %-12s  %d callers" % (
-                entry['addr'], entry['convention'], entry['callers']))
-        lines.append("")
-
-    if not unnamed_functions:
-        lines.append("  (none)")
-        lines.append("")
-
-    # ---- Section 3: Unnamed Parameters ----
-    lines.append("=" * 100)
-    lines.append("UNNAMED PARAMETERS (still using param_N)")
-    lines.append("=" * 100)
-    lines.append("")
-    lines.append("Sorted by number of unnamed parameters (most unnamed first).")
-    lines.append("")
-
-    unnamed_params.sort(key=lambda e: (-e['unnamed_count'], e['name']))
-
-    for entry in unnamed_params:
-        lines.append("  %s" % entry['display_name'])
-        lines.append("    Address: 0x%s  File: %s" % (entry['addr'], entry['vfile']))
-        unnamed_str = ', '.join('%s (%s)' % (n, t) for n, t in entry['unnamed'])
-        lines.append("    Unnamed: %s" % unnamed_str)
-        if entry['named']:
-            named_str = ', '.join('%s (%s)' % (n, t) for n, t in entry['named'])
-            lines.append("    Named:   %s" % named_str)
-        lines.append("")
-
-    if not unnamed_params:
-        lines.append("  (none)")
-        lines.append("")
-
-    # ---- Section 4: Type Correctness Issues ----
-    lines.append("=" * 100)
-    lines.append("TYPE CORRECTNESS ISSUES (heuristic-based)")
-    lines.append("=" * 100)
-    lines.append("")
-
-    def _write_type_issue_section(title, entries, lines):
-        """Write a subsection of type correctness issues."""
-        lines.append("-" * 80)
-        lines.append("%s (%d)" % (title, len(entries)))
-        lines.append("-" * 80)
-        lines.append("")
-        if not entries:
-            lines.append("  (none)")
-            lines.append("")
-            return
-        for entry in entries:
-            lines.append("  %s" % entry['display_name'])
-            lines.append("    Address: 0x%s  File: %s" % (entry['addr'], entry['vfile']))
-            lines.append("    Evidence: %s" % ', '.join(entry.get('matches', [])))
-            lines.append("    Signature: %s" % entry.get('signature', '?'))
-            lines.append("    Suggested: %s" % entry.get('suggested', ''))
-            lines.append("")
-
-    _write_type_issue_section(
-        "Wrong return type (void function with extra output)",
-        wrong_return_void, lines)
-
-    _write_type_issue_section(
-        "Wrong return type (64-bit return via EDX:EAX)",
-        wrong_return_wide, lines)
-
-    _write_type_issue_section(
-        "Missing register parameters (likely wrong calling convention)",
-        missing_params_reg, lines)
-
-    _write_type_issue_section(
-        "Wrong calling convention (unaffected register usage)",
-        wrong_convention, lines)
-
-    _write_type_issue_section(
-        "Unresolved stack parameters (missing from signature)",
-        missing_params_stack, lines)
-
-    def _write_undefined_types_section(title, entries, lines):
-        lines.append("-" * 80)
-        lines.append("%s (%d)" % (title, len(entries)))
-        lines.append("-" * 80)
-        lines.append("")
-        if not entries:
-            lines.append("  (none)")
-            lines.append("")
-            return
-        entries.sort(key=lambda e: (-e['total_undefs'], e['name']))
-        for entry in entries:
-            lines.append("  %s" % entry['display_name'])
-            lines.append("    Address: 0x%s  File: %s" % (entry['addr'], entry['vfile']))
-            if entry['param_undefs']:
-                lines.append("    Params:  %s" % ', '.join(
-                    '%s (%s)' % (n, t) for n, t in entry['param_undefs']))
-            if entry['local_undefs']:
-                lines.append("    Locals:  %s" % ', '.join(
-                    '%s (%s)' % (n, t) for n, t in entry['local_undefs']))
-            lines.append("    Suggested: Resolve undefined types to concrete types")
-            lines.append("")
-
-    _write_undefined_types_section(
-        "Undefined types in variables", undefined_types, lines)
-
-    # =========================================================================
-    # Section: Excluded from counts (MMX / .keep / by-value struct overrides)
-    # =========================================================================
-    has_overrides = any([
-        wrong_convention_keep, wrong_convention_mmx, wrong_convention_byvalue,
-        missing_params_stack_keep, missing_params_stack_mmx, missing_params_stack_byvalue,
-        undefined_types_keep, undefined_types_mmx, undefined_types_byvalue,
-    ])
-
-    if has_overrides:
-        lines.append("=" * 100)
-        lines.append("EXCLUDED: FUNCTIONS WITH .keep / MMX / BY-VALUE STRUCT OVERRIDES")
-        lines.append("=" * 100)
-        lines.append("")
-        lines.append("These functions have known decompiler limitations that are handled by")
-        lines.append("manual .keep.cpp files, MMX inline assembly transforms, or by-value struct")
-        lines.append("passing patterns. Issues here are expected and not actionable.")
-        lines.append("")
-
-        if wrong_convention_keep or wrong_convention_mmx or wrong_convention_byvalue:
-            _write_type_issue_section(
-                "Wrong calling convention - .keep overrides",
-                wrong_convention_keep, lines)
-            _write_type_issue_section(
-                "Wrong calling convention - MMX functions",
-                wrong_convention_mmx, lines)
-            _write_type_issue_section(
-                "Wrong calling convention - by-value struct passing",
-                wrong_convention_byvalue, lines)
-
-        if missing_params_stack_keep or missing_params_stack_mmx or missing_params_stack_byvalue:
-            _write_type_issue_section(
-                "Unresolved stack params - .keep overrides",
-                missing_params_stack_keep, lines)
-            _write_type_issue_section(
-                "Unresolved stack params - MMX functions",
-                missing_params_stack_mmx, lines)
-            _write_type_issue_section(
-                "Unresolved stack params - by-value struct passing",
-                missing_params_stack_byvalue, lines)
-
-        if undefined_types_keep or undefined_types_mmx or undefined_types_byvalue:
-            _write_undefined_types_section(
-                "Undefined types - .keep overrides",
-                undefined_types_keep, lines)
-            _write_undefined_types_section(
-                "Undefined types - MMX functions",
-                undefined_types_mmx, lines)
-            _write_undefined_types_section(
-                "Undefined types - by-value struct passing",
-                undefined_types_byvalue, lines)
-
-    # =========================================================================
-    # Section: Function Name / Address Mismatches
-    # =========================================================================
-    # Verify that the FUN_XXXXXXXX suffix matches the actual function address
-    addr_mismatches = []
-    for func in non_crt:
-        func_info = func.get('function', {})
-        name = func_info.get('name', '')
-        actual_addr = func_info.get('address', '').lower()
-        m = re.search(r'FUN_([0-9a-fA-F]+)$', name)
-        if m and actual_addr:
-            fun_addr = m.group(1).lower()
-            if fun_addr != actual_addr:
-                addr_mismatches.append({
-                    'name': name,
-                    'fun_addr': fun_addr,
-                    'actual_addr': actual_addr,
-                    'vfile': func.get('_virtual_file', ''),
-                })
-
-    lines.append("=" * 100)
-    lines.append("FUNCTION NAME / ADDRESS MISMATCHES (%d)" % len(addr_mismatches))
-    lines.append("=" * 100)
-    lines.append("")
-    if addr_mismatches:
-        lines.append("Functions where the FUN_XXXXXXXX suffix does not match the actual entry point.")
-        lines.append("These were likely renamed or moved and the name suffix was not updated.")
-        lines.append("")
-        for entry in sorted(addr_mismatches, key=lambda x: x['actual_addr']):
-            lines.append("  %-70s" % entry['name'])
-            lines.append("    FUN_ says: 0x%s   actual: 0x%s   file: %s" % (
-                entry['fun_addr'], entry['actual_addr'], entry['vfile']))
-            lines.append("")
-    else:
-        lines.append("  No mismatches found.")
-        lines.append("")
-
-    # =========================================================================
-    # Section: Duplicate Function Names
-    # =========================================================================
-    # Find functions that share the same base name (minus virtual file prefix and FUN_ suffix).
-    # Unnamed functions are listed above; without a name, every unit's would
-    # share the unit's prefix as their "name".
-    name_groups = defaultdict(list)
-    for func in non_crt:
-        if _is_unnamed_function(func):
-            continue
-        func_info = func.get('function', {})
-        name = func_info.get('name', '')
-        addr = func_info.get('address', '')
-        vfile = func.get('_virtual_file', '')
-        # Strip FUN_xxx suffix to get base name
-        base = re.sub(r'_FUN_[0-9a-fA-F]+$', '', name)
-        name_groups[base].append({
-            'name': name,
-            'addr': addr,
-            'vfile': vfile,
-            'signature': func_info.get('signature', ''),
-        })
-
-    duplicates = {k: v for k, v in name_groups.items() if len(v) > 1}
-
-    lines.append("=" * 100)
-    lines.append("DUPLICATE FUNCTION NAMES (%d groups)" % len(duplicates))
-    lines.append("=" * 100)
-    lines.append("")
-    if duplicates:
-        lines.append("Functions that share the same base name (ignoring FUN_XXXXXXXX suffix).")
-        lines.append("Some are legitimate overloads, others may need disambiguating names.")
-        lines.append("")
-        for base in sorted(duplicates.keys()):
-            entries = duplicates[base]
-            lines.append("  %s  (%d functions)" % (base, len(entries)))
-            for entry in sorted(entries, key=lambda x: x['addr']):
-                # Show a compact signature summary
-                sig = entry['signature']
-                # Extract just the params from the signature
-                param_m = re.search(r'\(([^)]*)\)', sig)
-                params_str = param_m.group(1) if param_m else '?'
-                if len(params_str) > 60:
-                    params_str = params_str[:57] + '...'
-                lines.append("    0x%s  (%s)" % (entry['addr'], params_str))
-            lines.append("")
-    else:
-        lines.append("  No duplicate names found.")
-        lines.append("")
-
-    report_text = "\n".join(lines)
-
-    _write_report(os.path.join(output_path, "annotation_quality.txt"), report_text,
-                  "annotation quality report")
 
     return report_text
 
@@ -2977,331 +2323,8 @@ def generate_wrong_global_report(pseudocode_src_dir, output_path):
                 lines.append("    NOT found in function reference list")
                 lines.append("")
 
-    _write_report(os.path.join(output_path, "wrong_global_resolution.txt"), '\n'.join(lines),
+    write_report(os.path.join(output_path, "wrong_global_resolution.txt"), '\n'.join(lines),
                   "wrong global resolution report")
-
-
-# =============================================================================
-# Vtable union mismatch report
-# =============================================================================
-
-def _build_class_hierarchy_from_headers(headers_dir):
-    """Parse struct definitions to find inheritance via 'base' member at offset 0x0."""
-    hierarchy = {}
-    for h in glob.glob(os.path.join(headers_dir, '*.h')):
-        basename = os.path.basename(h)
-        if '_vtable' in basename or '_full_vtable' in basename:
-            continue
-        with open(h, encoding="utf-8") as f:
-            content = f.read()
-        m_struct = re.search(r'typedef struct (C\w+)\s*\{', content)
-        if not m_struct:
-            continue
-        m_base = re.search(r'^\s+(C\w+)\s+base;\s*//\s*0x0', content, re.MULTILINE)
-        if m_base:
-            hierarchy[m_struct.group(1)] = m_base.group(1)
-    return hierarchy
-
-
-def _get_vtable_valid_union_members(class_name, hierarchy):
-    """Determine which UActorVTable union members are valid for a class."""
-    chain = set()
-    current = class_name
-    while current:
-        chain.add(current)
-        current = hierarchy.get(current)
-    valid = {'_ub'}
-    if 'CCharacter' in chain:
-        valid.add('_uc')
-    if 'CEnemy' in chain:
-        valid.add('_ue')
-    if 'CHero' in chain:
-        valid.add('_uh')
-    if 'CWeapon' in chain:
-        valid.add('_uw')
-    return valid
-
-
-def _parse_vtable_header_methods(vtable_header_path):
-    """Parse a _vtable.h file to extract method names and their offsets."""
-    methods = {}
-    with open(vtable_header_path, encoding="utf-8") as f:
-        for line in f:
-            m = re.match(r'\s+\w+\*?\s+(\w+);\s*//\s*(0x[0-9a-fA-F]+)', line)
-            if m:
-                methods[int(m.group(2), 16)] = m.group(1)
-    return methods
-
-
-_UNION_MEMBER_NAMES = {
-    '_ub': 'CDemonActor_vtable (base)',
-    '_uc': 'CCharacter_vtable',
-    '_ue': 'CEnemy_vtable',
-    '_uh': 'CHero_vtable',
-    '_uw': 'CWeapon_vtable',
-}
-
-# Where each union member's sub-vtable starts in the full vtable: CCharacter and
-# CWeapon extend CDemonActor's 0xec bytes, CEnemy and CHero extend CCharacter's.
-_UNION_MEMBER_BASES = {'_ub': 0, '_uc': 0xec, '_uw': 0xec, '_ue': 0x154, '_uh': 0x154}
-_UNION_MEMBER_DEPTH_ORDER = ['_ue', '_uh', '_uc', '_uw', '_ub']
-
-
-def generate_vtable_union_mismatch_report(pseudocode_src_dir, output_path):
-    """Detect wrong vtable union member accesses in pseudocode .cpp files.
-
-    Scans all .cpp pseudocode files for vtable method calls that use a union member
-    incompatible with the declared type of the object whose vtable is accessed.
-
-    Args:
-        pseudocode_src_dir: Directory containing pseudocode src/ tree
-        output_path: Directory to write the report
-    """
-    # Derive paths from pseudocode_src_dir
-    # pseudocode_src_dir is like .../pseudocode/src
-    pseudocode_base = os.path.dirname(pseudocode_src_dir)
-    headers_dir = os.path.join(pseudocode_base, 'include', 'types', 'classes')
-
-    if not os.path.isdir(headers_dir):
-        log_info("Skipping vtable union mismatch report: headers dir not found")
-        return
-
-    # Build class hierarchy
-    hierarchy = _build_class_hierarchy_from_headers(headers_dir)
-    log_info("Vtable union report: %d classes in hierarchy" % len(hierarchy))
-
-    # Build method maps for each sub-vtable section
-    vtable_files = {
-        '_ub': os.path.join(headers_dir, 'CDemonActor_vtable.h'),
-        '_uc': os.path.join(headers_dir, 'CCharacter_vtable.h'),
-        '_ue': os.path.join(headers_dir, 'CEnemy_vtable.h'),
-        '_uh': os.path.join(headers_dir, 'CHero_vtable.h'),
-        '_uw': os.path.join(headers_dir, 'CWeapon_vtable.h'),
-    }
-    method_maps = {}
-    for member, path in vtable_files.items():
-        if os.path.exists(path):
-            method_maps[member] = _parse_vtable_header_methods(path)
-
-    # Regex for vtable accesses
-    vtable_access_re = re.compile(
-        r'(\w+)'
-        r'((?:->base|\.base|\)\.base|\))*)'
-        r'\.vtable\._u([bcehw])'
-    )
-    # Regex for method name after union member
-    sub_method_re = re.compile(r'\)->_u([bcehw])\)\.(\w+)\)')
-    base_method_re = re.compile(r'\)->(\w+)\)')
-
-    # Scan all .cpp pseudocode files
-    cpp_files = [f for f in glob.glob(
-        os.path.join(pseudocode_src_dir, '**', '*.cpp'), recursive=True
-    ) if os.path.isfile(f)]
-
-    all_issues = []
-
-    for filepath in sorted(cpp_files):
-        with open(filepath, encoding="utf-8") as f:
-            content = f.read()
-
-        if '.vtable._u' not in content:
-            continue
-
-        # Extract variable types
-        var_types = {}
-        m_this = re.search(r'\((\w+)\s+\*\s*this_ptr\b', content)
-        if m_this:
-            var_types['this_ptr'] = m_this.group(1)
-        for m in re.finditer(r'^\s+(C\w+)\s+\*\s*(\w+)\s*[;=]', content, re.MULTILINE):
-            var_types[m.group(2)] = m.group(1)
-
-        lines = content.split('\n')
-        for line_no, line in enumerate(lines, 1):
-            if '.vtable._u' not in line:
-                continue
-            # Skip constructor/assignment patterns
-            if re.search(r'vtable\._u\w\s*=\s*&', line):
-                continue
-            if re.search(r'=\s*.*vtable\._u\w\s*;', line):
-                continue
-
-            for m in vtable_access_re.finditer(line):
-                var_name = m.group(1)
-                union_member = '_u' + m.group(3)
-
-                if var_name in ('base', 'ADJ', 'struct') or union_member == '_ub':
-                    continue
-
-                var_type = var_types.get(var_name)
-                if not var_type:
-                    continue
-
-                # Check this type descends from CDemonActor
-                chain = []
-                current = var_type
-                while current:
-                    chain.append(current)
-                    current = hierarchy.get(current)
-                if 'CDemonActor' not in chain:
-                    continue
-
-                valid = _get_vtable_valid_union_members(var_type, hierarchy)
-                if union_member in valid:
-                    continue
-
-                # Extract method name
-                rest = line[m.end():]
-                method_name = None
-                sm = sub_method_re.match(rest)
-                if sm:
-                    method_name = sm.group(2)
-                else:
-                    sm = base_method_re.match(rest)
-                    if sm:
-                        method_name = sm.group(1)
-
-                # Find correct member and method: the deepest member the class
-                # has, unless the slot's absolute offset says which one holds it
-                prefs = [p for p in _UNION_MEMBER_DEPTH_ORDER if p in valid]
-                correct = prefs[0]
-                correct_method = None
-                used_methods = method_maps.get(union_member, {})
-                slot = next((off for off, name in used_methods.items() if name == method_name), None)
-                if slot is not None:
-                    abs_off = _UNION_MEMBER_BASES[union_member] + slot
-                    for pref in prefs:
-                        rel = abs_off - _UNION_MEMBER_BASES[pref]
-                        if rel in method_maps.get(pref, {}):
-                            correct, correct_method = pref, method_maps[pref][rel]
-                            break
-
-                all_issues.append({
-                    'file': filepath,
-                    'line_no': line_no,
-                    'line': line.strip(),
-                    'var_name': var_name,
-                    'var_type': var_type,
-                    'union_used': union_member,
-                    'union_valid': sorted(valid),
-                    'correct_member': correct,
-                    'method_shown': method_name,
-                    'method_correct': correct_method,
-                    'hierarchy_chain': ' -> '.join(chain),
-                })
-
-    # Generate report text
-    lines = []
-    lines.append("=" * 100)
-    lines.append("VTABLE UNION MEMBER MISMATCH REPORT")
-    lines.append("=" * 100)
-    lines.append("")
-    lines.append("Pseudocode locations where a UActorVTable union member is incompatible")
-    lines.append("with the declared type of the object whose vtable is accessed. When Ghidra")
-    lines.append("picks the wrong union member, method names at overlapping offsets are resolved")
-    lines.append("from the wrong vtable struct, producing misleading pseudocode.")
-    lines.append("")
-
-    lines.append("-" * 100)
-    lines.append("SUMMARY")
-    lines.append("-" * 100)
-    lines.append("")
-    lines.append("  Total mismatches found: %d" % len(all_issues))
-    lines.append("")
-
-    if all_issues:
-        # By union member
-        by_member = defaultdict(list)
-        for issue in all_issues:
-            by_member[issue['union_used']].append(issue)
-        lines.append("  By union member used:")
-        for member in sorted(by_member):
-            lines.append("    %s (%s): %d" % (
-                member, _UNION_MEMBER_NAMES.get(member, '?'), len(by_member[member])))
-        lines.append("")
-
-        # By source file
-        by_vfile = defaultdict(list)
-        for issue in all_issues:
-            rel = os.path.relpath(issue['file'], pseudocode_src_dir)
-            by_vfile[os.path.dirname(rel)].append(issue)
-        lines.append("  By source file:")
-        for vfile in sorted(by_vfile, key=lambda v: -len(by_vfile[v])):
-            lines.append("    %-40s %d" % (vfile, len(by_vfile[vfile])))
-        lines.append("")
-
-        # By object type
-        by_type = defaultdict(list)
-        for issue in all_issues:
-            by_type[issue['var_type']].append(issue)
-        lines.append("  By object type:")
-        for vtype in sorted(by_type, key=lambda t: -len(by_type[t])):
-            chain = by_type[vtype][0]['hierarchy_chain']
-            lines.append("    %-25s %d  (%s)" % (vtype, len(by_type[vtype]), chain))
-        lines.append("")
-
-        # Detailed findings
-        lines.append("=" * 100)
-        lines.append("DETAILED FINDINGS")
-        lines.append("=" * 100)
-        lines.append("")
-
-        for vfile in sorted(by_vfile, key=lambda v: -len(by_vfile[v])):
-            file_issues = by_vfile[vfile]
-            lines.append("  %s (%d)" % (vfile, len(file_issues)))
-
-            by_func = defaultdict(list)
-            for issue in file_issues:
-                by_func[os.path.basename(issue['file'])].append(issue)
-
-            for func_file in sorted(by_func):
-                for issue in by_func[func_file]:
-                    method_info = ""
-                    if issue.get('method_shown') and issue.get('method_correct'):
-                        method_info = "  %s -> %s" % (
-                            issue['method_shown'], issue['method_correct'])
-                    elif issue.get('method_shown'):
-                        method_info = "  %s -> ?" % issue['method_shown']
-
-                    lines.append("    %-50s  %s on %-15s  used %s, need %s%s" % (
-                        func_file.replace('.cpp', ''),
-                        issue['var_name'],
-                        issue['var_type'],
-                        issue['union_used'],
-                        issue['correct_member'],
-                        method_info))
-            lines.append("")
-
-        # Offset collision reference
-        lines.append("=" * 100)
-        lines.append("OFFSET COLLISION REFERENCE")
-        lines.append("=" * 100)
-        lines.append("")
-        lines.append("  %-8s  %-30s  %-30s" % ("Offset", "CCharacter (_uc)", "CWeapon (_uw)"))
-        lines.append("  " + "-" * 72)
-        uc_methods = method_maps.get('_uc', {})
-        uw_methods = method_maps.get('_uw', {})
-        for rel in sorted(set(list(uc_methods.keys()) + list(uw_methods.keys()))):
-            abs_off = 0xec + rel
-            uc_name = uc_methods.get(rel, '-')
-            uw_name = uw_methods.get(rel, '-')
-            lines.append("  0x%-6x  %-30s  %-30s" % (abs_off, uc_name, uw_name))
-        lines.append("")
-
-        lines.append("  %-8s  %-30s  %-30s" % ("Offset", "CEnemy (_ue)", "CHero (_uh)"))
-        lines.append("  " + "-" * 72)
-        ue_methods = method_maps.get('_ue', {})
-        uh_methods = method_maps.get('_uh', {})
-        for rel in sorted(set(list(ue_methods.keys()) + list(uh_methods.keys()))):
-            abs_off = 0x154 + rel
-            ue_name = ue_methods.get(rel, '-')
-            uh_name = uh_methods.get(rel, '-')
-            lines.append("  0x%-6x  %-30s  %-30s" % (abs_off, ue_name, uh_name))
-        lines.append("")
-    else:
-        lines.append("  No mismatches detected.")
-
-    _write_report(os.path.join(output_path, "vtable_union_mismatches.txt"), '\n'.join(lines),
-                  "vtable union mismatch report", " (%d issues)" % len(all_issues))
 
 
 def generate_double_usage_report(functions, output_path):
@@ -3331,7 +2354,7 @@ def generate_double_usage_report(functions, output_path):
 
     for func in functions:
         vfile = func.get('_virtual_file', '')
-        if _is_crt_or_entry(vfile):
+        if is_crt_or_entry(vfile):
             continue
 
         func_info = func.get('function', {})
@@ -3439,7 +2462,7 @@ def generate_double_usage_report(functions, output_path):
 
     report_text = "\n".join(lines)
 
-    _write_report(os.path.join(output_path, "double_usage_analysis.txt"), report_text,
+    write_report(os.path.join(output_path, "double_usage_analysis.txt"), report_text,
                   "double usage analysis",
                   " (%d return, %d param)" % (len(returns_double), len(takes_double)))
 
@@ -3540,446 +2563,8 @@ def generate_code_cave_report(annotations_dir, output_path):
 
     lines.append("")
 
-    _write_report(os.path.join(output_path, 'code_cave_analysis.txt'), '\n'.join(lines) + '\n',
+    write_report(os.path.join(output_path, 'code_cave_analysis.txt'), '\n'.join(lines) + '\n',
                   "code cave report", " (%d caves)" % len(caves))
-
-
-RE_ASM_INSN = re.compile(
-    r'^\s+(\S.*?)\s*;\s*([0-9a-fA-F]+)(?:\s*\|.*)?$')
-RE_ASM_COMMENT = re.compile(r'^\s*;')
-RE_ASM_SECTION = re.compile(r'^section\s')
-RE_MOVSD = re.compile(r'^MOVSD\s+ES:', re.IGNORECASE)
-RE_REP_MOVSD = re.compile(r'^MOVSD\.REP\s+ES:', re.IGNORECASE)
-# Instructions unsafe to relocate into a cave for MOVSD patches.
-# Mirrors can_borrow(text, for_movsd=True) in fix_movsd_caves.py:
-#   - CALL/RET: modify ESP and use relative addressing
-#   - All branches/loops: use relative addressing
-#   - PUSH/POP/ADD ESP/SUB ESP: allowed (MOVSD uses ESI/EDI, not ESP)
-RE_UNSAFE = re.compile(
-    r'^(CALL|RET|'
-    r'JMP|JZ|JNZ|JE|JNE|JL|JG|JLE|JGE|JA|JB|JAE|JBE|JC|JNC|JS|JNS|'
-    r'JO|JNO|JP|JNP|JCXZ|JECXZ|LOOP|LOOPE|LOOPNE)\b',
-    re.IGNORECASE)
-# REP MOVSD setup patterns
-RE_SUB_ESP_IMM = re.compile(r'^SUB\s+ESP\s*,\s*(0x[0-9a-fA-F]+|\d+)', re.IGNORECASE)
-RE_MOV_ECX_IMM = re.compile(r'^MOV\s+ECX\s*,\s*(0x[0-9a-fA-F]+|\d+)', re.IGNORECASE)
-RE_MOV_EDI_ESP = re.compile(r'^MOV\s+EDI\s*,\s*ESP$', re.IGNORECASE)
-# Max dword count for struct copy patches (matches fix_movsd_caves.py)
-MAX_REP_DWORDS = 13
-# Collect branch targets
-RE_BRANCH_TGT = re.compile(
-    r'^(?:JMP|JZ|JNZ|JE|JNE|JL|JG|JLE|JGE|JA|JB|JAE|JBE|JC|JNC|JS|JNS|'
-    r'JO|JNO|JP|JNP)\s+(?:.*\s)?0x([0-9a-fA-F]+)', re.IGNORECASE)
-
-
-def generate_movsd_report(pseudocode_src_dir, output_path):
-    """Generate a comprehensive report of all MOVSD struct copy sites.
-
-    Detects:
-      - Consecutive MOVSD groups (1x through Nx) — inline struct copies
-      - MOVSD.REP pass-by-value — stack copies for function calls
-      - MOVSD.REP general — struct-to-struct copies (matrices, etc.)
-
-    For consecutive groups, checks whether each site has enough adjacent
-    borrowable instructions to fit a 5-byte JMP for a code cave patch.
-    """
-
-    def estimate_insn_size(addr, next_addr):
-        """The instruction's size from the next one's address, or 0 when unknown.
-
-        A function with several address ranges lists them one after another, so
-        the next listed instruction can be in another range: a gap is not a size.
-        An x86 instruction is at most 15 bytes.
-        """
-        if next_addr is None or not 0 < next_addr - addr <= 15:
-            return 0
-        return next_addr - addr
-
-    def _parse_int(s):
-        return int(s, 16) if s.startswith('0x') else int(s)
-
-    def has_bvar_artifacts(func_name, asm_path):
-        """Whether the function's pseudocode has the bVar*-N pointer arithmetic."""
-        if func_name not in _bvar_cache:
-            has_bvar = False
-            for ext in ('.cpp', '.c'):
-                cpp_path = asm_path[:-len('.asm')] + ext
-                if os.path.isfile(cpp_path):
-                    with open(cpp_path, 'r', encoding='utf-8') as f:
-                        has_bvar = bool(re.search(r'\bbVar\w*\s*\*\s*-', f.read()))
-                    break
-            _bvar_cache[func_name] = has_bvar
-        return _bvar_cache[func_name]
-
-    asm_pattern = os.path.join(pseudocode_src_dir, '**', '*.asm')
-    all_files = sorted(glob.glob(asm_pattern, recursive=True))
-
-    # Load already-patched addresses from code_caves.json
-    patched_addrs = set()
-    annotations_base = _pseudocode_base(pseudocode_src_dir)
-    if annotations_base:
-        caves_path = os.path.join(os.path.dirname(annotations_base), 'code_caves.json')
-        if os.path.isfile(caves_path):
-            with open(caves_path, 'r', encoding='utf-8') as f:
-                caves_data = json.load(f)
-            for cave in caves_data.get('caves', []):
-                for alloc in cave.get('allocations', []):
-                    m = re.search(r'movsd_([0-9a-f]+)', alloc.get('name', ''))
-                    if m:
-                        patched_addrs.add(int(m.group(1), 16))
-
-    # Site categories
-    # Each entry: (func_name, addr, count, site_size, cave_est, status, detail)
-    #   status: 'fixable', 'unfixable'
-    #   detail: reason string for unfixable, or borrowable bytes for fixable
-    consecutive_sites = []
-
-    # REP MOVSD entries: (func_name, addr, dword_count, copy_bytes, rep_type, cave_est, status)
-    #   rep_type: 'byval' or 'general'
-    #   status: 'fixable', 'no_artifacts', 'too_large', 'dynamic'
-    rep_sites = []
-
-    # Cache: func_name -> bool (has bVar_mul artifacts in pseudocode)
-    _bvar_cache = {}
-
-    for asm_path in all_files:
-        # Skip CRT library functions — not game code. The path is relative to
-        # pseudocode/src, so a CRT unit is crt/<unit>/<function>.asm.
-        rel_path = os.path.relpath(asm_path, pseudocode_src_dir)
-        if _is_crt_or_entry(os.path.dirname(rel_path).replace(os.sep, '/')):
-            continue
-
-        instructions = []
-        with open(asm_path, 'r', encoding='utf-8') as f:
-            for line in f:
-                if RE_ASM_COMMENT.match(line) or RE_ASM_SECTION.match(line) or not line.strip():
-                    continue
-                m = RE_ASM_INSN.match(line)
-                if m:
-                    instructions.append((int(m.group(2), 16), m.group(1).strip()))
-
-        if len(instructions) < 2:
-            continue
-
-        func_name = os.path.basename(asm_path).replace('.asm', '')
-
-        jump_targets = set()
-        for _, text in instructions:
-            m = RE_BRANCH_TGT.match(text)
-            if m:
-                jump_targets.add(int(m.group(1), 16))
-
-        # --- Detect consecutive MOVSD groups (1+) ---
-        i = 0
-        while i < len(instructions):
-            if RE_MOVSD.match(instructions[i][1]):
-                run = 1
-                while (i + run < len(instructions) and
-                       RE_MOVSD.match(instructions[i + run][1]) and
-                       instructions[i + run][0] == instructions[i][0] + run):
-                    run += 1
-
-                group_addr = instructions[i][0]
-
-                # Skip already-patched sites
-                if group_addr in patched_addrs:
-                    i += run
-                    continue
-
-                total_size = run
-
-                # Try borrowing after
-                after_idx = i + run
-                while total_size < 5 and after_idx < len(instructions):
-                    addr, text = instructions[after_idx]
-                    if addr in jump_targets:
-                        break
-                    if RE_UNSAFE.match(text):
-                        break
-                    next_addr = instructions[after_idx + 1][0] if after_idx + 1 < len(instructions) else None
-                    sz = estimate_insn_size(addr, next_addr)
-                    if sz == 0:
-                        break
-                    total_size += sz
-                    after_idx += 1
-
-                # Try borrowing before
-                before_idx = i - 1
-                while total_size < 5 and before_idx >= 0:
-                    addr, text = instructions[before_idx]
-                    if addr in jump_targets:
-                        break
-                    if RE_UNSAFE.match(text):
-                        break
-                    sz = estimate_insn_size(addr, instructions[before_idx + 1][0])
-                    if sz == 0:
-                        break
-                    total_size += sz
-                    before_idx -= 1
-
-                cave_est = run * 6 + 15  # 2*N MOVs + esi/edi adj + borrowed + JMP
-
-                if total_size >= 5:
-                    site_start = instructions[before_idx + 1][0] if before_idx + 1 < i else group_addr
-                    site_end = site_start + total_size
-                    has_internal_target = any(
-                        site_start < t < site_end for t in jump_targets)
-                    if has_internal_target:
-                        consecutive_sites.append((
-                            func_name, group_addr, run, total_size, cave_est,
-                            'unfixable', 'branch target inside patch range'))
-                    else:
-                        if has_bvar_artifacts(func_name, asm_path):
-                            consecutive_sites.append((
-                                func_name, group_addr, run, total_size, cave_est,
-                                'fixable', '%d bytes borrowable' % total_size))
-                        else:
-                            consecutive_sites.append((
-                                func_name, group_addr, run, total_size, cave_est,
-                                'no_artifacts', 'no bVar_mul artifacts'))
-                else:
-                    consecutive_sites.append((
-                        func_name, group_addr, run, total_size, cave_est,
-                        'unfixable', 'only %d bytes available (need 5)' % total_size))
-
-                i += run
-            else:
-                i += 1
-
-        # --- Detect REP MOVSD ---
-        for idx, (addr, text) in enumerate(instructions):
-            if not RE_REP_MOVSD.match(text):
-                continue
-
-            # Skip already-patched sites
-            if addr in patched_addrs:
-                continue
-
-            # Search backward for setup
-            ecx_val = None
-            has_edi_esp = False
-            has_sub_esp = False
-
-            for j in range(idx - 1, max(idx - 9, -1), -1):
-                jtext = instructions[j][1]
-                m = RE_MOV_ECX_IMM.match(jtext)
-                if m and ecx_val is None:
-                    ecx_val = _parse_int(m.group(1))
-                if RE_MOV_EDI_ESP.match(jtext):
-                    has_edi_esp = True
-                if RE_SUB_ESP_IMM.match(jtext):
-                    has_sub_esp = True
-
-            dword_count = ecx_val if ecx_val is not None else 0
-            copy_bytes = dword_count * 4
-
-            if has_edi_esp and has_sub_esp:
-                rep_type = 'byval'
-            else:
-                rep_type = 'general'
-
-            # Cave estimate for REP: 2*N MOVs + esi/edi adj + JMP
-            cave_est = dword_count * 6 + 15 if dword_count > 0 else 0
-
-            # Classify status for general copies
-            if rep_type == 'byval':
-                status = 'byval'
-            elif dword_count == 0:
-                status = 'dynamic'
-            elif dword_count > MAX_REP_DWORDS:
-                status = 'too_large'
-            elif has_bvar_artifacts(func_name, asm_path):
-                status = 'fixable'
-            else:
-                status = 'no_artifacts'
-
-            rep_sites.append((func_name, addr, dword_count, copy_bytes, rep_type, cave_est, status))
-
-    # =====================================================================
-    # Build report
-    # =====================================================================
-    lines = []
-    lines.append("=" * 100)
-    lines.append("MOVSD STRUCT COPY ANALYSIS")
-    lines.append("=" * 100)
-    lines.append("")
-    lines.append("Ghidra's decompiler cannot analyze MOVSD string copy instructions, producing")
-    lines.append("garbled bVar*-8 pointer arithmetic or for-loop decompositions. These can be")
-    lines.append("fixed by replacing them with explicit MOV instructions in code caves.")
-    lines.append("")
-
-    # --- Summary ---
-    consec_fixable = [s for s in consecutive_sites if s[5] == 'fixable']
-    consec_unfixable = [s for s in consecutive_sites if s[5] == 'unfixable']
-    consec_no_artifacts = [s for s in consecutive_sites if s[5] == 'no_artifacts']
-    rep_byval = [s for s in rep_sites if s[6] == 'byval']
-    rep_fixable = [s for s in rep_sites if s[6] == 'fixable']
-    rep_no_artifacts = [s for s in rep_sites if s[6] == 'no_artifacts']
-    rep_too_large = [s for s in rep_sites if s[6] == 'too_large']
-    rep_dynamic = [s for s in rep_sites if s[6] == 'dynamic']
-    total_cave = sum(s[4] for s in consec_fixable)
-
-    lines.append("SUMMARY")
-    lines.append("-" * 50)
-
-    if patched_addrs:
-        lines.append("Already patched (cave):    %d sites (excluded from counts below)" % len(patched_addrs))
-        lines.append("")
-
-    # Count consecutive by run length
-    consec_by_run = {}
-    for s in consecutive_sites:
-        run = s[2]
-        consec_by_run[run] = consec_by_run.get(run, 0) + 1
-
-    lines.append("Consecutive MOVSD groups:  %d" % len(consecutive_sites))
-    for run in sorted(consec_by_run.keys()):
-        copy_bytes = run * 4
-        lines.append("  %dx MOVSD (%2d bytes):   %d sites" % (run, copy_bytes, consec_by_run[run]))
-    lines.append("  Fixable (cave patch):   %d" % len(consec_fixable))
-    lines.append("  No artifacts (OK):      %d" % len(consec_no_artifacts))
-    lines.append("  Unfixable:              %d" % len(consec_unfixable))
-    lines.append("  Est. cave space:        ~%d bytes" % total_cave)
-    lines.append("")
-    lines.append("REP MOVSD sites:           %d" % len(rep_sites))
-    lines.append("  Fixable (struct copy):  %d" % len(rep_fixable))
-    lines.append("  No artifacts (OK):      %d" % len(rep_no_artifacts))
-    lines.append("  Too large (buffer):     %d" % len(rep_too_large))
-    lines.append("  Dynamic count:          %d" % len(rep_dynamic))
-    lines.append("  Pass-by-value:          %d" % len(rep_byval))
-
-    # Count REP by dword count
-    rep_by_count = {}
-    for s in rep_sites:
-        dc = s[2]
-        rep_by_count[dc] = rep_by_count.get(dc, 0) + 1
-    if rep_by_count:
-        lines.append("")
-        lines.append("  REP MOVSD by copy size:")
-        for dc in sorted(rep_by_count.keys()):
-            if dc == 0:
-                lines.append("    unknown count:        %d sites" % rep_by_count[dc])
-            else:
-                lines.append("    %3d dwords (%4d bytes): %d sites" % (dc, dc * 4, rep_by_count[dc]))
-
-    lines.append("")
-    lines.append("Total MOVSD sites:         %d" % (len(consecutive_sites) + len(rep_sites)))
-    lines.append("")
-
-    # --- Fixable consecutive sites by function, grouped by MOVSD count ---
-    if consec_fixable:
-        # Group by run count first
-        by_run = {}
-        for func_name, addr, run, site_size, cave_est, status, _detail in consec_fixable:
-            if run not in by_run:
-                by_run[run] = {}
-            if func_name not in by_run[run]:
-                by_run[run][func_name] = []
-            by_run[run][func_name].append((addr, site_size, cave_est))
-
-        for run in sorted(by_run.keys(), reverse=True):
-            funcs = by_run[run]
-            total_sites = sum(len(s) for s in funcs.values())
-            lines.append("-" * 100)
-            lines.append("FIXABLE %dx MOVSD SITES (%d bytes copy, %d sites)" % (
-                run, run * 4, total_sites))
-            lines.append("-" * 100)
-            for func_name, sites in sorted(funcs.items(),
-                                            key=lambda x: len(x[1]), reverse=True):
-                cave_total = sum(c for _, _, c in sites)
-                lines.append("  %-70s  %2d sites  ~%d bytes" % (
-                    func_name, len(sites), cave_total))
-                for addr, site_size, cave_est in sites:
-                    lines.append("    0x%08x  %dx MOVSD (%d bytes copy, %d bytes borrowable)" % (
-                        addr, run, run * 4, site_size))
-            lines.append("")
-
-    # --- No-artifact consecutive sites by function, grouped by MOVSD count ---
-    if consec_no_artifacts:
-        by_run = {}
-        for func_name, addr, run, site_size, _cave_est, _status, _detail in consec_no_artifacts:
-            if run not in by_run:
-                by_run[run] = {}
-            if func_name not in by_run[run]:
-                by_run[run][func_name] = []
-            by_run[run][func_name].append((addr, run))
-
-        for run in sorted(by_run.keys(), reverse=True):
-            funcs = by_run[run]
-            total_sites = sum(len(s) for s in funcs.values())
-            lines.append("-" * 100)
-            lines.append("NO ARTIFACTS %dx MOVSD SITES (%d bytes copy, %d sites — decompiler handles OK)" % (
-                run, run * 4, total_sites))
-            lines.append("-" * 100)
-            for func_name, sites in sorted(funcs.items(),
-                                            key=lambda x: len(x[1]), reverse=True):
-                lines.append("  %-70s  %2d sites" % (func_name, len(sites)))
-                for addr, r in sites:
-                    lines.append("    0x%08x  %dx MOVSD (%d bytes copy)" % (addr, r, r * 4))
-            lines.append("")
-
-    # --- Unfixable consecutive sites by function, grouped by MOVSD count ---
-    if consec_unfixable:
-        by_run = {}
-        for func_name, addr, run, site_size, cave_est, status, reason in consec_unfixable:
-            if run not in by_run:
-                by_run[run] = {}
-            if func_name not in by_run[run]:
-                by_run[run][func_name] = []
-            by_run[run][func_name].append((addr, site_size, reason))
-
-        for run in sorted(by_run.keys(), reverse=True):
-            funcs = by_run[run]
-            total_sites = sum(len(s) for s in funcs.values())
-            lines.append("-" * 100)
-            lines.append("UNFIXABLE %dx MOVSD SITES (%d bytes copy, %d sites)" % (
-                run, run * 4, total_sites))
-            lines.append("-" * 100)
-            for func_name, sites in sorted(funcs.items(),
-                                            key=lambda x: len(x[1]), reverse=True):
-                lines.append("  %-70s  %2d sites" % (func_name, len(sites)))
-                for addr, site_size, reason in sites:
-                    lines.append("    0x%08x  %dx MOVSD (%d bytes copy)  %s" % (
-                        addr, run, run * 4, reason))
-            lines.append("")
-
-    # --- Helper to emit a REP MOVSD section ---
-    def _emit_rep_section(title, site_list):
-        if not site_list:
-            return
-        by_func = OrderedDict()
-        for func_name, addr, dword_count, copy_bytes, _rep_type, _cave_est, _status in site_list:
-            if func_name not in by_func:
-                by_func[func_name] = []
-            by_func[func_name].append((addr, dword_count, copy_bytes))
-
-        total_sites = sum(len(s) for s in by_func.values())
-        lines.append("-" * 100)
-        lines.append("%s (%d sites)" % (title, total_sites))
-        lines.append("-" * 100)
-        for func_name, sites in sorted(by_func.items(),
-                                        key=lambda x: len(x[1]), reverse=True):
-            lines.append("  %-70s  %2d sites" % (func_name, len(sites)))
-            for addr, dword_count, copy_bytes in sites:
-                if dword_count > 0:
-                    lines.append("    0x%08x  REP MOVSD %d dwords (%d bytes)" % (
-                        addr, dword_count, copy_bytes))
-                else:
-                    lines.append("    0x%08x  REP MOVSD (dynamic count)" % addr)
-        lines.append("")
-
-    _emit_rep_section("FIXABLE REP MOVSD STRUCT COPIES", rep_fixable)
-    _emit_rep_section("REP MOVSD — NO ARTIFACTS (decompiler handles OK)", rep_no_artifacts)
-    _emit_rep_section("REP MOVSD — TOO LARGE FOR STRUCT COPY (buffer/string)", rep_too_large)
-    _emit_rep_section("REP MOVSD — DYNAMIC COUNT (ECX not immediate)", rep_dynamic)
-    _emit_rep_section("REP MOVSD — PASS-BY-VALUE", rep_byval)
-
-    _write_report(
-        os.path.join(output_path, 'movsd_analysis.txt'), '\n'.join(lines) + '\n', "MOVSD analysis",
-        " (%d consecutive [%d fixable], %d REP [%d fixable, %d no-artifact, %d too-large, %d dynamic, %d byval])" % (
-            len(consecutive_sites), len(consec_fixable),
-            len(rep_sites), len(rep_fixable), len(rep_no_artifacts),
-            len(rep_too_large), len(rep_dynamic), len(rep_byval)))
 
 
 def generate_analysis_report(pseudocode_src_dir, output_path):
@@ -4030,7 +2615,7 @@ def generate_analysis_report(pseudocode_src_dir, output_path):
     # Derive data_types.json path from pseudocode src dir
     # pseudocode_src_dir is like .../pseudocode/src/core/... but we walk it,
     # so the base is the annotations/nocedit.exe dir
-    annotations_base = _pseudocode_base(pseudocode_src_dir)
+    annotations_base = pseudocode_base(pseudocode_src_dir)
     exe_dir = None
     if annotations_base:
         exe_dir = os.path.dirname(annotations_base)
@@ -4055,8 +2640,8 @@ def generate_analysis_report(pseudocode_src_dir, output_path):
     generate_graphs(functions, files, output_path)
 
     # Print quick summary (excluding CRT/entry)
-    non_crt_functions = [f for f in functions if not _is_crt_or_entry(f.get('_virtual_file', ''))]
-    non_crt_files = {k: v for k, v in files.items() if not _is_crt_or_entry(k)}
+    non_crt_functions = [f for f in functions if not is_crt_or_entry(f.get('_virtual_file', ''))]
+    non_crt_files = {k: v for k, v in files.items() if not is_crt_or_entry(k)}
     total_funcs = len(non_crt_functions)
     clean_funcs = sum(1 for f in non_crt_functions if _is_effectively_clean(f))
     files_100 = sum(1 for f in non_crt_files.values() if f['clean_percent'] == 100)
@@ -4221,7 +2806,7 @@ def generate_static_analysis_summary_report(functions, output_path):
     for tool_name, checks in sorted(_static_analysis_checks(functions).items()):
         lines += _top_findings_lines(tool_name, checks, tool_stats[tool_name]['files_analyzed'])
 
-    _write_report(os.path.join(output_path, "static_analysis_summary.txt"), '\n'.join(lines),
+    write_report(os.path.join(output_path, "static_analysis_summary.txt"), '\n'.join(lines),
                   "static analysis summary report")
 
 
@@ -4303,7 +2888,7 @@ def generate_static_analysis_detailed_report(functions, output_path):
         lines.append("  No static analysis results found.")
         lines.append("")
 
-    _write_report(os.path.join(output_path, "static_analysis_detailed.txt"), '\n'.join(lines),
+    write_report(os.path.join(output_path, "static_analysis_detailed.txt"), '\n'.join(lines),
                   "static analysis detailed report")
 
 
@@ -4366,7 +2951,7 @@ def generate_static_analysis_by_function_report(functions, output_path):
     if not func_data:
         lines.append("  No static analysis findings.")
         lines.append("")
-        _write_report(os.path.join(output_path, "static_analysis_by_function.txt"), '\n'.join(lines),
+        write_report(os.path.join(output_path, "static_analysis_by_function.txt"), '\n'.join(lines),
                       "static analysis by-function report")
         return
 
@@ -4412,5 +2997,5 @@ def generate_static_analysis_by_function_report(functions, output_path):
 
         lines.append("")
 
-    _write_report(os.path.join(output_path, "static_analysis_by_function.txt"), '\n'.join(lines),
+    write_report(os.path.join(output_path, "static_analysis_by_function.txt"), '\n'.join(lines),
                   "static analysis by-function report")

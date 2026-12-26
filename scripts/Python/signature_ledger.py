@@ -80,98 +80,109 @@ def load_ledger(path):
     return entries
 
 
+def _param_problems(entry):
+    problems = []
+    for j, p in enumerate(entry.get("params") or []):
+        if not isinstance(p, dict) or not p.get("name") or not p.get("type"):
+            problems.append(f"params[{j}] needs both 'name' and 'type'")
+        # Auto-parameters are Ghidra's, not the prototype's. They show up in
+        # exported signature strings, but getParameters() excludes them and
+        # FORMAL_PARAMS cannot set them, so an entry carrying one never
+        # converges: every run reports the same diff and re-applies it.
+        elif p["name"] == "__return_storage_ptr__" or p["name"].startswith("__auto"):
+            problems.append(f"params[{j}] is the Ghidra auto-parameter "
+                            f"{p['name']!r}, not a formal parameter -- drop it")
+    return problems
+
+
+def _name_problems(entry, addr):
+    """The name is written verbatim, so a name copied wholesale from the
+    sibling would stamp the sibling's address onto a nocturne function --
+    silently, and in the one field that is supposed to identify it."""
+    name = entry.get("name") or ""
+    if not name:
+        return []
+    m = re.search(r"_FUN_([0-9a-fA-F]+)$", name)
+    if not m:
+        return [f"name {name!r} has no _FUN_<address> suffix"]
+    if m.group(1).lower() == addr.lower():
+        return []
+    sibling = str((entry.get("source") or {}).get("address") or "").lower()
+    hint = "  <- that is the sibling's address" if m.group(1).lower() == sibling else ""
+    return [f"name suffix _FUN_{m.group(1)} does not match address {addr}{hint}"]
+
+
+def _source_problems(entry):
+    """What an entry fails to say about where it comes from."""
+    problems = []
+    src = entry.get("source") or {}
+    if not src.get("note"):
+        problems.append("source.note is required -- an entry without"
+                        " stated evidence is a guess wearing a ledger's clothes")
+    if entry.get("basis") is not None and entry["basis"] not in BASES:
+        problems.append(f"basis must be one of {BASES}, got {entry['basis']!r}")
+    conf = src.get("confidence")
+    if conf is not None and conf not in CONF_RANK:
+        problems.append(f"source.confidence must be one of {tuple(CONF_RANK)}, got {conf!r}")
+    counterpart = ("program", "address", "name")
+    if basis_of(entry) == "sibling":
+        # A transfer has to say what it transferred FROM, or it is really a
+        # derived name wearing a transfer's clothes and cannot be re-checked.
+        return problems + [f"basis 'sibling' requires source.{k}" for k in counterpart if not src.get(k)]
+    # Half-filled provenance is worse than none: it reads as a verified
+    # transfer at a glance while nothing actually corroborates the name.
+    present = [k for k in counterpart if src.get(k)]
+    if present:
+        problems.append(f"basis 'derived' must not set source.{'/'.join(present)} -- a derived name has no"
+                        " counterpart to transfer from")
+    if conf is None:
+        problems.append("basis 'derived' requires source.confidence"
+                        " -- a proposed name must state how sure it is")
+    return problems
+
+
+def _entry_problems(entry, addr, earlier):
+    """What is wrong with an entry. `earlier` is the index of an entry for the same function, or None."""
+    problems = [f"missing required key {key!r}" for key in REQUIRED_ENTRY_KEYS if entry.get(key) is None]
+    if addr and not re.fullmatch(r"[0-9a-f]{6,16}", addr):
+        problems.append("address must be lowercase hex, no 0x")
+    if earlier is not None:
+        problems.append(f"duplicate of entry[{earlier}]")
+    problems += _param_problems(entry) + _name_problems(entry, addr)
+    # Catch the storage hazard while the ledger is being written, not at
+    # apply time -- by then the damage is a repair job, and it takes down
+    # the annotation export with it.
+    if needs_custom_storage(entry):
+        problems.append(
+            f"{entry.get('conv')} / ret {entry.get('ret')} needs CUSTOM_STORAGE"
+            " -- this pass writes DYNAMIC_STORAGE, which throws after setting"
+            " the storage flag and leaves getReturnType() raising. Drop the"
+            " entry; transfer_custom_storage.py owns storage, and a (void)"
+            " float10 thunk has none to copy, so leave it unsignatured")
+    problems += _source_problems(entry)
+    rng = (entry.get("expect") or {}).get("range")
+    if rng is not None and (not isinstance(rng, list) or len(rng) != 2):
+        problems.append("expect.range must be [start, end]")
+    return problems
+
+
 def lint_ledger(entries, path):
     """Structural checks that do not need Ghidra, so entries can be validated
     as they are written rather than at the end of a batch."""
     problems, seen = [], {}
     for i, e in enumerate(entries):
-        where = f"entry[{i}]"
         if not isinstance(e, dict):
-            problems.append(f"{where}: not an object")
+            problems.append(f"entry[{i}]: not an object")
             continue
         addr = str(e.get("address") or "")
-        where = f"{where} {e.get('program')}:{addr}"
-        for key in REQUIRED_ENTRY_KEYS:
-            if e.get(key) is None:
-                problems.append(f"{where}: missing required key {key!r}")
-        if addr and not re.fullmatch(r"[0-9a-f]{6,16}", addr):
-            problems.append(f"{where}: address must be lowercase hex, no 0x")
         key = (e.get("program"), addr.lower())
-        if key in seen:
-            problems.append(f"{where}: duplicate of entry[{seen[key]}]")
+        problems += [f"entry[{i}] {e.get('program')}:{addr}: {problem}" for problem in _entry_problems(e, addr, seen.get(key))]
         seen[key] = i
-        for j, p in enumerate(e.get("params") or []):
-            if not isinstance(p, dict) or not p.get("name") or not p.get("type"):
-                problems.append(f"{where}: params[{j}] needs both 'name' and 'type'")
-                continue
-            # Auto-parameters are Ghidra's, not the prototype's. They show up in
-            # exported signature strings, but getParameters() excludes them and
-            # FORMAL_PARAMS cannot set them, so an entry carrying one never
-            # converges: every run reports the same diff and re-applies it.
-            if p["name"] == "__return_storage_ptr__" or p["name"].startswith("__auto"):
-                problems.append(f"{where}: params[{j}] is the Ghidra auto-parameter "
-                                f"{p['name']!r}, not a formal parameter -- drop it")
-        # The name is written verbatim, so a name copied wholesale from the
-        # sibling would stamp the sibling's address onto a nocturne function --
-        # silently, and in the one field that is supposed to identify it.
-        nm = e.get("name") or ""
-        if nm:
-            m = re.search(r"_FUN_([0-9a-fA-F]+)$", nm)
-            sib = str((e.get("source") or {}).get("address") or "").lower()
-            if not m:
-                problems.append(f"{where}: name {nm!r} has no _FUN_<address> suffix")
-            elif m.group(1).lower() != addr.lower():
-                hint = "  <- that is the sibling's address" if m.group(1).lower() == sib else ""
-                problems.append(f"{where}: name suffix _FUN_{m.group(1)} does not match"
-                                f" address {addr}{hint}")
-
-        # Catch the storage hazard while the ledger is being written, not at
-        # apply time -- by then the damage is a repair job, and it takes down
-        # the annotation export with it.
-        if needs_custom_storage(e):
-            problems.append(
-                f"{where}: {e.get('conv')} / ret {e.get('ret')} needs CUSTOM_STORAGE"
-                " -- this pass writes DYNAMIC_STORAGE, which throws after setting"
-                " the storage flag and leaves getReturnType() raising. Drop the"
-                " entry; transfer_custom_storage.py owns storage, and a (void)"
-                " float10 thunk has none to copy, so leave it unsignatured")
-
-        src = e.get("source") or {}
-        if not src.get("note"):
-            problems.append(f"{where}: source.note is required -- an entry without"
-                            " stated evidence is a guess wearing a ledger's clothes")
-        if e.get("basis") is not None and e["basis"] not in BASES:
-            problems.append(f"{where}: basis must be one of {BASES}, got {e['basis']!r}")
-        basis = basis_of(e)
-        conf = src.get("confidence")
-        if conf is not None and conf not in CONF_RANK:
-            problems.append(f"{where}: source.confidence must be one of"
-                            f" {tuple(CONF_RANK)}, got {conf!r}")
-        if basis == "sibling":
-            # A transfer has to say what it transferred FROM, or it is really a
-            # derived name wearing a transfer's clothes and cannot be re-checked.
-            for k in ("program", "address", "name"):
-                if not src.get(k):
-                    problems.append(f"{where}: basis 'sibling' requires source.{k}")
-        else:
-            # Half-filled provenance is worse than none: it reads as a verified
-            # transfer at a glance while nothing actually corroborates the name.
-            present = [k for k in ("program", "address", "name") if src.get(k)]
-            if present:
-                problems.append(f"{where}: basis 'derived' must not set source."
-                                f"{'/'.join(present)} -- a derived name has no"
-                                " counterpart to transfer from")
-            if conf is None:
-                problems.append(f"{where}: basis 'derived' requires source.confidence"
-                                " -- a proposed name must state how sure it is")
-        exp = e.get("expect") or {}
-        rng = exp.get("range")
-        if rng is not None and (not isinstance(rng, list) or len(rng) != 2):
-            problems.append(f"{where}: expect.range must be [start, end]")
     print(f"lint {path}: {len(entries)} entries, {len(problems)} problem(s)")
     for p in problems:
         print(f"  {p}")
-    by_prog = Counter(e.get("program") for e in entries if isinstance(e, dict))
+    # An entry without a program is a problem listed above
+    by_prog = Counter(e["program"] for e in entries if isinstance(e, dict) and e.get("program"))
     for prog, n in sorted(by_prog.items()):
         print(f"  {prog}: {n}")
     return 1 if problems else 0

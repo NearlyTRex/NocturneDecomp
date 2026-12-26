@@ -252,6 +252,163 @@ class TargetFunctions:
     receivers: dict[str, str] = field(default_factory=dict)
 
 
+class _PairReview:
+    """What is known of one mapped pair, and the action that allows."""
+
+    def __init__(self, pair, gates, target, review):
+        self.pair, self.gates = pair, gates
+        b = pair["b"].lower()
+        self.current = target.names.get(b)
+        self.want = target_name(pair["name"], self.current, b)
+        self.unit, self.core = sm.split_qualified_name(self.current)
+        self.source_unit = sm.tu_of(pair["name"])
+        # Does the desired name assert a class receiver, and can the target
+        # honour it?
+        self.claimed = claimed_class(self.want)
+        self.has_receiver = target.params.get(b, 0) > 0
+        self.receiver = (target.receivers.get(b) or "").replace(" ", "")
+
+        # An approved row bypasses the confidence gate but still faces every
+        # other check (TU conflict, weak shape, already-named); a rejected row
+        # is refused outright.
+        self.approved = review.get("status") == "approve" and not pair.get("ambiguous")
+        self.rejection = "rejected on review: %s" % review.get("note", "") if review.get("status") == "reject" else None
+
+        # Independent of everything the name gate decides -- including the
+        # confidence test that the name gate rejects on.
+        self.shape = pair.get("shape_agreement", "unshaped")
+        self.verdict = pair.get("sig_verdict", "unverifiable")
+        pairing_ok = self.approved or pair["confidence"] >= gates.min_confidence
+        # A measurement that outweighs a weak shape also lets the name past it
+        self.measured = (measured_despite_shape(self.shape, self.verdict, pairing_ok, gates.trust_measured)
+                         or structural_supported(self.verdict, pair.get("sig_structural"), pairing_ok,
+                                                 gates.trust_structural))
+        self.sig_ok = gates.signatures and signature_evidence(pair, pairing_ok, gates.min_confidence,
+                                                              gates.trust_measured, gates.trust_structural)
+
+    def is_class_only_upgrade(self):
+        """Whether the new name only adds the method to a class already named.
+
+        nocturne carrying a bare class with no method is not a competing
+        name, it is an unnamed method on a known class -- every one of these
+        came from an earlier transfer that could only recover the class. Only
+        an exact `<class>_` extension qualifies: a different class, or a
+        method already present, is a real disagreement and keeps its veto.
+        """
+        _, want_core = sm.split_qualified_name(self.want)
+        return bool(self.gates.upgrade_class_only and self.core and want_core and "_" not in self.core
+                    and want_core.startswith(self.core + "_"))
+
+    def unit_conflict(self):
+        """Whether the two builds put the function in different units.
+
+        nocturne's CRT was never subdivided -- every runtime function carries
+        the one catch-all unit, so comparing it against nocedit's specific
+        crt_*.c would reject the whole runtime for a disagreement that is
+        only a difference in labelling granularity.
+        """
+        return (self.gates.require_tu_match and self.unit and self.source_unit
+                and self.unit != self.source_unit and not sm.is_placeholder_unit(self.unit))
+
+    def settled(self):
+        """(action, detail) of a function whose name is not this run's to set, else None."""
+        if self.want is None:
+            return "SKIP_NAMED", "source name carries no class/method core"
+        # Ahead of the refresh below: a reviewer who rejects a pair whose
+        # name is already in place is rejecting the prototype it would
+        # bring, often the source's stream class where the target has its
+        # own.
+        if self.rejection:
+            return "SKIP_LEDGER", self.rejection
+        if self.current == self.want:
+            # The name matching says nothing about whether the prototype was
+            # ever applied -- a type the target lacked at the time would have
+            # left the name in place and the signature behind. Re-offering
+            # these is idempotent, so refresh sweeps up what has since become
+            # applicable.
+            #
+            # Gated on the signature gate, which this branch sits above and so
+            # must apply itself -- otherwise refresh would quietly signature
+            # every already-named function on no evidence at all. The name
+            # matching is not the evidence: it is the same transfer coming
+            # round again, so it corroborates nothing on its own.
+            return ("NAME_SIG" if self.gates.refresh_signatures and self.sig_ok else "ALREADY"), ""
+        if self.core is not None and not self.is_class_only_upgrade():
+            # A core already present is either hand-written or from an earlier
+            # transfer; either way it is not this run's to overwrite.
+            return "SKIP_NAMED", "already named %s" % self.current
+        if self.unit_conflict():
+            return "SKIP_TU", "unit disagrees: nocturne %s vs nocedit %s" % (self.unit, self.source_unit)
+        return None
+
+    def receiver_problem(self):
+        """Why the target can't honour the receiver the name asserts, else None.
+
+        `<tu>_<Class>_<method>_FUN_<addr>` ASSERTS that parameter 0 is
+        `<Class> *this_ptr`. Applying such a name to a function with no
+        parameters makes an assertion the program cannot satisfy, and the
+        exporter enforces it downstream: check_this_ptr aborts the whole
+        nocturne export with "N function(s) ... do not take this_ptr".
+        A name-only transfer onto an UNSIGNATURED target hits this every
+        time -- 24 of them blocked an export before this gate existed.
+        The prototype is the missing half, and it is not ours to invent:
+        without a supported signature, leave the function anonymous until
+        it has a receiver. With one, the signature brings the receiver,
+        and apply_row names the function only if that signature lands.
+
+        Counting parameters is not enough. A target that already declares some
+        OTHER class there satisfies the count while still contradicting the
+        name. A base class is not close enough: CTeleportDest::getCollisionType
+        named onto a receiver typed CDemonActor* killed a whole nocturne export.
+        """
+        if self.claimed is None:
+            return None
+        if not self.has_receiver:
+            return ("name claims class %s but the target declares no "
+                    "parameters; needs a signature first" % self.claimed)
+        if self.receiver and self.receiver != self.claimed + "*":
+            return ("name claims class %s but the target's parameter 0 "
+                    "is %s, and no signature is being applied to "
+                    "correct it" % (self.claimed, self.receiver))
+        return None
+
+    def withheld(self):
+        """(action, detail) of a function whose new name the evidence does not carry, else None."""
+        ambiguous, confidence = self.pair.get("ambiguous"), self.pair["confidence"]
+        if not self.approved and (confidence < self.gates.min_confidence or ambiguous):
+            # Too weak to name, but the prototype stands on its own evidence,
+            # so take the half we can prove and leave the name alone.
+            if self.sig_ok:
+                return "SIG_ONLY", "confidence %.2f: prototype only, name withheld" % confidence
+            return "SKIP_CONF", "ambiguous" if ambiguous else "confidence %.2f" % confidence
+        # Applying the signature would fix parameter 0 on the way in; with
+        # no signature to apply, naming it would plant the defect instead.
+        problem = None if self.sig_ok else self.receiver_problem()
+        if problem:
+            return "SKIP_NO_RECEIVER", problem
+        if self.shape in WEAK_SHAPES and not self.approved and not (self.measured and self.sig_ok):
+            # A reviewed row overrides this one but NOT SKIP_TU above, and the
+            # asymmetry is the point. `size_mismatch` is a heuristic *about the
+            # shape*, and a review that read both bodies has already accounted
+            # for why they differ -- one build doing more work is the normal
+            # case, not a warning. A unit conflict is independent of everything
+            # the review looked at, and it is the only check that catches an
+            # identical-body shape collision between two unrelated functions
+            # (an editor-only CMultiCram accessor mapped into game
+            # core_stranger.cpp), so it keeps its veto.
+            return "SKIP_SHAPE", self.shape
+        return None
+
+    def decide(self):
+        """(action, detail) of the pair."""
+        decision = self.settled() or self.withheld()
+        if decision:
+            return decision
+        if self.sig_ok:
+            return "NAME_SIG", ""
+        return "NAME", "signature %s" % self.verdict if self.gates.signatures else ""
+
+
 def plan(mapping, gates, target, crt_wall=None, ledger=None):
     """Decide an action per pair without touching Ghidra.
 
@@ -264,170 +421,25 @@ def plan(mapping, gates, target, crt_wall=None, ledger=None):
     an unreviewed 0.95 one, and a confidently-wrong pair is exactly the case a
     threshold cannot catch.
     """
-    interior = set()
-    if crt_wall:
-        interior = {a.lower() for a in crt_wall.get("crt_interior", [])}
+    interior = {a.lower() for a in (crt_wall or {}).get("crt_interior", [])}
 
     rows = []
     for p in mapping["pairs"]:
         b = p["b"].lower()
-        cur = target.names.get(b)
-        want = target_name(p["name"], cur, b)
-        cur_tu, cur_core = sm.split_qualified_name(cur)
-        edit_tu = sm.tu_of(p["name"])
-        # Does the desired name assert a class receiver, and can the target
-        # honour it?
-        claimed_cls = claimed_class(want)
-        needs_receiver = claimed_cls is not None
-        has_receiver = target.params.get(b, 0) > 0
-        # Counting parameters is not enough. The name asserts parameter 0 is
-        # `<Class> *this_ptr`, and a target that already declares some OTHER
-        # class there satisfies the count while still contradicting the name --
-        # which is precisely what check_this_ptr aborts the export on. A base
-        # class is not close enough: CTeleportDest::getCollisionType named onto
-        # a receiver typed CDemonActor* killed a whole nocturne export.
-        recv_type = (target.receivers.get(b) or "").replace(" ", "")
-        receiver_conflict = bool(needs_receiver and has_receiver and recv_type
-                                 and recv_type != claimed_cls + "*")
-
-        # nocturne carrying a bare class with no method is not a competing
-        # name, it is an unnamed method on a known class -- every one of these
-        # came from an earlier transfer that could only recover the class. Only
-        # an exact `<class>_` extension qualifies: a different class, or a
-        # method already present, is a real disagreement and keeps its veto.
-        _, want_core = sm.split_qualified_name(want) if want else (None, None)
-        class_only_upgrade = bool(
-            gates.upgrade_class_only and cur_core and want_core
-            and "_" not in cur_core
-            and want_core.startswith(cur_core + "_"))
-
-        led = (ledger or {}).get(b, {})
-        # An approved row bypasses the confidence gate but still faces every
-        # other check (TU conflict, weak shape, already-named); a rejected row
-        # is refused outright. Folding approval INTO the gate rather than
-        # adding a branch matters: a branch that merely `pass`es ends the
-        # elif chain and leaves the row with no action at all.
-        ledger_ok = bool(led) and led.get("status") == "approve" and not p.get("ambiguous")
-        ledger_reject = bool(led) and led.get("status") == "reject"
-        row = {"a": p["a"], "b": b, "want": want, "current": cur,
+        review = _PairReview(p, gates, target, (ledger or {}).get(b, {}))
+        action, detail = ("SKIP_CRT", "") if b in interior else review.decide()
+        row = {"a": p["a"], "b": b, "want": review.want, "current": review.current,
                "confidence": p["confidence"],
-               "shape": p.get("shape_agreement", "unshaped"),
-               "sig_verdict": p.get("sig_verdict", "unverifiable"),
+               "shape": review.shape,
+               "sig_verdict": review.verdict,
                "sig_detail": p.get("sig_detail", ""),
                "evidence": p.get("evidence", []),
-               "tu": cur_tu, "tu_from": edit_tu,
+               "tu": review.unit, "tu_from": review.source_unit,
                # The name asserts a receiver only the signature can supply.
-               "receiver_from_signature": needs_receiver and not has_receiver,
-               "detail": ""}
-
-        # nocturne's CRT was never subdivided -- every runtime function carries
-        # the one catch-all unit, so comparing it against nocedit's specific
-        # crt_*.c would reject the whole runtime for a disagreement that is
-        # only a difference in labelling granularity.
-        tu_conflict = (gates.require_tu_match and cur_tu and edit_tu
-                       and cur_tu != edit_tu and not sm.is_placeholder_unit(cur_tu))
-
-        # Evaluated up front because it is independent of everything the name
-        # gate below decides -- including the confidence test that the name
-        # gate rejects on.
-        pairing_ok = ledger_ok or p["confidence"] >= gates.min_confidence
-        # A measurement that outweighs a weak shape also lets the name past it, below.
-        measured = (measured_despite_shape(row["shape"], row["sig_verdict"], pairing_ok,
-                                           gates.trust_measured)
-                    or structural_supported(row["sig_verdict"], p.get("sig_structural"),
-                                            pairing_ok, gates.trust_structural))
-        sig_ok = gates.signatures and signature_evidence(p, pairing_ok, gates.min_confidence,
-                                                         gates.trust_measured, gates.trust_structural)
-
-        if b in interior:
-            row["action"] = "SKIP_CRT"
-        elif want is None:
-            row["action"] = "SKIP_NAMED"
-            row["detail"] = "source name carries no class/method core"
-        elif ledger_reject:
-            # Ahead of the refresh below: a reviewer who rejects a pair whose
-            # name is already in place is rejecting the prototype it would
-            # bring, often the source's stream class where the target has its
-            # own.
-            row["action"] = "SKIP_LEDGER"
-            row["detail"] = "rejected on review: %s" % led.get("note", "")
-        elif cur == want:
-            # The name matching says nothing about whether the prototype was
-            # ever applied -- a type the target lacked at the time would have
-            # left the name in place and the signature behind. Re-offering
-            # these is idempotent, so refresh sweeps up what has since become
-            # applicable.
-            #
-            # Gated on the signature gate, which this branch sits above and so
-            # must apply itself -- otherwise refresh would quietly signature
-            # every already-named function on no evidence at all. The name
-            # matching is not the evidence: it is the same transfer coming
-            # round again, so it corroborates nothing on its own.
-            row["action"] = ("NAME_SIG"
-                             if (gates.refresh_signatures and sig_ok)
-                             else "ALREADY")
-            row["refresh"] = row["action"] == "NAME_SIG"
-        elif cur_core is not None and not class_only_upgrade:
-            # A core already present is either hand-written or from an earlier
-            # transfer; either way it is not this run's to overwrite.
-            row["action"] = "SKIP_NAMED"
-            row["detail"] = "already named %s" % cur
-        elif tu_conflict:
-            row["action"] = "SKIP_TU"
-            row["detail"] = "unit disagrees: nocturne %s vs nocedit %s" % (
-                cur_tu, edit_tu)
-        elif (not ledger_ok) and (p["confidence"] < gates.min_confidence
-                                  or p.get("ambiguous")):
-            # Too weak to name, but the prototype stands on its own evidence,
-            # so take the half we can prove and leave the name alone.
-            if sig_ok:
-                row["action"] = "SIG_ONLY"
-                row["detail"] = ("confidence %.2f: prototype only, name withheld"
-                                 % p["confidence"])
-            else:
-                row["action"] = "SKIP_CONF"
-                row["detail"] = ("ambiguous" if p.get("ambiguous")
-                                 else "confidence %.2f" % p["confidence"])
-        elif needs_receiver and receiver_conflict and not sig_ok:
-            # Applying the signature would fix parameter 0 on the way in; with
-            # no signature to apply, naming it would plant the defect instead.
-            row["action"] = "SKIP_NO_RECEIVER"
-            row["detail"] = ("name claims class %s but the target's parameter 0 "
-                             "is %s, and no signature is being applied to "
-                             "correct it" % (claimed_cls, recv_type))
-        elif needs_receiver and not has_receiver and not sig_ok:
-            # `<tu>_<Class>_<method>_FUN_<addr>` ASSERTS that parameter 0 is
-            # `<Class> *this_ptr`. Applying such a name to a function with no
-            # parameters makes an assertion the program cannot satisfy, and the
-            # exporter enforces it downstream: check_this_ptr aborts the whole
-            # nocturne export with "N function(s) ... do not take this_ptr".
-            # A name-only transfer onto an UNSIGNATURED target hits this every
-            # time -- 24 of them blocked an export before this gate existed.
-            # The prototype is the missing half, and it is not ours to invent:
-            # without a supported signature, leave the function anonymous until
-            # it has a receiver. With one, the signature brings the receiver,
-            # and apply_row names the function only if that signature lands.
-            row["action"] = "SKIP_NO_RECEIVER"
-            row["detail"] = ("name claims class %s but the target declares no "
-                             "parameters; needs a signature first" % claimed_cls)
-        elif row["shape"] in WEAK_SHAPES and not ledger_ok and not (measured and sig_ok):
-            # A reviewed row overrides this one but NOT SKIP_TU above, and the
-            # asymmetry is the point. `size_mismatch` is a heuristic *about the
-            # shape*, and a review that read both bodies has already accounted
-            # for why they differ -- one build doing more work is the normal
-            # case, not a warning. A unit conflict is independent of everything
-            # the review looked at, and it is the only check that catches an
-            # identical-body shape collision between two unrelated functions
-            # (an editor-only CMultiCram accessor mapped into game
-            # core_stranger.cpp), so it keeps its veto.
-            row["action"] = "SKIP_SHAPE"
-            row["detail"] = row["shape"]
-        elif sig_ok:
-            row["action"] = "NAME_SIG"
-        else:
-            row["action"] = "NAME"
-            if gates.signatures:
-                row["detail"] = "signature %s" % row["sig_verdict"]
+               "receiver_from_signature": review.claimed is not None and not review.has_receiver,
+               "detail": detail, "action": action}
+        if action == "ALREADY" or (action == "NAME_SIG" and review.current == review.want):
+            row["refresh"] = action == "NAME_SIG"
         rows.append(row)
 
     rows.sort(key=lambda r: r["b"])

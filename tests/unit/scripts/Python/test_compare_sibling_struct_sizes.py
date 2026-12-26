@@ -89,7 +89,8 @@ def test_one_class_is_explained_by_its_parts_and_heirs(types, capsys):
     assert run("--class", "CBase") == 0
     assert "2 subclass(es) inherit this: CDerived, CHolder2" in capsys.readouterr().out
     assert run("--class", "CLonely") == 0
-    assert "from.exe=48  to.exe=?  delta=+0" in capsys.readouterr().out
+    # No RTTI of its own: it changes by what its members do
+    assert "from.exe=48  to.exe=?  delta=+12" in capsys.readouterr().out
     assert run("--class", "Nope") == 1
     assert "No layout for Nope" in capsys.readouterr().out
 

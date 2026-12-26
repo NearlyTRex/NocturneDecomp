@@ -255,7 +255,110 @@ def writes_in(func, ignore_rx):
     return out
 
 
-def main(argv=None):
+def side_writes(funcs, side, ignore_rx, only=None):
+    """{field: [(writer, write, tags)]} of the render side's writes, or of the field `only`'s."""
+    writes = defaultdict(list)
+    for a in side:
+        f = funcs[a]
+        tags = set()
+        if re.search(r'is_in_editor|g_CEditorTools', f['body']):
+            tags.add('editor')
+        if 'NOCTURNE_AUTHENTIC_NETPLAY' in f['raw']:
+            tags.add('netplay-gated')
+        for w in writes_in(f, ignore_rx):
+            if not only or w['field'] == only:
+                writes[w['field']].append((a, w, tags | ({'restored'} if w['restored'] else set())))
+    return writes
+
+
+def field_readers(funcs, fields, candidates):
+    """{field: the candidate functions that read it}."""
+    readers = defaultdict(set)
+    if not fields:
+        return readers
+    # A plain `=` only overwrites the field; a compound one (`+=`, `|=`)
+    # reads it first, so the sim's result depends on the render write.
+    field_rx = re.compile(r'(?:->|\.)\s*(' + '|'.join(map(re.escape, fields)) +
+                          r')\b(?:\s*\[[^\[\]]*\])*\s*(?P<op>' + ASSIGN_OP + r')?')
+    for a in candidates:
+        for m in field_rx.finditer(funcs[a]['body']):
+            if m.group('op') != '=':
+                readers[m.group(1)].add(a)
+    return readers
+
+
+def setter_calls(funcs, side):
+    """(render function, the function that makes the call, setter) of each setter
+    the render side calls, itself or through a function that is not of the side."""
+    setters = []
+    for a in sorted(side):
+        callees = [c for c in sorted(set(CALL.findall(funcs[a]['body']))) if c in funcs and c not in side]
+        setters += [(a, via, s) for via in [a, *callees] for s in sorted(set(VCALL_SETTER.findall(funcs[via]['body'])))]
+    return setters
+
+
+def write_rows(funcs, writes, readers, owners):
+    """The writes with who reads them, the likeliest problems first."""
+    rows = []
+    for field, hits in writes.items():
+        rd_all = sorted(readers.get(field, ()), key=lambda x: funcs[x]['name'])
+        for a, w, tags in hits:
+            rd = rd_all
+            # A write through a global only reaches readers of that global;
+            # matching on the field name alone ties render-pipeline globals
+            # to every struct with an x or an r.
+            root = path_root(w['path'])
+            if GLOBAL_ROOT.match(root):
+                root_rx = re.compile(r'\b' + re.escape(root) + r'\b')
+                rd = [r for r in rd_all if root_rx.search(funcs[r]['body'])]
+            if len(owners.get(field, ())) > 1:
+                tags = tags | {'ambiguous'}
+            rows.append({'field': field, 'writer': funcs[a]['name'], 'addr': a,
+                         'file': funcs[a]['file'], 'line': w['line'], 'target': w['path'],
+                         'tags': sorted(tags), 'readers': [funcs[r]['name'] for r in rd]})
+
+    return sorted(rows, key=lambda r: (is_benign(r), 'ambiguous' in r['tags'], -len(r['readers']), r['field'], r['writer']))
+
+
+def is_benign(row):
+    """Whether a write is put back, or only made in the editor or behind the netplay switch."""
+    return bool(set(row['tags']) & {'restored', 'editor', 'netplay-gated'})
+
+
+def print_group(field, tags, readers, members):
+    """The writes of one field with the same tags and readers."""
+    print()
+    print('%s%s' % (field, ' [' + ', '.join(tags) + ']' if tags else ''))
+    writers = sorted({'%s:%d' % (m['writer'], m['line']) for m in members})
+    for w in writers[:8]:
+        print('    written %s' % w)
+    if len(writers) > 8:
+        print('    written ... +%d more' % (len(writers) - 8))
+    print('    target  %s' % members[0]['target'])
+    if readers:
+        more = '' if len(readers) <= 6 else ' (+%d more)' % (len(readers) - 6)
+        print('    read by %s%s' % (', '.join(readers[:6]), more))
+    else:
+        print('    read by nothing on the sim side')
+
+
+def print_setters(funcs, setters):
+    print()
+    print('setter calls reachable from the render side (writes this cannot see):')
+    for a, via, s in setters:
+        hop = '' if via == a else ' via %s' % funcs[via]['name']
+        print('    %-44s %s%s' % (funcs[a]['name'], s, hop))
+
+
+def simulated(funcs, side, args):
+    """The functions whose reads count, by the command line's options."""
+    if args.any_reader:
+        return funcs.keys()
+    excluded = side | off_sim(funcs, set(args.off_sim_tu or OFF_SIM_TUS))
+    return sim_side(funcs, args.sim_pattern, SIM_ROOTS, excluded)
+
+
+def parse_args(argv):
     ap = argparse.ArgumentParser(description=command_line.summary(__doc__))
     ap.add_argument('--program', default='nocedit.exe')
     ap.add_argument('--render-pattern', default=RENDER_PATTERN,
@@ -275,117 +378,37 @@ def main(argv=None):
     ap.add_argument('--all', action='store_true',
                     help='also list tagged hits and writes with no sim-side reader')
     ap.add_argument('--json', help='write the full result here')
-    args = ap.parse_args(argv)
+    return ap.parse_args(argv)
 
+
+def main(argv=None):
+    args = parse_args(argv)
     pseudo = os.path.join(ROOT, 'annotations', args.program, 'pseudocode')
     src = os.path.join(pseudo, 'src')
     if not os.path.isdir(src):
         sys.exit('no source tree at %s' % src)
 
     funcs = load_functions(src)
-    owners = field_owners(os.path.join(pseudo, 'include'))
     side = render_side(funcs, args.render_pattern, args.transitive)
-    excluded = side | off_sim(funcs, set(args.off_sim_tu or OFF_SIM_TUS))
-    ignore_rx = re.compile(args.ignore)
-    sim = None if args.any_reader else sim_side(funcs, args.sim_pattern, SIM_ROOTS, excluded)
-
-    writes = defaultdict(list)
-    for a in side:
-        f = funcs[a]
-        tags = set()
-        if re.search(r'is_in_editor|g_CEditorTools', f['body']):
-            tags.add('editor')
-        if 'NOCTURNE_AUTHENTIC_NETPLAY' in f['raw']:
-            tags.add('netplay-gated')
-        for w in writes_in(f, ignore_rx):
-            if args.field and w['field'] != args.field:
-                continue
-            t = set(tags)
-            if w['restored']:
-                t.add('restored')
-            writes[w['field']].append((a, w, t))
-
-    readers = defaultdict(set)
-    if writes:
-        # A plain `=` only overwrites the field; a compound one (`+=`, `|=`)
-        # reads it first, so the sim's result depends on the render write.
-        field_rx = re.compile(r'(?:->|\.)\s*(' + '|'.join(map(re.escape, writes)) +
-                              r')\b(?:\s*\[[^\[\]]*\])*\s*(?P<op>' + ASSIGN_OP + r')?')
-        for a, f in funcs.items():
-            if a in side or (sim is not None and a not in sim):
-                continue
-            for m in field_rx.finditer(f['body']):
-                if m.group('op') != '=':
-                    readers[m.group(1)].add(a)
-
-    setters = []
-    for a in sorted(side):
-        f = funcs[a]
-        for s in sorted(set(VCALL_SETTER.findall(f['body']))):
-            setters.append((a, a, s))
-        for callee in sorted(set(CALL.findall(f['body']))):
-            if callee in funcs and callee not in side:
-                for s in sorted(set(VCALL_SETTER.findall(funcs[callee]['body']))):
-                    setters.append((a, callee, s))
-
-    rows = []
-    for field, hits in writes.items():
-        rd_all = sorted(readers.get(field, ()), key=lambda x: funcs[x]['name'])
-        for a, w, t in hits:
-            # A write through a global only reaches readers of that global;
-            # matching on the field name alone ties render-pipeline globals
-            # to every struct with an x or an r.
-            root = path_root(w['path'])
-            if GLOBAL_ROOT.match(root):
-                root_rx = re.compile(r'\b' + re.escape(root) + r'\b')
-                rd = [r for r in rd_all if root_rx.search(funcs[r]['body'])]
-            else:
-                rd = rd_all
-            if len(owners.get(field, ())) > 1:
-                t = t | {'ambiguous'}
-            rows.append({'field': field, 'writer': funcs[a]['name'], 'addr': a,
-                         'file': funcs[a]['file'], 'line': w['line'], 'target': w['path'],
-                         'tags': sorted(t), 'readers': [funcs[r]['name'] for r in rd]})
-
-    def rank(r):
-        benign = bool(set(r['tags']) & {'restored', 'editor', 'netplay-gated'})
-        return (benign, 'ambiguous' in r['tags'], -len(r['readers']), r['field'], r['writer'])
-
-    rows.sort(key=rank)
-    candidates = [r for r in rows if r['readers'] and
-                  not set(r['tags']) & {'restored', 'editor', 'netplay-gated'}]
-    shown = rows if args.all else candidates
+    sim = simulated(funcs, side, args)
+    writes = side_writes(funcs, side, re.compile(args.ignore), args.field)
+    readers = field_readers(funcs, writes, [a for a in funcs if a in sim and a not in side])
+    rows = write_rows(funcs, writes, readers, field_owners(os.path.join(pseudo, 'include')))
+    candidates = [r for r in rows if r['readers'] and not is_benign(r)]
 
     # One entry per field, tag set and reader set; the writers are listed together.
     groups = {}
-    for r in shown:
-        key = (r['field'], tuple(r['tags']), tuple(r['readers']))
-        groups.setdefault(key, []).append(r)
+    for r in rows if args.all else candidates:
+        groups.setdefault((r['field'], tuple(r['tags']), tuple(r['readers'])), []).append(r)
 
     print('render side: %d functions%s; %d field writes; %d candidates in %d groups' %
           (len(side), ' (transitive)' if args.transitive else '', len(rows), len(candidates),
            len(groups)))
     for (field, tags, readers), members in groups.items():
-        print()
-        tag = (' [' + ', '.join(tags) + ']') if tags else ''
-        print('%s%s' % (field, tag))
-        writers = sorted({'%s:%d' % (m['writer'], m['line']) for m in members})
-        for w in writers[:8]:
-            print('    written %s' % w)
-        if len(writers) > 8:
-            print('    written ... +%d more' % (len(writers) - 8))
-        print('    target  %s' % members[0]['target'])
-        if readers:
-            more = '' if len(readers) <= 6 else ' (+%d more)' % (len(readers) - 6)
-            print('    read by %s%s' % (', '.join(readers[:6]), more))
-        else:
-            print('    read by nothing on the sim side')
+        print_group(field, tags, readers, members)
+    setters = setter_calls(funcs, side)
     if setters and not args.field:
-        print()
-        print('setter calls reachable from the render side (writes this cannot see):')
-        for a, via, s in setters:
-            hop = '' if via == a else ' via %s' % funcs[via]['name']
-            print('    %-44s %s%s' % (funcs[a]['name'], s, hop))
+        print_setters(funcs, setters)
 
     if args.json:
         with open(args.json, 'w', encoding='utf-8') as fh:

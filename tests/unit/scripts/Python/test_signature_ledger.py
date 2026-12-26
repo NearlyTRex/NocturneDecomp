@@ -86,6 +86,12 @@ def test_lint_names_every_structural_problem(capsys):
         assert problem in out
 
 
+def test_lint_reports_an_entry_without_a_program_among_others_with_one(capsys):
+    assert signature_ledger.lint_ledger([entry(program = None), entry()], "l.json") == 1
+    assert capsys.readouterr().out == ("lint l.json: 2 entries, 1 problem(s)\n"
+                                       "  entry[0] None:00500010: missing required key 'program'\n  dst.exe: 1\n")
+
+
 def test_a_ledger_without_to_targets_its_one_program():
     assert signature_ledger.ledger_program([entry(), "junk", {"address": "1"}]) == "dst.exe"
     with pytest.raises(SystemExit, match = "names dst.exe, other.exe; pass --to"):
