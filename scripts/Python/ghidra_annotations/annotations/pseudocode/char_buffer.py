@@ -13,7 +13,7 @@
 _LITERAL_ALIGNMENT = 4
 
 
-def _is_one_dimensional_char_array(type_name):
+def is_one_dimensional_char_array(type_name):
     compact = type_name.replace(" ", "")
     return compact.startswith("char[") and compact.count("[") == 1
 
@@ -21,7 +21,7 @@ def _is_one_dimensional_char_array(type_name):
 def is_char_buffer(type_name, raw_bytes):
     """True when `type_name` is char[N] whose `raw_bytes` hold one string with
     more zeros after its terminator than padding to four bytes explains."""
-    if not raw_bytes or not _is_one_dimensional_char_array(type_name):
+    if not raw_bytes or not is_one_dimensional_char_array(type_name):
         return False
     try:
         end = raw_bytes.index(0)
