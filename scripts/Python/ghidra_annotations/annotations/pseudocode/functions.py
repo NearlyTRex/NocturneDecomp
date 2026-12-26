@@ -379,6 +379,23 @@ def generate_function_prototype(func_signature, original_func_name, cpp_func_nam
     return prototype
 
 
+def _call_cleanup(add_esp, caller_func, listing):
+    """The bytes an ADD ESP,N after a call removes as its arguments, or None if it is not a cleanup."""
+    src = add_esp.getDefaultOperandRepresentation(1)
+    try:
+        val = int(src, 16) if src.lower().startswith('0x') else int(src)
+    except (ValueError, TypeError):
+        return None
+    # Sanity cap: more than 64 args (256 bytes) is essentially never
+    # a real call cleanup. The cap was 64 historically but Watcom
+    # `REP MOVSD`-based struct pass-by-value can legitimately push
+    # large structs (e.g. 2x SRenderVertex = 96 bytes for
+    # `clipAndDrawLine2D`/`3D`), so allow up to 256.
+    if val > 256 or _could_undo_frame(add_esp, val, caller_func, listing):
+        return None
+    return val
+
+
 def _scan_forward_for_add_esp(listing, call_addr, caller_func):
     """Scan forward from a CALL instruction for ADD ESP,N to determine stack cleanup.
 
@@ -411,33 +428,13 @@ def _scan_forward_for_add_esp(listing, call_addr, caller_func):
         instructions_checked += 1
 
         # Found ADD ESP,N
-        if mnemonic == 'ADD':
-            dest = current_instr.getDefaultOperandRepresentation(0).upper()
-            if dest == 'ESP':
-                src = current_instr.getDefaultOperandRepresentation(1)
-                try:
-                    val = int(src, 16) if src.lower().startswith('0x') else int(src)
-                except (ValueError, TypeError):
-                    return None
-                # Sanity cap: more than 64 args (256 bytes) is essentially never
-                # a real call cleanup. The cap was 64 historically but Watcom
-                # `REP MOVSD`-based struct pass-by-value can legitimately push
-                # large structs (e.g. 2x SRenderVertex = 96 bytes for
-                # `clipAndDrawLine2D`/`3D`), so allow up to 256.
-                if val > 256:
-                    return None
-                if _could_undo_frame(current_instr, val, caller_func, listing):
-                    return None
-                return val
+        if mnemonic == 'ADD' and current_instr.getDefaultOperandRepresentation(0).upper() == 'ESP':
+            return _call_cleanup(current_instr, caller_func, listing)
 
-        # Stop if we hit another CALL, RET, PUSH, or any branch (meaning
-        # cleanup didn't happen immediately — could be batched or
+        # Stop if we hit another CALL, RET, PUSH, or any branch, conditional or
+        # not (meaning cleanup didn't happen immediately — could be batched or
         # callee-cleaned, or we'd be crossing into an unrelated basic block).
-        if mnemonic in ('CALL', 'RET', 'RETN', 'PUSH', 'JMP'):
-            break
-        # Conditional jumps also end the basic block — stop here so we don't
-        # walk past the call's natural cleanup window into unrelated code.
-        if mnemonic.startswith('J'):
+        if mnemonic in ('CALL', 'RET', 'RETN', 'PUSH') or mnemonic.startswith('J'):
             break
 
         current_instr = current_instr.getNext()

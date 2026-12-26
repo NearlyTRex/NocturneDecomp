@@ -111,7 +111,7 @@ def test_each_category_takes_only_its_own_options():
         allow_name_address_mismatch = True, allow_this_ptr_mismatch = False, allow_tu_name_violations = True,
         allow_duplicate_data_types = True, pseudocode_options = {"static_analysis": False})
     assert ea.category_arguments("pseudocode", options) == {
-        "strict": True, "deep_analysis": True, "static_analysis": False}
+        "strict": True, "deep_analysis": True, "checks": {"static_analysis": False}}
     assert ea.category_arguments("type_info", options) == {"allow_size_mismatch": True}
     assert ea.category_arguments("functions", options) == {
         "allow_name_address_mismatch": True, "allow_this_ptr_mismatch": False,
@@ -149,7 +149,7 @@ def test_run_export_of_everything_logs_all_and_the_pseudocode_switches(recorder,
         {"pseudocode_options": {"header_compile": False, "static_analysis": True}})
     assert [c[0] for c in recorder.calls] == ea.CATEGORY_NAMES
     assert recorder.calls[-1][3] == {"strict": False, "deep_analysis": False,
-        "header_compile": False, "static_analysis": True}
+        "checks": {"header_compile": False, "static_analysis": True}}
     log = capsys.readouterr().out
     assert "Categories: all" in log
     assert "Created output folder" not in log

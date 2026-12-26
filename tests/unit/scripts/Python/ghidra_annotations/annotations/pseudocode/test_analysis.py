@@ -38,38 +38,6 @@ def read(path):
 
 # --- helpers -----------------------------------------------------------------------
 
-def test_a_report_that_cannot_be_written_raises(tmp_path, logs):
-    with pytest.raises(FileNotFoundError):
-        an._write_report(str(tmp_path / "missing" / "r.txt"), "x", "thing report")
-    assert logs == []
-
-
-def test_a_written_report_logs_its_path_and_detail(tmp_path, logs):
-    an._write_report(str(tmp_path / "r.txt"), "body", "thing report", " (3 items)")
-    assert read(tmp_path / "r.txt") == "body" and logs == [f"Wrote thing report: {tmp_path / 'r.txt'} (3 items)"]
-
-
-@pytest.mark.parametrize("path, expected", [
-    ("/a/pseudocode/src/core", "/a/pseudocode"),
-    ("/a/pseudocode", "/a/pseudocode"),
-    # An absolute path without one used to spin forever at '/'
-    ("/a/b/src", None),
-    ("a/b", None),
-    ("", None),
-])
-def test_the_pseudocode_base_is_found_or_absent(path, expected):
-    assert an._pseudocode_base(path) == expected
-
-
-def test_numbers_get_thousands_separators():
-    assert an.fmt_num(1234567) == "1,234,567"
-
-
-@pytest.mark.parametrize("vfile, expected", [("crt/stdio.c", True), ("entry", True), ("core/crtx.cpp", False)])
-def test_crt_and_entry_are_out_of_scope(vfile, expected):
-    assert an._is_crt_or_entry(vfile) is expected
-
-
 @pytest.mark.parametrize("record, expected", [
     (fn("f"), True),
     (fn("f", suspects = [SAFE]), True),
@@ -556,13 +524,12 @@ def test_the_summary_from_a_relative_reports_dir_stops_at_the_top(tmp_path, monk
 
 
 def test_pass_by_value_sites_come_from_each_listing(tmp_path, monkeypatch):
-    from ghidra_annotations.annotations.pseudocode import pass_by_value as pbv
     good, other = tmp_path / "good.asm", tmp_path / "other.asm"
     good.write_text("x")
     other.write_text("x")
     seen = []
-    monkeypatch.setattr(pbv, "analyze_single_file", lambda path: ([os.path.basename(path)], 3, 1))
-    monkeypatch.setattr(pbv, "format_report", lambda sites, movsd, count: seen.append((sites, movsd, count)) or "R")
+    monkeypatch.setattr(an, "analyze_single_file", lambda path: ([os.path.basename(path)], 3, 1))
+    monkeypatch.setattr(an, "format_report", lambda sites, movsd, count: seen.append((sites, movsd, count)) or "R")
     functions = [fn("a", _asm_path = str(good)), fn("b", _asm_path = str(other)), fn("c", _asm_path = str(tmp_path / "no.asm")),
                  fn("d")]
     assert an.generate_pass_by_value_report(functions, str(tmp_path)) == "R"

@@ -61,7 +61,8 @@ def test_asm_and_regenerated_source_gate_their_detectors():
     susp = FakeSuspects()
     plain = {s["type"] for s in ts.run_detectors(susp, "code")}
     assert "identify_dropped_fyl2x" not in plain and "identify_stale_enum_name" not in plain
-    full = ts.run_detectors(susp, "code", {"layout": 1}, ["globals"], {"size": 1}, "asm", {"enum": 1}, "cpp")
+    full = ts.run_detectors(susp, "code", ts.ProgramMaps({"layout": 1}, {"size": 1}, {"enum": 1}, ["globals"]), "asm",
+                            "cpp")
     by_type = {s["type"]: s["args"] for s in full}
     assert by_type["identify_dropped_fyl2x"] == ("code", "asm")
     assert by_type["identify_stale_enum_name"] == ("code", "cpp", {"enum": 1})
@@ -107,7 +108,7 @@ def test_a_programs_maps_come_from_its_data_types(annotations):
     layout, size, enums, globals_ = ts.program_maps(FakeSuspects(), "bw1.exe")
     assert layout == {"build_struct_layout_map": data_types} and size == {"build_struct_size_map": data_types}
     assert enums == {"build_enum_value_map": data_types} and globals_ == [(0, 0, "g_P", "int *")]
-    assert ts.program_maps(FakeSuspects(), "none.exe") == ({}, {}, {}, [])
+    assert ts.program_maps(FakeSuspects(), "none.exe") == (None, None, None, [])
 
 
 # --- the files beside a source ----------------------------------------------------------------------

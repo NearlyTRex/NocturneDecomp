@@ -229,6 +229,27 @@ def stale_layouts(per, parents):
             if parents.get(c) in per and len(per[c][0]) < len(per[parents[c]][0])}
 
 
+def introducer(per, parents, c, slot):
+    """The topmost ancestor of `c`, itself included, whose table has the slot."""
+    line = [c]
+    while line[-1] in parents and parents[line[-1]] not in line:
+        line.append(parents[line[-1]])
+    return [a for a in line if slot < len(per[a][0])][-1]
+
+
+def hierarchy_votes(per, chain, parents):
+    """{(introducing class, slot): {(sibling slot, method)}} the classes that share it settled on."""
+    votes = {}
+    for c in chain:
+        if c in stale_layouts(per, parents):
+            continue
+        for r in per[c][0]:
+            if r["status"] != "AMBIGUOUS" and r["method"]:
+                votes.setdefault((introducer(per, parents, c, r["slot"]), r["slot"]), set()).add(
+                    (r["sibling_slot"], r["method"]))
+    return votes
+
+
 def resolve_by_hierarchy(per, chain, parents, sibling_slots, image_a, sibling_names=None):
     """Fill AMBIGUOUS slots from the classes that share them.
 
@@ -238,31 +259,14 @@ def resolve_by_hierarchy(per, chain, parents, sibling_slots, image_a, sibling_na
     class that maps the slot names the same method; one dissent leaves it
     ambiguous.
     """
-    def ancestry(c):
-        out = [c]
-        while out[-1] in parents and parents[out[-1]] not in out:
-            out.append(parents[out[-1]])
-        return out
-
-    def introducer(c, j):
-        return [a for a in ancestry(c) if j < len(per[a][0])][-1]
-
-    votes = {}
-    for c in chain:
-        if c in stale_layouts(per, parents):
-            continue
-        for r in per[c][0]:
-            if r["status"] != "AMBIGUOUS" and r["method"]:
-                votes.setdefault((introducer(c, r["slot"]), r["slot"]), set()).add(
-                    (r["sibling_slot"], r["method"]))
-
+    votes = hierarchy_votes(per, chain, parents)
     fixed = 0
     for c in chain:
         rows, editor = per[c]
         for r in rows:
             if r["status"] != "AMBIGUOUS":
                 continue
-            vote = votes.get((introducer(c, r["slot"]), r["slot"]), set())
+            vote = votes.get((introducer(per, parents, c, r["slot"]), r["slot"]), set())
             if len(vote) != 1:
                 continue
             i, method = next(iter(vote))

@@ -22,6 +22,7 @@
 # pattern; see `reports/adjacency_sentinel_rewrites.md` for the per-export
 # log of every rewrite this transform applied.
 
+import itertools
 import os
 import re
 
@@ -57,6 +58,26 @@ def _parse_hex(addr_str):
         return None
 
 
+def _symbol_addresses(global_symbols):
+    """(name, address) of each symbol, by address; a name's first address counts."""
+    name_to_addr = {}
+    for addr_str, info in global_symbols.items():
+        addr_int = _parse_hex(addr_str)
+        if addr_int is not None and info.get('name'):
+            name_to_addr.setdefault(info['name'], addr_int)
+    return sorted(name_to_addr.items(), key=lambda kv: kv[1])
+
+
+def _next_global(name, addr, later_symbols):
+    """The first of the symbols after a pool that is a global of its own, None without one."""
+    for nxt_name, nxt_addr in later_symbols:
+        interior = nxt_name.startswith((name + '[', name + '.'))
+        alias = nxt_addr == addr
+        if not interior and not alias and not nxt_name.startswith(_AUTOLABEL_PREFIXES):
+            return nxt_name
+    return None
+
+
 def init_context(globals_list, global_symbols):
     """Build the adjacency lookup from globals_list + Ghidra symbol map.
 
@@ -71,48 +92,16 @@ def init_context(globals_list, global_symbols):
     """
     pools = {}
     for entry in globals_list:
-        name = entry.get('name')
-        type_str = entry.get('type') or ''
-        if not name:
-            continue
-        m = _ARRAY_TYPE_RE.match(type_str)
-        if m:
-            pools[name] = int(m.group(2))
+        m = _ARRAY_TYPE_RE.match(entry.get('type') or '')
+        if entry.get('name') and m:
+            pools[entry['name']] = int(m.group(2))
 
-    name_to_addr = {}
-    for addr_str, info in global_symbols.items():
-        addr_int = _parse_hex(addr_str)
-        if addr_int is None:
-            continue
-        sym_name = info.get('name')
-        if not sym_name:
-            continue
-        # Keep the first occurrence at a given address; aliases don't matter.
-        if sym_name not in name_to_addr:
-            name_to_addr[sym_name] = addr_int
-
-    sorted_symbols = sorted(name_to_addr.items(), key=lambda kv: kv[1])
-
+    symbols = _symbol_addresses(global_symbols)
     pool_adjacency = {}
-    for idx, (name, addr) in enumerate(sorted_symbols):
-        if name not in pools:
-            continue
-        interior_prefixes = (name + '[', name + '.')
-        j = idx + 1
-        while j < len(sorted_symbols):
-            nxt_name, nxt_addr = sorted_symbols[j]
-            if nxt_name.startswith(interior_prefixes):
-                j += 1
-                continue
-            if nxt_addr == addr:
-                j += 1  # alias at the pool's own address
-                continue
-            if nxt_name.startswith(_AUTOLABEL_PREFIXES):
-                j += 1  # Ghidra auto-label, not a real global
-                continue
-            break
-        if j < len(sorted_symbols):
-            pool_adjacency[name] = sorted_symbols[j][0]
+    for idx, (name, addr) in enumerate(symbols):
+        neighbour = _next_global(name, addr, itertools.islice(symbols, idx + 1, None)) if name in pools else None
+        if neighbour:
+            pool_adjacency[name] = neighbour
 
     _context['pools'] = pools
     _context['pool_adjacency'] = pool_adjacency

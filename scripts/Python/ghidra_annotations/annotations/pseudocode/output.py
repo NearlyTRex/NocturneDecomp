@@ -4,6 +4,7 @@
 import os
 import re
 import json
+from dataclasses import dataclass
 from ghidra_annotations.util.annotations import make_dirs, with_generated_notice, write_if_changed
 from ghidra_annotations.util.log import log_info
 from ghidra_annotations.annotations.pseudocode.strings import sanitize_string
@@ -174,242 +175,128 @@ def create_asm_content(func_signature, assembly_code, stack_frame, func_xrefs, f
     return "\n".join(asm_lines)
 
 
-def create_function_json(func_name, func_addr, func_addr_range, func_convention,
-                         func_signature,
-                         func_xrefs, func_globals, func_calls, stack_frame, suspects, complexity,
-                         existing_replacements=None, stack_patterns=None, param_estimates=None,
-                         vtable_info=None, existing_pcode_overrides=None, resolved_suspects=None,
-                         is_ebp_frame=False, existing_proto_overrides=None,
-                         existing_decompiler_fixes=None, compilation_status=None,
-                         chunked=False, compile_source=None):
+# The extra versions of a function's source, each written beside it as <name>.<variant>.cpp
+VARIANTS = ('mmx', 'byval', 'chunked')
+
+
+@dataclass
+class FunctionMetadata:
+    """What the post-processing found for a function and what its JSON must preserve."""
+    suspects: list[dict]
+    complexity: dict
+    # Suspects fixed by an override or a .keep file
+    resolved_suspects: list | None = None
+    # Stack manipulation that affects the decompilation
+    stack_patterns: list | dict | None = None
+    # Hand-written entries kept from the previous export's JSON
+    replacements: list | None = None
+    pcode_overrides: dict | list | None = None
+    proto_overrides: list | dict | None = None
+    decompiler_fixes: list | dict | None = None
+    # Whether the chunk transform is enabled for the function
+    chunked: bool = False
+    # The file the build system compiles ('cpp' | 'c' | 'keep.cpp' | 'keep.c').
+    # Reports use it to separate suspect counts that a .keep has already addressed.
+    compile_source: str | None = None
+
+
+def create_function_json(result, metadata):
     """Create function metadata JSON.
 
     Args:
-        func_name: Function name
-        func_addr: Function address
-        func_addr_range: Function address range
-        func_convention: Calling convention
-        func_signature: Function signature
-        func_xrefs: Cross-references
-        func_globals: Referenced globals
-        func_calls: Called functions
-        stack_frame: Stack frame info
-        suspects: Suspect patterns found
-        complexity: Complexity metrics
-        existing_replacements: Optional list of custom replacements to preserve
-        stack_patterns: Optional stack manipulation patterns that affect decompilation
-        param_estimates: Optional parameter estimation from call site analysis
-        vtable_info: Optional vtable membership info (class, offset, etc.)
-        existing_pcode_overrides: Optional dict of pcode overrides to preserve
-        resolved_suspects: Optional list of suspects fixed by pcode overrides
-        is_ebp_frame: Whether function uses standard EBP frame prologue
-        existing_proto_overrides: Optional list of proto overrides to preserve
-        existing_decompiler_fixes: Optional list of decompiler fixes to preserve
-        compilation_status: Optional compilation verification status dict
-        chunked: Whether chunk transform is enabled for this function
+        result: The function's DecompileResult
+        metadata: Its FunctionMetadata
 
     Returns:
-        Dictionary for JSON serialization
+        Dictionary for JSON serialization, each optional section only if it has content
     """
-    addr_range_str = str(func_addr_range)
-
     # Extract ranges from format like "[[0055a810, 0055c9e6] [0055ca7e, 0055fef3]]"
-    ranges = []
-    range_matches = re.findall(r'\[([0-9a-fA-F]+),\s*([0-9a-fA-F]+)\]', addr_range_str)
-    for start, end in range_matches:
-        ranges.append([start.strip(), end.strip()])
-
-    # Build JSON
+    ranges = [list(pair) for pair in re.findall(
+        r'\[([0-9a-fA-F]+),\s*([0-9a-fA-F]+)\]', str(result.func_addr_range))]
     function_obj = {
-        "name": func_name,
-        "address": func_addr,
-        "address_range": ranges if ranges else [[func_addr, func_addr]],
-        "convention": func_convention or "unknown",
-        "signature": func_signature
+        "name": result.func_name,
+        "address": result.func_addr,
+        "address_range": ranges or [[result.func_addr, result.func_addr]],
+        "convention": result.func_convention or "unknown",
+        "signature": result.func_signature
     }
-    # Only include is_ebp_frame if true (avoid cluttering JSON with false values)
-    if is_ebp_frame:
+    if result.is_ebp_frame:
         function_obj["is_ebp_frame"] = True
-    function_json = {
-        "function": function_obj,
-        "stack_frame": stack_frame,
-        "suspects": suspects,
-        "complexity": complexity,
-        "cross_references": func_xrefs if func_xrefs else [],
-        "globals": func_globals if func_globals else [],
-        "function_calls": func_calls if func_calls else []
+    optional = {
+        "pcode_overrides": metadata.pcode_overrides,
+        "proto_overrides": metadata.proto_overrides,
+        "decompiler_fixes": metadata.decompiler_fixes,
+        "replacements": metadata.replacements,
+        "stack_patterns": metadata.stack_patterns,
+        "param_estimates": result.param_estimates,
+        "vtable_info": result.vtable_info,
+        "resolved_suspects": metadata.resolved_suspects,
+        "chunked": metadata.chunked,
+        "compile_source": metadata.compile_source,
+        "pcode_summary": create_pcode_summary(result.pcode_data) if result.pcode_data else None,
     }
-    # Preserve pcode overrides if they exist (must come early for loader)
-    if existing_pcode_overrides:
-        function_json["pcode_overrides"] = existing_pcode_overrides
-    # Preserve proto_overrides if they exist
-    if existing_proto_overrides:
-        function_json["proto_overrides"] = existing_proto_overrides
-    # Preserve decompiler_fixes if they exist
-    if existing_decompiler_fixes:
-        function_json["decompiler_fixes"] = existing_decompiler_fixes
-    # Preserve custom replacements if they exist
-    if existing_replacements:
-        function_json["replacements"] = existing_replacements
-    # Include stack manipulation patterns that affect decompilation quality
-    if stack_patterns:
-        function_json["stack_patterns"] = stack_patterns
-    # Include parameter estimation from call site analysis
-    if param_estimates:
-        function_json["param_estimates"] = param_estimates
-    # Include vtable membership info (class hierarchy metadata)
-    if vtable_info:
-        function_json["vtable_info"] = vtable_info
-    # Include resolved suspects (p-code suspects fixed by overrides)
-    if resolved_suspects:
-        function_json["resolved_suspects"] = resolved_suspects
-    # Include compilation verification status if available
-    if compilation_status:
-        function_json["compilation_status"] = compilation_status
-    # Preserve chunked flag if enabled
-    if chunked:
-        function_json["chunked"] = True
-    # Record which file the build system will actually compile
-    # ('cpp' | 'c' | 'keep.cpp' | 'keep.c'). Consumed by reports to
-    # separate suspect counts that a .keep has already addressed.
-    if compile_source:
-        function_json["compile_source"] = compile_source
-    return function_json
+    return {
+        "function": function_obj,
+        "stack_frame": result.stack_frame,
+        "suspects": metadata.suspects,
+        "complexity": metadata.complexity,
+        "cross_references": result.func_xrefs or [],
+        "globals": result.func_globals or [],
+        "function_calls": result.func_calls or [],
+        **{section: value for section, value in optional.items() if value}
+    }
 
 
-def generate_function_file_contents(output_base_path, source_filename, func_name, func_addr,
-                                     func_addr_range, func_convention, func_signature,
-                                     decompiled_code, assembly_code, func_xrefs, func_globals,
-                                     func_calls, stack_frame, suspects, complexity,
-                                     existing_replacements=None, stack_patterns=None,
-                                     param_estimates=None, vtable_info=None, pcode_data=None,
-                                     existing_pcode_overrides=None, resolved_suspects=None,
-                                     is_ebp_frame=False, existing_proto_overrides=None,
-                                     existing_decompiler_fixes=None, compilation_status=None,
-                                     mmx_decompiled_code=None,
-                                     byval_decompiled_code=None,
-                                     chunked_decompiled_code=None,
-                                     chunked=False, compile_source=None):
+def generate_function_file_contents(output_base_path, source_filename, result, code, variants, metadata):
     """Generate file contents for a function without writing to disk.
 
     Args:
         output_base_path: Base directory for output
         source_filename: Source file name
-        func_name: Function name
-        func_addr: Function address
-        func_addr_range: Function address range
-        func_convention: Calling convention
-        func_signature: Function signature
-        decompiled_code: Decompiled C code
-        assembly_code: Assembly code
-        func_xrefs: Cross-references
-        func_globals: Referenced globals
-        func_calls: Called functions
-        stack_frame: Stack frame info
-        suspects: Suspect patterns found
-        complexity: Complexity metrics
-        existing_replacements: Optional list of custom replacements to preserve in JSON
-        stack_patterns: Optional stack manipulation patterns that affect decompilation
-        param_estimates: Optional parameter estimation from call site analysis
-        vtable_info: Optional vtable membership info (class, offset, etc.)
-        pcode_data: Optional P-code data for the function (list of instruction P-code)
-        existing_pcode_overrides: Optional dict of pcode overrides to preserve in JSON
-        resolved_suspects: Optional list of suspects that were fixed by pcode overrides
-        is_ebp_frame: Whether function uses standard EBP frame prologue
-        existing_proto_overrides: Optional list of proto overrides to preserve in JSON
-        existing_decompiler_fixes: Optional list of decompiler fixes to preserve in JSON
-        compilation_status: Optional compilation verification status dict
-        mmx_decompiled_code: Optional MMX inline asm version of the decompiled code.
-            When provided, generates an additional .mmx.cpp/.mmx.c file alongside
-            the regular .cpp (which keeps the original pseudocode).
-        byval_decompiled_code: Optional by-value struct passing inline asm version.
-            When provided, generates an additional .byval.cpp/.byval.c file alongside
-            the regular .cpp.
-        chunked_decompiled_code: Optional chunked version that splits the function
-            into a context struct + static helper functions. When provided, generates
-            an additional .chunked.cpp/.chunked.c file alongside the regular .cpp.
-        chunked: Whether chunk transform is enabled (preserved in JSON).
+        result: The function's DecompileResult
+        code: The processed C code, for the source file
+        variants: {variant: C code} for the VARIANTS that were made; each is written to
+            a file of its own (.mmx.cpp with inline MMX asm, .byval.cpp with by-value
+            struct arguments, .chunked.cpp split into static helper functions)
+        metadata: Its FunctionMetadata
 
     Returns:
         Dictionary with paths and contents: {cpp_path, cpp_content, asm_path, asm_content,
-                                            json_path, json_content, pcode_path, pcode_content,
-                                            mmx_cpp_path, mmx_cpp_content,
-                                            byval_cpp_path, byval_cpp_content}
+                                            json_path, json_content, pcode_path, pcode_content},
+        and {variant}_cpp_path and {variant}_cpp_content, None for a variant not made
     """
-    # Determine base path without extension
-    if source_filename.endswith('.cpp'):
-        base_name = source_filename[:-4]
-    elif source_filename.endswith('.c'):
-        base_name = source_filename[:-2]
-    else:
-        base_name = source_filename
+    base_name = re.sub(r'\.(cpp|c)$', '', source_filename)
+    base_path = os.path.join(output_base_path, base_name)
+    ext = '.cpp' if source_filename.endswith('.cpp') else '.c'
 
-    # Determine output path
-    cpp_path = os.path.join(output_base_path, source_filename)
-    asm_path = os.path.join(output_base_path, base_name + '.asm')
-    json_path = os.path.join(output_base_path, base_name + '.json')
-    pcode_path = os.path.join(output_base_path, base_name + '.pcode')
-    # Determine .mmx path if MMX content is provided
-    mmx_ext = '.mmx.cpp' if source_filename.endswith('.cpp') else '.mmx.c'
-    mmx_cpp_path = os.path.join(output_base_path, base_name + mmx_ext) if mmx_decompiled_code else None
-    # Determine .byval path if by-value struct passing content is provided
-    byval_ext = '.byval.cpp' if source_filename.endswith('.cpp') else '.byval.c'
-    byval_cpp_path = os.path.join(output_base_path, base_name + byval_ext) if byval_decompiled_code else None
-    # Determine .chunked path if chunked content is provided
-    chunked_ext = '.chunked.cpp' if source_filename.endswith('.cpp') else '.chunked.c'
-    chunked_cpp_path = os.path.join(output_base_path, base_name + chunked_ext) if chunked_decompiled_code else None
-    result = {
-        'cpp_path': cpp_path,
-        'cpp_content': None,
-        'asm_path': asm_path,
-        'asm_content': None,
-        'json_path': json_path,
-        'json_content': None,
-        'pcode_path': pcode_path,
+    def source_text(text):
+        return create_lean_cpp_content(
+            result.func_name, result.func_addr, result.func_addr_range, result.func_convention,
+            result.func_signature, text) + "\n"
+
+    contents: dict[str, str | None] = {
+        'cpp_path': os.path.join(output_base_path, source_filename),
+        'cpp_content': source_text(code),
+        'asm_path': base_path + '.asm',
+        'asm_content': create_asm_content(
+            result.func_signature, result.assembly_code, result.stack_frame, result.func_xrefs,
+            result.func_globals, result.func_calls) + "\n",
+        'json_path': base_path + '.json',
+        'json_content': json.dumps(create_function_json(result, metadata), indent=2, sort_keys=True),
+        'pcode_path': base_path + '.pcode',
         'pcode_content': None,
-        'mmx_cpp_path': mmx_cpp_path,
-        'mmx_cpp_content': None,
-        'byval_cpp_path': byval_cpp_path,
-        'byval_cpp_content': None,
-        'chunked_cpp_path': chunked_cpp_path,
-        'chunked_cpp_content': None
     }
+    for variant in VARIANTS:
+        text = variants.get(variant)
+        contents[variant + '_cpp_path'] = "%s.%s%s" % (base_path, variant, ext) if text else None
+        contents[variant + '_cpp_content'] = source_text(text) if text else None
 
-    # Lean .cpp content, and the .mmx/.byval/.chunked variants that were made
-    for key, code in (('cpp_content', decompiled_code), ('mmx_cpp_content', mmx_decompiled_code),
-                      ('byval_cpp_content', byval_decompiled_code),
-                      ('chunked_cpp_content', chunked_decompiled_code)):
-        if key == 'cpp_content' or code:
-            result[key] = create_lean_cpp_content(
-                func_name, func_addr, func_addr_range, func_convention,
-                func_signature, code) + "\n"
-
-    # Generate .asm content
-    result['asm_content'] = create_asm_content(
-        func_signature, assembly_code, stack_frame, func_xrefs, func_globals, func_calls) + "\n"
-
-    # Generate .json content
-    function_json = create_function_json(
-        func_name, func_addr, func_addr_range, func_convention,
-        func_signature,
-        func_xrefs, func_globals, func_calls, stack_frame, suspects, complexity,
-        existing_replacements, stack_patterns, param_estimates, vtable_info,
-        existing_pcode_overrides, resolved_suspects, is_ebp_frame,
-        existing_proto_overrides, existing_decompiler_fixes, compilation_status,
-        chunked=chunked, compile_source=compile_source)
-    # Add P-code summary to JSON if available
-    if pcode_data:
-        function_json['pcode_summary'] = create_pcode_summary(pcode_data)
-    result['json_content'] = json.dumps(function_json, indent=2, sort_keys=True)
-
-    # Generate .pcode content
-    if pcode_data:
-        # Check if function has BADSPACEBASE (look in suspects)
-        has_badspacebase = any('BADSPACEBASE' in s.get('pattern', '') for s in suspects) if suspects else False
-        result['pcode_content'] = generate_pcode_file_content(
-            func_name, func_addr, func_signature, pcode_data, has_badspacebase) + "\n"
-
-    return result
+    if result.pcode_data:
+        has_badspacebase = any('BADSPACEBASE' in s.get('pattern', '') for s in metadata.suspects)
+        contents['pcode_content'] = generate_pcode_file_content(
+            result.func_name, result.func_addr, result.func_signature, result.pcode_data,
+            has_badspacebase) + "\n"
+    return contents
 
 
 def write_batched_files(file_list):

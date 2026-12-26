@@ -87,10 +87,8 @@ def program_of(pseudocode_root):
     return os.path.basename(os.path.dirname(os.path.abspath(pseudocode_root)))
 
 
-def resolve_run(funcs_a, funcs_b, ia, ja, ib, jb, sz_a, sz_b):
-    """Pair the open runs A(ia..ja) and B(ib..jb). Yields (idx_a, idx_b, method)."""
-    run_a = list(range(ia + 1, ja))
-    run_b = list(range(ib + 1, jb))
+def resolve_run(funcs_a, funcs_b, run_a, run_b, sz_a, sz_b):
+    """Pair two runs of indices into funcs_a and funcs_b. Yields (idx_a, idx_b, method)."""
     if not run_a or not run_b:
         return
     if len(run_a) == len(run_b):
@@ -153,7 +151,7 @@ def main(argv=None):
                        if addr in known and known[addr] in bidx)
         bounds = [(-1, -1)] + fixed + [(len(funcs_a), len(funcs_b))]
         for (ia, ib), (ja, jb) in zip(bounds, bounds[1:]):
-            got = list(resolve_run(funcs_a, funcs_b, ia, ja, ib, jb, sz_a, sz_b))
+            got = list(resolve_run(funcs_a, funcs_b, range(ia + 1, ja), range(ib + 1, jb), sz_a, sz_b))
             dropped += (ja - ia - 1) - len(got)
             for ka, kb, how in got:
                 cands.append({"a": "%08x" % funcs_a[ka][0], "b": "%08x" % funcs_b[kb][0],

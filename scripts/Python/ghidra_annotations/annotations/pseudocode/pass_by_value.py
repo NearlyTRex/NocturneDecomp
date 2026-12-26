@@ -268,7 +268,7 @@ def format_report(call_sites, total_movsd, pbv_count):
         size_counts = defaultdict(int)
         for site in sites:
             size_counts[tuple(site.arg_sizes)] += 1
-        most_common = min(size_counts, key=lambda k: (-size_counts[k], k))
+        most_common = min(size_counts, key=lambda k, counts=size_counts: (-counts[k], k))
 
         param_parts = ['arg%d=%s (0x%x)' % (i + 1, struct_label(sz), sz) for i, sz in enumerate(most_common)]
         lines.append('  Params: %s' % ', '.join(param_parts))

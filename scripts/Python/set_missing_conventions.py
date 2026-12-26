@@ -54,6 +54,14 @@ def candidates(records):
             and not r.get("name", "").startswith("crt_")]
 
 
+def zeroes_register(ins):
+    """Whether an instruction only clears a register (`xor r, r`, `sub r, r`), reading nothing."""
+    if ins.mnemonic not in ("xor", "sub") or len(ins.operands) != 2:
+        return False
+    dst, src = ins.operands
+    return dst.type == src.type == X86_OP_REG and dst.reg == src.reg
+
+
 def live_on_entry(image, record):
     """Argument registers the entry block reads before writing them, in first-read order.
 
@@ -72,10 +80,7 @@ def live_on_entry(image, record):
         if ins.group(X86_GRP_JUMP) or ins.group(X86_GRP_CALL) or ins.group(X86_GRP_RET):
             break
         read, write = ins.regs_access()
-        read = [] if ins.mnemonic == "push" else read
-        same = len(ins.operands) == 2 and ins.operands[0].type == ins.operands[1].type == X86_OP_REG \
-            and ins.operands[0].reg == ins.operands[1].reg
-        if same and ins.mnemonic in ("xor", "sub"):
+        if ins.mnemonic == "push" or zeroes_register(ins):
             read = []
         for reg in (ins.reg_name(r) for r in read):
             if reg in ARG_REGISTERS and reg not in written and reg not in live:

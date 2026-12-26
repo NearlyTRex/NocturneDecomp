@@ -212,25 +212,27 @@ def plan_data(objs, paired, sib_labels):
     counts = Counter(o["class"] for o in objs if o["class"])
     rows = []
     for o in objs:
-        s = paired.get(o["addr"])
-        cls = o["class"]
-        single = bool(cls) and counts[cls] == 1 and o["extent"] is None
-
-        def borrowed(addr):
-            name = sib_labels.get(addr)
-            return name if transferable(name) else None
-        name = borrowed(s["addr"]) if s else None
-        rows.append({"addr": o["addr"], "name": name or ("g_%sInstance" % cls if single else None),
-                     "type": cls, "extent": o["extent"], "pointer": False})
-        sib_ptrs = s["ptrs"] if s and len(s["ptrs"]) == len(o["ptrs"]) else [None] * len(o["ptrs"])
-        for p, sp in zip(o["ptrs"], sib_ptrs):
-            name = borrowed(sp) if sp else None
-            fallback = "g_%sPtr" % cls if single and len(o["ptrs"]) == 1 else None
-            rows.append({"addr": p, "name": name or fallback, "type": cls, "extent": None, "pointer": True})
-        for part, type_name in (("call", CALL_TYPE), ("node", NODE_TYPE)):
-            rows.append({"addr": o[part], "name": borrowed(s[part]) if s else None,
-                         "type": type_name, "extent": None, "pointer": False})
+        rows += _object_rows(o, paired.get(o["addr"]), counts[o["class"]] == 1 and o["extent"] is None, sib_labels)
     return rows
+
+
+def _object_rows(obj, sibling, single, sib_labels):
+    """plan_data's rows of one object. `single` when it is its class's only one and no array."""
+    cls = obj["class"]
+
+    def row(addr, sib_addr, type_name, fallback=None, **fields):
+        name = sib_labels.get(sib_addr) if sib_addr else None
+        return {"addr": addr, "name": name if transferable(name) else fallback, "type": type_name,
+                "extent": None, "pointer": False, **fields}
+
+    of_sibling = sibling or {"addr": None, "ptrs": (), "call": None, "node": None}
+    rows = [row(obj["addr"], of_sibling["addr"], cls, "g_%sInstance" % cls if single else None, extent=obj["extent"])]
+    paired_ptrs = len(of_sibling["ptrs"]) == len(obj["ptrs"])
+    sib_ptrs = of_sibling["ptrs"] if paired_ptrs else [None] * len(obj["ptrs"])
+    fallback = "g_%sPtr" % cls if single and len(obj["ptrs"]) == 1 else None
+    rows += [row(p, sp, cls, fallback, pointer=True) for p, sp in zip(obj["ptrs"], sib_ptrs)]
+    return rows + [row(obj[part], of_sibling[part], type_name)
+                   for part, type_name in (("call", CALL_TYPE), ("node", NODE_TYPE))]
 
 
 def plan_functions(image, objs, conflicts):

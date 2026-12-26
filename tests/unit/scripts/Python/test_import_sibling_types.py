@@ -195,7 +195,7 @@ def test_prototype_discovery_and_rtti_come_from_the_exports(builds):
 def test_each_wanted_name_is_triaged():
     src, dst = source().getDataTypeManager(), target().getDataTypeManager()
     have, already, wrong, absent, replace = ist.triage(
-        ["CActor", "CKept", "CNew", "EMode", "CNone", "CVector3f"], src, dst, {"struct"}, {"CActor"}, True)
+        ["CActor", "CKept", "CNew", "EMode", "CNone", "CVector3f"], src, dst, {"struct"}, {"CActor"})
     assert [n for n, _ in have] == ["CActor", "CNew"] and replace == {"CActor"}
     assert (already, wrong, absent) == (["CKept", "CVector3f"], ["EMode"], ["CNone"])
 
@@ -203,8 +203,8 @@ def test_each_wanted_name_is_triaged():
 def test_a_laid_out_struct_is_replaced_only_for_a_relayout():
     src, dst = source().getDataTypeManager(), target().getDataTypeManager()
     src.add(StructureDataType("CKept", [(INT, "kept"), (INT, "more")], category = "/G"))
-    assert "CKept" in ist.triage(["CKept"], src, dst, set(), {"CKept"}, True)[1]
-    have, _, _, _, replace = ist.triage(["CKept"], src, dst, set(), {"CKept"}, True, relayout = True)
+    assert "CKept" in ist.triage(["CKept"], src, dst, set(), {"CKept"})[1]
+    have, _, _, _, replace = ist.triage(["CKept"], src, dst, set(), {"CKept"}, relayout = True)
     assert [n for n, _ in have] == ["CKept"] and replace == {"CKept"}
 
 

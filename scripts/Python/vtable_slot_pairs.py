@@ -49,15 +49,17 @@ Usage:
 """
 
 import argparse
+import functools
 import json
 import os
 from collections import Counter, defaultdict
 from itertools import combinations
+from typing import NamedTuple
 
 
 import sibling_match as sm
 import watcom_type_info as wti
-from report_sibling_gaps import dice, ngrams
+from counterpart_ranking import dice, ngrams
 from vtable_class_tree import folded_functions, table_slots
 
 MIN_ANCHORS = 2
@@ -84,11 +86,8 @@ def order_score(pairs):
     return score
 
 
-def pair_tables(slots_a, slots_b, a2b, min_anchors=MIN_ANCHORS):
-    """{target table: (source table, anchors)} for tables each other's best match.
-
-    Best means the most LCS anchors, strictly more than the runner-up.
-    """
+def anchor_scores(slots_a, slots_b, a2b, min_anchors):
+    """{target table: {source table: their LCS anchors}} for the pairs with enough of them."""
     where_b = defaultdict(set)
     for tb, s in slots_b.items():
         for x in s:
@@ -101,6 +100,15 @@ def pair_tables(slots_a, slots_b, a2b, min_anchors=MIN_ANCHORS):
             anchors = sm.lcs_anchors(mapped, slots_b[tb])
             if len(anchors) >= min_anchors:
                 score[tb][ta] = anchors
+    return score
+
+
+def pair_tables(slots_a, slots_b, a2b, min_anchors=MIN_ANCHORS):
+    """{target table: (source table, anchors)} for tables each other's best match.
+
+    Best means the most LCS anchors, strictly more than the runner-up.
+    """
+    score = anchor_scores(slots_a, slots_b, a2b, min_anchors)
 
     def best(options):
         ranked = sorted(options.items(), key=lambda kv: -len(kv[1]))
@@ -203,8 +211,9 @@ class Edits:
     def __init__(self):
         self.new, self.dropped = set(), set()
 
-    def learn(self, method, sa, i0, j0, ga, gb, choice):
+    def learn(self, method, sa, gap, choice):
         """Record one gap's extras, `choice` pairing its slots ([(x, y)] offsets)."""
+        i0, j0, ga, gb = gap
         paired_x, paired_y = {x for x, _ in choice}, {y for _, y in choice}
         for x in range(ga):
             if x not in paired_x and method(sa, i0 + 1 + x):
@@ -216,8 +225,9 @@ class Edits:
             x_prev = before[-1] if before else -1
             self.new.add((j0 + 1 + y, method(sa, i0 + 1 + x_prev), method(sa, i0 + 2 + x_prev)))
 
-    def walk(self, method, sa, i0, j0, ga, gb):
+    def walk(self, method, sa, gap):
         """Pair a gap's slots in order around the known extras, or None if it does not come out even."""
+        i0, j0, ga, gb = gap
         x = y = 0
         pairs = []
         while x < ga or y < gb:
@@ -234,65 +244,90 @@ class Edits:
         return pairs
 
 
-def resolve_gaps(gaps, slots_a, slots_b, img_a, similarity, min_margin=MIN_MARGIN, rounds=3):
+def choice_score(choice, members, slots, similarity):
+    """How alike the bodies are that a choice pairs, over every table with the same gap."""
+    slots_a, slots_b = slots
+    total = 0.0
+    for tb, ta, i0, j0 in members:
+        pairs = [(slots_a[ta][i0 + 1 + x], slots_b[tb][j0 + 1 + y]) for x, y in choice
+                 if slots_a[ta][i0 + 1 + x] and slots_b[tb][j0 + 1 + y]]
+        total += sum(similarity(a, b) for a, b in pairs) + ORDER_WEIGHT * order_score(pairs)
+    return total
+
+
+def method_at(img, table, i):
+    """The method name of the function in a table's slot, or None where it has none."""
+    if 0 <= i < len(table) and table[i]:
+        return method_of((img.by_addr.get(table[i]) or {}).get("name"))
+    return None
+
+
+def clear_winner(totals, min_margin):
+    """The index of the highest total, or None unless it beats the next by `min_margin`."""
+    ranked = sorted(range(len(totals)), key=totals.__getitem__, reverse=True)
+    if not ranked or (len(ranked) > 1 and totals[ranked[0]] - totals[ranked[1]] < min_margin):
+        return None
+    return ranked[0]
+
+
+def alike_gaps(gaps, slots_a, method):
+    """The gaps with one set of target bounds and the same source methods inside them:
+    {(target start, source length, target length, methods): [(target table, source table, i0, j0)]}."""
+    groups = defaultdict(list)
+    for tb, ta, (i0, j0, ga, gb) in gaps:
+        methods = tuple(method(slots_a[ta], i0 + 1 + k) for k in range(ga))
+        groups[(j0, ga, gb, methods)].append((tb, ta, i0, j0))
+    return groups
+
+
+def resolve_gaps(gaps, slots, img_a, similarity, min_margin=MIN_MARGIN, rounds=3):
     """[(i, j)] per target table, from the uneven gaps that can be settled.
 
-    `gaps` is [(target table, source table, (i0, j0, ga, gb))]. A gap with one
+    `gaps` is [(target table, source table, (i0, j0, ga, gb))], and `slots` the
+    source's and the target's {table: its functions}. A gap with one
     side empty settles itself: all of the longer side is new or dropped. The
     rest are grouped by their target bounds and the source methods inside them,
     and a group whose best choice by body similarity wins by `min_margin` takes
     it. Every settled gap teaches its extras (Edits), and the gaps still open
     are walked with them, so one class's overrides place another's stubs.
     """
-    def method(sa, i):
-        if 0 <= i < len(sa) and sa[i]:
-            return method_of((img_a.by_addr.get(sa[i]) or {}).get("name"))
-        return None
-
+    slots_a = slots[0]
+    method = functools.partial(method_at, img_a)
     edits = Edits()
     out = defaultdict(list)
     open_gaps = []
     for tb, ta, g in gaps:
-        i0, j0, ga, gb = g
+        _, _, ga, gb = g
         if not ga or not gb:
-            edits.learn(method, slots_a[ta], i0, j0, ga, gb, [])
+            edits.learn(method, slots_a[ta], g, [])
         else:
             open_gaps.append((tb, ta, g))
 
-    groups = defaultdict(list)
-    for tb, ta, (i0, j0, ga, gb) in open_gaps:
-        methods = tuple(method(slots_a[ta], i0 + 1 + k) for k in range(ga))
-        groups[(j0, ga, gb, methods)].append((tb, ta, i0, j0))
     settled = set()
-    for (_, ga, gb, _), members in groups.items():
+
+    def settle(tb, ta, gap, pairs):
+        i0, j0, _, _ = gap
+        out[tb] += [(i0 + 1 + x, j0 + 1 + y) for x, y in pairs]
+        edits.learn(method, slots_a[ta], gap, pairs)
+        settled.add((tb, i0, j0))
+
+    for (_, ga, gb, _), members in alike_gaps(open_gaps, slots_a, method).items():
         choices = gap_choices(ga, gb)
-        totals = []
-        for choice in choices:
-            total = 0.0
-            for tb, ta, i0, j0 in members:
-                pairs = [(slots_a[ta][i0 + 1 + x], slots_b[tb][j0 + 1 + y]) for x, y in choice
-                         if slots_a[ta][i0 + 1 + x] and slots_b[tb][j0 + 1 + y]]
-                total += sum(similarity(a, b) for a, b in pairs) + ORDER_WEIGHT * order_score(pairs)
-            totals.append(total)
-        ranked = sorted(range(len(choices)), key=lambda c: -totals[c])
-        if not ranked or (len(ranked) > 1 and totals[ranked[0]] - totals[ranked[1]] < min_margin):
+        best = clear_winner([choice_score(choice, members, slots, similarity) for choice in choices], min_margin)
+        if best is None:
             continue
         for tb, ta, i0, j0 in members:
-            out[tb] += [(i0 + 1 + x, j0 + 1 + y) for x, y in choices[ranked[0]]]
-            edits.learn(method, slots_a[ta], i0, j0, ga, gb, choices[ranked[0]])
-            settled.add((tb, i0, j0))
+            settle(tb, ta, (i0, j0, ga, gb), choices[best])
 
     for _ in range(rounds):
         progressed = False
-        for tb, ta, (i0, j0, ga, gb) in open_gaps:
-            if (tb, i0, j0) in settled:
+        for tb, ta, gap in open_gaps:
+            if (tb, *gap[:2]) in settled:
                 continue
-            pairs = edits.walk(method, slots_a[ta], i0, j0, ga, gb)
+            pairs = edits.walk(method, slots_a[ta], gap)
             if pairs is None:
                 continue
-            out[tb] += [(i0 + 1 + x, j0 + 1 + y) for x, y in pairs]
-            edits.learn(method, slots_a[ta], i0, j0, ga, gb, pairs)
-            settled.add((tb, i0, j0))
+            settle(tb, ta, gap, pairs)
             progressed = True
         if not progressed:
             break
@@ -332,34 +367,52 @@ def load_hierarchy(program):
     return table_class, parents
 
 
-def propose(img_a, img_b, mapping, table_class=None, parents=None, min_anchors=MIN_ANCHORS,
-            min_margin=MIN_MARGIN, similarity=None):
-    """-> (accepted [(a, b, note)], refused Counter, stats dict)."""
-    table_class, parents = table_class or {}, parents or {}
+class Limits(NamedTuple):
+    """How much evidence a pairing needs."""
+    # Matched slots two tables must share to be paired
+    anchors: int = MIN_ANCHORS
+    # How far an uneven gap's best choice must beat the next
+    margin: float = MIN_MARGIN
+
+
+def placements(matched, slots, placed):
+    """{target function: [(target table, source table, slot, source function)]} for the slots
+    `placed` pairs up, {target table: [(source slot, target slot)]}."""
+    slots_a, slots_b = slots
+    out = defaultdict(list)
+    for tb, (ta, _) in matched.items():
+        for i, j in placed[tb]:
+            a, b = slots_a[ta][i], slots_b[tb][j]
+            if a and b:
+                out[b].append((tb, ta, j, a))
+    return out
+
+
+def propose(img_a, img_b, mapping, hierarchy=({}, {}), limits=Limits(), similarity=None):
+    """-> (accepted [(a, b, note)], refused Counter, stats dict).
+
+    `hierarchy` is load_hierarchy() of the target; without it the class check is skipped.
+    """
+    table_class, parents = hierarchy
     similarity = similarity or Similarity(img_a, img_b)
     pairs = [p for p in mapping["pairs"] if not p.get("ambiguous")]
     a2b = {p["a"].lower(): p["b"].lower() for p in pairs}
     b2a = {b: a for a, b in a2b.items()}
     slots_a, slots_b = table_slots(img_a), table_slots(img_b)
     folded_a, folded_b = folded_functions(slots_a), folded_functions(slots_b)
-    matched = pair_tables(slots_a, slots_b, a2b, min_anchors)
+    matched = pair_tables(slots_a, slots_b, a2b, limits.anchors)
 
     placed_by_table, uneven = {}, []
     for tb, (ta, anchors) in matched.items():
         placed, gaps = placed_slots(len(slots_a[ta]), len(slots_b[tb]), anchors)
         placed_by_table[tb] = placed
         uneven += [(tb, ta, g) for g in gaps]
-    from_gaps, unplaced = resolve_gaps(uneven, slots_a, slots_b, img_a, similarity, min_margin)
+    from_gaps, unplaced = resolve_gaps(uneven, (slots_a, slots_b), img_a, similarity, limits.margin)
 
-    seen = defaultdict(set)              # target function -> source functions it was placed against
-    where = defaultdict(list)            # target function -> (target table, source table, slot)
-    for tb, (ta, _) in matched.items():
-        sa, sb = slots_a[ta], slots_b[tb]
-        for i, j in placed_by_table[tb] + from_gaps.get(tb, []):
-            a, b = sa[i], sb[j]
-            if a and b:
-                seen[b].add(a)
-                where[b].append((tb, ta, j))
+    where = placements(matched, (slots_a, slots_b),
+                       {tb: placed + from_gaps.get(tb, []) for tb, placed in placed_by_table.items()})
+    # target function -> source functions it was placed against
+    seen = {b: {a for _, _, _, a in at} for b, at in where.items()}
 
     refused = Counter()
     accepted = []
@@ -389,12 +442,12 @@ def propose(img_a, img_b, mapping, table_class=None, parents=None, min_anchors=M
             refused["unit"] += 1
             continue
         cls = class_of(name_a)
-        known = [table_class[tb] for tb, _, _ in where[b] if tb in table_class]
+        known = [table_class[tb] for tb, _, _, _ in where[b] if tb in table_class]
         if cls and known and not any(wti.type_name(cls) in [wti.type_name(c) for c in ancestors(parents, k)]
                                      for k in known):
             refused["class"] += 1
             continue
-        tb, ta, j = where[b][0]
+        tb, ta, j, _ = where[b][0]
         note = "%s. vtable %s slot %d, as %s's; %d table(s) agree%s." % (
             core_a, tb, j, ta, len(where[b]), ", class checked" if cls and known else "")
         accepted.append((a, b, note))
@@ -416,14 +469,14 @@ def main(argv=None):
     with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
     src, dst = mapping.get("from", "nocedit.exe"), mapping["to"]
-    table_class, parents = load_hierarchy(dst)
-    accepted, refused, stats = propose(sm.Image(src), sm.Image(dst), mapping, table_class, parents,
-                                       args.min_anchors, args.min_margin)
+    hierarchy = load_hierarchy(dst)
+    accepted, refused, stats = propose(sm.Image(src), sm.Image(dst), mapping, hierarchy,
+                                       Limits(args.min_anchors, args.min_margin))
     print("%d table pair(s); %d slot(s) placed from uneven gaps, %d left unplaced" % (
         stats["tables_paired"], stats["gap_slots_placed"], stats["unplaced_slots"]))
     print("%d pair(s) proposed; refused: %s" % (
         len(accepted), ", ".join("%s %d" % kv for kv in sorted(refused.items())) or "none"))
-    if not table_class:
+    if not hierarchy[0]:
         print("(no class_hierarchy.json for %s: the class check was skipped)" % dst)
     with open(args.out_ledger, "w", encoding="utf-8") as fh:
         json.dump({"schema": 1, "from": src, "to": dst, "pairs": [{"a": a, "b": b, "note": note} for a, b, note in accepted]}, fh, indent=1)

@@ -32,7 +32,7 @@ def pseudocode_tree(tmp_path):
 
 def test_the_hierarchy_comes_from_each_class_headers_base_member(tmp_path):
     pseudocode_tree(tmp_path)
-    hierarchy = acr._build_class_hierarchy(str(tmp_path / "pseudocode" / "include" / "types" / "classes"))
+    hierarchy = acr.build_class_hierarchy(str(tmp_path / "pseudocode" / "include" / "types" / "classes"))
     assert hierarchy == {"CBat": "CEnemy", "CEnemy": "CDemonActor", "CGun": "CDemonActor"}
 
 
@@ -46,7 +46,7 @@ def test_a_cast_must_be_the_class_or_below_it(cast, expected, ok):
 
 
 def test_an_ancestor_chain_stops_at_a_cycle():
-    assert acr._get_ancestor_chain("CA", {"CA": "CB", "CB": "CA"}) == ["CA", "CB"]
+    assert acr.ancestor_chain("CA", {"CA": "CB", "CB": "CA"}) == ["CA", "CB"]
 
 
 @pytest.mark.parametrize("line, found", [

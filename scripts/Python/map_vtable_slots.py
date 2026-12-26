@@ -99,104 +99,72 @@ def slots_of(table):
 lcs_anchors = sm.lcs_anchors
 
 
-def analyse(mapping_path, min_anchors, source_program, target_program):
-    with open(mapping_path, encoding="utf-8") as fh:
-        mapping = json.load(fh)
-    a2b = {p["a"].lower(): p["b"].lower() for p in mapping["pairs"]}
-    b2a = {v: k for k, v in a2b.items()}
+def _alignment_kind(anchors, a_count, b_count):
+    """How far apart the two tables' anchored slots are, in words."""
+    deltas = {i - j for i, j in anchors}
+    if deltas == {0} and a_count == b_count:
+        return "identity"
+    return {1: "constant shift", 2: "one insertion block"}.get(len(deltas), "%d blocks" % len(deltas))
 
-    image_a = sm.Image(source_program)
-    image_b = sm.Image(target_program)
-    shapes_a, shapes_b = sm.shapes_for(image_a), sm.shapes_for(image_b)
-    labels_a, labels_b = load_labels(source_program), load_labels(target_program)
-    applied_a = load_applied_structs(source_program)
-    applied_b = load_applied_structs(target_program)
 
-    b_tables = {t["addr"].lower(): slots_of(t) for t in image_b.vtables}
-    b_member = defaultdict(set)
-    for addr, fs in b_tables.items():
-        for f in fs:
-            b_member[f].add(addr)
+def _paired_table(slots, a2b, b_member, min_anchors, rejected):
+    """The target table that shares the most matched slots with a source table's, None when too few."""
+    shared = Counter(addr for f in slots for addr in b_member.get(a2b.get(f), ()))
+    if not shared:
+        rejected["table: no target partner"] += 1
+        return None
+    addr, hits = shared.most_common(1)[0]
+    if hits < min_anchors:
+        rejected["table: fewer than %d anchors" % min_anchors] += 1
+        return None
+    return addr
 
-    shapes_seen = Counter()
-    # Votes are per target; the tiers that cast them are kept apart, so a slot
-    # matched by both its strict and its relaxed shape is one target agreed on
-    # twice, not two candidates tied.
-    votes = defaultdict(Counter)
-    tiers = defaultdict(set)
-    rejected = Counter()
-    table_pairs = []
 
-    for ta in image_a.vtables:
-        sa = slots_of(ta)
-        if len(sa) < 2:
-            continue
-        cand = Counter()
-        for f in sa:
-            tgt = a2b.get(f)
-            if tgt:
-                for addr in b_member.get(tgt, ()):
-                    cand[addr] += 1
-        if not cand:
-            rejected["table: no target partner"] += 1
-            continue
-        baddr, hits = cand.most_common(1)[0]
-        if hits < min_anchors:
-            rejected["table: fewer than %d anchors" % min_anchors] += 1
-            continue
-        sb = b_tables[baddr]
-        anch = lcs_anchors([a2b.get(x) for x in sa], sb)
-        if len(anch) < min_anchors:
-            rejected["table: LCS under %d anchors" % min_anchors] += 1
-            continue
+class _SlotVotes:
+    """Which target each source function's body shape points at, over all the tables' gaps."""
 
-        deltas = {i - j for i, j in anch}
-        shapes_seen["identity" if deltas == {0} and len(sa) == len(sb) else
-                    "constant shift" if len(deltas) == 1 else
-                    "one insertion block" if len(deltas) == 2 else
-                    "%d blocks" % len(deltas)] += 1
-        aaddr = ta["addr"].lower()
-        table_pairs.append({"a": aaddr, "b": baddr,
-                            "anchors": len(anch),
-                            "a_slots": len(sa), "b_slots": len(sb),
-                            "a_label": labels_a.get(aaddr),
-                            "b_label": labels_b.get(baddr),
-                            # the struct the source applies at its table, which
-                            # is the type the target's table should carry too
-                            "a_type": applied_a.get(aaddr, (None,))[0],
-                            "b_type": applied_b.get(baddr, (None,))[0]})
+    def __init__(self, shapes_a, shapes_b, rejected):
+        self.shapes_a, self.shapes_b = shapes_a, shapes_b
+        self.rejected = rejected
+        # Votes are per target; the tiers that cast them are kept apart, so a slot
+        # matched by both its strict and its relaxed shape is one target agreed on
+        # twice, not two candidates tied.
+        self.votes = defaultdict(Counter)
+        self.tiers = defaultdict(set)
 
-        ext = [(-1, -1)] + anch + [(len(sa), len(sb))]
-        for (i0, j0), (i1, j1) in zip(ext, ext[1:]):
-            ca = [sa[k] for k in range(i0 + 1, i1) if sa[k] not in a2b]
-            cb = [sb[k] for k in range(j0 + 1, j1) if sb[k] not in b2a]
-            if not ca or not cb:
+    def add_gap(self, ours, theirs):
+        """Match the unmatched functions of a gap between two anchors, by shapes unique in it."""
+        for tier in ("strict", "relaxed"):
+            by_shape = defaultdict(list)
+            for y in theirs:
+                if self.shapes_b.get(y) is not None:
+                    by_shape[getattr(self.shapes_b[y], tier)].append(y)
+            for x in ours:
+                shape = self.shapes_a.get(x)
+                self.vote(x, by_shape.get(getattr(shape, tier), []) if shape is not None else [], tier)
+
+    def vote(self, x, hits, tier):
+        """Count a function's match, if its shape has only one."""
+        if len(hits) == 1:
+            self.votes[x][hits[0]] += 1
+            self.tiers[(x, hits[0])].add(tier)
+        elif hits:
+            self.rejected["slot: shape ambiguous in window"] += 1
+
+    def winners(self):
+        """(source function, target function, tier) of each that one target alone leads."""
+        for x, counts in self.votes.items():
+            (y, n), *others = counts.most_common(2)
+            if others and others[0][1] == n:
+                self.rejected["slot: windows disagree"] += 1
                 continue
-            for tier in ("strict", "relaxed"):
-                idx = defaultdict(list)
-                for y in cb:
-                    s = shapes_b.get(y)
-                    if s is not None:
-                        idx[getattr(s, tier)].append(y)
-                for x in ca:
-                    s = shapes_a.get(x)
-                    if s is None:
-                        continue
-                    hit = idx.get(getattr(s, tier), [])
-                    if len(hit) == 1:
-                        votes[x][hit[0]] += 1
-                        tiers[(x, hit[0])].add(tier)
-                    elif len(hit) > 1:
-                        rejected["slot: shape ambiguous in window"] += 1
+            yield x, y, "strict" if "strict" in self.tiers[(x, y)] else "relaxed"
 
-    # resolve per-function votes, then apply the independent TU check
+
+def _function_pairs(votes, image_a, image_b, rejected):
+    """The mapping rows of the votes' winners that pass the independent TU check."""
     pairs = []
-    for x, c in votes.items():
-        y, n = c.most_common(1)[0]
-        if len(c) > 1 and c.most_common(2)[1][1] == n:
-            rejected["slot: windows disagree"] += 1
-            continue
-        tier = "strict" if "strict" in tiers[(x, y)] else "relaxed"
+    for x, y, tier in votes.winners():
         # A vote needs both functions' shapes, and only exported functions have one
         fa, fb = image_a.by_addr[x], image_b.by_addr[y]
         tu_a, tu_b = sm.tu_of(fa["name"]), sm.tu_of(fb["name"])
@@ -222,58 +190,99 @@ def analyse(mapping_path, min_anchors, source_program, target_program):
         })
 
     # one nocturne function must not be claimed twice
-    by_target = Counter(p["b"] for p in pairs)
-    dupes = {t for t, n in by_target.items() if n > 1}
+    dupes = {t for t, n in Counter(p["b"] for p in pairs).items() if n > 1}
     if dupes:
-        pairs = [p for p in pairs if p["b"] not in dupes]
         rejected["slot: target claimed by two sources"] += len(dupes)
+    return [p for p in pairs if p["b"] not in dupes]
 
-    # --- vtable global names ---
-    label_plan, named_target = [], set()
+
+def _transfer_plan(table_pairs, kind, offered, present, rejected):
+    """The table pairs whose source has something to give a target without it.
+
+    Several source tables can pair onto one target -- each derived class's
+    table against the base's, when the target build has the base alone -- so
+    the best-anchored pair speaks for the target. `kind` is what is given and
+    what having it is called.
+    """
+    plan, claimed = [], set()
     for tp in sorted(table_pairs, key=lambda t: -t["anchors"]):
-        if is_auto(tp["a_label"]):
+        if not offered(tp):
             continue
-        if not is_auto(tp["b_label"]):
-            rejected["label: target already named"] += 1
-            continue
-        if tp["b"] in named_target:
-            rejected["label: target claimed twice"] += 1
-            continue
-        named_target.add(tp["b"])
-        label_plan.append(tp)
+        if present(tp):
+            rejected["%s: target already %s" % kind] += 1
+        elif tp["b"] in claimed:
+            rejected["%s: target claimed twice" % kind[0]] += 1
+        else:
+            claimed.add(tp["b"])
+            plan.append(tp)
+    return plan
 
-    # --- vtable data types ---
-    #
-    # The source applies a real struct at each table (CDemonActor_vtable,
-    # CHero_full_vtable, ...) while the target has none: its tables sit as bare
-    # runs of pointers, which is where Ghidra's PTR_<first member> placeholder
-    # names come from. Transferring the NAME alone, as the label pass does,
-    # leaves that half undone.
-    #
-    # The struct is only offered here; whether it FITS is checked against the
-    # target's own DTM at apply time, because the two builds' vtables differ in
-    # length and a struct that is too long would silently swallow the next table.
-    #
-    # Several source tables can pair onto one target -- each derived class's
-    # table against the base's, when the target build has the base alone -- so
-    # as with the labels the best-anchored pair speaks for the target.
-    type_plan, typed_target = [], set()
-    for tp in sorted(table_pairs, key=lambda t: -t["anchors"]):
-        if not tp["a_type"]:
-            continue
-        if tp["b_type"]:
-            rejected["type: target already typed"] += 1
-            continue
-        if tp["b"] in typed_target:
-            rejected["type: target claimed twice"] += 1
-            continue
-        typed_target.add(tp["b"])
-        type_plan.append(tp)
 
-    return {"pairs": pairs, "labels": label_plan, "tables": table_pairs,
-            "types": type_plan,
+def analyse(mapping_path, min_anchors, source_program, target_program):
+    with open(mapping_path, encoding="utf-8") as fh:
+        mapping = json.load(fh)
+    a2b = {p["a"].lower(): p["b"].lower() for p in mapping["pairs"]}
+    matched_b = set(a2b.values())
+
+    image_a = sm.Image(source_program)
+    image_b = sm.Image(target_program)
+    labels_a, labels_b = load_labels(source_program), load_labels(target_program)
+    applied_a = load_applied_structs(source_program)
+    applied_b = load_applied_structs(target_program)
+
+    b_tables = {t["addr"].lower(): slots_of(t) for t in image_b.vtables}
+    b_member = defaultdict(set)
+    for addr, fs in b_tables.items():
+        for f in fs:
+            b_member[f].add(addr)
+
+    shapes_seen, rejected = Counter(), Counter()
+    votes = _SlotVotes(sm.shapes_for(image_a), sm.shapes_for(image_b), rejected)
+    table_pairs = []
+    for ta in image_a.vtables:
+        sa = slots_of(ta)
+        baddr = _paired_table(sa, a2b, b_member, min_anchors, rejected) if len(sa) >= 2 else None
+        if baddr is None:
+            continue
+        sb = b_tables[baddr]
+        anch = lcs_anchors([a2b.get(x) for x in sa], sb)
+        if len(anch) < min_anchors:
+            rejected["table: LCS under %d anchors" % min_anchors] += 1
+            continue
+
+        shapes_seen[_alignment_kind(anch, len(sa), len(sb))] += 1
+        aaddr = ta["addr"].lower()
+        table_pairs.append({"a": aaddr, "b": baddr,
+                            "anchors": len(anch),
+                            "a_slots": len(sa), "b_slots": len(sb),
+                            "a_label": labels_a.get(aaddr),
+                            "b_label": labels_b.get(baddr),
+                            # the struct the source applies at its table, which
+                            # is the type the target's table should carry too
+                            "a_type": applied_a.get(aaddr, (None,))[0],
+                            "b_type": applied_b.get(baddr, (None,))[0]})
+
+        ext = [(-1, -1)] + anch + [(len(sa), len(sb))]
+        for (i0, j0), (i1, j1) in zip(ext, ext[1:]):
+            votes.add_gap([f for f in sa[i0 + 1:i1] if f not in a2b], [f for f in sb[j0 + 1:j1] if f not in matched_b])
+
+    return {"pairs": _function_pairs(votes, image_a, image_b, rejected),
+            "labels": _transfer_plan(table_pairs, ("label", "named"), lambda tp: not is_auto(tp["a_label"]),
+                                     lambda tp: not is_auto(tp["b_label"]), rejected),
+            "tables": table_pairs,
+            # The source applies a real struct at each table (CDemonActor_vtable,
+            # CHero_full_vtable, ...) while the target has none: its tables sit as bare
+            # runs of pointers, which is where Ghidra's PTR_<first member> placeholder
+            # names come from. Transferring the NAME alone, as the label pass does,
+            # leaves that half undone.
+            #
+            # The struct is only offered here; whether it FITS is checked against the
+            # target's own DTM at apply time, because the two builds' vtables differ in
+            # length and a struct that is too long would silently swallow the next table.
+            "types": _transfer_plan(table_pairs, ("type", "typed"), lambda tp: tp["a_type"],
+                                    lambda tp: tp["b_type"], rejected),
             "shapes": shapes_seen, "rejected": rejected,
-            "unmatched_b": len(set(image_b.by_addr) - set(a2b.values()))}
+            "unmatched_b": len(set(image_b.by_addr) - matched_b)}
 
 
 def print_summary(r):

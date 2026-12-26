@@ -199,20 +199,8 @@ def _is_frame_code(ins, regs):
             and ins.operands[1].type == CS_OP_IMM)
 
 
-def _note_line_number(mnemonic, parts, imms, loaded):
-    """Marks LINE the constant stored to the line number, and tracks constants in registers.
-
-    `loaded` maps a register to the index in `imms` of the constant last moved into it.
-    """
-    if mnemonic == "call":
-        for reg in CALL_CLOBBERED:
-            loaded.pop(reg, None)
-        return
-    if mnemonic != "mov" or len(parts) != 2:
-        if parts and parts[0][0] == "r":
-            loaded.pop(parts[0][1], None)
-        return
-    dst, src = parts
+def _note_move(dst, src, imms, loaded):
+    """_note_line_number for one mov."""
     if dst[0] == "m" and dst[4] == LINE:
         index = src[1] if src[0] == "i" else loaded.get(src[1])
         if index is not None:
@@ -222,6 +210,20 @@ def _note_line_number(mnemonic, parts, imms, loaded):
             loaded[dst[1]] = src[1]
         else:
             loaded.pop(dst[1], None)
+
+
+def _note_line_number(mnemonic, parts, imms, loaded):
+    """Marks LINE the constant stored to the line number, and tracks constants in registers.
+
+    `loaded` maps a register to the index in `imms` of the constant last moved into it.
+    """
+    if mnemonic == "call":
+        for reg in CALL_CLOBBERED:
+            loaded.pop(reg, None)
+    elif mnemonic == "mov" and len(parts) == 2:
+        _note_move(parts[0], parts[1], imms, loaded)
+    elif parts and parts[0][0] == "r":
+        loaded.pop(parts[0][1], None)
 
 
 class _Stack:
@@ -280,6 +282,17 @@ def _frame_free(shaped, imms):
     return out
 
 
+def _memory_part(md, mem, line_number_global):
+    """("m", base, index, scale, displacement) of a memory operand, the line number's address as LINE."""
+    base = md.reg_name(mem.base) if mem.base else None
+    index = md.reg_name(mem.index) if mem.index else None
+    disp = mem.disp
+    # An absolute address past 0x7fffffff comes back negative.
+    if base is None and index is None and disp & 0xFFFFFFFF == line_number_global:
+        disp = LINE
+    return ("m", base, index, mem.scale, disp)
+
+
 def tokens(md, buf, va, line_number_global=None):
     """(opcode+operand-kind seq, displacements, immediates, registers, frame-free body)."""
     ops, disps, imms, regs, shaped = [], [], [], [], []
@@ -307,14 +320,9 @@ def tokens(md, buf, va, line_number_global=None):
                         parts.append(("i", len(imms) - 1))
                 else:                       # x86 operands are register, immediate or memory
                     kinds.append("m")
-                    base = md.reg_name(o.mem.base) if o.mem.base else None
-                    index = md.reg_name(o.mem.index) if o.mem.index else None
-                    disp = o.mem.disp
-                    # An absolute address past 0x7fffffff comes back negative.
-                    if base is None and index is None and disp & 0xFFFFFFFF == line_number_global:
-                        disp = LINE
-                    disps.append(disp)
-                    parts.append(("m", base, index, o.mem.scale, disp))
+                    part = _memory_part(md, o.mem, line_number_global)
+                    disps.append(part[-1])
+                    parts.append(part)
             _note_line_number(ins.mnemonic, parts, imms, loaded)
             ops.append(f"{ins.mnemonic}:{''.join(kinds)}")
             shaped.append((ins.mnemonic, _is_frame_code(ins, ins_regs), parts))

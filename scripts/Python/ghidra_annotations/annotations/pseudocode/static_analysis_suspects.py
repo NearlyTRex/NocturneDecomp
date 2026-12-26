@@ -12,6 +12,7 @@
 # Idempotent: on each run, all suspects whose `type` starts with
 # SUSPECT_TYPE_PREFIX are dropped and replaced with the current findings.
 
+import functools
 import json
 import os
 import re
@@ -398,6 +399,28 @@ def _is_managed(suspect):
             and suspect['type'].startswith(SUSPECT_TYPE_PREFIX))
 
 
+def _diagnostics(static_analysis):
+    """(tool, diagnostic) of each finding in a function JSON's static_analysis."""
+    for sa_key, sa_val in static_analysis.items():
+        diags = sa_val.get('diagnostics') if isinstance(sa_val, dict) else None
+        for diag in diags if isinstance(diags, list) else ():
+            if isinstance(diag, dict):
+                yield _tool_from_key(sa_key), diag
+
+
+def _is_sanctioned(tool, diag, source_lines, loop_is_genuine):
+    """Whether a finding is about code that is right as it is."""
+    # invalidPointerCast on the sanctioned fast-(inv-)sqrt bit-cast helpers —
+    # their reinterpret casts are intentional (§21).
+    if tool == 'cppcheck' and diag.get('check_id') == 'invalidPointerCast':
+        return _is_sanctioned_bitcast_helper(source_lines)
+    # A cert-flp30-c float-loop finding when the asm shows the loop is genuinely
+    # float-controlled (an FPU compare inside a back-edge). Those are faithful to
+    # Watcom; only a float-typed counter the binary actually drives with integer
+    # ops stays flagged.
+    return tool == 'clang_tidy' and 'cert-flp30-c' in _candidate_checks(diag) and loop_is_genuine()
+
+
 def synthesize_suspects(data, json_path):
     """The suspects a function JSON should hold: its other suspects, then the
     static_* ones its current static_analysis findings promote."""
@@ -407,34 +430,11 @@ def synthesize_suspects(data, json_path):
     existing = data.get('suspects')
     kept = [s for s in existing if not _is_managed(s)] if isinstance(existing, list) else []
 
-    flp_genuine = None       # lazily computed on first cert-flp30-c diag
-    synthesized = []
-    for sa_key, sa_val in sa.items():
-        diags = sa_val.get('diagnostics') if isinstance(sa_val, dict) else None
-        if not isinstance(diags, list):
-            continue
-        tool = _tool_from_key(sa_key)
-        for diag in diags:
-            if not isinstance(diag, dict):
-                continue
-            # Don't promote invalidPointerCast on the sanctioned fast-(inv-)sqrt
-            # bit-cast helpers — their reinterpret casts are intentional (§21).
-            if (tool == 'cppcheck' and diag.get('check_id') == 'invalidPointerCast'
-                    and _is_sanctioned_bitcast_helper(source_lines)):
-                continue
-            # Don't promote a cert-flp30-c float-loop finding when the asm shows
-            # the loop is genuinely float-controlled (an FPU compare inside a
-            # back-edge). Those are faithful to Watcom; only a float-typed
-            # counter the binary actually drives with integer ops stays flagged.
-            if tool == 'clang_tidy' and 'cert-flp30-c' in _candidate_checks(diag):
-                if flp_genuine is None:
-                    flp_genuine = _float_loop_is_genuine(_asm_path_for(cpp_path))
-                if flp_genuine:
-                    continue
-            suspect = synthesize_suspect(tool, diag, source_lines)
-            if suspect:
-                synthesized.append(suspect)
-    return kept, synthesized
+    # Read from the asm on the first cert-flp30-c finding only
+    loop_is_genuine = functools.cache(lambda: _float_loop_is_genuine(_asm_path_for(cpp_path)))
+    synthesized = [synthesize_suspect(tool, diag, source_lines) for tool, diag in _diagnostics(sa)
+                   if not _is_sanctioned(tool, diag, source_lines, loop_is_genuine)]
+    return kept, [suspect for suspect in synthesized if suspect]
 
 
 def apply_to_json(json_path):

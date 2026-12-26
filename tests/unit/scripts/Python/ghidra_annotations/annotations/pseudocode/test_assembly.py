@@ -98,6 +98,16 @@ class Ref:
 class World:
     def __init__(self, functions, refs):
         self.functions, self.refs = functions, refs
+        self.symbols, self.body = Symbols(), Body([])
+
+    def getReferenceManager(self):
+        return self
+
+    def getSymbolTable(self):
+        return self.symbols
+
+    def getListing(self):
+        return self.body
 
     def getFunctionManager(self):
         return self
@@ -144,8 +154,8 @@ def test_each_instruction_gets_its_names_strings_globals_xrefs_and_label():
     world.refs[0x105] = [Ref(Addr(0x401))]
     strings = {"00000400": "x" * 41, "00000401": "short"}
     globals_map = {"00000500": {"name": "g_Thing"}}
-    out = asm.generate_assembly_code_rich(world, Body(instructions), Symbols(Sym("start", entry)), world,
-                                          Body(instructions), strings, globals_map).split("\n")
+    world.symbols, world.body = Symbols(Sym("start", entry)), Body(instructions)
+    out = asm.generate_assembly_code_rich(world, world.body, strings, globals_map).split("\n")
     assert out == [
         "// 00000100: RET",
         "//   Label: start",
@@ -163,6 +173,6 @@ def test_a_full_comment_list_skips_further_globals():
     a = Addr(0x103)
     world = World({}, {0x103: [Ref(Addr(n)) for n in (1, 2, 3, 4)]})
     globals_map = {f"{n:08x}": {"name": f"g{n}"} for n in (1, 2, 3, 4)}
-    out = asm.generate_assembly_code_rich(world, Body([Ins(a, "NOP")]), Symbols(), world,
-                                          Body([Ins(a, "NOP")]), {}, globals_map)
+    world.body = Body([Ins(a, "NOP")])
+    out = asm.generate_assembly_code_rich(world, world.body, {}, globals_map)
     assert out == "// 00000103: NOP  ; g1 | g2 | g3\n"

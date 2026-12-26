@@ -43,9 +43,13 @@ def compile_cpp_file(cpp_path, include_dir, compiler=DEFAULT_COMPILER):
     return compile_file(cpp_path, include_dir, compiler, timeout=60)
 
 
-def verify_globals(src_dir, include_dir, verbose=False, stop_on_error=False, compiler=DEFAULT_COMPILER,
-                   max_workers=4, skip_dirs=None, skip_files=None):
-    """Verify all globals cpp files in the source directory.
+def globals_dir(pseudocode_dir):
+    return os.path.join(pseudocode_dir, 'src', 'globals')
+
+
+def verify_globals(cpp_files, pseudocode_dir, compiler=DEFAULT_COMPILER, verbose=False, stop_on_error=False,
+                   max_workers=4):
+    """Verify globals cpp files of the pseudocode directory, as find_cpp_files lists them.
 
     Files compile in parallel unless stop_on_error asks for one at a time; either
     way they are reported in path order.
@@ -53,7 +57,7 @@ def verify_globals(src_dir, include_dir, verbose=False, stop_on_error=False, com
     Returns:
         Tuple of (passed_count, failed_count, failed_files)
     """
-    cpp_files = find_cpp_files(src_dir, skip_dirs, skip_files)
+    src_dir, include_dir = globals_dir(pseudocode_dir), os.path.join(pseudocode_dir, 'include')
 
     if not cpp_files:
         print("No cpp files found in %s" % src_dir)
@@ -120,7 +124,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     include_dir = os.path.join(args.pseudocode_dir, 'include')
-    globals_src_dir = os.path.join(args.pseudocode_dir, 'src', 'globals')
+    globals_src_dir = globals_dir(args.pseudocode_dir)
 
     for required in (globals_src_dir, include_dir):
         if not os.path.isdir(required):
@@ -128,14 +132,12 @@ def main(argv=None):
             return 1
 
     passed, failed, failed_files = verify_globals(
-        globals_src_dir,
-        include_dir,
+        find_cpp_files(globals_src_dir, args.skip_dir, args.skip_file),
+        args.pseudocode_dir,
+        compiler=args.compiler,
         verbose=args.verbose,
         stop_on_error=args.stop_on_error,
-        compiler=args.compiler,
-        max_workers=args.jobs,
-        skip_dirs=args.skip_dir,
-        skip_files=args.skip_file
+        max_workers=args.jobs
     )
 
     print("-" * 60)

@@ -127,8 +127,14 @@ def _compiler_available(compiler, what):
     return True
 
 
-def _write_report(report_path, title, compiler, dirs, passed, failed, failures, repo_dir, all_ok):
+# What a report on each kind of file is headed, and what it calls the files that failed
+REPORT_TITLES = {"headers": ("HEADER", "HEADERS"), "globals": ("GLOBALS", "FILES")}
+
+
+def _write_report(report_path, kind, compiler, dirs, outcome, repo_dir):
     """The full compilation report: summary, then each failure's error with repo paths stripped."""
+    title, files = REPORT_TITLES[kind]
+    passed, failed, failures = outcome
     total = passed + failed
     with open(report_path, 'w', encoding='utf-8') as f:
         f.write("=" * 80 + "\n")
@@ -141,7 +147,7 @@ def _write_report(report_path, title, compiler, dirs, passed, failed, failures, 
             passed, failed, total, passed * 100.0 / total))
         if failed:
             f.write("-" * 80 + "\n")
-            f.write("FAILED %s (%d)\n" % ("HEADERS" if title == "HEADER" else "FILES", failed))
+            f.write("FAILED %s (%d)\n" % (files, failed))
             f.write("-" * 80 + "\n\n")
             for rel_path, error in failures:
                 f.write("FILE: %s\n" % rel_path)
@@ -149,7 +155,7 @@ def _write_report(report_path, title, compiler, dirs, passed, failed, failures, 
                 f.write("%s\n" % (strip_paths_from_error(error, repo_dir) or "(no error output)"))
                 f.write("\n")
         else:
-            f.write("%s\n" % all_ok)
+            f.write("All %s compiled successfully.\n" % kind)
     log_info("  Full compilation report written to: %s" % report_path)
 
 
@@ -196,9 +202,8 @@ def verify_headers_after_export(pseudocode_dir, compiler=DEFAULT_COMPILER, max_w
     log_info("  Header verification: %d/%d passed (%.1f%%)" % (passed, total, passed * 100.0 / total))
 
     if reports_dir:
-        _write_report(os.path.join(reports_dir, "header_compilation.txt"), "HEADER", compiler,
-                      [("Include directory", include_dir)], passed, failed, failed_headers, repo_dir,
-                      "All headers compiled successfully.")
+        _write_report(os.path.join(reports_dir, "header_compilation.txt"), "headers", compiler,
+                      [("Include directory", include_dir)], (passed, failed, failed_headers), repo_dir)
     if failed:
         _log_failures("headers", failed_headers)
     return failed == 0
@@ -317,9 +322,9 @@ def verify_globals_after_export(pseudocode_dir, compiler=DEFAULT_COMPILER, max_w
     log_info("  Globals verification: %d/%d passed (%.1f%%)" % (passed, total, passed * 100.0 / total))
 
     if reports_dir:
-        _write_report(os.path.join(reports_dir, "globals_compilation.txt"), "GLOBALS", compiler,
+        _write_report(os.path.join(reports_dir, "globals_compilation.txt"), "globals", compiler,
                       [("Source directory", globals_src_dir), ("Include directory", include_dir)],
-                      passed, failed, failed_files, repo_dir, "All globals compiled successfully.")
+                      (passed, failed, failed_files), repo_dir)
     if failed:
         _log_failures("globals", failed_files)
     return failed == 0

@@ -80,42 +80,47 @@ def norm_type(t):
     return (t or "").replace(" ", "")
 
 
-def check(program, skip):
-    classes = known_classes(program)
-    findings = []
-    total = 0
-
+def exported_methods(program):
+    """(record, METHOD_RE match) for each class method the program's export holds."""
     for path in sorted(glob.glob(os.path.join(
             sm.ANNOTATIONS, program, "functions", "functions_bucket_*.json"))):
         with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
         for e in doc if isinstance(doc, list) else []:
-            name = e.get("name") or ""
-            m = METHOD_RE.match(name)
-            if not m:
-                continue
-            total += 1
-            if name in skip or ("%s:%s" % (program, name)) in skip:
-                continue
+            m = METHOD_RE.match(e.get("name") or "")
+            if m:
+                yield e, m
 
-            cls = m.group("cls")
-            params = (e.get("vars") or {}).get("params") or []
-            if not params:
-                findings.append({"kind": "NO_PARAMS", "name": name,
-                                 "addr": e.get("addr"), "cls": cls,
-                                 "have_name": None, "have_type": None})
-                continue
 
-            p0 = params[0]
-            name_ok = p0.get("name") == RECEIVER
-            type_ok = norm_type(p0.get("type")) == norm_type(cls + "*")
-            if name_ok and type_ok:
-                continue
-            kind = ("TYPE" if name_ok else "NAME" if type_ok else "BOTH")
-            findings.append({"kind": kind, "name": name, "addr": e.get("addr"),
-                             "cls": cls, "have_name": p0.get("name"),
-                             "have_type": p0.get("type"),
-                             "cls_is_a_type": cls in classes})
+def check(program, skip):
+    classes = known_classes(program)
+    findings = []
+    total = 0
+
+    for e, m in exported_methods(program):
+        name = e["name"]
+        total += 1
+        if name in skip or ("%s:%s" % (program, name)) in skip:
+            continue
+
+        cls = m.group("cls")
+        params = (e.get("vars") or {}).get("params") or []
+        if not params:
+            findings.append({"kind": "NO_PARAMS", "name": name,
+                             "addr": e.get("addr"), "cls": cls,
+                             "have_name": None, "have_type": None})
+            continue
+
+        p0 = params[0]
+        name_ok = p0.get("name") == RECEIVER
+        type_ok = norm_type(p0.get("type")) == norm_type(cls + "*")
+        if name_ok and type_ok:
+            continue
+        kind = ("TYPE" if name_ok else "NAME" if type_ok else "BOTH")
+        findings.append({"kind": kind, "name": name, "addr": e.get("addr"),
+                         "cls": cls, "have_name": p0.get("name"),
+                         "have_type": p0.get("type"),
+                         "cls_is_a_type": cls in classes})
     return total, findings
 
 

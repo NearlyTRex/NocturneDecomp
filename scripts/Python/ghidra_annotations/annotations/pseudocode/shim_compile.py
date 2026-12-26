@@ -198,6 +198,48 @@ def verify_shims(shims_dir, include_dir, compiler=DEFAULT_COMPILER,
     return (passed, failed, sorted(failed_files))
 
 
+def _compiler_runs(compiler):
+    try:
+        return subprocess.run([compiler, '--version'], capture_output=True, timeout=5, check=False).returncode == 0
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return False
+
+
+def _shim_report(settings, passed, failed_files, repo_dir):
+    """The text of the full report. settings are the (name, value) pairs at its top."""
+    failed = len(failed_files)
+    lines = [
+        "=" * 80,
+        "SHIM COMPILATION REPORT",
+        "=" * 80,
+        "",
+        *("%s: %s" % setting for setting in settings),
+        "",
+        "Summary: %d passed, %d failed out of %d total (%.1f%% success)" % (
+            passed, failed, passed + failed, passed * 100.0 / (passed + failed)),
+        "",
+    ]
+    if not failed_files:
+        lines.append("All shim files compiled successfully.")
+    else:
+        lines += ["-" * 80, "FAILED FILES (%d)" % failed, "-" * 80, ""]
+    for rel_path, error in failed_files:
+        lines += ["FILE: %s" % rel_path, "-" * 40,
+                  strip_paths_from_error(error, repo_dir) if error else "(no error output)", ""]
+    return "\n".join(lines) + "\n"
+
+
+def _log_failed_shims(failed_files):
+    """Log the failed shims, trimmed for the console."""
+    log_info("  FAILED shims (%d):" % len(failed_files))
+    for rel_path, error in failed_files[:10]:
+        log_info("    - %s" % rel_path)
+        for err_line in extract_error_lines(error, max_lines=3) if error else ():
+            log_info("      %s" % (err_line if len(err_line) <= 120 else err_line[:117] + "..."))
+    if len(failed_files) > 10:
+        log_info("    ... and %d more (see report for full list)" % (len(failed_files) - 10))
+
+
 def verify_shims_after_export(pseudocode_dir, compiler=DEFAULT_COMPILER,
                                max_workers=4, reports_dir=None, repo_dir=None):
     """Verify shim source files compile after export.
@@ -219,32 +261,21 @@ def verify_shims_after_export(pseudocode_dir, compiler=DEFAULT_COMPILER,
     """
     shims_dir = os.path.join(pseudocode_dir, "shims")
     include_dir = os.path.join(pseudocode_dir, "include")
-
     if not os.path.isdir(shims_dir):
         log_info("Shim verification: shims directory not found, skipping")
         return True
-
-    # Check if compiler is available
-    try:
-        result = subprocess.run([compiler, '--version'], capture_output=True, timeout=5, check=False)
-        if result.returncode != 0:
-            log_info("Shim verification: compiler '%s' not available, skipping" % compiler)
-            return True
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+    if not _compiler_runs(compiler):
         log_info("Shim verification: compiler '%s' not available, skipping" % compiler)
         return True
-
-    # Get SDL2 flags (required for ddraw/dsound shims)
+    # Required for the ddraw/dsound shims
     sdl2_flags = get_sdl2_flags()
     if not sdl2_flags:
         log_info("Shim verification: SDL2 not found, skipping shim compilation")
         return True
-
     shim_files = find_shim_files(shims_dir)
     if not shim_files:
         log_info("Shim verification: no shim files found")
         return True
-
     xxhash_flags = get_xxhash_flags(repo_dir)
     if not xxhash_flags:
         log_info("Shim verification: xxhash.h not found; configure a CMake preset to fetch it")
@@ -259,50 +290,14 @@ def verify_shims_after_export(pseudocode_dir, compiler=DEFAULT_COMPILER,
     total = passed + failed
     log_info("  Shim verification: %d/%d passed (%.1f%%)" % (passed, total, passed * 100.0 / total))
 
-    # Write full compilation report if reports_dir provided
     if reports_dir:
         report_path = os.path.join(reports_dir, "shim_compilation.txt")
-        shims_dir_display = make_path_relative(shims_dir, repo_dir)
-        include_dir_display = make_path_relative(include_dir, repo_dir)
         with open(report_path, 'w', encoding='utf-8') as f:
-            f.write("=" * 80 + "\n")
-            f.write("SHIM COMPILATION REPORT\n")
-            f.write("=" * 80 + "\n\n")
-            f.write("Compiler: %s\n" % compiler)
-            f.write("Shims directory: %s\n" % shims_dir_display)
-            f.write("Include directory: %s\n" % include_dir_display)
-            f.write("SDL2 flags: %s\n\n" % ' '.join(sdl2_flags))
-            f.write("Summary: %d passed, %d failed out of %d total (%.1f%% success)\n\n" % (
-                passed, failed, total, passed * 100.0 / total))
-            if failed > 0:
-                f.write("-" * 80 + "\n")
-                f.write("FAILED FILES (%d)\n" % failed)
-                f.write("-" * 80 + "\n\n")
-                for rel_path, error in failed_files:
-                    f.write("FILE: %s\n" % rel_path)
-                    f.write("-" * 40 + "\n")
-                    if error:
-                        error_display = strip_paths_from_error(error, repo_dir)
-                        f.write("%s\n" % error_display)
-                    else:
-                        f.write("(no error output)\n")
-                    f.write("\n")
-            else:
-                f.write("All shim files compiled successfully.\n")
+            f.write(_shim_report([
+                ("Compiler", compiler), ("Shims directory", make_path_relative(shims_dir, repo_dir)),
+                ("Include directory", make_path_relative(include_dir, repo_dir)),
+                ("SDL2 flags", ' '.join(sdl2_flags))], passed, failed_files, repo_dir))
         log_info("  Full compilation report written to: %s" % report_path)
-
-    # Show failed shims (trimmed for console)
-    if failed > 0:
-        log_info("  FAILED shims (%d):" % failed)
-        for rel_path, error in failed_files[:10]:
-            log_info("    - %s" % rel_path)
-            if error:
-                error_lines = extract_error_lines(error, max_lines=3)
-                for err_line in error_lines:
-                    if len(err_line) > 120:
-                        err_line = err_line[:117] + "..."
-                    log_info("      %s" % err_line)
-        if len(failed_files) > 10:
-            log_info("    ... and %d more (see report for full list)" % (len(failed_files) - 10))
-
+    if failed_files:
+        _log_failed_shims(failed_files)
     return failed == 0

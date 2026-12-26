@@ -682,6 +682,13 @@ def identify_stack_align_anchor(json_data, pcode_data, existing_overrides=None):
 
 
 
+def _direct_call_target(pcode_lines):
+    """The address a direct CALL (ram,ADDR,4) goes to, or None for a CALLIND or no call."""
+    if any('CALLIND' in line for line in pcode_lines):
+        return None
+    return next((_norm_addr(m.group(1)) for m in map(_DIRECT_CALL_RE.search, pcode_lines) if m), None)
+
+
 def identify_direct_call_esp_uncertainty(pcode_data, func_calls=None, existing_overrides=None, json_data=None):
     """Identify direct CALL instructions with uncertain ESP after.
 
@@ -713,15 +720,11 @@ def identify_direct_call_esp_uncertainty(pcode_data, func_calls=None, existing_o
     fixed_addresses = _override_addrs(existing_overrides)
 
     for i, entry in enumerate(pcode_data):
-        pcode_lines = entry.get('pcode', [])
         call_addr = entry.get('address', '')
 
-        # A direct CALL (ram,ADDR,4), not a CALLIND, and not to a variadic
-        # function (identify_variadic_calls handles those)
-        target_addr = next((_norm_addr(m.group(1)) for m in map(_DIRECT_CALL_RE.search, pcode_lines) if m),
-                           None)
-        if (target_addr is None or any('CALLIND' in line for line in pcode_lines)
-                or target_addr in variadic_addrs):
+        # identify_variadic_calls handles a call to a variadic function
+        target_addr = _direct_call_target(entry.get('pcode', []))
+        if target_addr is None or target_addr in variadic_addrs:
             continue
 
         j = _add_esp_after(pcode_data, i)
@@ -757,10 +760,7 @@ def identify_direct_call_esp_uncertainty(pcode_data, func_calls=None, existing_o
                 'prologue_offset': prologue_offset,
             })
             check_addr = call_addr
-        if _norm_addr(check_addr) in fixed_addresses:
-            resolved_suspects.append(suspect)
-        else:
-            suspects.append(suspect)
+        (resolved_suspects if _norm_addr(check_addr) in fixed_addresses else suspects).append(suspect)
 
     return suspects, resolved_suspects
 

@@ -15,6 +15,7 @@ from ghidra_fake import JavaException
 from fake_pyghidra import FakePyghidra
 import ghidra_fake
 import ghidra_program as gp
+from ledger_entries import entry
 from repo_paths import SCRIPTS_DIR
 import apply_sibling_signatures as ass
 
@@ -128,13 +129,6 @@ def test_a_signature_is_parameters_or_a_defined_return():
     assert ass.strip_ptr(" CBox * ") == "CBox" and ass.strip_ptr(None) == ""
 
 
-@pytest.mark.parametrize("func, custom", [
-    ({"conv": "__fpucall"}, True), ({"ret": "float10"}, True), ({"custom_storage": True}, True),
-    ({"conv": "__stack_esi", "ret": "int"}, False), ({}, False)])
-def test_custom_storage_is_an_fpu_return_or_hand_assigned(func, custom):
-    assert ass.needs_custom_storage(func) is custom
-
-
 # --- the namecore plan ----------------------------------------------------------------
 
 def test_the_namecore_plan_takes_only_what_it_can_stand_behind(repo):
@@ -151,8 +145,8 @@ def test_the_namecore_plan_takes_only_what_it_can_stand_behind(repo):
 
 
 def test_the_report_counts_and_shows_examples(repo, capsys):
-    plan, skipped, src_dupes, dst_dupes = ass.build_plan_namecore("src.exe", "dst.exe")
-    ass.report(plan, skipped, src_dupes, dst_dupes, 1, "src.exe", "dst.exe")
+    plan, skipped, *dupes = ass.build_plan_namecore("src.exe", "dst.exe")
+    ass.report(plan, skipped, dupes, 1, "src.exe", "dst.exe")
     out = capsys.readouterr().out
     assert "SIGNATURE TRANSFER PLAN  (src.exe -> dst.exe)" in out
     assert "    receiver corroborated     : 1  (name AND vtable agree)" in out
@@ -162,87 +156,6 @@ def test_the_report_counts_and_shows_examples(repo, capsys):
 
 
 # --- the ledger -----------------------------------------------------------------------
-
-def entry(**overrides):
-    base = {"program": "dst.exe", "address": "00500010", "name": "core_a.cpp_CBox_grow_FUN_00500010",
-            "ret": "void", "conv": "__cdecl", "params": [{"name": "this_ptr", "type": "CBox *"}],
-            "expect": {"name": "core_a.cpp_FUN_00500010", "range": ["00500010", "00500010"]},
-            "basis": "sibling",
-            "source": {"program": "src.exe", "address": "00400010", "name": "x", "note": "same body",
-                       "confidence": "high"}}
-    base.update(overrides)
-    return base
-
-
-def test_the_basis_is_stated_or_read_from_the_source():
-    assert ass.basis_of({"basis": "derived"}) == "derived"
-    assert ass.basis_of({"source": {"program": "a"}}) == "sibling"
-    assert ass.basis_of({}) == "derived"
-
-
-def test_a_ledger_needs_schema_1_and_a_list(tmp_path):
-    path = tmp_path / "l.json"
-    with pytest.raises(SystemExit, match = "no ledger"):
-        ass.load_ledger(str(path))
-    path.write_text(json.dumps({"schema": 2}), encoding = "utf-8")
-    with pytest.raises(SystemExit, match = "unsupported schema 2"):
-        ass.load_ledger(str(path))
-    path.write_text(json.dumps({"schema": 1, "entries": {}}), encoding = "utf-8")
-    with pytest.raises(SystemExit, match = "'entries' must be a list"):
-        ass.load_ledger(str(path))
-    path.write_text(json.dumps({"schema": 1, "entries": [entry()]}), encoding = "utf-8")
-    assert ass.load_ledger(str(path)) == [entry()]
-
-
-def test_a_clean_ledger_lints_clean(capsys):
-    derived = entry(address = "00500030", name = None, basis = "derived",
-                    source = {"note": "asserts", "confidence": "medium"})
-    assert ass.lint_ledger([entry(), entry(address = "00500020", name = None), derived], "l.json") == 0
-    assert capsys.readouterr().out == "lint l.json: 3 entries, 0 problem(s)\n  dst.exe: 3\n"
-
-
-def test_lint_names_every_structural_problem(capsys):
-    derived = {"note": "asserts", "program": "src.exe"}
-    entries = [
-        "junk",
-        entry(ret = None, address = "0x500010"),
-        entry(),
-        entry(),
-        entry(address = "00500030", params = [{"name": "a"}, {"name": "__return_storage_ptr__", "type": "int"},
-                                              {"name": "__auto_this", "type": "int"}]),
-        entry(address = "00500040", name = "core_a.cpp_f"),
-        entry(address = "00500050", name = "core_a.cpp_f_FUN_00400010"),
-        entry(address = "00500060", name = "core_a.cpp_f_FUN_00400099"),
-        entry(address = "00500070", name = None, conv = "__fpucall", source = {}),
-        entry(address = "00500080", name = None, basis = "guess"),
-        entry(address = "00500090", name = None, basis = "derived", source = derived),
-        entry(address = "005000a0", name = None, source = {"note": "n", "confidence": "sure"}),
-        entry(address = "005000b0", name = None, expect = {"range": ["00500010"]}),
-    ]
-    assert ass.lint_ledger(entries, "l.json") == 1
-    out = capsys.readouterr().out
-    for problem in [
-        "entry[0]: not an object",
-        "entry[1] dst.exe:0x500010: missing required key 'ret'",
-        "entry[1] dst.exe:0x500010: address must be lowercase hex, no 0x",
-        "entry[3] dst.exe:00500010: duplicate of entry[2]",
-        "params[0] needs both 'name' and 'type'",
-        "params[1] is the Ghidra auto-parameter '__return_storage_ptr__'",
-        "params[2] is the Ghidra auto-parameter '__auto_this'",
-        "name 'core_a.cpp_f' has no _FUN_<address> suffix",
-        "name suffix _FUN_00400010 does not match address 00500050  <- that is the sibling's address",
-        "entry[7] dst.exe:00500060: name suffix _FUN_00400099 does not match address 00500060\n",
-        "__fpucall / ret void needs CUSTOM_STORAGE",
-        "entry[8] dst.exe:00500070: source.note is required",
-        "basis must be one of ('sibling', 'derived'), got 'guess'",
-        "basis 'derived' must not set source.program",
-        "basis 'derived' requires source.confidence",
-        "source.confidence must be one of ('high', 'medium', 'low'), got 'sure'",
-        "basis 'sibling' requires source.program",
-        "expect.range must be [start, end]",
-    ]:
-        assert problem in out
-
 
 def test_the_ledger_plan_filters_then_sorts_by_address():
     entries = [
@@ -266,14 +179,6 @@ def test_the_ledger_plan_filters_then_sorts_by_address():
     assert skipped["basis_derived"] == 1
     _, skipped = ass.build_plan_ledger(entries, "dst.exe", min_conf = "medium")
     assert skipped["below_confidence(low)"] == 1
-
-
-def test_a_ledger_without_to_targets_its_one_program():
-    assert ass.ledger_program([entry(), "junk", {"address": "1"}]) == "dst.exe"
-    with pytest.raises(SystemExit, match = "names dst.exe, other.exe; pass --to"):
-        ass.ledger_program([entry(), entry(program = "other.exe")])
-    with pytest.raises(SystemExit, match = "names no program"):
-        ass.ledger_program([])
 
 
 # --- reverting custom storage ---------------------------------------------------------

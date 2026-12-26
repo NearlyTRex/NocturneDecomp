@@ -199,23 +199,9 @@ def find_referenced_structs(src_dir, struct_names, extra_dirs=None):
     return referenced
 
 
-def generate_struct_report(data_types_path, src_dir, output_path):
-    """Generate the struct quality report.
-
-    Args:
-        data_types_path: Path to data_types.json
-        src_dir: Path to pseudocode src/ directory
-        output_path: Directory to write the report to
-    """
-    log_info("Loading struct definitions from %s" % data_types_path)
-    all_structs = load_struct_definitions(data_types_path)
-    structs = [s for s in all_structs if s.get('cat', '').endswith('/Game')]
-    log_info("Found %d game structs (skipped %d non-game)" % (len(structs), len(all_structs) - len(structs)))
-
-    analysis = analyze_struct_fields(structs)
-
-    # Derive additional scan directories by walking up to the pseudocode/ parent
-    # Scan include subdirs except types/ (which just contains the struct definitions)
+def _header_dirs(src_dir):
+    """The include subdirs to scan besides src_dir, found by walking up to the pseudocode/ parent:
+    all except types/ (which just contains the struct definitions)."""
     # Stops at the root, whose dirname is itself, when no ancestor is pseudocode/
     pseudocode_dir = os.path.abspath(src_dir)
     while os.path.basename(pseudocode_dir) != 'pseudocode':
@@ -231,7 +217,25 @@ def generate_struct_report(data_types_path, src_dir, output_path):
             candidate = os.path.join(include_dir, subdir)
             if os.path.isdir(candidate):
                 extra_dirs.append(candidate)
+    return extra_dirs
 
+
+def generate_struct_report(data_types_path, src_dir, output_path):
+    """Generate the struct quality report.
+
+    Args:
+        data_types_path: Path to data_types.json
+        src_dir: Path to pseudocode src/ directory
+        output_path: Directory to write the report to
+    """
+    log_info("Loading struct definitions from %s" % data_types_path)
+    all_structs = load_struct_definitions(data_types_path)
+    structs = [s for s in all_structs if s.get('cat', '').endswith('/Game')]
+    log_info("Found %d game structs (skipped %d non-game)" % (len(structs), len(all_structs) - len(structs)))
+
+    analysis = analyze_struct_fields(structs)
+
+    extra_dirs = _header_dirs(src_dir)
     struct_names = set(s['name'] for s in structs)
     log_info("Scanning source and header files for struct references...")
     referenced = find_referenced_structs(src_dir, struct_names, extra_dirs)
@@ -297,15 +301,8 @@ def generate_struct_report(data_types_path, src_dir, output_path):
         ref_marker = '' if a['name'] in referenced else ' [unreferenced]'
         lines.append('%-40s  %5.1f%% complete  (%d/%d fields clean)%s' % (
             a['name'], a['completeness'], a['clean_fields'], a['total_fields'], ref_marker))
-        parts = []
-        if a['unknown_count']:
-            parts.append('%d unknown' % a['unknown_count'])
-        if a['padding_count']:
-            parts.append('%d padding' % a['padding_count'])
-        if a['reserved_count']:
-            parts.append('%d reserved' % a['reserved_count'])
-        if a['default_count']:
-            parts.append('%d default' % a['default_count'])
+        parts = ['%d %s' % (a[kind + '_count'], kind)
+                 for kind in ('unknown', 'padding', 'reserved', 'default') if a[kind + '_count']]
         lines.append('  Issues: %s' % ', '.join(parts))
         lines.append('  Fields: %s' % ', '.join(a['problematic_fields']))
         lines.append('')

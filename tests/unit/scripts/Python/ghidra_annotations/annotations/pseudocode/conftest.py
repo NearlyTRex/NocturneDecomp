@@ -2,12 +2,13 @@
 import pytest
 
 # Local imports
-from ghidra_annotations.annotations.pseudocode import analysis as an
+from ghidra_annotations.annotations.pseudocode import analysis, report_common, vtable_union_report
 
 
 @pytest.fixture(name = "logs")
 def fixture_analysis_logs(monkeypatch):
-    """The messages analysis.py logs. A test file's own `logs` fixture overrides this one."""
+    """The messages the pseudocode reports log. A test file's own `logs` fixture overrides this one."""
     messages = []
-    monkeypatch.setattr(an, "log_info", messages.append)
+    for module in (analysis, report_common, vtable_union_report):
+        monkeypatch.setattr(module, "log_info", messages.append)
     return messages

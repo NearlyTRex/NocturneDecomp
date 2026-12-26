@@ -311,6 +311,40 @@ def switch_recoverer(program, monitor):
     return recover, ifc.dispose
 
 
+def disassemble_target(program, func, target, monitor):
+    """Disassemble a target of `func`, clearing stale units in its way.
+
+    Returns (whether there is code there now, the function in the way or None)."""
+    from ghidra.app.cmd.disassemble import DisassembleCommand
+    listing = program.getListing()
+    DisassembleCommand(target, None, True).applyTo(program, monitor)
+    if listing.getInstructionAt(target) is not None:
+        return True, None
+    # blocked - diagnose the obstruction in target's first-instruction window
+    blk = _first_defined_unit(program, target, 16)
+    if blk is None:
+        return False, None  # undefined but still won't disassemble; leave for the report
+    owner = program.getFunctionManager().getFunctionContaining(blk.getMinAddress())
+    if owner is not None and owner.getEntryPoint() != func.getEntryPoint():
+        # misaligned/overlapping function -> delete_function, not here
+        return False, {
+            "victim": func.getEntryPoint(), "victim_name": func.getName(),
+            "target": target,
+            "blocker_entry": owner.getEntryPoint(),
+            "blocker_name": owner.getName(),
+        }
+    # orphan (or self) obstruction -> clear the stale run and retry
+    n, cmin, cmax = _clear_orphan_run(program, target)
+    if not n:
+        return False, None
+    DisassembleCommand(target, None, True).applyTo(program, monitor)
+    if listing.getInstructionAt(target) is None:
+        return False, None
+    print("    cleared %d stale orphan unit(s) [%s-%s] blocking %s, "
+          "re-disassembled" % (n, cmin, cmax, target))
+    return True, None
+
+
 def fixup_function(program, func, findings, monitor, fix_holes, recover_switch=None):
     """Disassemble missing targets following flow, then recompute the body.
 
@@ -335,10 +369,8 @@ def fixup_function(program, func, findings, monitor, fix_holes, recover_switch=N
     Returns (progressed, blockers): progressed is True if any real disassembly/body
     change happened; blockers is a list of dicts describing function-blocked tails.
     """
-    from ghidra.app.cmd.disassemble import DisassembleCommand
     from ghidra.app.cmd.function import CreateFunctionCmd
     listing = program.getListing()
-    fm = program.getFunctionManager()
 
     kinds = ("FLOW_UNDEFINED", "ENTRY_UNDEFINED", "BODY_HOLE") if fix_holes \
         else ("FLOW_UNDEFINED", "ENTRY_UNDEFINED")
@@ -354,31 +386,10 @@ def fixup_function(program, func, findings, monitor, fix_holes, recover_switch=N
         t = f["target"]
         if listing.getInstructionAt(t) is not None:
             continue
-        DisassembleCommand(t, None, True).applyTo(program, monitor)
-        if listing.getInstructionAt(t) is not None:
-            progressed = True
-            continue
-        # blocked - diagnose the obstruction in t's first-instruction window
-        blk = _first_defined_unit(program, t, 16)
-        if blk is None:
-            continue  # undefined but still won't disassemble; leave for the report
-        owner = fm.getFunctionContaining(blk.getMinAddress())
-        if owner is not None and owner.getEntryPoint() != func.getEntryPoint():
-            blockers.append({
-                "victim": func.getEntryPoint(), "victim_name": func.getName(),
-                "target": t,
-                "blocker_entry": owner.getEntryPoint(),
-                "blocker_name": owner.getName(),
-            })
-            continue  # misaligned/overlapping function -> delete_function, not here
-        # orphan (or self) obstruction -> clear the stale run and retry
-        n, cmin, cmax = _clear_orphan_run(program, t)
-        if n:
-            DisassembleCommand(t, None, True).applyTo(program, monitor)
-            if listing.getInstructionAt(t) is not None:
-                progressed = True
-                print("    cleared %d stale orphan unit(s) [%s-%s] blocking %s, "
-                      "re-disassembled" % (n, cmin, cmax, t))
+        disassembled, blocker = disassemble_target(program, func, t, monitor)
+        progressed = progressed or disassembled
+        if blocker is not None:
+            blockers.append(blocker)
 
     # recompute body preserving the function's name/signature
     ok = bool(CreateFunctionCmd.fixupFunctionBody(program, func, monitor))
@@ -431,90 +442,109 @@ def write_report(path, program_name, results, fixed):
 # Core
 # ---------------------------------------------------------------------------
 
-def run(program, out_path, do_fix, max_passes, fix_holes):
+def _repair_pass(program, results, monitor, fix_holes, recover):
+    """Repair each function once: (whether anything changed, the blocked tails by where they are)."""
+    changed, blocked = False, {}
+    for func, findings in results:
+        progress, blockers = fixup_function(program, func, findings, monitor, fix_holes, recover)
+        changed = changed or progress
+        blocked.update({(b["victim"].getOffset(), b["blocker_entry"].getOffset()): b for b in blockers})
+    return changed, blocked
+
+
+def _repair(program, results, max_passes, fix_holes, log):
+    """Repair the fragmented functions, scanning again after each pass.
+
+    Returns:
+        (the findings that remain, the blocked tails, whether anything changed)
+    """
     from ghidra.util.task import ConsoleTaskMonitor
     monitor = ConsoleTaskMonitor()
-    log = print
+    changed, all_blockers = False, {}
+    # The decompiler is only started when there is a switch to recover, and is
+    # always disposed: a leaked one keeps a native process alive past the run.
+    recover, dispose = None, None
+    if any(f["kind"] == "SWITCH_UNRESOLVED" for _, fs in results for f in fs):
+        recover, dispose = switch_recoverer(program, monitor)
+    try:
+        for p in range(1, max_passes + 1):
+            log("Fix pass %d: repairing %d functions..." % (p, len(results)))
+            with transaction(program, "Fix fragmented functions (pass %d)" % p):
+                pass_changed, blocked = _repair_pass(program, results, monitor, fix_holes, recover)
+            changed = changed or pass_changed
+            all_blockers.update(blocked)
+            # re-scan to see what remains
+            results = scan_all(program, get_executable_set(program), program.getFunctionManager(), log)
+            log("  after pass %d: %d fragmented remain" % (p, len(results)))
+            if not results:
+                break
+    finally:
+        if dispose is not None:
+            dispose()
+    return results, list(all_blockers.values()), changed
 
-    fm = program.getFunctionManager()
-    exec_set = get_executable_set(program)
 
-    results = scan_all(program, exec_set, fm, log)
-    log("Found %d fragmented functions." % len(results))
+def _log_blockers(blockers, program_name, log):
+    if not blockers:
+        return
+    log("")
+    log("!! %d fragmented tail(s) BLOCKED by an overlapping function - likely a"
+        % len(blockers))
+    log("   misaligned/hallucinated function whose entry sits inside a real")
+    log("   function's tail. Not auto-fixable here (would need a delete):")
+    for b in sorted(blockers, key=lambda x: x["victim"].getOffset()):
+        log("   %s %-40s tail@%s blocked by %s @ %s" % (
+            b["victim"], b["victim_name"], b["target"],
+            b["blocker_name"], b["blocker_entry"]))
+    log("   -> verify each is bogus, then:")
+    log("      delete_function.py <ABS>/projects <project> %s %s --apply --undefine" % (
+        program_name, " ".join("--addr %s" % a for a in sorted({str(b["blocker_entry"]) for b in blockers}))))
+    log("      then re-run validate_function_ranges.py ... --fix")
 
-    changed = False
-    all_blockers = {}
-    if do_fix and results:
-        # The decompiler is only started when there is a switch to recover, and is
-        # always disposed: a leaked one keeps a native process alive past the run.
-        recover, dispose = None, None
-        if any(f["kind"] == "SWITCH_UNRESOLVED" for _, fs in results for f in fs):
-            recover, dispose = switch_recoverer(program, monitor)
-        try:
-            for p in range(1, max_passes + 1):
-                log("Fix pass %d: repairing %d functions..." % (p, len(results)))
-                with transaction(program, "Fix fragmented functions (pass %d)" % p):
-                    for func, findings in results:
-                        prog, blockers = fixup_function(
-                            program, func, findings, monitor, fix_holes, recover)
-                        changed = changed or prog
-                        for b in blockers:
-                            all_blockers[(b["victim"].getOffset(),
-                                          b["blocker_entry"].getOffset())] = b
-                # re-scan to see what remains
-                results = scan_all(program, exec_set, fm, log)
-                log("  after pass %d: %d fragmented remain" % (p, len(results)))
-                if not results:
-                    break
-        finally:
-            if dispose is not None:
-                dispose()
 
-        if all_blockers:
-            log("")
-            log("!! %d fragmented tail(s) BLOCKED by an overlapping function - likely a"
-                % len(all_blockers))
-            log("   misaligned/hallucinated function whose entry sits inside a real")
-            log("   function's tail. Not auto-fixable here (would need a delete):")
-            addrs = []
-            for b in sorted(all_blockers.values(),
-                            key=lambda x: x["victim"].getOffset()):
-                log("   %s %-40s tail@%s blocked by %s @ %s" % (
-                    b["victim"], b["victim_name"], b["target"],
-                    b["blocker_name"], b["blocker_entry"]))
-                addrs.append(str(b["blocker_entry"]))
-            uniq = sorted(set(addrs))
-            log("   -> verify each is bogus, then:")
-            log("      delete_function.py <ABS>/projects <project> %s %s --apply --undefine" % (
-                program.getName(),
-                " ".join("--addr %s" % a for a in uniq)))
-            log("      then re-run validate_function_ranges.py ... --fix")
-
+def _log_splits(results, program_name, log):
     splits = sorted({(f["into"].getEntryPoint().getOffset(), str(f["into"].getEntryPoint()),
                       f["into"].getName(), str(func.getEntryPoint()), func.getName())
                      for func, findings in results for f in findings
                      if f["kind"] == "FALLTHROUGH_INTO_FUNCTION"})
-    if splits:
-        log("")
-        log("!! %d function(s) are the continuation of the function before them (an"
-            % len(splits))
-        log("   entry split in two). Delete the continuation, keep the better name on")
-        log("   the first entry (its _FUN_ suffix must be that entry), then --fix:")
-        for _off, into_addr, into_name, head_addr, head_name in splits:
-            log("   %s %-40s continues %s %s" % (into_addr, into_name, head_addr, head_name))
-        log("      delete_function.py <ABS>/projects <project> %s %s --apply --force" % (
-            program.getName(), " ".join("--addr %s" % s[1] for s in splits)))
+    if not splits:
+        return
+    log("")
+    log("!! %d function(s) are the continuation of the function before them (an"
+        % len(splits))
+    log("   entry split in two). Delete the continuation, keep the better name on")
+    log("   the first entry (its _FUN_ suffix must be that entry), then --fix:")
+    for _off, into_addr, into_name, head_addr, head_name in splits:
+        log("   %s %-40s continues %s %s" % (into_addr, into_name, head_addr, head_name))
+    log("      delete_function.py <ABS>/projects <project> %s %s --apply --force" % (
+        program_name, " ".join("--addr %s" % s[1] for s in splits)))
 
+
+def _log_padding(results, program_name, log):
     padding = sorted({(func.getEntryPoint().getOffset(), str(func.getEntryPoint()), func.getName())
                       for func, findings in results for f in findings
                       if f["kind"] == "PADDING_FUNCTION"})
-    if padding:
-        log("")
-        log("!! %d function(s) are only alignment padding. Delete them:" % len(padding))
-        for _off, addr, name in padding:
-            log("   %s %s" % (addr, name))
-        log("      delete_function.py <ABS>/projects <project> %s %s --apply" % (
-            program.getName(), " ".join("--addr %s" % p[1] for p in padding)))
+    if not padding:
+        return
+    log("")
+    log("!! %d function(s) are only alignment padding. Delete them:" % len(padding))
+    for _off, addr, name in padding:
+        log("   %s %s" % (addr, name))
+    log("      delete_function.py <ABS>/projects <project> %s %s --apply" % (
+        program_name, " ".join("--addr %s" % p[1] for p in padding)))
+
+
+def run(program, out_path, do_fix, max_passes, fix_holes):
+    log = print
+    results = scan_all(program, get_executable_set(program), program.getFunctionManager(), log)
+    log("Found %d fragmented functions." % len(results))
+
+    changed = False
+    if do_fix and results:
+        results, blockers, changed = _repair(program, results, max_passes, fix_holes, log)
+        _log_blockers(blockers, program.getName(), log)
+    _log_splits(results, program.getName(), log)
+    _log_padding(results, program.getName(), log)
 
     write_report(out_path, program.getName(), results, do_fix)
     return changed

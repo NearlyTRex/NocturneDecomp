@@ -3,7 +3,6 @@ import json
 import os
 import runpy
 import sys
-from collections import Counter
 
 # Third-party imports
 import pytest
@@ -11,12 +10,11 @@ import pytest
 # Local imports
 from fake_sibling_image import FakeImage, shape
 from repo_paths import SCRIPTS_DIR
+from sibling_gap_images import BODY, OTHER, rank_images, sides
 from sibling_images import write_json
+import counterpart_ranking
 import report_sibling_gaps as rsg
 import sibling_match as sm
-
-BODY = ("push", "mov", "call", "pop", "ret")
-OTHER = ("xor", "inc", "cmp", "jne", "ret")
 
 
 @pytest.fixture(autouse = True)
@@ -71,80 +69,37 @@ def test_a_suggestion_takes_names_then_shapes_then_position():
                             "9": "u_x.cpp_FUN_00000009"})
     shapes_a = {"2": shape("s2"), "3": shape("s3", "r3"), "4": shape("s4")}
     shapes_b = {"8": shape("s2"), "9": shape("x3", "r3")}
-    rows, rest_a, rest_b = rsg.suggest(a, b, shapes_a, shapes_b, ["1", "2", "3", "4"], ["7", "8", "9"])
+    rows, rest_a, rest_b = rsg.suggest(sides(a, b, shapes_a, shapes_b), ["1", "2", "3", "4"], ["7", "8", "9"])
     assert rows == [("1", "7", "name core"), ("2", "8", "identical"), ("3", "9", "same mnemonics")]
     assert (rest_a, rest_b) == (["4"], [])
-    rows, rest_a, rest_b = rsg.suggest(a, b, {}, {}, ["3", "4"], ["8", "9"])
+    rows, rest_a, rest_b = rsg.suggest(sides(a, b, {}, {}), ["3", "4"], ["8", "9"])
     assert rows == [("3", "8", "position only"), ("4", "9", "position only")] and rest_a == rest_b == []
-    rows, rest_a, rest_b = rsg.suggest(a, b, {"3": shape("s")}, {}, ["3", "4"], ["8", "9"])
+    rows, rest_a, rest_b = rsg.suggest(sides(a, b, {"3": shape("s")}, {}), ["3", "4"], ["8", "9"])
     assert not rows and rest_a == ["3", "4"]
+
+
+def test_a_name_two_functions_share_goes_to_the_first():
+    a = FakeImage("a.exe", {"1": "u_x.cpp_CFoo_two_FUN_00000001", "2": "u_x.cpp_CFoo_two_FUN_00000002"})
+    b = FakeImage("b.exe", {"7": "u_x.cpp_CFoo_two_FUN_00000007"})
+    assert rsg.suggest(sides(a, b), ["1", "2"], ["7"]) == ([("1", "7", "name core")], ["2"], [])
 
 
 def test_an_absent_family_is_stripped_before_the_counts_are_compared():
     a = FakeImage("a.exe", {"1": "u_x.cpp_CZap_a_FUN_00000001", "2": "u_x.cpp_CQ_real_FUN_00000002"})
     b = FakeImage("b.exe", {"9": "u_x.cpp_FUN_00000009"})
-    rows, _, _ = rsg.suggest(a, b, {}, {}, ["1", "2"], ["9"], absent = ({"CZap"}, set()))
+    rows, _, _ = rsg.suggest(sides(a, b, {}, {}), ["1", "2"], ["9"], absent = ({"CZap"}, set()))
     assert rows == [("2", "9", "position after absent-family strip")]
-    rows, rest_a, _ = rsg.suggest(a, b, {}, {}, ["1", "2"], ["9"], absent = (set(), set()))
+    rows, rest_a, _ = rsg.suggest(sides(a, b, {}, {}), ["1", "2"], ["9"], absent = (set(), set()))
     assert not rows and rest_a == ["1", "2"]
 
 
 # -- grading -------------------------------------------------------------------------
 
-def test_overlaps_are_none_when_there_is_nothing_to_compare():
-    assert rsg.dice(Counter(), Counter()) is None
-    assert rsg.dice(Counter("aab"), Counter("abb")) == pytest.approx(4 / 6)
-    assert rsg.ngrams(("a", "b")) == Counter({("a",): 1, ("b",): 1})
-    assert rsg.ngrams(BODY) == Counter({BODY[0:3]: 1, BODY[1:4]: 1, BODY[2:5]: 1})
-    assert rsg.link_overlap(["x"], ["q"], {}, set()) is None
-    assert rsg.link_overlap(["x", "y"], ["X", "Z"], {"x": "X", "y": "Y"}, {"X", "Z"}) == 0.5
-    assert rsg.score({}) == 0.0 and rsg.score({"body": 1.0, "size": 0.0}) == 0.75
-
-
-def rank_images():
-    a = FakeImage("a.exe", {"00000001": "u_x.cpp_CFoo_four_FUN_00000001", "00000002": "u_x.cpp_CFoo_five_FUN_00000002",
-                            "000000a0": "u_x.cpp_CFoo_anchor_FUN_000000a0"},
-                  shapes = {"00000001": shape("a1", ninsn = 5, mnemonics = BODY, consts = (7,)),
-                            "00000002": shape("a2", ninsn = 5, mnemonics = OTHER)},
-                  callsites = {"00000001": ["000000a0"]}, callers = {"00000002": {"000000a0"}},
-                  strings = {"00000002": {"hello"}})
-    b = FakeImage("b.exe", {"00000008": "u_x.cpp_FUN_00000008", "00000009": "u_x.cpp_FUN_00000009",
-                            "0000000a": "u_x.cpp_FUN_0000000a", "000000b0": "u_x.cpp_CFoo_anchor_FUN_000000b0"},
-                  shapes = {"00000008": shape("b8", ninsn = 5, mnemonics = BODY, consts = (7,)),
-                            "00000009": shape("b9", ninsn = 10, mnemonics = OTHER)},
-                  callsites = {"00000008": ["000000b0"]}, callers = {"00000009": {"000000b0"}},
-                  strings = {"00000009": {"hello"}})
-    return a, b
-
-
-def test_each_leftover_ranks_its_candidates_best_first():
-    a, b = rank_images()
-    ctx = rsg.RankContext(a, b, {"000000a0": "000000b0"}, {"000000b0": "000000a0"})
-    assert ctx.features("00000001", "00000008") == {"size": 1.0, "body": 1.0, "consts": 1.0, "calls": 1.0}
-    assert ctx.features("00000002", "0000000a") == {"callers": 0.0, "strings": 0.0}
-    ranked = rsg.rank(ctx, ["00000001", "00000002"], ["00000008", "00000009", "0000000a"])
-    four, five = ranked[0], ranked[1]
-    assert [c["b"] for c in four["candidates"]] == ["00000008", "00000009", "0000000a"]
-    assert four["mutual"] and four["margin"] > 0.5 and five["candidates"][0]["b"] == "00000009"
-    assert five["mutual"] and five["candidates"][0]["features"]["strings"] == 1.0
-
-
-def test_a_tie_or_a_lone_candidate_is_never_a_mutual_best():
-    a, b = rank_images()
-    ctx = rsg.RankContext(a, b, {}, {})
-    tied = rsg.rank(ctx, ["00000001"], ["0000000a", "00000009"])
-    assert not tied[0]["mutual"] or tied[0]["margin"] > 0
-    nothing = rsg.rank(ctx, ["00000002"], ["0000000a"])
-    assert nothing[0]["margin"] == 0.0 and not nothing[0]["mutual"]
-    shared = rsg.rank(ctx, ["00000001", "00000002"], ["00000008"])
-    assert shared[0]["mutual"] and not shared[1]["mutual"]
-
-
 def test_a_guess_prints_with_its_sources_and_is_ledger_worthy_only_when_clear(capsys, monkeypatch):
     a, b = rank_images()
-    ctx = rsg.RankContext(a, b, {"000000a0": "000000b0"}, {"000000b0": "000000a0"})
+    ctx = counterpart_ranking.RankContext(sides(a, b, a2b = {"000000a0": "000000b0"}, b2a = {"000000b0": "000000a0"}))
     monkeypatch.setattr(rsg, "RANK_SHOW", 1)
-    row = rsg.rank(ctx, ["00000001"], ["00000008", "00000009"])[0]
+    row = counterpart_ranking.rank(ctx, ["00000001"], ["00000008", "00000009"])[0]
     rsg.print_ranked(ctx, row)
     text = capsys.readouterr().out
     assert "MUTUAL margin" in text and "a.exe: (no pseudocode)" in text and "... 1 more candidate(s)" in text
@@ -330,12 +285,13 @@ def test_the_brackets_alone_and_rows_elided_past_the_limit(mapping, capsys):
 
 def test_empty_sections_say_so_and_a_one_sided_leftover_is_unsure(capsys):
     a, b = report_images()
-    ctx = rsg.RankContext(a, b, {}, {})
-    assert rsg.section_b([], [], ctx, {}, {}, 5, None) == ([], [])
-    assert rsg.section_e([], ctx, {}, 5, None) == []
+    ctx = counterpart_ranking.RankContext(sides(a, b, a2b = {}, b2a = {}))
+    assert rsg.section_b([], [], ctx, 5, None) == ([], [])
+    assert rsg.section_e([], ctx, 5, None) == []
     one_sided = rsg.Bracket("core_x.cpp", "00001000", "00001050", "00002000", "00002050",
                             ["00001030", "00001040"], ["00002030"], ["00002030"], 1, "count mismatch")
-    rsg.section_b([one_sided], [], ctx, a.shapes, {"00002030": shape("a1")}, 5, None)
+    ctx = counterpart_ranking.RankContext(sides(a, b, a.shapes, {"00002030": shape("a1")}))
+    rsg.section_b([one_sided], [], ctx, 5, None)
     assert rsg.section_c([{"a": "00001000", "b": "00002000"}, {"a": "0000dead", "b": "00002000"}],
                          a, a, 5) == ([], [], [])
     text = capsys.readouterr().out

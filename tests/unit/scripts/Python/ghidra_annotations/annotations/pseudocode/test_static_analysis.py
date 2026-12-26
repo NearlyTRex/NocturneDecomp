@@ -359,20 +359,19 @@ def load(path):
 
 def test_no_available_tool_analyzes_nothing(tmp_path, tools):
     tools(available = ())
-    assert sa.analyze_all_functions(str(tmp_path), "inc") == {}
+    assert sa.analyze_all_functions(str(tmp_path)) == {}
 
 
 def test_a_tree_without_function_files_analyzes_nothing(tmp_path, tools):
     tools()
-    assert sa.analyze_all_functions(str(tmp_path), "inc", tools = ["cppcheck"]) == {}
+    assert sa.analyze_all_functions(str(tmp_path), tools = ["cppcheck"]) == {}
 
 
 def test_every_function_but_the_skipped_dirs_is_analyzed_and_its_json_updated(tmp_path, tools):
     tools(available = ("clang++", "clang-tidy"),
           clang_tidy = (0, "{cpp}:1:1: warning: int division [bugprone-integer-division]\n"))
     src, jsons = tree(tmp_path)
-    include = str(tmp_path / "pseudocode" / "include")
-    results = sa.analyze_all_functions(str(src), include, keep_only = False, num_threads = 2)
+    results = sa.analyze_all_functions(str(src.parent), keep_only = False, num_threads = 2)
     assert sorted(results) == ["kept", "raw"]
     assert results["kept"]["variant"] == "keep" and results["raw"]["variant"] == "raw"
     assert load(jsons["kept"])["static_analysis"] == {
@@ -380,7 +379,7 @@ def test_every_function_but_the_skipped_dirs_is_analyzed_and_its_json_updated(tm
         "clang_tidy_quick": results["kept"]["tool_results"]["clang_tidy"]}
     assert "static_analysis" not in load(jsons["crt"])
     # Only the keep, by default
-    assert sorted(sa.analyze_all_functions(str(src), include, skip_dirs = [])) == ["crt", "entry", "kept"]
+    assert sorted(sa.analyze_all_functions(str(src.parent))) == ["kept"]
 
 
 def test_progress_is_logged_every_hundred_functions(tmp_path, tools, monkeypatch):
@@ -389,7 +388,7 @@ def test_progress_is_logged_every_hundred_functions(tmp_path, tools, monkeypatch
         function(tmp_path / "src", f"f{i}", (".keep.cpp",))
     logged = []
     monkeypatch.setattr(sa, "log_info", logged.append)
-    assert len(sa.analyze_all_functions(str(tmp_path / "src"), "inc", tools = ["cppcheck"])) == 100
+    assert len(sa.analyze_all_functions(str(tmp_path), tools = ["cppcheck"])) == 100
     assert "  Analyzed 100/100 functions..." in logged
 
 
@@ -402,7 +401,7 @@ def test_a_step_that_crashes_is_an_error(tmp_path, tools, monkeypatch, step):
         raise RuntimeError("worker died")
     monkeypatch.setattr(sa, step, fail)
     with pytest.raises(RuntimeError, match = "worker died"):
-        sa.analyze_all_functions(str(src), "inc", tools = ["cppcheck"])
+        sa.analyze_all_functions(str(src.parent), tools = ["cppcheck"])
 
 
 def test_a_function_whose_json_is_broken_is_an_error(tmp_path, tools):
@@ -410,7 +409,7 @@ def test_a_function_whose_json_is_broken_is_an_error(tmp_path, tools):
     src, _ = tree(tmp_path)
     function(src / "core", "broken", (".keep.cpp",), json_text = "{")
     with pytest.raises(json.JSONDecodeError):
-        sa.analyze_all_functions(str(src), "inc", tools = ["cppcheck"])
+        sa.analyze_all_functions(str(src.parent), tools = ["cppcheck"])
 
 
 @pytest.mark.parametrize("tool_list, per_file", [(["cppcheck"], False), (["cppcheck", "clang_tidy"], True)])
@@ -427,7 +426,7 @@ def test_deep_cppcheck_runs_once_over_every_file(tmp_path, tools, monkeypatch, t
     ran = []
     monkeypatch.setattr(sa, "analyze_single_function",
                         lambda cpp, inc, tools, repo, deep: ran.append(tools) or {})
-    results = sa.analyze_all_functions(str(src), "inc", tools = tool_list, deep = True, keep_only = False)
+    results = sa.analyze_all_functions(str(src.parent), tools = tool_list, deep = True, keep_only = False)
     assert len(batches) == 1 and len(batches[0]) == 2
     assert bool(ran) is per_file and all(t == ["clang_tidy"] for t in ran)
     first = next(n for n, r in results.items() if r["cpp_path"] == batches[0][0])
@@ -467,7 +466,7 @@ def test_a_timed_out_deep_batch_leaves_every_function_its_findings(tmp_path, too
         data["static_analysis"] = {"cppcheck_deep": {"old": 1}}
         path.write_text(json.dumps(data))
     monkeypatch.setattr(sa, "run_cppcheck_batch", lambda paths, include, num_threads, repo_dir: None)
-    results = sa.analyze_all_functions(str(src), "inc", tools = ["cppcheck"], deep = True)
+    results = sa.analyze_all_functions(str(src.parent), tools = ["cppcheck"], deep = True)
     assert results["kept"]["tool_results"]["cppcheck"]["error"] == "Cppcheck batch did not finish"
     assert load(jsons["kept"])["static_analysis"]["cppcheck_deep"] == {"old": 1}
 

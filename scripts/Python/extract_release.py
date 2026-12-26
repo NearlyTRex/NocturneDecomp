@@ -168,6 +168,22 @@ def support_plan(discs, header_path, language, installed):
     return _cabinet_plan(cabinet, chosen)
 
 
+def extract_members(handle, paths, open_output):
+    """Extract the cabinet's files named in `paths` (member name -> output path).
+
+    Returns the names the cabinet lacks."""
+    missing = set(paths)
+
+    def open_member(cab_file):
+        if cab_file.name not in paths:
+            return None
+        missing.discard(cab_file.name)
+        return open_output(paths[cab_file.name])
+
+    mscab.Cabinet(handle).extract(open_member)
+    return sorted(missing)
+
+
 def windows_installer_plan(discs, package_path):
     folder = posixpath.dirname(package_path)
     database = Database(CompoundFile(discs.open(package_path)))
@@ -189,17 +205,8 @@ def windows_installer_plan(discs, package_path):
 
     def extract(open_output):
         for name, paths in by_cabinet.items():
-            written = set()
-
-            def open_member(cab_file, paths = paths, written = written):
-                if cab_file.name not in paths:
-                    return None
-                written.add(cab_file.name)
-                return open_output(paths[cab_file.name])
-
             with open_cabinet(name) as handle:
-                mscab.Cabinet(handle).extract(open_member)
-            missing = sorted(set(paths) - written)
+                missing = extract_members(handle, paths, open_output)
             if missing:
                 raise FormatError(f"{name} lacks {', '.join(missing)}")
 

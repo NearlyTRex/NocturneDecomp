@@ -97,13 +97,19 @@ def resolve(image, value):
     return ("S", digest) if digest else ("D", "")
 
 
+def imm_token(image, ins, value, ranges, calls, strings):
+    """What an immediate reads as in a body's layout; `ranges` are the body's own."""
+    branch = is_branch(ins.mnemonic)
+    if branch and any(s <= value <= e for s, e in ranges):
+        return "J"
+    if branch or image.is_mapped_va(value):
+        return ref_token(image, value, calls, strings)
+    return "%x" % value
+
+
 def read_body(image, func, md):
     """The Body of `func`, or None when it has no readable code."""
     ranges = body_ranges(image, func)
-
-    def inside(va):
-        return any(s <= va <= e for s, e in ranges)
-
     layout, disps, calls, strings, ninsn = [], [], [], [], 0
     for start, end in ranges:
         off = image.va2off(start)
@@ -115,12 +121,8 @@ def read_body(image, func, md):
             for op in ins.operands:
                 if op.type == CS_OP_REG:
                     parts.append(md.reg_name(op.reg))
-                elif op.type == CS_OP_IMM and is_branch(ins.mnemonic) and inside(op.imm):
-                    parts.append("J")
-                elif op.type == CS_OP_IMM and (is_branch(ins.mnemonic) or image.is_mapped_va(op.imm)):
-                    parts.append(ref_token(image, op.imm, calls, strings))
                 elif op.type == CS_OP_IMM:
-                    parts.append("%x" % op.imm)
+                    parts.append(imm_token(image, ins, op.imm, ranges, calls, strings))
                 else:
                     parts.append(mem_token(image, md, op, disps, calls, strings))
             layout.append(" ".join(parts))

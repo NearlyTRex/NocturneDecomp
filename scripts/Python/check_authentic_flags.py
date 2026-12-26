@@ -184,6 +184,27 @@ def load_skips():
     return skips
 
 
+def _nested_gates(code, is_ours):
+    """(line, flag, the open gates around it) of each of our flags tested inside another's gate."""
+    # One entry per open #if: its line and the family flags it tests. An
+    # #elif's flag only matters once the branches above it are off, the
+    # same as a gate inside their #else, so it nests in them too.
+    stack = []
+    for lineno, line in enumerate(code.split('\n'), 1):
+        m = CPP_IF.match(line)
+        kind, rest = m.group(1, 2) if m else (None, '')
+        if kind in ('if', 'ifdef', 'ifndef', 'elif'):
+            mine = [n for n in NOCT.findall(rest) if is_ours(n)]
+            opened, chain = stack.pop() if kind == 'elif' and stack else (lineno, [])
+            outer = [(ln, ns) for ln, ns in stack + [(opened, chain)] if ns]
+            if outer:
+                ctx = '; '.join(f'{",".join(ns)}@{ln}' for ln, ns in outer)
+                yield from ((lineno, flag, ctx) for flag in mine)
+            stack.append((opened, chain + mine))
+        elif kind == 'endif' and stack:
+            stack.pop()
+
+
 def scan_tree(toggles):
     """Collect references and nested-gate findings from every source file.
 
@@ -193,6 +214,9 @@ def scan_tree(toggles):
     """
     refs = {}
     nested = []
+
+    def is_ours(name):
+        return name in toggles or name.startswith(POLICED_PREFIX)
 
     for path in source_files():
         # config/ defines the toggles and cross-references them in prose; it is
@@ -205,39 +229,9 @@ def scan_tree(toggles):
         except OSError as exc:
             print(f'  ! cannot read {rel(path)}: {exc}', file=sys.stderr)
             continue
-
-        def is_ours(name):
-            return name in toggles or name.startswith(POLICED_PREFIX)
-
-        seen_here = set()
-        # One entry per open #if: its line and the family flags it tests. An
-        # #elif's flag only matters once the branches above it are off, the
-        # same as a gate inside their #else, so it nests in them too.
-        stack = []
-        for lineno, line in enumerate(code.split('\n'), 1):
-            for name in NOCT.findall(line):
-                if is_ours(name) and name not in seen_here:
-                    seen_here.add(name)
-                    refs.setdefault(name, []).append(rel(path))
-
-            m = CPP_IF.match(line)
-            if not m:
-                continue
-            kind, rest = m.group(1), m.group(2)
-            if kind in ('if', 'ifdef', 'ifndef', 'elif'):
-                mine = [n for n in NOCT.findall(rest) if is_ours(n)]
-                if kind == 'elif' and stack:
-                    opened, chain = stack.pop()
-                else:
-                    opened, chain = lineno, []
-                outer = [(ln, ns) for ln, ns in stack + [(opened, chain)] if ns]
-                if mine and outer:
-                    ctx = '; '.join(f'{",".join(ns)}@{ln}' for ln, ns in outer)
-                    for flag in mine:
-                        nested.append((rel(path), lineno, flag, ctx))
-                stack.append((opened, chain + mine))
-            elif kind == 'endif' and stack:
-                stack.pop()
+        for name in dict.fromkeys(filter(is_ours, NOCT.findall(code))):
+            refs.setdefault(name, []).append(rel(path))
+        nested += [(rel(path), lineno, flag, ctx) for lineno, flag, ctx in _nested_gates(code, is_ours)]
 
     return refs, nested
 

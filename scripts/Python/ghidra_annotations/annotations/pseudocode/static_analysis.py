@@ -223,8 +223,6 @@ def parse_clang_analyzer_output(stderr):
         re.MULTILINE
     )
 
-    current_diag = None
-
     for match in pattern.finditer(stderr):
         line = int(match.group(2))
         column = int(match.group(3)) if match.group(3) else 0
@@ -239,16 +237,15 @@ def parse_clang_analyzer_output(stderr):
                 checker = checker_match.group(1)
                 message = message[:checker_match.start()].strip()
 
-            current_diag = {
+            diagnostics.append({
                 'line': line,
                 'column': column,
                 'message': message,
                 'checker': checker,
                 'path_notes': [],
-            }
-            diagnostics.append(current_diag)
-        elif msg_type == 'note' and current_diag is not None:
-            current_diag['path_notes'].append({
+            })
+        elif msg_type == 'note' and diagnostics:
+            diagnostics[-1]['path_notes'].append({
                 'line': line,
                 'message': message,
             })
@@ -485,6 +482,41 @@ def run_cppcheck(cpp_path, include_dir, timeout=120, repo_dir=None, deep=False):
     return result
 
 
+def _cppcheck_results(output, repo_dir):
+    """{absolute source path: its diagnostics} from a cppcheck batch's output."""
+    results = {}
+    pattern = re.compile(
+        r'^([^:]+):(\d+):(\d+):\s*(\w+):\s*(.*?)\s*\[(\w+)\]\s*$',
+        re.MULTILINE
+    )
+
+    for match in pattern.finditer(output):
+        filepath, line, column, severity, message, check_id = match.groups()
+
+        # Normalize filepath to match input paths. With repo_dir the
+        # message paths were made repo-relative above, so they resolve
+        # against the repo, not the process's working directory.
+        filepath = os.path.abspath(os.path.join(repo_dir or '', filepath))
+
+        if filepath not in results:
+            results[filepath] = {
+                'diagnostics': [],
+                'diagnostic_count': 0,
+                'error': None,
+            }
+
+        results[filepath]['diagnostics'].append({
+            'line': int(line),
+            'column': int(column),
+            'message': message.strip(),
+            'severity': severity,
+            'check_id': check_id,
+        })
+        results[filepath]['diagnostic_count'] = len(
+            results[filepath]['diagnostics'])
+    return results
+
+
 def run_cppcheck_batch(cpp_paths, include_dir, num_threads=8, timeout=None,
                        repo_dir=None):
     """Run cppcheck on all files in a single batch process with -j threads.
@@ -547,42 +579,7 @@ def run_cppcheck_batch(cpp_paths, include_dir, num_threads=8, timeout=None,
         if repo_dir:
             stderr = normalize_path_in_message(stderr, repo_dir)
 
-        # Parse output and group by source file
-        results = {}
-        pattern = re.compile(
-            r'^([^:]+):(\d+):(\d+):\s*(\w+):\s*(.*?)\s*\[(\w+)\]\s*$',
-            re.MULTILINE
-        )
-
-        for match in pattern.finditer(stderr):
-            filepath = match.group(1)
-            line = int(match.group(2))
-            column = int(match.group(3))
-            severity = match.group(4)
-            message = match.group(5).strip()
-            check_id = match.group(6)
-
-            # Normalize filepath to match input paths. With repo_dir the
-            # message paths were made repo-relative above, so they resolve
-            # against the repo, not the process's working directory.
-            filepath = os.path.abspath(os.path.join(repo_dir or '', filepath))
-
-            if filepath not in results:
-                results[filepath] = {
-                    'diagnostics': [],
-                    'diagnostic_count': 0,
-                    'error': None,
-                }
-
-            results[filepath]['diagnostics'].append({
-                'line': line,
-                'column': column,
-                'message': message,
-                'severity': severity,
-                'check_id': check_id,
-            })
-            results[filepath]['diagnostic_count'] = len(
-                results[filepath]['diagnostics'])
+        results = _cppcheck_results(stderr, repo_dir)
 
         # Also try matching with original (non-absolute) paths
         abs_to_orig = {os.path.abspath(p): p for p in cpp_paths}
@@ -722,20 +719,21 @@ def analyze_single_function(cpp_path, include_dir, tools, repo_dir=None,
 # Parallel Analysis
 # =============================================================================
 
-def analyze_all_functions(src_dir, include_dir, tools=None, num_threads=8,
-                          skip_dirs=None, keep_only=True, repo_dir=None,
-                          deep=False):
+# The directories of src/ that hold no game function to analyze
+SKIP_DIRS = ('globals', 'crt', 'entry')
+
+
+def analyze_all_functions(pseudocode_dir, tools=None, num_threads=8, keep_only=True, repo_dir=None, deep=False):
     """Run static analysis on all function .cpp files in parallel.
 
     Walks JSON files to find functions, selects the appropriate .cpp/.keep.cpp
     file for each, and runs the specified tools in parallel.
 
     Args:
-        src_dir: Directory containing function .json/.cpp files
-        include_dir: Include directory for -I flag
+        pseudocode_dir: Base pseudocode directory: src/ holds the function
+            .json/.cpp files, include/ the headers they use
         tools: List of tool names to run (default: all available)
         num_threads: Number of parallel analysis threads
-        skip_dirs: List of directory names to skip
         keep_only: If True (default), only analyze .keep.cpp files.
                    Raw decompiler output is too noisy for meaningful results.
         repo_dir: Optional repo root for normalizing paths
@@ -744,8 +742,8 @@ def analyze_all_functions(src_dir, include_dir, tools=None, num_threads=8,
     Returns:
         Dict mapping func_name -> {tool_results, cpp_path, json_path, variant}
     """
-    if skip_dirs is None:
-        skip_dirs = ['globals', 'crt', 'entry']
+    src_dir = os.path.join(pseudocode_dir, "src")
+    include_dir = os.path.join(pseudocode_dir, "include")
 
     # Determine which tools are available
     if tools is None:
@@ -766,7 +764,7 @@ def analyze_all_functions(src_dir, include_dir, tools=None, num_threads=8,
     for root, _dirs, files in os.walk(src_dir):
         rel_root = os.path.relpath(root, src_dir)
         skip_this = False
-        for skip_dir in skip_dirs:
+        for skip_dir in SKIP_DIRS:
             if rel_root == skip_dir or rel_root.startswith(skip_dir + os.sep):
                 skip_this = True
                 break
@@ -798,7 +796,7 @@ def analyze_all_functions(src_dir, include_dir, tools=None, num_threads=8,
     mode_str = ".keep files only" if keep_only else "all .cpp/.keep files"
     depth_str = "deep" if deep else "quick"
     log_info("Analyzing %d function files with %d threads (%s, %s)..." % (total, num_threads, mode_str, depth_str))
-    log_info("  (skipping directories: %s)" % ', '.join(skip_dirs))
+    log_info("  (skipping directories: %s)" % ', '.join(SKIP_DIRS))
 
     results = {}
     completed = 0
@@ -995,10 +993,9 @@ def run_static_analysis_after_export(pseudocode_dir, tools=None, num_threads=8,
     log_info("Starting static analysis%s%s..." % (
         " (.keep files only)" if keep_only else "", depth_label))
     results = analyze_all_functions(
-        src_dir, include_dir,
+        pseudocode_dir,
         tools=tools,
         num_threads=num_threads,
-        skip_dirs=['globals', 'crt', 'entry'],
         keep_only=keep_only,
         repo_dir=repo_dir,
         deep=deep

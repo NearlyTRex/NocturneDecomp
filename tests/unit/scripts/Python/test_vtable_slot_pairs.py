@@ -135,9 +135,9 @@ def method(names):
 def test_edits_record_insertions_by_their_neighbours_and_deletions_by_name():
     names = {"p": "poll", "h": "has3d", "s": "setPos", "e": "edit"}
     edits = vsp.Edits()
-    edits.learn(method(names), ["p", "h", "s"], 0, 0, 2, 3, [(0, 0), (1, 2)])   # target slot 2 is new
-    edits.learn(method(names), ["p", "e", "s"], 0, 0, 1, 0, [])               # source slot 1 dropped
-    edits.learn(method(names), ["p", None, "s"], 0, 0, 1, 0, [])              # an unnamed one teaches nothing
+    edits.learn(method(names), ["p", "h", "s"], (0, 0, 2, 3), [(0, 0), (1, 2)])   # target slot 2 is new
+    edits.learn(method(names), ["p", "e", "s"], (0, 0, 1, 0), [])               # source slot 1 dropped
+    edits.learn(method(names), ["p", None, "s"], (0, 0, 1, 0), [])              # an unnamed one teaches nothing
     assert edits.new == {(2, "has3d", "setPos")}
     assert edits.dropped == {(1, "edit")}
 
@@ -148,9 +148,9 @@ def test_a_gap_is_walked_around_the_known_edits_or_not_at_all():
     edits.new.add((2, "has3d", "setPos"))
     edits.dropped.add((2, "edit"))
     look = method(names)
-    assert edits.walk(look, ["p", "h", "s"], 0, 0, 2, 3) == [(0, 0), (1, 2)]
-    assert edits.walk(look, ["p", "h", "e", "s"], 0, 0, 3, 2) == [(0, 0), (2, 1)]
-    assert edits.walk(look, ["p", "h", "s"], 0, 0, 2, 4) is None                # one extra unexplained
+    assert edits.walk(look, ["p", "h", "s"], (0, 0, 2, 3)) == [(0, 0), (1, 2)]
+    assert edits.walk(look, ["p", "h", "e", "s"], (0, 0, 3, 2)) == [(0, 0), (2, 1)]
+    assert edits.walk(look, ["p", "h", "s"], (0, 0, 2, 4)) is None                # one extra unexplained
 
 
 def gap_world():
@@ -168,7 +168,7 @@ def gap_world():
 def test_a_gap_takes_the_choice_its_bodies_and_order_clearly_prefer():
     slots_a, slots_b, img_a = gap_world()
     scores = {("a1", "b1"): 1.0, ("a2", "b2"): 1.0}
-    out, unresolved = vsp.resolve_gaps([("bd", "sd", (0, 0, 2, 3))], slots_a, slots_b, img_a,
+    out, unresolved = vsp.resolve_gaps([("bd", "sd", (0, 0, 2, 3))], (slots_a, slots_b), img_a,
                                        lambda a, b: scores.get((a, b), 0.0))
     assert sorted(out["bd"]) == [(1, 1), (2, 3)] and unresolved == 0
 
@@ -176,7 +176,7 @@ def test_a_gap_takes_the_choice_its_bodies_and_order_clearly_prefer():
 def test_a_known_insertion_places_a_gap_no_score_could():
     slots_a, slots_b, img_a = gap_world()
     gaps = [("bx", "sx", (1, 1, 0, 1)), ("bw", "sw", (0, 0, 3, 4)), ("bd", "sd", (0, 0, 2, 3))]
-    out, unresolved = vsp.resolve_gaps(gaps, slots_a, slots_b, img_a, lambda a, b: 0.0, min_margin = 10)
+    out, unresolved = vsp.resolve_gaps(gaps, (slots_a, slots_b), img_a, lambda a, b: 0.0, min_margin = 10)
     assert sorted(out["bw"]) == [(1, 1), (2, 3), (3, 4)]
     assert sorted(out["bd"]) == [(1, 1), (2, 3)] and unresolved == 0
 
@@ -184,7 +184,7 @@ def test_a_known_insertion_places_a_gap_no_score_could():
 def test_the_walks_stop_after_their_rounds_even_while_settling():
     slots_a, slots_b, img_a = gap_world()
     gaps = [("bx", "sx", (1, 1, 0, 1)), ("bw", "sw", (0, 0, 3, 4))]
-    out, unresolved = vsp.resolve_gaps(gaps, slots_a, slots_b, img_a, lambda a, b: 0.0, min_margin = 10,
+    out, unresolved = vsp.resolve_gaps(gaps, (slots_a, slots_b), img_a, lambda a, b: 0.0, min_margin = 10,
                                        rounds = 1)
     assert sorted(out["bw"]) == [(1, 1), (2, 3), (3, 4)] and unresolved == 0
 
@@ -192,7 +192,7 @@ def test_the_walks_stop_after_their_rounds_even_while_settling():
 def test_a_gap_no_choice_wins_by_the_margin_stays_open():
     slots_a, slots_b, img_a = gap_world()
     gaps = [("bd", "sd", (0, 0, 2, 3))]
-    out, unresolved = vsp.resolve_gaps(gaps, slots_a, slots_b, img_a, lambda a, b: 0.0, min_margin = 10)
+    out, unresolved = vsp.resolve_gaps(gaps, (slots_a, slots_b), img_a, lambda a, b: 0.0, min_margin = 10)
     assert dict(out) == {} and unresolved == 3
 
 
@@ -200,14 +200,14 @@ def test_an_unenumerable_gap_is_left_unless_a_walk_settles_it():
     slots_a = {"sa": [f"a{i}" for i in range(14)]}
     slots_b = {"sb": [f"b{i}" for i in range(15)]}
     img_a = Image({}, {})
-    out, unresolved = vsp.resolve_gaps([("sb", "sa", (-1, -1, 14, 15))], slots_a, slots_b, img_a, lambda a, b: 1.0)
+    out, unresolved = vsp.resolve_gaps([("sb", "sa", (-1, -1, 14, 15))], (slots_a, slots_b), img_a, lambda a, b: 1.0)
     assert dict(out) == {} and unresolved == 15
 
 
 def test_a_gap_with_an_empty_slot_scores_without_it():
     slots_a = {"sa": ["a0", "a2"]}
     slots_b = {"sb": ["b0", None, "b2"]}
-    out, _ = vsp.resolve_gaps([("sb", "sa", (-1, -1, 2, 3))], slots_a, slots_b, Image({}, {}),
+    out, _ = vsp.resolve_gaps([("sb", "sa", (-1, -1, 2, 3))], (slots_a, slots_b), Image({}, {}),
                               lambda a, b: 1.0 if (a, b) in (("a0", "b0"), ("a2", "b2")) else 0.0)
     assert sorted(out["sb"]) == [(0, 0), (1, 2)]
 
@@ -243,7 +243,7 @@ def no_similarity(_a, _b):
 
 def test_each_refusal_and_the_accepted_pair():
     img_a, img_b, mapping = propose_world()
-    accepted, refused, stats = vsp.propose(img_a, img_b, mapping, {"tb": "CBox"}, {}, similarity = no_similarity)
+    accepted, refused, stats = vsp.propose(img_a, img_b, mapping, ({"tb": "CBox"}, {}), similarity = no_similarity)
     assert accepted == [("a1", "b1", "CBox_open. vtable tb slot 1, as ta's; 1 table(s) agree, class checked.")]
     # b3 has no unit, b4's differs, b5's source is unnamed, b6's class is not CBox's, b7 and b8
     # hold a folded function, and ba sits opposite aa, which the mapping already pairs
@@ -263,7 +263,7 @@ def test_an_empty_slot_places_nothing():
     # ub's middle slot is empty on the source side, so b1 is only ever placed by tb
     img_a, img_b, mapping = propose_world({"ua": ["ab", None, "a8"]}, {"ub": ["bc", "b1", "bd"]},
                                           [{"a": "ab", "b": "bc"}, {"a": "a8", "b": "bd"}])
-    accepted, refused, _ = vsp.propose(img_a, img_b, mapping, {"tb": "CBox"}, {}, similarity = no_similarity)
+    accepted, refused, _ = vsp.propose(img_a, img_b, mapping, ({"tb": "CBox"}, {}), similarity = no_similarity)
     assert [b for _, b, _ in accepted] == ["b1"] and refused["inconsistent"] == 0
 
 
@@ -285,7 +285,7 @@ def test_with_no_known_class_the_class_check_is_skipped():
 
 def test_a_class_ancestor_passes_the_class_check():
     img_a, img_b, mapping = propose_world()
-    accepted, refused, _ = vsp.propose(img_a, img_b, mapping, {"tb": "CBox"}, {"CBox": "CLid"},
+    accepted, refused, _ = vsp.propose(img_a, img_b, mapping, ({"tb": "CBox"}, {"CBox": "CLid"}),
                                        similarity = no_similarity)
     assert any(b == "b6" for _, b, _ in accepted) and "class" not in refused
 

@@ -91,11 +91,11 @@ def test_a_run_pairs_by_position_when_the_lengths_agree_else_by_unique_sizes():
     b = [(0x40, "x"), (0x50, "y")]
     sizes_a = {"00000010": 5, "00000020": 7, "00000030": 7}
     sizes_b = {"00000040": 7, "00000050": 5}
-    assert list(tu_anchor.resolve_run(a, b, -1, 3, -1, 2, sizes_a, sizes_b)) == [(0, 1, "size")]
-    assert list(tu_anchor.resolve_run(a, b, -1, 2, -1, 2, sizes_a, sizes_b)) == [(0, 0, "positional"),
+    assert list(tu_anchor.resolve_run(a, b, range(0, 3), range(0, 2), sizes_a, sizes_b)) == [(0, 1, "size")]
+    assert list(tu_anchor.resolve_run(a, b, range(0, 2), range(0, 2), sizes_a, sizes_b)) == [(0, 0, "positional"),
                                                                                 (1, 1, "positional")]
-    assert list(tu_anchor.resolve_run(a, b, 0, 1, -1, 2, sizes_a, sizes_b)) == []
-    assert list(tu_anchor.resolve_run(a, b, -1, 3, -1, 2, {}, sizes_b)) == []
+    assert list(tu_anchor.resolve_run(a, b, range(1, 1), range(0, 2), sizes_a, sizes_b)) == []
+    assert list(tu_anchor.resolve_run(a, b, range(0, 3), range(0, 2), {}, sizes_b)) == []
 
 
 def test_without_a_diff_it_writes_the_candidates_and_says_how_to_corroborate(roots, capsys):
