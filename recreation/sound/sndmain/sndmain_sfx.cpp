@@ -259,9 +259,13 @@ void CSndMain::pollAllSfxSlots(float delta_time) {
 }
 
 // The decomp's PAUSE_SOUND hold, which the original didn't have. Each sound is written down
-// where it stands once it can't move.
+// where it stands once it can't move. The reverb waits with them, or a room's echo would ring out
+// behind the menu.
 void CSndMain::holdAllSfx() {
     held_sfx_.clear();
+    if (mixer_ != nullptr) {
+        mixer_->holdReverb(true);
+    }
     for (std::size_t index = 0; index < kSlotCount; ++index) {
         CSfxSlot &slot = sfx_slots_.at(index);
         if (!isActive(slot)) {
@@ -282,6 +286,9 @@ void CSndMain::holdAllSfx() {
 // A held slot is still its sound: a kill lets the hold go with the sound.
 void CSndMain::releaseHeldSfx() {
     killUnheldSfx();
+    if (mixer_ != nullptr) {
+        mixer_->holdReverb(false);
+    }
     for (const SHeldSfx &held : std::exchange(held_sfx_, {})) {
         CSfxSlot &slot = sfx_slots_.at(held.index);
         if (slot.isHeld()) {

@@ -21,6 +21,7 @@
 #include "system/ksproxy.h"
 
 #include <SDL.h>
+#include <atomic>
 #include <cmath>
 #include <cstring>
 #include <memory>
@@ -334,6 +335,27 @@ extern "C" void nocturne_audio_hold_voice(void *voice, int held) {
     SDL_UnlockAudioDevice(dev);
 }
 
+// The reverb's hold, read by the mixer at each buffer; the same for whichever
+// device is open, as the Options screen may open another.
+enum class ReverbHold { kPlays, kHeld, kSilenced };
+static std::atomic<ReverbHold> g_reverb_hold{ReverbHold::kPlays};
+
+extern "C" void nocturne_audio_hold_reverb(int held) {
+    g_reverb_hold = held != 0 ? ReverbHold::kHeld : ReverbHold::kPlays;
+}
+
+extern "C" void nocturne_audio_silence_reverb(void) {
+    g_reverb_hold = ReverbHold::kSilenced;
+}
+
+static void mix_reverb(DSound_ShimData *ds, const float *sent, int *acc, int frames) {
+    ReverbHold silenced = ReverbHold::kSilenced;
+    if (g_reverb_hold.compare_exchange_strong(silenced, ReverbHold::kPlays))
+        ds->reverb.silence();
+    if (g_reverb_hold != ReverbHold::kHeld)
+        ds->reverb.mix(sent, acc, frames);
+}
+
 static void dsound_mix_callback(void *userdata, Uint8 *stream, int len) {
     DSound_ShimData *ds = (DSound_ShimData *)userdata;
     const int slots = len / 2; // device is S16
@@ -352,7 +374,7 @@ static void dsound_mix_callback(void *userdata, Uint8 *stream, int len) {
             active++;
         mix_voice(buf, acc, sent, frames);
     }
-    ds->reverb.mix(sent, acc, frames);
+    mix_reverb(ds, sent, acc, frames);
 
     // Saturate, as DirectSound's mixer does — summed voices clip rather than
     // wrapping round.

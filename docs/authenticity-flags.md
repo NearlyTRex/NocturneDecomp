@@ -81,7 +81,7 @@ flag.
 
 ## What is gated
 
-92 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
+93 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
 honest reason its default is what it is.
 
 **`host` — the shipped behaviour depends on Win32 + DirectDraw and cannot be reproduced**
@@ -200,6 +200,7 @@ shipped", but it is not a bug in the retail game.
 | `DEBUG_WINDOW` | the script and light debug views open in a resizable window of their own, and the game's camera keeps the whole screen |
 | `ATTRACT_MOVIES` | the menu cycles NOC1..NOC4 after its splash music |
 | `ENVMAP_SHADING` | reflections are shaded per pixel rather than flat per facet |
+| `SHADOW_FILTER` | shadow edges are soft, sloping ground no longer shades itself in stripes, and the flashlight fades off ground it grazes instead of flicking on and off |
 | `NETPLAY` | netplay is reachable, with its fixes |
 | `NET_CONFIG` | network parameters come from `system/netplay.ini` |
 | `RNG` | every draw goes through the sim/cosmetic funnel |

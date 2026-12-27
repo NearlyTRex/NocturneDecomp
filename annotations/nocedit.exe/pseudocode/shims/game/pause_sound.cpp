@@ -66,8 +66,9 @@ void hold_voice(int index, int held) {
     }
 }
 
-// Every held slot that is still its sound let go; the hold over.
+// Every held slot that is still its sound let go, and the reverb; the hold over.
 void let_go() {
+    nocturne_audio_hold_reverb(0);
     for (const HeldSound &sound : s_sounds) {
         if (alive(sound)) {
             hold_voice(sound.slot, 0);
@@ -108,12 +109,14 @@ void restore(const HeldSound &sound) {
     slot.stop_after_fade = sound.stop_after_fade;
 }
 
-// What the menu opening did as shipped, now that something needs it.
+// What the menu opening did as shipped, now that something needs it. The room
+// the game left does not ring on in the next.
 void shut_down(CSound *sound) {
     if (!s_held) {
         return;
     }
     let_go();
+    nocturne_audio_silence_reverb();
     s_sounds.clear();
     core_sound_cpp_CSound_shutdown_FUN_005b2f70(sound);
 }
@@ -123,6 +126,7 @@ void shut_down(CSound *sound) {
 extern "C" void nocturne_pause_sound_hold(CSound *sound) {
     (void)sound;
     s_sounds.clear();
+    nocturne_audio_hold_reverb(1);
     sound_sndmain_cpp_lockSound_FUN_005abd30();
     for (int i = 0; i < kSlots; i++) {
         const CSfxSlot &slot = g_SfxSlots[i];

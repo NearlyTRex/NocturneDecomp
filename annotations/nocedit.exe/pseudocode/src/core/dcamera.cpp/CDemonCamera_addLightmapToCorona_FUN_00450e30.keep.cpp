@@ -19,6 +19,10 @@ void __cdecl core_dcamera_cpp_CDemonCamera_addLightmapToCorona_FUN_00450e30(CDem
   int local_1c;
   int local_18;
 
+#if !NOCTURNE_AUTHENTIC_SHADOW_FILTER
+  nocturne_shadow_add_set_light(this_ptr,light_source);
+  return;
+#endif
   local_1c = 0;
   if (0 < this_ptr->display_height) {
     local_18 = 0;

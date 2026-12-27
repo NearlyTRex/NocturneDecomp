@@ -26,7 +26,10 @@ void __cdecl core_dcamera_cpp_CDemonCamera_renderLightCoronas_FUN_00450ac0(CDemo
   int local_18;
   char *local_14;
   float fVar1;
-
+#if !NOCTURNE_AUTHENTIC_SHADOW_FILTER
+  nocturne_shadow_render_beam(this_ptr,light_source);
+  return;
+#endif
   g_CurrentLightForCorona = light_source;
   memcpy(&g_CoronaCameraRotationMatrix, &(light_source->base).base.rotation_matrix,
          sizeof(g_CoronaCameraRotationMatrix));
@@ -69,9 +72,9 @@ void __cdecl core_dcamera_cpp_CDemonCamera_renderLightCoronas_FUN_00450ac0(CDemo
         pCVar5 = local_38 + local_18;
         while (local_18 < iVar1) {
           if ((((*local_20 < (uint)*local_24) &&
-               (0.0 <= pCVar5->z * (float)g_CoronaCameraRotationMatrix.m[2].z +
-                       pCVar5->x * (float)g_CoronaCameraRotationMatrix.m[0].z +
-                       pCVar5->y * (float)g_CoronaCameraRotationMatrix.m[1].z)) &&
+               (0.0 <= pCVar5->z * g_CoronaCameraRotationMatrix.m[2].z +
+                       pCVar5->x * g_CoronaCameraRotationMatrix.m[0].z +
+                       pCVar5->y * g_CoronaCameraRotationMatrix.m[1].z)) &&
               (core_dcamera_cpp_CDemonCamera_worldToScreenWithFrustumCull_FUN_0044d7d0
                          (&g_CurrentLightForCorona->base,local_1c,&local_60), 0 < local_60.z)) &&
              ((uVar3 = (uint)g_CurrentLightForCorona->shadow_depth_buffer

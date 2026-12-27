@@ -25,6 +25,7 @@ int rate = 22050;
 bool start_fails = false;
 int start_elsewhere = -1;
 float reverb = -1.0f;
+std::string ringing;
 double position = 0.0;
 int lock_depth = 0;
 int next_serial = 100;
@@ -57,6 +58,7 @@ void reset() {
     start_fails = false;
     start_elsewhere = -1;
     reverb = -1.0f;
+    ringing.clear();
     position = 0.0;
     lock_depth = 0;
     next_serial = 100;
@@ -165,6 +167,14 @@ uint __cdecl sound_sndmain_cpp_startSfx_FUN_005a8e90(char *filename) {
              filename);
     slot.sample = &s_samples[index];
     return ((uint)slot.playback_state << 6) | (uint)index;
+}
+
+extern "C" void nocturne_audio_hold_reverb(int held) {
+    ringing = held != 0 ? "held" : "plays";
+}
+
+extern "C" void nocturne_audio_silence_reverb(void) {
+    ringing = "silenced";
 }
 
 extern "C" void nocturne_audio_hold_voice(void *voice, int held) {

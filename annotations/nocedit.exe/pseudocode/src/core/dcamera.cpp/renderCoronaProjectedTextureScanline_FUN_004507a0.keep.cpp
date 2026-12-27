@@ -35,9 +35,9 @@ void __cdecl core_dcamera_cpp_renderCoronaProjectedTextureScanline_FUN_004507a0(
   pCVar2 = g_PrecomputedSurfaceNormals[scanline_y] + x_start;
   for (; x_start < x_end; x_start = x_start + 1) {
     if ((((*puVar2 < (uint)*piVar3) &&
-         (0.0 <= pCVar2->z * (float)g_CoronaCameraRotationMatrix.m[2].z +
-                 pCVar2->x * (float)g_CoronaCameraRotationMatrix.m[0].z +
-                 pCVar2->y * (float)g_CoronaCameraRotationMatrix.m[1].z)) &&
+         (0.0 <= pCVar2->z * g_CoronaCameraRotationMatrix.m[2].z +
+                 pCVar2->x * g_CoronaCameraRotationMatrix.m[0].z +
+                 pCVar2->y * g_CoronaCameraRotationMatrix.m[1].z)) &&
         (core_dcamera_cpp_CDemonCamera_worldToScreenWithFrustumCull_FUN_0044d7d0
                    (&g_CurrentLightForCorona->base,input_ptr,&local_34), 0 < local_34.z)) &&
        ((uVar1 = (uint)g_CurrentLightForCorona->shadow_depth_buffer

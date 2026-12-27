@@ -65,6 +65,9 @@ public:
     // Both are in 16-bit units.
     void mix(const float *sent, int *stereo, int frames);
 
+    // The tail over, everything in it forgotten.
+    void silence();
+
 private:
     static const size_t kLines = 8;
     static const size_t kEarly = 4;
@@ -80,7 +83,6 @@ private:
     Levels levels_for(const Settings &settings) const;
     void glide();
     void step(float sent, float *left, float *right);
-    void silence();
 
     float rate_;
     Levels now_ = {};

@@ -3167,7 +3167,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `restoreZBufferRectArray` 0x0044c860 (235)
   - [~] `renderLightCoronas` 0x00450ac0 (251)
     - deferred: the dither table the beam's volumetric shafts read, drawn off the effects' stream and never the sim's (the decomp's NOCTURNE_AUTHENTIC_RNG), with renderVolumetricLightScanline
-    - deferred: the pixels lit through a mirror, from where they stood before the mirror's transform, with setupMirrorRendering
+    - deferred: the pixels lit through a mirror, from where they stood before the mirror's transform, and by the way the light points with no normal for the filter, whose view is then the mirror's, with setupMirrorRendering
     - BW: [ ] bw1 0x004516c0 = bw2 0x00440000 = bw3 0x0044d800 (logic-change)
   - [x] `addLightmapToCorona` 0x00450e30 (122)
   - [x] `blendFogPlanes` 0x00453160 (83)
@@ -11365,7 +11365,7 @@ second binary.
 
 | Flags | Carried | Pending | Not carried | Not started |
 |---|---|---|---|---|
-| 83 | 39 | 28 | 0 | 16 |
+| 84 | 40 | 28 | 0 | 16 |
 
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_CULL` (defect): actors appear in mirrors
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_PROJECTION` (defect): accelerated geometry lines up with the backdrop
@@ -11600,6 +11600,10 @@ second binary.
   - [x] `core/main/main.cpp`
   - [x] `core/sound/sound.cpp`
 - [ ] `NOCTURNE_AUTHENTIC_ENVMAP_SHADING` (addition): reflections are shaded per pixel, not per facet
+- [x] `NOCTURNE_AUTHENTIC_SHADOW_FILTER` (addition): shadow edges are soft, and sloping ground does not shade itself in stripes
+  - [x] `core/dcamera/demoncamera_corona.cpp`
+  - [x] `core/dcamera/demoncamera_lightmap.cpp`
+  - [x] `core/dlight/shadowfilter.h`
 - [~] `NOCTURNE_AUTHENTIC_NETPLAY` (addition): netplay is reachable, with its fixes
   - [~] `core/bodypart/bodypart_functions.cpp`
   - [~] `core/bodypart/bodypart_render.cpp`

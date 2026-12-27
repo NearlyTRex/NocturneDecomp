@@ -299,6 +299,8 @@ Unlike the shim, it has no software-mixing mode, so reverb always works there.
 - **Off stops the sends and clears the tail.** The game's chosen preset is still remembered, so
   turning it back on takes effect at once.
 - The menus send a volume of 0, so the change is heard on returning to the game.
+- **The pause menu holds the reverb with the sounds:** its tail stops and carries on afterwards. A
+  choice that leaves the scene (Load, Quit) drops it.
 
 ## Testing
 

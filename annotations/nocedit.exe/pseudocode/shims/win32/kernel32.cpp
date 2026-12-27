@@ -649,8 +649,9 @@ static void populate_find_data(const char *path, LPWIN32_FIND_DATAA lpFindFileDa
     strncpy(lpFindFileData->cFileName, basename, 259);
     lpFindFileData->cFileName[259] = '\0';
 
+    // The search names a match as the game would, whichever root it is under.
     struct stat st;
-    if (stat(path, &st) == 0) {
+    if (stat(watcom_resolve_fs_path(path).c_str(), &st) == 0) {
         if (S_ISDIR(st.st_mode))
             lpFindFileData->dwFileAttributes = WIN32_FILE_ATTRIBUTE_DIRECTORY;
         else

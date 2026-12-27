@@ -37,7 +37,7 @@
 ;   int g_CoronaDepthShift
 ;   int g_BackdropSaveActive
 ;   CDemonLight* g_CurrentLightForCorona
-;   CMatrix3x3i g_CoronaCameraRotationMatrix
+;   CMatrix3x3f g_CoronaCameraRotationMatrix
 ;   undefined4 g_CoronaCameraRotationMatrix.m[0].y
 ;   undefined4 g_CoronaCameraRotationMatrix.m[0].z
 ;   undefined4 g_CoronaCameraRotationMatrix.m[1].z

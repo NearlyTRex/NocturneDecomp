@@ -708,6 +708,48 @@ NOCTURNE_TEST(a_voice_rings_on_in_the_room_asked_for) {
     directx_support::stand.reset();
 }
 
+namespace {
+
+// Whether the room rings again after a stretch of silence, a voice having
+// played in it and the reverb been held a while and let go, or silenced.
+bool rings_after_a_hold(void (*let_go)()) {
+    const int frames = 4410;
+    Sound sound;
+    IKsPropertySet *set = property_set_of(sound);
+    CHECK_EQ(set_reverb(set, kCave), kOk);
+    IDirectSoundBuffer *buf = sound.buffer(frames * 2, pcm(1, 16, 44100));
+    fill(buf, frames * 2, 16, 1, 10000, 10000);
+    IDirectSound3DBuffer *d3d = nullptr;
+    (*buf->vtable->QueryInterface)((IUnknown *)buf, &iid_3d_buffer, (void **)&d3d);
+    (*d3d->vtable->SetMode)(d3d, kModeDisable, 0);
+    (*buf->vtable->Play)(buf, 0, 0, 0);
+    wait_until_played(buf);
+    nocturne_audio_hold_reverb(1);
+    SDL_Delay(100);
+    let_go();
+    SDL_Delay(100);
+    release(d3d);
+    release(buf);
+    release(set);
+    const std::vector<int16_t> out = sound.heard();
+    size_t at = 0;
+    while (at < out.size() && out[at] == 0)
+        at++;
+    size_t silent = 0;
+    for (; at < out.size() && (silent < 2048 || out[at] == 0); at++)
+        silent = out[at] == 0 ? silent + 1 : 0;
+    return at < out.size();
+}
+
+} // namespace
+
+// The reverb held is silent and carries on once let go; silenced, what rang in
+// it is gone.
+NOCTURNE_TEST(a_held_reverb_carries_on_from_where_it_was) {
+    CHECK(rings_after_a_hold([] { nocturne_audio_hold_reverb(0); }));
+    CHECK(!rings_after_a_hold([] { nocturne_audio_silence_reverb(); }));
+}
+
 // The property set takes the voice manager's property too, which does
 // nothing, and refuses any other, or a room of another size.
 NOCTURNE_TEST(the_property_set_takes_what_the_game_sends) {

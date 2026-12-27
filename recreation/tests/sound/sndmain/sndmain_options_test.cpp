@@ -281,6 +281,26 @@ TEST_F(CSndMainReverbTest, SwitchedOffTheReverbIsKeptButNotHeard) {
     EXPECT_TRUE(isRingingOn());
 }
 
+// Silent while the sounds are held, however long, and ringing on once they are let go.
+TEST_F(CSndMainReverbTest, TheReverbWaitsWhileTheSoundsAreHeld) {
+    sound_.setReverb(kCave);
+    EXPECT_TRUE(isRingingOn());
+    sound_.holdAllSfx();
+    EXPECT_THAT(mix(200000), ::testing::Each(0.0F));
+    sound_.releaseHeldSfx();
+    EXPECT_TRUE(std::ranges::any_of(mix(2000), [](float sample) { return sample != 0.0F; }));
+}
+
+// With no output there is no reverb to hold.
+TEST_F(CSndMainReverbTest, WithoutAnOutputTheHoldPassesTheReverbBy) {
+    sound_.resetSoundDevice();
+    sound_.holdAllSfx();
+    sound_.releaseHeldSfx();
+    ASSERT_TRUE(sound_.enableSoundSystem());
+    sound_.setReverb(kCave);
+    EXPECT_TRUE(isRingingOn());
+}
+
 TEST_F(CSndMainReverbTest, AnOutputOpenedLaterHasIt) {
     sound_.resetSoundDevice();
     sound_.setReverb(kCave);

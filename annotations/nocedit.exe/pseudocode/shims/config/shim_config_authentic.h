@@ -128,6 +128,7 @@
 // | `NOCTURNE_AUTHENTIC_DEBUG_WINDOW` | 0 | addition | the script and light debug views open in a window of their own |
 // | `NOCTURNE_AUTHENTIC_ATTRACT_MOVIES` | 0 | addition | the menu cycles NOC1..NOC4 after its music |
 // | `NOCTURNE_AUTHENTIC_ENVMAP_SHADING` | 0 | addition | reflections are shaded per pixel, not per facet |
+// | `NOCTURNE_AUTHENTIC_SHADOW_FILTER` | 0 | addition | shadow edges are soft, and sloping ground does not shade itself in stripes |
 // | `NOCTURNE_AUTHENTIC_NETPLAY` | 0 | addition | netplay is reachable, with its fixes |
 // | `NOCTURNE_AUTHENTIC_NET_CONFIG` | 0 | addition | network parameters come from system/netplay.ini |
 // | `NOCTURNE_AUTHENTIC_RNG` | 0 | addition | every draw goes through the sim/cosmetic funnel |
@@ -2887,6 +2888,32 @@
 //   Override with -DNOCTURNE_AUTHENTIC_ENVMAP_SHADING=1.
 #ifndef NOCTURNE_AUTHENTIC_ENVMAP_SHADING
 #define NOCTURNE_AUTHENTIC_ENVMAP_SHADING 0
+#endif
+
+// NOCTURNE_AUTHENTIC_SHADOW_FILTER
+//   How the backdrop's pixels are tested against a light's shadow map.
+//
+//   A map is 256 texels across and holds 1/256ths of a foot. The flashlight's
+//   beam (CDemonCamera::renderLightCoronas) and the set's lights
+//   (precomputeLight, addLightmapToCorona) each compare a pixel with the one
+//   texel it falls in, half a foot of tolerance either way, and light it wholly
+//   or not at all. Where the light grazes the ground, the ground's own depth
+//   changes by more than that within a texel, so it shades itself in stripes,
+//   and an edge is a staircase of texels.
+//
+//   The beam is also dropped from any surface facing away from the way the
+//   light points, rather than from the light. Ground nearly level with the beam
+//   goes from lit to dark all at once as the hand holding it sways.
+//
+//   1: one texel, all or nothing, as shipped.
+//   0: the share of the texels round the pixel that pass (shadow_filter.h),
+//      each compared with the depth the pixel's own surface has there, by its
+//      normal. The beam fades out as it comes to graze a surface, by the angle
+//      at the pixel, and falls off by the pixel's own depth.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_SHADOW_FILTER=1.
+#ifndef NOCTURNE_AUTHENTIC_SHADOW_FILTER
+#define NOCTURNE_AUTHENTIC_SHADOW_FILTER 0
 #endif
 
 // NOCTURNE_AUTHENTIC_NETPLAY

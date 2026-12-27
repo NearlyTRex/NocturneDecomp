@@ -9,10 +9,10 @@ Functions with findings from multiple tools are likely to have real issues.
 SUMMARY
 ----------------------------------------------------------------------------------------------------
 
-  Functions with findings: 460
-  Total diagnostics: 1230
+  Functions with findings: 459
+  Total diagnostics: 1227
   Functions flagged by multiple tools: 8
-  .keep.cpp files: 450, raw .cpp files: 10
+  .keep.cpp files: 450, raw .cpp files: 9
 
 ====================================================================================================
 DETAILED FINDINGS
@@ -1413,14 +1413,6 @@ sound_mp3.cpp_testMP3DecoderBenchmark_FUN_00534210  [.keep] [Clang Static Analyz
   Line   47: [core.NullDereference] Access to field 'num_channels' results in a dereference of a null pointer (loaded from variable 'local_24')
   Line   75: [deadcode.DeadStores] Value stored to 'local_18' is never read
   Line   96: [deadcode.DeadStores] Value stored to 'local_18' is never read
-
-----------------------------------------------------------------------------------------------------
-sound_snddx.cpp_CDirectSoundDevice_setReverb_FUN_005b0340  [.cpp] [Clang Static Analyzer (quick)]
-  File: sound/snddx.cpp  (3 diagnostics)
-
-  Line   20: [deadcode.DeadStores] Value stored to 'fStack_c' is never read
-  Line   21: [deadcode.DeadStores] Value stored to 'fStack_8' is never read
-  Line   23: [deadcode.DeadStores] Value stored to 'fStack_4' is never read
 
 ----------------------------------------------------------------------------------------------------
 sound_sndmain.cpp_startSfx_FUN_005a8e90  [.keep] [Clang Static Analyzer (quick)]

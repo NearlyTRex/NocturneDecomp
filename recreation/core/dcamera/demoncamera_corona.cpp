@@ -1,5 +1,4 @@
 #include "common/math/extendedfloat.h"
-#include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/dcamera/cameratables.h"
@@ -10,6 +9,7 @@
 #include "core/dglobe/demonglobe.h"
 #include "core/dglobe/globecorona.h"
 #include "core/dlight/demonlight.h"
+#include "core/dlight/shadowfilter.h"
 #include "engine/2d/2d.h"
 #include "engine/screendevice.h"
 #include "engine/softwareedge.h"
@@ -44,10 +44,8 @@ constexpr int kNoDepth = 0x7fffffff;
 constexpr int kMultiplierToLevel = 10;
 constexpr int kLevelShift = 6;
 constexpr int kMaxLight = 0xff;
-// A light's reach in its depths' 24.8, and how far behind its shadow map a point still takes its
-// beam.
+// A light's reach in its depths' 24.8.
 constexpr float kDepthUnit = 256.0F;
-constexpr unsigned kShadowTolerance = 0x80;
 
 [[nodiscard]] std::uint8_t addLight(std::uint8_t light, int more) {
     return static_cast<std::uint8_t>(light + more);
@@ -183,11 +181,15 @@ void CDemonCamera::cacheFlameCorona(const CDemonGlobe &globe,
 }
 
 // The original also filled a table of 256 dither levels from the effects' random stream, which
-// only the volumetric shafts read.
+// only the volumetric shafts read. It lit a pixel or not by the one shadow map entry it falls on,
+// and by whether its surface faced the way the light points; it takes the share of the entries
+// round it, faded where the light only grazes the surface (the decomp's
+// NOCTURNE_AUTHENTIC_SHADOW_FILTER).
 // deferred: the dither table the beam's volumetric shafts read, drawn off the effects' stream and
 //   never the sim's (the decomp's NOCTURNE_AUTHENTIC_RNG), with renderVolumetricLightScanline
 // deferred: the pixels lit through a mirror, from where they stood before the mirror's transform,
-//   with setupMirrorRendering
+//   and by the way the light points with no normal for the filter, whose view is then the
+//   mirror's, with setupMirrorRendering
 // nocedit 0x00450ac0
 void CDemonCamera::renderLightCoronas(CDemonLight &light_source) {
     SCoronaOutline &outline = owners_.tables.corona_outline;
@@ -203,11 +205,9 @@ void CDemonCamera::renderLightCoronas(CDemonLight &light_source) {
                             common::CExtendedFloat(std::numbers::ln2_v<float>))
                                .toDouble())) -
         1;
-    const auto max_depth = static_cast<unsigned>(std::nearbyint(double{reach}));
-    const common::CMatrix3x3f &axes = light_source.getRotationMatrix();
-    const std::span<const std::uint16_t> shadow = light_source.getShadowDepthBuffer();
+    const auto max_depth = static_cast<int>(std::nearbyint(double{reach}));
+    const CShadowFilter shadow = getShadowFilter(light_source);
     const std::span<const std::uint8_t> beam = light_source.getPrecomputedLightingTextures();
-    const auto map_width = static_cast<std::size_t>(light_source.getShadowMapWidth());
     const unsigned mask = light_source.getTextureCoordMask();
     const auto downscale = static_cast<std::size_t>(owners_.tables.downscale_iterations);
     const std::span<std::uint32_t *> depth_rows = owners_.screen.getZBufferRows();
@@ -221,32 +221,24 @@ void CDemonCamera::renderLightCoronas(CDemonLight &light_source) {
             const auto column = static_cast<std::size_t>(x);
             const std::size_t at = (row * kDisplayColumns) + column;
             const auto outline_depth = static_cast<std::uint32_t>(outline.depths[at]);
-            const common::CVector3f &normal = precomputed_normals_[at];
-            if (depth_rows[row << downscale][column << downscale] >= outline_depth ||
-                ((double{normal.z} * axes.m[2].z) + (double{normal.x} * axes.m[0].z)) +
-                        (double{normal.y} * axes.m[1].z) <
-                    0.0) {
+            if (depth_rows[row << downscale][column << downscale] >= outline_depth) {
                 continue;
             }
             common::CVector3i world = precomputed_world_[at];
             common::CVector3i screen;
             light_source.worldToScreenWithFrustumCull(&world, &screen);
-            if (screen.z < 1) {
-                continue;
-            }
-            const unsigned depth =
-                shadow[(static_cast<std::size_t>(screen.y >> kFixedShift) * map_width) +
-                       static_cast<std::size_t>(screen.x >> kFixedShift)];
-            const auto past_shadow = static_cast<int>(depth + kShadowTolerance);
-            if (depth >= max_depth || screen.z >= past_shadow) {
+            if (screen.z < 1 || screen.z >= max_depth) {
                 continue;
             }
             const unsigned texel =
                 ((static_cast<unsigned>(screen.y >> light_source.getShadowYShift()) & mask)
                  << static_cast<unsigned>(light_source.getTextureRowShift())) +
                 (static_cast<unsigned>(screen.x >> light_source.getShadowXShift()) & mask);
-            light[at] = addLight(light[at], static_cast<int>(((max_depth - depth) * beam[texel]) >>
-                                                             static_cast<unsigned>(depth_shift)));
+            const int level = ((max_depth - screen.z) * beam[texel]) >> depth_shift;
+            light[at] =
+                addLight(light[at],
+                         level * shadow.getBeamShare(screen, precomputed_normals_[at], max_depth) /
+                             CShadowFilter::kWhole);
         }
     }
     still_fog_due_ = true;

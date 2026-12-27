@@ -5,7 +5,7 @@ STATIC ANALYSIS DETAILED REPORT
 All static analysis diagnostics grouped by tool and check type.
 
 ====================================================================================================
-Clang Static Analyzer (quick) (1166 diagnostics)
+Clang Static Analyzer (quick) (1163 diagnostics)
 ====================================================================================================
 
 ----------------------------------------------------------------------------------------------------
@@ -2937,7 +2937,7 @@ security.insecureAPI.strcpy (731)
     Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
 
 ----------------------------------------------------------------------------------------------------
-deadcode.DeadStores (365)
+deadcode.DeadStores (362)
 ----------------------------------------------------------------------------------------------------
 
   cockpit_ckptutil.c_rotateBitmap_FUN_00434870       line 28
@@ -4371,18 +4371,6 @@ deadcode.DeadStores (365)
   sound_mp3.cpp_testMP3DecoderBenchmark_FUN_00534210 line 96
     File: sound/mp3.cpp
     Value stored to 'local_18' is never read
-
-  sound_snddx.cpp_CDirectSoundDevice_setReverb_FUN_0 line 20
-    File: sound/snddx.cpp
-    Value stored to 'fStack_c' is never read
-
-  sound_snddx.cpp_CDirectSoundDevice_setReverb_FUN_0 line 21
-    File: sound/snddx.cpp
-    Value stored to 'fStack_8' is never read
-
-  sound_snddx.cpp_CDirectSoundDevice_setReverb_FUN_0 line 23
-    File: sound/snddx.cpp
-    Value stored to 'fStack_4' is never read
 
   sound_sndmain.cpp_CSfxSample_pollStream_FUN_005a67 line 37
     File: sound/sndmain.cpp

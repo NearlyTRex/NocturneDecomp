@@ -38,11 +38,17 @@ void CSfxMixer::readFrames(std::span<float> frames) {
                           frames.subspan(frame * channel_count_).begin());
         sent_[frame] = mixed.back();
     }
-    reverb_.process(sent_, frames);
+    if (!reverb_held_) {
+        reverb_.process(sent_, frames);
+    }
 }
 
 void CSfxMixer::setReverb(const SReverbSettings &settings) {
     reverb_.set(settings);
+}
+
+void CSfxMixer::holdReverb(bool held) {
+    reverb_held_ = held;
 }
 
 std::uint64_t CSfxMixer::getTime() const {

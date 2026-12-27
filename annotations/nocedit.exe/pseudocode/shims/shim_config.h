@@ -92,6 +92,10 @@
 // NOCTURNE_AUTHENTIC_MENU=1.
 #include "game/movement.h"
 
+// The filtered shadow tests (nocturne_shadow_*), reached from the dcamera TU's
+// lighting. Gated there on NOCTURNE_AUTHENTIC_SHADOW_FILTER.
+#include "renderer/shadow_filter.h"
+
 // The draws between these carry a reflection direction rather than a position in
 // an image, which only the pass emitting them knows. Reached from
 // CDemonSet::renderEnvMapTriangles and gated there on

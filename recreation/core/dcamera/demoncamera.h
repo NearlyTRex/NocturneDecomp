@@ -131,11 +131,11 @@ public:
     // texture. Nothing without the palette; the fog or image missing is skipped.
     void loadImage(std::string_view filename);
     // The light's beam added to the coronas' light over its cone: each display pixel in front of
-    // the cone's outline, facing the light and in its view and in front of its shadow map, takes
-    // the beam's level there, the more the nearer the light.
+    // the cone's outline, facing the light and in its view, takes the beam's level there, the more
+    // the nearer the light, by the share of the shadow map round it that it is in front of.
     void renderLightCoronas(CDemonLight &light_source);
     // The light's beam level added to the coronas' light at each pixel precomputeLight found
-    // the light reaching, not behind the light's shadow map.
+    // the light reaching, by the share of the shadow map round it that it isn't behind.
     void addLightmapToCorona(const CDemonLight &light_source);
     int isCoronaSufficientlyVisible(CDemonLight *light_source);
     CRect *computeLightExtentBounds(CDemonLight *light, CRect *out_bounds);
@@ -233,11 +233,14 @@ private:
     // The front of what saveBackdrop did: the fog's drift started over and its plane count from
     // its drift.
     void saveBackdrop();
-    // Where the display pixel falls in the light's view, its depth there before the bias; none for
-    // a pixel past the frame's edge, facing away unless the light is the moving screen's, or out
-    // of the light's view.
-    [[nodiscard]] std::optional<SLightMapPixel> findInLight(CDemonLight &light_source, int x, int y,
-                                                            bool moving_screen) const;
+    // Over the light's shadow map as its last scene saw it.
+    [[nodiscard]] static CShadowFilter getShadowFilter(const CDemonLight &light_source);
+    // Where the display pixel falls in the light's view, its depth there less the light's bias and
+    // its surface's slope; none for a pixel past the frame's edge, facing away unless the light is
+    // the moving screen's, or out of the light's view.
+    [[nodiscard]] std::optional<SLightMapPixel> findInLight(CDemonLight &light_source,
+                                                            const CShadowFilter &shadow, int x,
+                                                            int y, bool moving_screen) const;
     void compositeLightmapToFramebuffer(int frame_time);
     // The frame's pixels, every other one each way skipped, whose depth is far from their display
     // pixel's, each with the display pixel around it nearest its depth; none whose own is.

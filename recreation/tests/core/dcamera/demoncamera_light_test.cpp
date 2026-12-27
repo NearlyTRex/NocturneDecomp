@@ -246,6 +246,35 @@ TEST_F(CDemonCameraLightTest, EachPixelInTheLightsViewIsFoundInIt) {
     EXPECT_EQ(light_.getRightExtents()[0], 0);
 }
 
+// A surface sloping away in the light is taken nearer still, by how far it slopes over the shadow
+// map entries it is compared with.
+TEST_F(CDemonCameraLightTest, ASlopingSurfaceTakesMoreBias) {
+    frame(48);
+    pixel(20, 10) = 0x00005a5a; // halfway down from facing back
+    camera_.precomputeNormals();
+    camera_.precomputeLight(light_, {.x_min = 0, .x_max = 63, .y_min = 0, .y_max = 47});
+    EXPECT_GT(mapAt(20, 10).depth, 0);
+    EXPECT_LT(mapAt(20, 10).depth, mapAt(21, 10).depth);
+}
+
+// Nearer the light than the bias a pixel's depth falls below 0, which nothing lights.
+TEST_F(CDemonCameraLightTest, ASurfaceWithinTheBiasOfTheLightIsUnlit) {
+    frame(48);
+    camera_.precomputeNormals();
+    const common::CVector3i world = camera_.getPrecomputedWorldPositions()[(24 * 320) + 32];
+    light_.setPosition({.x = static_cast<float>(world.x) / 256.0F,
+                        .y = static_cast<float>(world.y) / 256.0F,
+                        .z = (static_cast<float>(world.z) / 256.0F) - 0.25F});
+    light_.beginScene(0);
+    light_.endScene(0);
+    camera_.precomputeLight(light_, {.x_min = 0, .x_max = 63, .y_min = 0, .y_max = 47});
+    EXPECT_LT(mapAt(32, 24).depth, 0);
+    std::vector<std::uint8_t> &corona = parts_.tables.corona_light;
+    std::ranges::fill(corona, 0);
+    camera_.addLightmapToCorona(light_);
+    EXPECT_EQ(corona[(24 * 320) + 32], 0);
+}
+
 // The moving screen's light lights what faces away too, its depths taken further.
 TEST_F(CDemonCameraLightTest, TheMovingScreensLightIgnoresFacingAndTakesMoreBias) {
     givenFile("art\\movscrn.raw", std::string(std::size_t{64} * 64, '\x10'));
@@ -495,11 +524,12 @@ TEST_F(CDemonCameraSpatialTest, ABoxIsSeenUnlessItsCornersAreAllPastOneSide) {
 
 // The flat beam's light one unit behind the camera, so the eye is inside its cone, over the wall
 // at kDepth, the coronas' light dark. Its reach of 999.9 makes its depths' most 255974, and the
-// beam's level over its unshadowed map, 4 times the 190439 short of it, 5 when shifted down by
-// the 17 that reach takes.
+// beam's level on the wall, 4 times the 247526 short of it, 7 when shifted down by the 17 that
+// reach takes; 5 where the map hides the pixel's own entry, a quarter of those round it.
 class CDemonCameraBeamTest : public CDemonCameraSpatialTest {
 protected:
-    static constexpr std::uint8_t kUnshadowedBeam = 5;
+    static constexpr std::uint8_t kUnshadowedBeam = 7;
+    static constexpr std::uint8_t kPartlyShadowedBeam = 5;
     static constexpr float kReach = 999.9F;
 
     CDemonCameraBeamTest() {
@@ -537,7 +567,7 @@ protected:
 };
 
 // Each pixel of the display in front of the beam's shadow map and facing the light takes the
-// beam; one facing away or behind the map takes none.
+// beam, dimmed by what the map hides round it; one facing away or behind the map takes none.
 TEST_F(CDemonCameraBeamTest, InsideTheConeEachPixelTheBeamReachesTakesIt) {
     pixel(20, 24) = kFacingAway;
     camera_.precomputeNormals();
@@ -546,14 +576,31 @@ TEST_F(CDemonCameraBeamTest, InsideTheConeEachPixelTheBeamReachesTakesIt) {
     EXPECT_EQ(lightAt(32, 24), kUnshadowedBeam);
     EXPECT_EQ(lightAt(5, 5), kUnshadowedBeam);
     EXPECT_EQ(lightAt(20, 24), 0);
-    EXPECT_EQ(lightAt(40, 24), 0);
+    EXPECT_EQ(lightAt(40, 24), kPartlyShadowedBeam);
     EXPECT_EQ(lightAt(64, 24), 0);
+    light_.beginScene(1);
+    for (std::size_t row = 0; row < kLightRows; ++row) {
+        std::fill_n(static_cast<std::uint16_t *>(rows_.at(row)), kMapSize, std::uint16_t{0x100});
+    }
+    light_.endScene(0);
+    light_.setMaxDistance(kReach);
+    std::ranges::fill(parts_.tables.corona_light, 0);
+    renderBeam();
+    EXPECT_EQ(lightAt(32, 24), 0);
 }
 
 // A reach short of the map's unshadowed depth lights nothing.
 TEST_F(CDemonCameraBeamTest, ABeamShortOfItsMapsDepthLightsNothing) {
     light_.setMaxDistance(100.0F);
     renderBeam();
+    EXPECT_THAT(parts_.tables.corona_light, Each(0));
+}
+
+// The eye is within the beam's reach and the wall, 33 feet from the light, is past it.
+TEST_F(CDemonCameraBeamTest, AWallPastTheBeamsReachTakesNone) {
+    light_.setMaxDistance(20.0F);
+    renderBeam();
+    EXPECT_EQ(parts_.tables.corona_outline.left_extents[0], 0);
     EXPECT_THAT(parts_.tables.corona_light, Each(0));
 }
 

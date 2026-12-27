@@ -143,6 +143,18 @@ NOCTURNE_TEST(the_menu_music_has_no_reverb) {
     g_SoundReverb = {};
 }
 
+// What rings in the reverb is held with the sounds and carries on with them;
+// a choice that moves the game on forgets it.
+NOCTURNE_TEST(the_reverb_is_held_with_the_sounds) {
+    reset();
+    nocturne_pause_sound_hold(nullptr);
+    CHECK(ringing == "held");
+    close_menu();
+    CHECK(ringing == "plays");
+    pause({2});
+    CHECK(ringing == "silenced");
+}
+
 // Quiet stops every sound but the held ones.
 NOCTURNE_TEST(quiet_stops_all_but_the_held_sounds) {
     reset();

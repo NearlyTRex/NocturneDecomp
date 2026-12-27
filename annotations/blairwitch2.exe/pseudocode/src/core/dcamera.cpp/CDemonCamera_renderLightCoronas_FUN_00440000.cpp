@@ -16,7 +16,7 @@ void __cdecl core_dcamera_cpp_CDemonCamera_renderLightCoronas_FUN_00440000(CDemo
   int iVar5;
   CVector3f *pCVar6;
   CMatrix3x3f *pCVar7;
-  int *piVar8;
+  float *pfVar8;
   byte bVar9;
   bool bVar10;
   double dVar11;
@@ -42,11 +42,11 @@ void __cdecl core_dcamera_cpp_CDemonCamera_renderLightCoronas_FUN_00440000(CDemo
   bVar9 = 0;
   g_CurrentLightForCorona = light_source;
   pCVar7 = &(light_source->base).base.rotation_matrix;
-  piVar8 = (int *)&g_CoronaCameraRotationMatrix;
+  pfVar8 = (float *)&g_CoronaCameraRotationMatrix;
   for (iVar5 = 10; iVar4 = 0, iVar5 != 0; iVar5 = iVar5 + -1) {
-    *piVar8 = (int)pCVar7->m[0].x;
+    *pfVar8 = pCVar7->m[0].x;
     pCVar7 = (CMatrix3x3f *)&pCVar7->m[0].y;
-    piVar8 = piVar8 + 1;
+    pfVar8 = pfVar8 + 1;
   }
   do {
     iVar5 = iVar4 + 4;
@@ -95,9 +95,9 @@ void __cdecl core_dcamera_cpp_CDemonCamera_renderLightCoronas_FUN_00440000(CDemo
         bVar10 = SBORROW4(local_20,local_30);
         while (bVar10 != iVar5 < 0) {
           if ((*local_28 < (uint)*local_2c) &&
-             (0.0 <= pCVar6->z * (float)g_CoronaCameraRotationMatrix.m[2].z +
-                     pCVar6->x * (float)g_CoronaCameraRotationMatrix.m[0].z +
-                     pCVar6->y * (float)g_CoronaCameraRotationMatrix.m[1].z)) {
+             (0.0 <= pCVar6->z * g_CoronaCameraRotationMatrix.m[2].z +
+                     pCVar6->x * g_CoronaCameraRotationMatrix.m[0].z +
+                     pCVar6->y * g_CoronaCameraRotationMatrix.m[1].z)) {
             core_dcamera_cpp_CDemonCamera_worldToScreenWithFrustumCull_FUN_0043cbe0
                       (&g_CurrentLightForCorona->base,local_24,(CVector3i *)&stack0xffffff98);
             iStack_5c = iStack_68;
