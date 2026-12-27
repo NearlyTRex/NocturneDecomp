@@ -160,7 +160,8 @@ void CDemonSet::renderBackgroundActors(int layer_flag) {
 // fire's new decals and then still water go into the backdrop.
 // deferred: the weather's particles after the fire's effects, with CWeather::renderParticles
 // deferred: each dynamic light's bloom, and after the backgrounds its glow sprites, fogged at the
-//   light, in each mirror too, with renderLightBloomQuad and renderLightGlowSprites
+//   light, in each mirror too, with renderLightBloomQuad and renderLightGlowSprites; and the
+//   flashlight's beam smooth from in front (the decomp's NOCTURNE_AUTHENTIC_LIGHT_BEAM)
 // deferred: each glass's backdrop after the still water, drawn into the camera's frame, with
 //   CGlass
 // The item panels go over the scene last; the original drew them for the local hero outside the

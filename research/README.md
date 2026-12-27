@@ -199,7 +199,7 @@ camera, geometry, collision, profile, single-step), all 44 encrypted typed-cheat
 
 The flashlight / set spot-light failing to illuminate world geometry, and the volumetric cone
 rendering as discrete circles instead of the original's smooth colorful glow. Ground-truthed
-against the original `nocedit.exe` run under Wine. The first is fixed; the second is not.
+against the original `nocedit.exe` run under Wine. The first is fixed; the second is smoothed.
 
 | File | Description |
 |------|-------------|
@@ -221,8 +221,11 @@ pass for the truncated shape.
 
 The document is the trail that narrowed it, not a description of the current build.
 
-**Status:** the flashlight lights geometry; the volumetric cone still renders as a stepped
-pyramid instead of a smooth halo
+**Status:** the flashlight lights geometry. The cone's steps are the shipped method's: 25 layers,
+each rounded to 256 levels. The decomp smooths them under `NOCTURNE_AUTHENTIC_LIGHT_BEAM`. The
+sharp-cornered dark patches in the light were a shipped overflow, fixed under
+`NOCTURNE_AUTHENTIC_LIGHT_OUTLINE`, and the blinking triangle-shaped shadows a shipped facing test,
+fixed under `NOCTURNE_AUTHENTIC_CLIPPED_FACING`
 
 ---
 

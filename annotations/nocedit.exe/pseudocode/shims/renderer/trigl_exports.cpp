@@ -12,6 +12,8 @@
 // find. The 37 implemented here are the ones a shipped renderer answers to, so
 // the engine follows exactly the paths it always has.
 
+#include "renderer/trigl_exports.h"
+
 #include "core/debug_log.h"
 #include "debug/focus_trace.h"
 #include "nocturne.h"
@@ -969,6 +971,12 @@ extern "C" int nocturne_trigl_dump_draws(const char *path) {
     nocturne_trigl_gl_report_textures(fp);
     fclose(fp);
     return g_draw_trace_count;
+}
+
+extern "C" float nocturne_trigl_depth_between(float eye_z, float further) {
+    NocturneTriglVertexContext ctx = {};
+    gather_vertex_context(0, 1, &ctx);
+    return nocturne_trigl_depth(&ctx, eye_z + further) - nocturne_trigl_depth(&ctx, eye_z);
 }
 
 extern "C" const NocturneBuiltinExport *nocturne_trigl_native_exports(int *count) {

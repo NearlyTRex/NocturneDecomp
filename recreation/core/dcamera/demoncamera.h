@@ -258,8 +258,8 @@ private:
     [[nodiscard]] std::pair<int, int> getCoronaRow(std::size_t row) const;
     // The globe's ball drawn into the outline, each row through renderCoronaDepthScanline.
     void outlineCorona(const CDemonGlobe &globe);
-    // Whether the pixel's world position is within the globe's ball and in front of its outline;
-    // its squared distance from the centre, 16.16, if so.
+    // Whether the pixel's world position is within the globe's ball; its squared distance from the
+    // centre, 16.16, if so.
     [[nodiscard]] std::optional<std::int64_t>
     reachByCorona(const CDemonGlobe &globe, std::size_t row, std::size_t column) const;
     // Whether the backdrop stands between the display pixel, at its depth, and the corona's

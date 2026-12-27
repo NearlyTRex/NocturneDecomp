@@ -3357,7 +3357,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: 2D drawn during the scene kept from the scene's start to its end, for the motion debug's names and the director view's thumbnails, with those debug views (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
     - deferred: every "in each mirror" pass here, each mirror glass's view set up and the shown camera's put back after it, with setupMirrorRendering and restoreCameraAfterMirror; no mirror reflection is drawn anywhere yet
     - deferred: the weather's particles after the fire's effects, with CWeather::renderParticles
-    - deferred: each dynamic light's bloom, and after the backgrounds its glow sprites, fogged at the light, in each mirror too, with renderLightBloomQuad and renderLightGlowSprites
+    - deferred: each dynamic light's bloom, and after the backgrounds its glow sprites, fogged at the light, in each mirror too, with renderLightBloomQuad and renderLightGlowSprites; and the flashlight's beam smooth from in front (the decomp's NOCTURNE_AUTHENTIC_LIGHT_BEAM)
     - deferred: each glass's backdrop after the still water, drawn into the camera's frame, with CGlass
     - deferred: the time the scene's parts took, printed while profiling, with processHotkeys' profile mode
     - deferred: the virtual directors drawn while debugging, with renderVirtualDirectors
@@ -11365,7 +11365,7 @@ second binary.
 
 | Flags | Carried | Pending | Not carried | Not started |
 |---|---|---|---|---|
-| 84 | 40 | 28 | 0 | 16 |
+| 87 | 42 | 29 | 0 | 16 |
 
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_CULL` (defect): actors appear in mirrors
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_PROJECTION` (defect): accelerated geometry lines up with the backdrop
@@ -11493,6 +11493,10 @@ second binary.
 - [x] `NOCTURNE_AUTHENTIC_PAUSE_SOUND` (defect): pausing holds every sound where it is, dialogue and music included
   - [x] `core/game/game_session.cpp`
   - [x] `sound/sndmain/sfxslot.cpp`
+- [x] `NOCTURNE_AUTHENTIC_LIGHT_OUTLINE` (defect): a light whose edge passes the camera leaves no dark patch on the ground
+  - [x] `core/dcamera/dcamera.cpp`
+- [x] `NOCTURNE_AUTHENTIC_CLIPPED_FACING` (defect): triangle-shaped shadows do not blink on and off as a light sways
+  - [x] `engine/zraster/zraster.cpp`
 - [x] `NOCTURNE_AUTHENTIC_PICKUP_WIELDS` (choice): a pickup is never drawn without the player asking
   - [x] `core/inv/inventory.cpp`
   - [x] `core/stranger/stranger_arms.cpp`
@@ -11604,6 +11608,8 @@ second binary.
   - [x] `core/dcamera/demoncamera_corona.cpp`
   - [x] `core/dcamera/demoncamera_lightmap.cpp`
   - [x] `core/dlight/shadowfilter.h`
+- [~] `NOCTURNE_AUTHENTIC_LIGHT_BEAM` (addition): the flashlight's beam is smooth from in front, not a stack of steps
+  - [~] `core/set/demonset_render.cpp`
 - [~] `NOCTURNE_AUTHENTIC_NETPLAY` (addition): netplay is reachable, with its fixes
   - [~] `core/bodypart/bodypart_functions.cpp`
   - [~] `core/bodypart/bodypart_render.cpp`

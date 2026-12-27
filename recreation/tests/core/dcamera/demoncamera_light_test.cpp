@@ -682,6 +682,28 @@ TEST_F(CDemonCameraBeamTest, FromOutsideTheConeAndCapOutlineTheBeam) {
     EXPECT_EQ(three_d_.getCullingMode(), 0);
 }
 
+// A side of the cone passing the camera, whose reciprocal depth no longer fits once the rasteriser
+// has shifted it, or one past the wall: the wall under it is in the light's view, and is lit.
+TEST_F(CDemonCameraBeamTest, TheConesOwnDepthHidesNothing) {
+    place(5.0F);
+    for (const int inv_z : {0x1000000, 9}) {
+        const auto corner = [inv_z](int x, int y) {
+            platform::SRenderVertex vertex;
+            vertex.projected_vertex = {.transformed_x = x,
+                                       .transformed_y = y,
+                                       .transformed_z = 0x1000,
+                                       .inv_z = inv_z,
+                                       .screen_x = x << 16,
+                                       .screen_y = y << 16};
+            return vertex;
+        };
+        clipped_ = {corner(0, 0), corner(60, 0), corner(0, 60)};
+        std::ranges::fill(parts_.tables.corona_light, 0);
+        renderBeam();
+        EXPECT_EQ(lightAt(20, 20), kUnshadowedBeam) << inv_z;
+    }
+}
+
 // The camera over the wall at kDepth, its coronas' light dark, and a flame's globe of radius 20,
 // its light whole and its intensity 32, at 16 ahead: it takes in the eye and the middle of the
 // wall.
@@ -814,12 +836,10 @@ TEST_F(CDemonCameraCoronaTest, TheBackdropBetweenAPixelAndTheFlamesCentreHidesIt
     EXPECT_GT(corona()[at(28, 24)], 0);
 }
 
-// The ball takes in only what is within its radius each way, and in front of its outline: a
-// pixel with nothing drawn is at no depth, and one at the depth of nothing behind the whole
-// display's outline.
+// The ball takes in only what is within its radius each way: a pixel with nothing drawn is at no
+// depth.
 TEST_F(CDemonCameraCoronaTest, TheBallTakesInOnlyWhatIsWithinItEachWay) {
     depths_.at((24 * width_) + 32) = kNothingDrawn;
-    depths_.at((20 * width_) + 30) = kDepthOfNothing;
     camera_.precomputeNormals();
     for (const common::CVector3f &centre :
          {common::CVector3f{.z = -5.0F}, common::CVector3f{.y = 10.0F, .z = 16.0F}}) {
@@ -827,9 +847,7 @@ TEST_F(CDemonCameraCoronaTest, TheBallTakesInOnlyWhatIsWithinItEachWay) {
         globe_.setPosition(centre);
         std::ranges::fill(corona(), 0);
         camera_.renderGlobeCoronas(globe_, true);
-        std::vector<std::uint8_t> expected = fallingOff(globe_);
-        expected[at(30, 20)] = 0;
-        EXPECT_EQ(corona(), expected);
+        EXPECT_EQ(corona(), fallingOff(globe_));
         EXPECT_EQ(corona()[at(32, 24)], 0);
     }
 }

@@ -1,6 +1,6 @@
 # Flashlight / set-light geometry-lighting bug — investigation state
 
-Status: **(A) FIXED, (B) open.**
+Status: **(A) FIXED, (B) smoothed in the hardware renderer, (C) FIXED, (D) FIXED.**
 
 **(A) The flashlight now lights static world geometry.** The cause was not in the gather or the
 attenuation math, both of which this log clears correctly. `CDemonCamera::precomputeNormals`
@@ -11,9 +11,53 @@ every entry in `g_PrecomputedWorldPositions` was garbage, `precomputeLight` proj
 geometry into a corner of the shadow map, and no dynamic light produced extents — so nothing
 lit and nothing cast a shadow, on either architecture. The source does the full copy now.
 
-**(B) The cone still renders as a stepped pyramid** rather than a smooth halo. Unchanged below.
+**(B) The cone's steps come from how the shipped code builds it**, not from a reconstruction error.
+`renderVolumetricLightShaft` adds 25 copies of the 64x64 `HEADLITE.RAW` glow, few enough to see the
+rim of each, and none adds more than 32 of 255, so rounding each to a whole level leaves an edge
+wherever the level changes. In an offline simulation of the blend:
 
-Everything under *Symptom* onward predates the (A) fix. Read it as the trail that narrowed the
+| Layers | Rounding | Banding left (standard deviation, of 255) |
+|--------|----------|-------------------------------------------|
+| 25 | alike, as shipped | 0.66 to 0.91 |
+| 100 | alike | 0.87 to 1.15 |
+| 50 | varied by pixel and layer | 0.09 to 0.36 |
+| 75 | varied by pixel and layer | 0.08 to 0.15 |
+
+More layers alone don't help: the rounding has to vary too. The depth test is a third source: it
+cuts each layer off in a line where it meets the ground or a body on it, one line per layer, so more
+layers make more lines. `NOCTURNE_AUTHENTIC_LIGHT_BEAM` 0 draws 75 layers with varied rounding for
+the same light, and fades each out over the distance to the next one, plus an eighth of its radius,
+before the scene behind it. The software renderer keeps the shipped beam.
+
+**(C) CONFIRMED: the sharp-cornered dark patches in the light are not shadows.** They come and go
+as the light moves, and nothing in the shadow map matches them. `renderCoronaGeometry` draws the
+beam's cone through `rasterizePolygonCustom`, and only the backdrop behind it is lit. Each vertex's
+`0x7fffffff / z`, `z` in 1/256ths of a foot, is shifted left by 8 (`SHL EAX,0x8` at `005fd81e`),
+which overflows 32 bits nearer than a foot. When the camera is just outside the cone, one of its
+sides passes that near, and the depths across it wrap round. Running the decompiled functions with
+the light so placed reproduces the patch, edge for edge. A flame's or lamp's ball
+(`CDemonGlobe::renderCorona`) goes through the same code.
+
+The outline's depth is not needed: each pixel is then tested against the light's own view, or the
+globe's radius, which is exact. `NOCTURNE_AUTHENTIC_LIGHT_OUTLINE` 0 writes the depth that hides
+nothing, as `initializeCoronaBuffers` does when the camera is inside the light. The cone's far end
+is also a triangle short in the binary (`CMP EBX,0xe` at `004739bc`), which was not the cause. DON'T
+RE-CHASE as a stray caster: level geometry and actors were both ruled out.
+
+**(D) CONFIRMED: shadows the shape of a triangle that blink on and off are triangles dropped from the
+shadow map.** `rasterizeTriangle` (`005fcfc0`) decides which way a clipped polygon faces from its
+first three corners alone. When a corner has crossed the edge of the light's view by 1/256th of a
+foot or so, clipping puts two corners in one place, the three enclose nothing, and the whole polygon
+is culled. A wall it drops no longer takes the light (a dark triangle); a caster it drops lets light
+past. A sway of 0.001 ft is enough, so it repeats with the idle animation. `rasterizePolygonCustom`
+(`005fd4e0`) has the same test; `clipper.c` tests every triangle of the fan and is not affected.
+
+Replaying an idle sway's light positions through the decompiled code drops and restores the same
+triangles as the game does, frame for frame. With `NOCTURNE_AUTHENTIC_CLIPPED_FACING` 0, which goes
+by the area all the corners enclose, none are dropped. DON'T RE-CHASE as the shadow filter, the
+slope of the ground or moving objects.
+
+Everything under *Symptom* onward predates these. Read it as the trail that narrowed the
 problem, not as a description of the current build.
 
 ## Symptom

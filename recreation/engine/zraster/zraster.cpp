@@ -10,6 +10,8 @@
 #include "engine/texture/currenttexture.h"
 #include "platform/rendervertex.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <span>
 
@@ -22,10 +24,28 @@ CZRaster::CZRaster(CSpecial &special, const C2d &two_d, const C3d &three_d,
     : special_(special), two_d_(two_d), three_d_(three_d), texture_(texture) {}
 
 bool CZRaster::isCulled(std::span<const SRenderVertex> vertices) const {
-    return raster::isBackFacing(vertices[0], vertices[1], vertices[2], three_d_.getCullingMode());
+    const int culling_mode = three_d_.getCullingMode();
+    if (culling_mode == 0) {
+        return false;
+    }
+    const platform::SProjectedVertex &origin = vertices.front().projected_vertex;
+    // Twice the area, positive for the way round culling mode 1 keeps.
+    std::int64_t area = 0;
+    for (std::size_t i = 2; i < vertices.size(); ++i) {
+        const platform::SProjectedVertex &from = vertices[i - 1].projected_vertex;
+        const platform::SProjectedVertex &to = vertices[i].projected_vertex;
+        const std::int64_t from_x = std::int64_t{from.screen_x} - origin.screen_x;
+        const std::int64_t from_y = std::int64_t{from.screen_y} - origin.screen_y;
+        const std::int64_t to_x = std::int64_t{to.screen_x} - origin.screen_x;
+        const std::int64_t to_y = std::int64_t{to.screen_y} - origin.screen_y;
+        area += (from_x * to_y) - (from_y * to_x);
+    }
+    return culling_mode == 1 ? area <= 0 : area >= 0;
 }
 
-// The original stopped when a row set a global abort flag.
+// The original stopped when a row set a global abort flag. It tested the facing of the first three
+// corners alone, and clipping can leave two of them in one place, which dropped the polygon
+// (isCulled; the decomp's NOCTURNE_AUTHENTIC_CLIPPED_FACING).
 // dropped: renderScanline, a jump through the scanline function pointer; the state's
 //   draw_scanline that raster::rasterizeDepthPolygon calls is that pointer
 // nocedit 0x005fcfc0
@@ -63,7 +83,8 @@ void CZRaster::rasterizeTriangle(std::span<SRenderVertex> vertex_buffer,
     raster::rasterizeDepthPolygon(raster::getCorners(vertex_buffer), state);
 }
 
-// The original projected every vertex the clip left, whatever the vertex processing.
+// The original projected every vertex the clip left, whatever the vertex processing, and tested the
+// facing as rasterizeTriangle's did (the decomp's NOCTURNE_AUTHENTIC_CLIPPED_FACING).
 // nocedit 0x005fd4e0
 // bw1 0x005bf640
 // bw2 0x0059a5d0

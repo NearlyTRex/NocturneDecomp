@@ -513,4 +513,20 @@ NOCTURNE_TEST(a_present_lands_the_scene_and_forgets_the_pipeline) {
     CHECK_EQ(presenter.presents, 2);
 }
 
+// What is queued belongs to the layer before, so changing it lands that first.
+NOCTURNE_TEST(a_new_layer_lands_what_the_last_one_queued) {
+    gl_recorder::State &s = start();
+    Opened device;
+    nocturne_trigl_device_begin_scene();
+    nocturne_trigl_device_set_layer(1, 0.0f);
+    CHECK_EQ(s.count("DrawElements"), 0);
+    queue_triangle();
+    nocturne_trigl_device_set_layer(2, 0.0f);
+    CHECK_EQ(s.count("DrawElements"), 1);
+    queue_triangle();
+    nocturne_trigl_device_set_layer(0, 0.0f);
+    CHECK_EQ(s.count("DrawElements"), 2);
+    nocturne_trigl_device_end_scene();
+}
+
 NOCTURNE_TEST_MAIN()

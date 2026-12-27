@@ -26,6 +26,7 @@
 #include "nocturne_test.h"
 #include "renderer/builtin_dll.h"
 #include "renderer/trigl_device.h"
+#include "renderer/trigl_exports.h"
 #include "renderer/trigl_gl.h"
 #include "renderer/trigl_state.h"
 
@@ -970,6 +971,25 @@ NOCTURNE_TEST(depth_is_scaled_to_the_draw_distance_on_either_curve) {
     CHECK_EQ(api<DrawPolyListFn>("APIDLLdrawPolyList")(quad.vertices, quad.list, 1, kOpaque), 1);
     api<VoidIntFn>("APIDLLendScene")();
     CHECK(draws() >= 1);
+    api<VoidFn>("APIDLLkill")();
+}
+
+// A distance in depth-buffer terms, on whichever curve draws are using. The
+// w-buffer puts most of its range near the camera, and past the draw distance
+// both read alike.
+NOCTURNE_TEST(a_distance_is_told_in_the_depth_buffers_terms) {
+    Engine engine;
+    int far_depth = 4096;
+    int processor = 1;
+    engine.bridge.full_screen_quad_depth = &far_depth;
+    engine.bridge.processor_type = &processor;
+    restart(&engine.bridge);
+    CHECK_NEAR(nocturne_trigl_depth_between(1024.0f, 1024.0f), 0.25f, 1e-6f);
+    CHECK_NEAR(nocturne_trigl_depth_between(5000.0f, 1024.0f), 0.0f, 1e-6f);
+    processor = 0;
+    // 64ths and 128ths of the range: 1 - 1/64 to 1 - 1/128.
+    CHECK_NEAR(nocturne_trigl_depth_between(1024.0f, 1024.0f), 1.0f / 128.0f, 1e-6f);
+    CHECK_NEAR(nocturne_trigl_depth_between(5000.0f, 1024.0f), 0.0f, 1e-6f);
     api<VoidFn>("APIDLLkill")();
 }
 

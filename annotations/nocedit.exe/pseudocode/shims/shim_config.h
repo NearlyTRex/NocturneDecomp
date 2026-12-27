@@ -96,6 +96,15 @@
 // lighting. Gated there on NOCTURNE_AUTHENTIC_SHADOW_FILTER.
 #include "renderer/shadow_filter.h"
 
+// The flashlight's beam (nocturne_light_beam_render), called at the top of
+// CDemonLight::renderVolumetricLightShaft. Gated there on
+// NOCTURNE_AUTHENTIC_LIGHT_BEAM.
+#include "renderer/light_beam.h"
+
+// Which way a clipped polygon faces (nocturne_polygon_faces_viewer), reached from
+// the zraster.c rasterisers. Gated there on NOCTURNE_AUTHENTIC_CLIPPED_FACING.
+#include "renderer/polygon_facing.h"
+
 // The draws between these carry a reflection direction rather than a position in
 // an image, which only the pass emitting them knows. Reached from
 // CDemonSet::renderEnvMapTriangles and gated there on

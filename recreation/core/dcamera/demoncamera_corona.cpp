@@ -84,15 +84,7 @@ void CDemonCamera::outlineCorona(const CDemonGlobe &globe) {
 
 std::optional<std::int64_t> CDemonCamera::reachByCorona(const CDemonGlobe &globe, std::size_t row,
                                                         std::size_t column) const {
-    const auto downscale = static_cast<std::size_t>(owners_.tables.downscale_iterations);
-    const std::uint32_t drawn =
-        owners_.screen.getZBufferRows()[row << downscale][column << downscale];
-    const std::size_t at = (row * kDisplayColumns) + column;
-    const auto outline_depth = static_cast<std::uint32_t>(owners_.tables.corona_outline.depths[at]);
-    if (drawn >= outline_depth) {
-        return std::nullopt;
-    }
-    const common::CVector3i &world = precomputed_world_[at];
+    const common::CVector3i &world = precomputed_world_[(row * kDisplayColumns) + column];
     const common::CVector3i &centre = globe.getPositionScaled();
     const int reach = globe.getLinearRadiusScaled();
     const int x = std::abs(world.x - centre.x);
@@ -209,8 +201,6 @@ void CDemonCamera::renderLightCoronas(CDemonLight &light_source) {
     const CShadowFilter shadow = getShadowFilter(light_source);
     const std::span<const std::uint8_t> beam = light_source.getPrecomputedLightingTextures();
     const unsigned mask = light_source.getTextureCoordMask();
-    const auto downscale = static_cast<std::size_t>(owners_.tables.downscale_iterations);
-    const std::span<std::uint32_t *> depth_rows = owners_.screen.getZBufferRows();
     std::vector<std::uint8_t> &light = owners_.tables.corona_light;
     for (std::size_t row = 0; std::cmp_less(row, display_height_); ++row) {
         const auto [left, right] = getCoronaRow(row);
@@ -218,12 +208,7 @@ void CDemonCamera::renderLightCoronas(CDemonLight &light_source) {
             continue;
         }
         for (int x = left; x < right; ++x) {
-            const auto column = static_cast<std::size_t>(x);
-            const std::size_t at = (row * kDisplayColumns) + column;
-            const auto outline_depth = static_cast<std::uint32_t>(outline.depths[at]);
-            if (depth_rows[row << downscale][column << downscale] >= outline_depth) {
-                continue;
-            }
+            const std::size_t at = (row * kDisplayColumns) + static_cast<std::size_t>(x);
             common::CVector3i world = precomputed_world_[at];
             common::CVector3i screen;
             light_source.worldToScreenWithFrustumCull(&world, &screen);

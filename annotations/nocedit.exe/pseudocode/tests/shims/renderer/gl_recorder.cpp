@@ -167,7 +167,8 @@ GLint APIENTRY r_GetUniformLocation(GLuint, const GLchar *name) {
     static const char *known[] = {
         "u_projection", "u_tex",         "u_tex_enabled", "u_modulate_alpha",
         "u_alpha_test", "u_fog_enabled", "u_fog_color",   "u_debug",
-        "u_src",        "u_sharp",
+        "u_src",        "u_sharp",       "u_layer",       "u_layer_depth",
+        "u_layer_fade",
     };
     for (int i = 0; i < (int)(sizeof(known) / sizeof(known[0])); ++i) {
         if (strcmp(known[i], name) == 0)

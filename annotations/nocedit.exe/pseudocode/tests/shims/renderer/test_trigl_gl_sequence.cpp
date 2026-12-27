@@ -294,7 +294,20 @@ int last_uniform(int location) {
 // Where the recorder puts the uniforms these read (see its list).
 const int kFogEnabledUniform = 5;
 const int kDebugUniform = 7;
+const int kLayerUniform = 10;
+const int kLayerDepthUniform = 11;
+const int kLayerFadeUniform = 12;
 const int kEnvmapUniform = 100;
+
+// The last layer fade told, in thousandths, or -1.
+int last_fade() {
+    const gl_recorder::State &s = gl_recorder::state();
+    const int i = s.index_of_last("Uniform1f");
+    if (i < 0)
+        return -1;
+    CHECK_EQ(s.calls[(size_t)i].a, (unsigned)kLayerFadeUniform);
+    return (int)s.calls[(size_t)i].b;
+}
 
 NocturneTriglPipelineState plain_state() {
     NocturneTriglPipelineState s = {};
@@ -1114,6 +1127,134 @@ NOCTURNE_TEST(a_batch_reuses_its_buffers_once_they_are_big_enough) {
     nocturne_trigl_gl_draw_batch(&one.batch);
     CHECK_EQ(s.count("BufferData"), 4);
     CHECK_EQ(s.count("DrawElements"), 1);
+    end();
+}
+
+// The shader is told which layer a batch is of when that changes, and told again
+// by a new program, which starts with none.
+NOCTURNE_TEST(a_layer_is_told_to_the_shader_when_it_changes) {
+    OneTriangle one;
+    begin();
+    gl_recorder::State &s = gl_recorder::state();
+    nocturne_trigl_gl_draw_batch(&one.batch);
+    CHECK_EQ(last_uniform(kLayerUniform), -1);
+    nocturne_trigl_gl_set_layer(4, 0.0f);
+    CHECK_EQ(last_uniform(kLayerUniform), -1);
+    nocturne_trigl_gl_draw_batch(&one.batch);
+    CHECK_EQ(last_uniform(kLayerUniform), 4);
+    s.calls.clear();
+    nocturne_trigl_gl_draw_batch(&one.batch);
+    CHECK_EQ(last_uniform(kLayerUniform), -1);
+    end();
+
+    begin();
+    nocturne_trigl_gl_draw_batch(&one.batch);
+    CHECK_EQ(last_uniform(kLayerUniform), 4);
+    nocturne_trigl_gl_set_layer(0, 0.0f);
+    nocturne_trigl_gl_draw_batch(&one.batch);
+    CHECK_EQ(last_uniform(kLayerUniform), 0);
+    end();
+
+    // A driver that has no such input is told nothing.
+    gl_recorder::install();
+    gl.GetUniformLocation = no_uniforms;
+    CHECK_EQ(nocturne_trigl_gl_init(), 1);
+    nocturne_trigl_gl_set_layer(4, 0.0f);
+    nocturne_trigl_gl_draw_batch(&one.batch);
+    CHECK_EQ(s.count("Uniform1i"), 0);
+    nocturne_trigl_gl_set_layer(0, 0.0f);
+    end();
+}
+
+// The scene's depth is copied once, as a stack begins, to a unit of its own, and
+// leaves the scene the target and unit 0 the active one. A layer's fade is one
+// over its reach, and stops with the stack.
+NOCTURNE_TEST(a_stack_of_layers_fades_against_the_scenes_depth) {
+    OneTriangle one;
+    begin();
+    gl_recorder::State &s = gl_recorder::state();
+    s.scene_fbo = 99;
+    nocturne_trigl_gl_set_target_size(64, 48);
+    s.calls.clear();
+    nocturne_trigl_gl_set_layer(1, 0.25f);
+    CHECK_EQ(s.count("BlitFramebuffer"), 1);
+    CHECK_EQ(s.calls.back().name, std::string("BindFramebuffer"));
+    CHECK_EQ(s.calls.back().a, 99u);
+    CHECK_EQ(s.active_unit, 0u);
+    CHECK(s.bound_texture[1] != 0u);
+    CHECK_EQ(s.bound_texture[0], 0u);
+    CHECK_EQ(last_uniform(kLayerDepthUniform), 1);
+    nocturne_trigl_gl_draw_batch(&one.batch);
+    CHECK_EQ(last_fade(), 4000);
+    nocturne_trigl_gl_set_layer(2, 0.5f);
+    nocturne_trigl_gl_draw_batch(&one.batch);
+    CHECK_EQ(last_fade(), 2000);
+    CHECK_EQ(s.count("BlitFramebuffer"), 1);
+    // One with no reach is cut off as any draw is.
+    nocturne_trigl_gl_set_layer(3, 0.0f);
+    nocturne_trigl_gl_draw_batch(&one.batch);
+    CHECK_EQ(last_fade(), 0);
+    nocturne_trigl_gl_set_layer(0, 0.5f);
+    s.calls.clear();
+    nocturne_trigl_gl_draw_batch(&one.batch);
+    CHECK_EQ(last_fade(), -1);
+
+    // The next stack copies again into the same texture, or into another when
+    // either side of the target has changed.
+    nocturne_trigl_gl_set_layer(1, 0.25f);
+    nocturne_trigl_gl_set_layer(0, 0.0f);
+    CHECK_EQ(s.count("BlitFramebuffer"), 1);
+    CHECK_EQ(s.count("GenTextures"), 0);
+    for (int width : {32, 64}) {
+        nocturne_trigl_gl_set_target_size(width, 24);
+        nocturne_trigl_gl_set_layer(1, 0.25f);
+        nocturne_trigl_gl_set_layer(0, 0.0f);
+    }
+    nocturne_trigl_gl_set_target_size(64, 48);
+    nocturne_trigl_gl_set_layer(1, 0.25f);
+    nocturne_trigl_gl_set_layer(0, 0.0f);
+    CHECK_EQ(s.count("GenTextures"), 3);
+    CHECK_EQ(s.count("DeleteTextures"), 3);
+    nocturne_trigl_gl_release_depth();
+    CHECK_EQ(s.count("DeleteTextures"), 4);
+    end();
+}
+
+// With no renderer, scene target, size, or place for the fade, or a copy that
+// cannot be made, the layers are drawn without fading.
+NOCTURNE_TEST(layers_without_the_scenes_depth_do_not_fade) {
+    OneTriangle one;
+    gl_recorder::State &s = gl_recorder::state();
+    const auto copies = [&s, &one]() {
+        s.calls.clear();
+        nocturne_trigl_gl_set_layer(1, 0.25f);
+        const int made = s.count("BlitFramebuffer");
+        nocturne_trigl_gl_draw_batch(&one.batch);
+        CHECK_EQ(last_fade(), -1);
+        nocturne_trigl_gl_set_layer(0, 0.0f);
+        return made;
+    };
+    gl_recorder::install();
+    s.scene_fbo = 99;
+    CHECK_EQ(copies(), 0);
+    begin();
+    CHECK_EQ(copies(), 0); // no scene target
+    s.scene_fbo = 99;
+    CHECK_EQ(copies(), 0); // no size
+    nocturne_trigl_gl_set_target_size(64, 48);
+    gl.CheckFramebufferStatus = incomplete;
+    CHECK_EQ(copies(), 0);
+    CHECK_EQ(s.count("DeleteFramebuffers"), 1);
+    CHECK_EQ(s.calls.empty(), false);
+    CHECK_EQ(s.active_unit, 0u);
+    end();
+
+    gl_recorder::install();
+    gl.Uniform1f = nullptr;
+    CHECK_EQ(nocturne_trigl_gl_init(), 1);
+    s.scene_fbo = 99;
+    nocturne_trigl_gl_set_target_size(64, 48);
+    CHECK_EQ(copies(), 0);
     end();
 }
 

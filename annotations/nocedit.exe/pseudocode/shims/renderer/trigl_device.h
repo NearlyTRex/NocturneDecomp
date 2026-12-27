@@ -50,6 +50,11 @@ int nocturne_trigl_device_in_scene(void);
 // when state changes in a way a batch cannot span, and when the engine asks.
 void nocturne_trigl_device_flush(void);
 
+// What is drawn from here on is this layer of a stack that adds up to one glow,
+// counted from 1; 0 ends the stack. See nocturne_trigl_gl_set_layer. Lands what
+// is queued, which belongs to the layer before.
+void nocturne_trigl_device_set_layer(int layer, float reach);
+
 // Read the target back into the CPU image, or push the CPU image to the target.
 // Locking ends any open scene first, because the geometry has to have landed
 // before it can be read.

@@ -81,7 +81,7 @@ flag.
 
 ## What is gated
 
-93 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
+96 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
 honest reason its default is what it is.
 
 **`host` — the shipped behaviour depends on Win32 + DirectDraw and cannot be reproduced**
@@ -157,6 +157,8 @@ shipped", but it is not a bug in the retail game.
 | `LOAD_WALK` | an NPC saved part way through a scripted walk stands when the save loads, instead of walking forward for ever (the Colonel after HQ-ACT1's intro) |
 | `HELPER_DEATH` | when a companion the mission needs dies, the hero is held still through the death sequence and the game ends on the Game Over menu instead of dropping to the main menu |
 | `PAUSE_SOUND` | the pause menu holds every sound where it is, so Return, Save or a visit to Options carries on mid-line and mid-song, even across a switch of mixing, rate or device, instead of killing them all and restarting only the ambience and the music from the top |
+| `LIGHT_OUTLINE` | a beam or lamp whose edge passes within a foot of the camera leaves no sharp-cornered dark patch on the ground |
+| `CLIPPED_FACING` | a wall or floor triangle at the edge of a light's view stays in its shadow map, so triangle-shaped shadows no longer blink on and off as the light sways |
 | `INPUT_REPEAT` | holding fire on an empty weapon clicks at a rate rather than every frame |
 | `TEXT_RENDER_ALPHA` | 2D text blends at its own alpha, not the last pass's leftover |
 | `BOTTOMLESS_FALL` | a fall out of the world kills at once, rather than on whatever geometry it happens to strike |
@@ -201,6 +203,7 @@ shipped", but it is not a bug in the retail game.
 | `ATTRACT_MOVIES` | the menu cycles NOC1..NOC4 after its splash music |
 | `ENVMAP_SHADING` | reflections are shaded per pixel rather than flat per facet |
 | `SHADOW_FILTER` | shadow edges are soft, sloping ground no longer shades itself in stripes, and the flashlight fades off ground it grazes instead of flicking on and off |
+| `LIGHT_BEAM` | the flashlight's beam is a smooth glow when it points toward the camera, not a stack of visible steps (hardware rendering) |
 | `NETPLAY` | netplay is reachable, with its fixes |
 | `NET_CONFIG` | network parameters come from `system/netplay.ini` |
 | `RNG` | every draw goes through the sim/cosmetic funnel |

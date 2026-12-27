@@ -289,6 +289,11 @@ void nocturne_trigl_device_flush(void) {
     g_dev.geometry_drawn = true;
 }
 
+void nocturne_trigl_device_set_layer(int layer, float reach) {
+    nocturne_trigl_device_flush();
+    nocturne_trigl_gl_set_layer(layer, reach);
+}
+
 int nocturne_trigl_device_lock_frame(void) {
     if (!g_dev.open || g_dev.image.empty())
         return 0;
@@ -508,6 +513,7 @@ int nocturne_trigl_device_in_scene(void) {
     return 0;
 }
 void nocturne_trigl_device_flush(void) {}
+void nocturne_trigl_device_set_layer(int, float) {}
 int nocturne_trigl_device_lock_frame(void) {
     return 0;
 }

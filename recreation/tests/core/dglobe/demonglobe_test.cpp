@@ -198,7 +198,6 @@ protected:
         clipped_ = {cornerAt(0, 0), cornerAt(8, 0), cornerAt(0, 8)};
         globe_.setPosition({.x = 0.0F, .y = 0.0F, .z = 10.0F});
         globe_.precomputeAttenuation(2.0F);
-        outline_.depths.front() = 0;
     }
 
     void render() {
@@ -232,7 +231,7 @@ TEST_F(CDemonGlobeCoronaTest, FromOutsideTheBallsFacesTowardTheEyeAreDrawn) {
     EXPECT_LT(facing.size(), kCoronaBallFaces.size());
     EXPECT_EQ(geometry_clips_, facing);
     EXPECT_EQ(rows_.size(), facing.size() * 8);
-    EXPECT_EQ(outline_.depths.front(), 0);
+    EXPECT_THAT(outline_.right_extents, Each(0));
     for (const auto &[index, corner] :
          {std::pair{0, common::CVector3i{.y = 512}}, std::pair{25, common::CVector3i{.x = 512}},
           std::pair{34, common::CVector3i{.z = -512}}}) {
@@ -250,7 +249,6 @@ TEST_F(CDemonGlobeCoronaTest, FromOutsideTheBallsFacesTowardTheEyeAreDrawn) {
 TEST_F(CDemonGlobeCoronaTest, FromWithinTheWholeDisplayIsItsOutline) {
     globe_.setPosition({.x = 0.0F, .y = 1.0F, .z = 1.0F});
     render();
-    EXPECT_THAT(outline_.depths, Each(SCoronaOutline::kFarthest));
     EXPECT_THAT(outline_.right_extents, Each(319));
     EXPECT_THAT(geometry_clips_, IsEmpty());
 }
