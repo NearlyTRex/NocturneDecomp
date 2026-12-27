@@ -120,6 +120,15 @@ def is_placeholder_unit(unit):
     return bool(unit) and (unit == CRT_UNKNOWN_UNIT or is_virtual_unit(unit))
 
 
+# How sure a mapping is of its pairs, surest first: (band, its least confidence)
+CONFIDENCE_BANDS = (("0.95+", 0.95), ("0.90+", 0.90), ("0.80+", 0.80), ("0.60+", 0.60), ("<0.60", 0.0))
+
+
+def confidence_band(confidence):
+    """The name of the CONFIDENCE_BANDS band a pair's confidence is in."""
+    return next((band for band, least in CONFIDENCE_BANDS if confidence >= least), CONFIDENCE_BANDS[-1][0])
+
+
 def strip_addr_suffix(name):
     """core_box.cpp_CBoundingBox3D_expand_FUN_00420240 -> ..._expand"""
     return ADDR_SUFFIX_RE.sub("", name or "")

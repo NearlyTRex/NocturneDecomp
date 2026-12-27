@@ -14,6 +14,7 @@ from pe_helpers import OPTIONAL_OFFSET, SECTION_EXECUTE, SECTION_RVA, build_sect
 from pe_helpers import section_va
 from repo_paths import SCRIPTS_DIR
 import diff_functions as df
+import sibling_match
 
 BASE = 0x400000
 CODE = section_va(BASE, 0)
@@ -284,6 +285,12 @@ def test_main_classifies_every_anchored_pair_and_writes_them(run, capsys):
     assert {r["name"]: r["class"] for r in results.values()} == {
         "drift": "layout-drift", "const": "const-change", "reg": "regalloc", "operand": "operand-change",
         "logic": "logic-change", "same": "identical", "bad": "undecodable", "last": "identical"}
+
+
+def test_main_takes_the_names_of_annotated_programs(run, monkeypatch, capsys):
+    monkeypatch.setattr(sibling_match, "find_program_exe", lambda program: str(run / program))
+    df.main(["a.exe", "b.exe", *run_args(run)[2:]])
+    assert "compared 8 anchored pairs" in capsys.readouterr().out
 
 
 def test_main_shows_nothing_when_no_pair_has_the_class_asked_for(run, capsys):

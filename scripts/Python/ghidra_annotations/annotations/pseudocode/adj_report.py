@@ -6,7 +6,9 @@ import os
 import re
 import glob
 from collections import defaultdict
+from dataclasses import dataclass
 from ghidra_annotations.util.log import log_info
+from x86_registers import GENERAL_REGISTERS, IMPLICIT_WRITES, READ_ONLY, written_register
 
 
 # Markers that identify sub-object construction/destruction calls
@@ -14,25 +16,6 @@ from ghidra_annotations.util.log import log_info
 # SButtonStruct_arrdtor50Chem)
 SUBOBJ_RE = re.compile(r'_ctor_|_dtor_|__arrinit|_arrdtor[0-9A-Za-z]*_')
 _SHORT_NAME_PART_RE = re.compile(r'ctor|dtor|arrdtor[0-9A-Za-z]*')
-
-# All general-purpose registers we track
-ALL_REGS = {'EAX', 'EBX', 'ECX', 'EDX', 'ESI', 'EDI', 'EBP'}
-
-# A write to a 16- or 8-bit part leaves the whole register unknown
-SUB_REGISTERS = {
-    'AX': 'EAX', 'AL': 'EAX', 'AH': 'EAX', 'BX': 'EBX', 'BL': 'EBX', 'BH': 'EBX',
-    'CX': 'ECX', 'CL': 'ECX', 'CH': 'ECX', 'DX': 'EDX', 'DL': 'EDX', 'DH': 'EDX',
-    'SI': 'ESI', 'DI': 'EDI', 'BP': 'EBP',
-}
-
-# Mnemonics whose first operand is read, not written
-READ_ONLY = {'CMP', 'TEST', 'PUSH', 'CALL', 'RET', 'NOP'}
-
-# Registers an instruction writes without naming them
-IMPLICIT_WRITES = {
-    'CDQ': ('EDX',), 'MUL': ('EAX', 'EDX'), 'DIV': ('EAX', 'EDX'), 'IDIV': ('EAX', 'EDX'),
-    'STOSD': ('EDI', 'ECX'), 'MOVSD': ('ESI', 'EDI', 'ECX'), 'MOVSB': ('ESI', 'EDI', 'ECX'),
-}
 
 _HEX = r'(-?0x[0-9a-fA-F]+)'
 _INSTRUCTION_RE = re.compile(r'    (\w[\w.]*)\s+(.*?)\s*;\s*([0-9a-fA-F]+)')
@@ -94,7 +77,7 @@ def compute_this_ptr_offsets(instructions):
     for i, (mn, ops, _) in enumerate(instructions):
         if mn == 'MOV' and ops == 'EBP,ESP':
             has_frame = True
-            pushes = sum(1 for mn2, ops2, _ in instructions[:i] if mn2 == 'PUSH' and ops2.upper() in ALL_REGS)
+            pushes = sum(1 for mn2, ops2, _ in instructions[:i] if mn2 == 'PUSH' and ops2.upper() in GENERAL_REGISTERS)
             ebp_offset = pushes * 4 + 4
             break
 
@@ -102,20 +85,12 @@ def compute_this_ptr_offsets(instructions):
     return {'ebp_offset': ebp_offset, 'has_frame': has_frame, 'has_and_esp': has_and_esp}
 
 
-def _destination(ops):
-    """The general register an instruction's first operand names, or None."""
-    first = ops.split(',')[0].strip().upper()
-    if first in ALL_REGS:
-        return first
-    return SUB_REGISTERS.get(first)
-
-
 class _Tracker:
     """Each register's offset from this_ptr (None when unknown), and the pushed values."""
 
     def __init__(self, stack_info):
         self.stack_info = stack_info
-        self.regs: dict[str, int | None] = {r: None for r in ALL_REGS}
+        self.regs: dict[str, int | None] = {r: None for r in GENERAL_REGISTERS}
         self.push_stack = []
         self.esp_adjust = 0             # bytes pushed or reserved since entry
 
@@ -138,7 +113,7 @@ class _Tracker:
         if m:
             return self.stack_load(m.group(2), parse_hex(m.group(3)))
         m = _REG_COPY_RE.match(ops)
-        if m and m.group(2).upper() in ALL_REGS:
+        if m and m.group(2).upper() in GENERAL_REGISTERS:
             return self.regs[m.group(2).upper()]
         return None
 
@@ -149,7 +124,7 @@ class _Tracker:
             return None
         return base + (signed32(parse_hex(m.group(3)) & 0xFFFFFFFF) if m.group(3) else 0)
 
-    def add_sub(self, mn, dest, ops):
+    def add_sub(self, mn, ops):
         """ADD/SUB of an immediate moves a known offset; on ESP it pops or reserves."""
         m = _REG_IMM_RE.match(ops)
         if not m:
@@ -163,36 +138,55 @@ class _Tracker:
             else:
                 self.esp_adjust -= val
             return None
-        base = self.regs[dest]
+        # On part of a register, the whole is unknown
+        base = self.regs.get(m.group(1).upper())
         return None if base is None else base + val
+
+    def written(self, mn, ops):
+        """The offset an instruction leaves in the register it writes, None when it isn't known."""
+        if ops.split(',')[0].strip().upper() not in GENERAL_REGISTERS:
+            return None                 # part of a register
+        if mn == 'MOV':
+            return self.mov(ops)
+        return self.lea(ops) if mn == 'LEA' else None
+
+    def push(self, ops):
+        self.push_stack.append(self.regs.get(ops.upper()))
+        self.esp_adjust += 4
+
+    def pop(self, dest):
+        popped = self.push_stack.pop() if self.push_stack else None
+        self.esp_adjust -= 4
+        if dest:
+            self.regs[dest] = popped
+
+    def exchange(self, ops):
+        """XCHG: a register swapped with memory, or a part of one swapped, is unknown."""
+        first, second = (op.strip().upper() for op in ops.split(',', 1))
+        if first in GENERAL_REGISTERS and second in GENERAL_REGISTERS:
+            self.regs[first], self.regs[second] = self.regs[second], self.regs[first]
+            return
+        for reg in (written_register(first), written_register(second)):
+            if reg:
+                self.regs[reg] = None
 
     def step(self, mn, ops):
         """Apply one instruction; returns (call target, this offset) for a sub-object call."""
-        dest = _destination(ops)
+        dest = written_register(ops)
         if mn == 'PUSH':
-            self.push_stack.append(self.regs.get(ops.upper()))
-            self.esp_adjust += 4
+            self.push(ops)
         elif mn == 'POP':
-            popped = self.push_stack.pop() if self.push_stack else None
-            self.esp_adjust -= 4
-            if dest:
-                self.regs[dest] = popped
+            self.pop(dest)
         elif mn == 'CALL':
             return self.call(ops.split(';')[0].strip())
         elif mn in ('ADD', 'SUB') and (dest or ops.upper().startswith('ESP,')):
-            value = self.add_sub(mn, dest, ops)
+            value = self.add_sub(mn, ops)
             if dest:
                 self.regs[dest] = value
-        elif mn == 'XCHG' and dest and (other := _destination(ops.split(',', 1)[1])):
-            self.regs[dest], self.regs[other] = self.regs[other], self.regs[dest]
+        elif mn == 'XCHG':
+            self.exchange(ops)
         elif dest and mn not in READ_ONLY and not mn.startswith('J'):
-            exact = ops.split(',')[0].strip().upper() in ALL_REGS
-            if mn == 'MOV' and exact:
-                self.regs[dest] = self.mov(ops)
-            elif mn == 'LEA':
-                self.regs[dest] = self.lea(ops)
-            else:
-                self.regs[dest] = None
+            self.regs[dest] = self.written(mn, ops)
         for reg in IMPLICIT_WRITES.get(mn, ()):
             self.regs[reg] = None
         return None
@@ -250,6 +244,86 @@ def _source_unit(path):
     return "unknown"
 
 
+@dataclass(frozen=True)
+class SubObjectCalls:
+    """The sub-objects one ctor/dtor file constructs or destroys."""
+    path: str
+    class_name: str
+    # (call target, offset from this_ptr) where the offset is known and not 0
+    placed: list
+    # call targets at an unknown offset
+    unknown: list
+
+    @property
+    def function(self):
+        return os.path.basename(self.path)[:-len('.asm')]
+
+    @property
+    def has_adj(self):
+        """Whether the .cpp has been finished with ADJ() yet."""
+        with open(self.path[:-len('.asm')] + '.cpp', encoding='utf-8') as f:
+            return 'ADJ(' in f.read()
+
+
+def _ctor_dtor_files(src_dir):
+    """The .asm of every ctor and dtor outside the CRT."""
+    found = {f for pattern in ('**/*_ctor_*.asm', '**/*_dtor_*.asm')
+             for f in glob.glob(os.path.join(src_dir, pattern), recursive=True)}
+    return sorted(f for f in found if os.sep + 'crt' + os.sep not in f)
+
+
+def _sub_object_calls(asm_files):
+    """The SubObjectCalls of each file with a sub-object away from this_ptr or at an unknown offset."""
+    for path in asm_files:
+        class_name, _ = extract_info(path)
+        if not class_name:
+            continue
+        calls = analyze_asm(path)
+        found = SubObjectCalls(path, class_name, [(n, o) for n, o in calls if o], [n for n, o in calls if o is None])
+        if found.placed or found.unknown:
+            yield found
+
+
+def _section(title):
+    return ["=" * 70, title, "=" * 70]
+
+
+def _unfinished_lines(unfinished):
+    lines = ["", *_section("UNFINISHED CTORS/DTORS (%d files still need ADJ)" % len(unfinished))]
+    by_unit = defaultdict(list)
+    for calls in unfinished:
+        by_unit[_source_unit(calls.path)].append(calls)
+    for unit in sorted(by_unit):
+        lines += ["", "  [%s]" % unit]
+        for calls in by_unit[unit]:
+            lines.append("    %s:" % calls.function)
+            lines += ["      %s @ this+0x%x (%d) -> %s_ptr_%d" % (
+                short_call_name(name), offset, offset, calls.class_name, offset) for name, offset in calls.placed]
+            lines += ["      %s @ ??? (UNKNOWN)" % short_call_name(name) for name in calls.unknown]
+    return lines
+
+
+def _finished_lines(finished):
+    if not finished:
+        return []
+    return ["", *_section("ALREADY FINISHED (%d files have ADJ)" % len(finished)),
+            *("  %s" % calls.function for calls in finished)]
+
+
+def _needed_type_lines(needed):
+    return [*_section("NEEDED ADJ POINTER TYPES"),
+            *("  %s_ptr_%d  (0x%x)" % (cls, off, off) for cls, off in needed),
+            "", "Total: %d types across %d classes" % (len(needed), len({cls for cls, _ in needed}))]
+
+
+def _unknown_lines(found):
+    unknown = [(calls.path, name) for calls in found for name in calls.unknown]
+    if not unknown:
+        return []
+    return ["", *_section("MANUAL REVIEW NEEDED (%d calls with unknown offset)" % len(unknown)),
+            *("  %s: %s" % (os.path.basename(path), short_call_name(name)) for path, name in unknown)]
+
+
 def generate_adj_pointer_report(pseudocode_src_dir, reports_dir):
     """Generate the adj_pointer_types.txt report.
 
@@ -258,96 +332,18 @@ def generate_adj_pointer_report(pseudocode_src_dir, reports_dir):
         reports_dir: Path to reports output directory
     """
     log_info("Generating ADJ pointer types report...")
+    asm_files = _ctor_dtor_files(pseudocode_src_dir)
+    found = list(_sub_object_calls(asm_files))
+    finished, unfinished = [], []
+    for calls in found:
+        (finished if calls.has_adj else unfinished).append(calls)
+    needed = sorted({(calls.class_name, offset) for calls in found for _, offset in calls.placed})
 
-    # Find all ctor/dtor asm files (skip CRT functions)
-    asm_files = set()
-    for pattern in ['**/*_ctor_*.asm', '**/*_dtor_*.asm']:
-        for f in glob.glob(os.path.join(pseudocode_src_dir, pattern), recursive=True):
-            if os.sep + 'crt' + os.sep not in f:
-                asm_files.add(f)
-    asm_files = sorted(asm_files)
-
-    needed_types = defaultdict(set)
-    unknown_offsets = []
-    unfinished = []
-    finished = []
-    for path in asm_files:
-        class_name, _ = extract_info(path)
-        if not class_name:
-            continue
-        calls = analyze_asm(path)
-        nonzero = [(n, o) for n, o in calls if o]
-        unknown = [(n, o) for n, o in calls if o is None]
-        for _, offset in nonzero:
-            needed_types[class_name].add(offset)
-        unknown_offsets += [(path, n) for n, _ in unknown]
-        if not (nonzero or unknown):
-            continue
-        # Has the .cpp been finished with ADJ() yet?
-        with open(path[:-len('.asm')] + '.cpp', encoding='utf-8') as f:
-            has_adj = 'ADJ(' in f.read()
-        (finished if has_adj else unfinished).append((path, class_name, nonzero, unknown))
-
-    # Build report
-    lines = []
-    lines.append("Scanning %d ctor/dtor asm files in %s..." % (len(asm_files), pseudocode_src_dir))
-
-    # ---- Unfinished section ----
-    lines.append("")
-    lines.append("=" * 70)
-    lines.append("UNFINISHED CTORS/DTORS (%d files still need ADJ)" % len(unfinished))
-    lines.append("=" * 70)
-
-    by_unit = defaultdict(list)
-    for entry in unfinished:
-        by_unit[_source_unit(entry[0])].append(entry)
-
-    for unit in sorted(by_unit):
-        lines.append("")
-        lines.append("  [%s]" % unit)
-        for path, class_name, nonzero, unknown in by_unit[unit]:
-            lines.append("    %s:" % os.path.basename(path)[:-len('.asm')])
-            for call_name, offset in nonzero:
-                lines.append("      %s @ this+0x%x (%d) -> %s_ptr_%d" % (
-                    short_call_name(call_name), offset, offset, class_name, offset))
-            for call_name, _ in unknown:
-                lines.append("      %s @ ??? (UNKNOWN)" % short_call_name(call_name))
-
-    # ---- Already-finished section ----
-    if finished:
-        lines.append("")
-        lines.append("=" * 70)
-        lines.append("ALREADY FINISHED (%d files have ADJ)" % len(finished))
-        lines.append("=" * 70)
-        for path, _, _, _ in finished:
-            lines.append("  %s" % os.path.basename(path)[:-len('.asm')])
-
-    # ---- Full type summary ----
-    lines.append("=" * 70)
-    lines.append("NEEDED ADJ POINTER TYPES")
-    lines.append("=" * 70)
-    total = 0
-    for cls in sorted(needed_types):
-        for off in sorted(needed_types[cls]):
-            lines.append("  %s_ptr_%d  (0x%x)" % (cls, off, off))
-            total += 1
-
-    lines.append("")
-    lines.append("Total: %d types across %d classes" % (total, len(needed_types)))
-
-    # ---- Unknowns ----
-    if unknown_offsets:
-        lines.append("")
-        lines.append("=" * 70)
-        lines.append("MANUAL REVIEW NEEDED (%d calls with unknown offset)" % len(unknown_offsets))
-        lines.append("=" * 70)
-        for path, call_name in unknown_offsets:
-            lines.append("  %s: %s" % (os.path.basename(path), short_call_name(call_name)))
-
-    # Write report
+    lines = ["Scanning %d ctor/dtor asm files in %s..." % (len(asm_files), pseudocode_src_dir),
+             *_unfinished_lines(unfinished), *_finished_lines(finished),
+             *_needed_type_lines(needed), *_unknown_lines(found)]
     report_path = os.path.join(reports_dir, "adj_pointer_types.txt")
     with open(report_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')
-    log_info("Wrote ADJ pointer types report: %s (%d needed types)" % (report_path, total))
-
-    return total
+    log_info("Wrote ADJ pointer types report: %s (%d needed types)" % (report_path, len(needed)))
+    return len(needed)

@@ -6,7 +6,7 @@
 #include "system/basetypes.h"
 #include "system/winnt.h"
 #include "types/classes/CDemonLight.h"
-#include "types/classes/CMatrix3x3i.h"
+#include "types/classes/CMatrix3x3f.h"
 #include "types/structs/SCameraEdge.h"
 
 // =============================================================================
@@ -16,8 +16,8 @@
 // CDemonLight*
 extern CDemonLight* g_CurrentLightForCorona;
 
-// CMatrix3x3i
-extern CMatrix3x3i g_CoronaCameraRotationMatrix;
+// CMatrix3x3f
+extern CMatrix3x3f g_CoronaCameraRotationMatrix;
 
 // SCameraEdge[10000]
 extern SCameraEdge g_CameraEdgeDetectionResults[10000];

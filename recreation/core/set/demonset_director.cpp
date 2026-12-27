@@ -340,8 +340,7 @@ float CDemonSet::calculateActorVisibility(std::size_t camera_index, const CDemon
 // the actors are drawn into the spotlights' maps. Retail has no panning camera, for which the
 // original left the lights unprecomputed.
 // The gore's and then the fire's decals go into the lit frame after the actors, all of them.
-// deferred: checking the camera's or the set's reverb preset, with CSound::setReverbPreset (the
-//   preset's EAX volume, decay time and damping went only to DirectSound)
+// The camera's own reverb is heard only with its own fog, as shipped.
 // deferred: the weather's origin and turn at the camera, with CWeather::setOriginAndRotation's
 //   readers
 // The original also worked out each renderable actor's box corners in 24.8 into a local nothing
@@ -433,6 +432,8 @@ void CDemonSet::setCameraView(int index) {
     owners_.camera.endScene(0);
     directional_light_ratio_ = false;
     renderStaticLights();
+    owners_.set_reverb_preset(camera.getUseGlobalFog() ? default_master_reverb_
+                                                       : camera.getReverbPreset());
     for (CDemonActor *actor : actors_) {
         snapshotActorTransformState(*actor);
     }

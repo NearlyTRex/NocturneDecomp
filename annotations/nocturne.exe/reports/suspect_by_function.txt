@@ -5,9 +5,9 @@ FUNCTION SUSPECTS (GROUPED BY FUNCTION)
 SUMMARY
 --------------------------------------------------
 Total functions analyzed: 4929
-Clean: 3112 (63.1%)
-With suspects: 1817
-Total suspects: 15426
+Clean: 3116 (63.2%)
+With suspects: 1813
+Total suspects: 15407
 
 ====================================================================================================
 cockpit_ckptutil.c_basicIndexedTo16Bit_FUN_0042d100 (2 suspects)
@@ -16180,16 +16180,8 @@ core_sound.cpp_CSound_process_FUN_0052dff0 (2 suspects)
 core_sound.cpp_CSound_selectReverbPreset_FUN_0052ed40 (2 suspects)
   File: core/sound.cpp
 ====================================================================================================
-  Line 12 [pointer_truncation]: puVar1 = (uint *)((int)&PTR_s_OFF_00594c3d_005bed6c + iVar2);
-  Line 12 [pointer_cast]: puVar1 = (uint *)((int)&PTR_s_OFF_00594c3d_005bed6c + iVar2);
-
-====================================================================================================
-core_sound.cpp_CSound_setReverbPreset_FUN_0052ece0 (3 suspects)
-  File: core/sound.cpp
-====================================================================================================
-  Line 14 [undefined_data]: (this_ptr,*(float *)(&DAT_005bed70 + iVar1),*(float *)(&DAT_005bed74 + iVar1),
-  Line 14 [undefined_data]: (this_ptr,*(float *)(&DAT_005bed70 + iVar1),*(float *)(&DAT_005bed74 + iVar1),
-  Line 15 [undefined_data]: *(float *)(&DAT_005bed78 + iVar1));
+  Line 12 [pointer_truncation]: puVar1 = (uint *)((int)&g_ReverbPresetTable[0].name + iVar2);
+  Line 12 [pointer_cast]: puVar1 = (uint *)((int)&g_ReverbPresetTable[0].name + iVar2);
 
 ====================================================================================================
 core_sound.cpp_CSound_shutdown_FUN_0052df90 (2 suspects)
@@ -23309,6 +23301,22 @@ sound_snddx.cpp_CDirectSoundDevice_allocateSfx_FUN_0052af50 (4 suspects)
   Line 102 [unresolved_funcptr]: (**(code **)(*piVar3 + 8))(piVar3);
 
 ====================================================================================================
+sound_snddx.cpp_CDirectSoundDevice_applySfxChanges_FUN_0052b270 (11 suspects)
+  File: sound/snddx.cpp
+====================================================================================================
+  Line 58 [unresolved_funcptr]: uVar7 = (**(code **)(*piVar2 + 0x4c))
+  Line 71 [unresolved_funcptr]: uVar4 = (**(code **)(*piVar2 + 0x50))
+  Line 87 [dropped_fyl2x]: dVar8 = floor(dVar8 * 0.6931471805599453 * 868.58900000000006);
+  Line 88 [unknown_field]: uStack_38._4_4_ = SUB84(__BITCAST_UINT64(dVar8),0);
+  Line 88 [sub84_truncation]: uStack_38._4_4_ = SUB84(__BITCAST_UINT64(dVar8),0);
+  Line 121 [unresolved_funcptr]: uVar4 = (**(code **)(*local_24 + 0x44))(local_24,(uint)uStack_38);
+  Line 135 [unresolved_funcptr]: uVar4 = (**(code **)(*piVar2 + 0x48))(piVar2,uVar5);
+  Line 149 [unresolved_funcptr]: uVar4 = (**(code **)(*piVar2 + 0x44))(piVar2,local_2c);
+  Line 159 [unknown_field]: uStack_38._4_4_ = (uint)((ulonglong)lVar3 >> 0x20);
+  Line 160 [unknown_field]: uVar4 = (**(code **)(*piVar2 + 0x40))(piVar2,uStack_38._4_4_,1);
+  Line 160 [unresolved_funcptr]: uVar4 = (**(code **)(*piVar2 + 0x40))(piVar2,uStack_38._4_4_,1);
+
+====================================================================================================
 sound_snddx.cpp_CDirectSoundDevice_initPropertySet_FUN_0052a280 (14 suspects)
   File: sound/snddx.cpp
 ====================================================================================================
@@ -23332,18 +23340,6 @@ sound_snddx.cpp_CDirectSoundDevice_killSfx_FUN_0052bae0 (1 suspect)
   File: sound/snddx.cpp
 ====================================================================================================
   Line 33 [unresolved_funcptr]: (**(code **)(*piVar2 + 8))(piVar2);
-
-====================================================================================================
-sound_snddx.cpp_CDirectSoundDevice_lockSample_FUN_0052adc0 (7 suspects)
-  File: sound/snddx.cpp
-====================================================================================================
-  Line 8 [stack_param]: CSfxSample *in_stack_00000014;
-  Line 13 [stack_param]: iVar1 = sound_sndmain_cpp_CSfxSample_getBytesPerFrame_FUN_00525c40(in_stack_00000014);
-  Line 16 [stack_param]: &in_stack_00000014->locked_ptr1,&in_stack_00000014->locked_bytes1,
-  Line 16 [stack_param]: &in_stack_00000014->locked_ptr1,&in_stack_00000014->locked_bytes1,
-  Line 17 [stack_param]: &in_stack_00000014->locked_ptr2,&in_stack_00000014->locked_bytes2,0);
-  Line 17 [stack_param]: &in_stack_00000014->locked_ptr2,&in_stack_00000014->locked_bytes2,0);
-  Line 19 [stack_param]: return in_stack_00000014->locked_ptr1;
 
 ====================================================================================================
 sound_snddx.cpp_CDirectSoundDevice_reset_FUN_0052a0d0 (4 suspects)
@@ -23371,37 +23367,11 @@ sound_snddx.cpp_CDirectSoundDevice_setMode_FUN_0052a450 (11 suspects)
   Line 130 [stack_ref]: sound_sndmain_cpp_logSoundError_FUN_00529980(&stack0xfffff94c);
 
 ====================================================================================================
-sound_snddx.cpp_CDirectSoundDevice_setSfxPos_FUN_0052b270 (11 suspects)
-  File: sound/snddx.cpp
-====================================================================================================
-  Line 58 [unresolved_funcptr]: uVar7 = (**(code **)(*piVar2 + 0x4c))
-  Line 71 [unresolved_funcptr]: uVar4 = (**(code **)(*piVar2 + 0x50))
-  Line 87 [dropped_fyl2x]: dVar8 = floor(dVar8 * 0.6931471805599453 * 868.58900000000006);
-  Line 88 [unknown_field]: uStack_38._4_4_ = SUB84(__BITCAST_UINT64(dVar8),0);
-  Line 88 [sub84_truncation]: uStack_38._4_4_ = SUB84(__BITCAST_UINT64(dVar8),0);
-  Line 121 [unresolved_funcptr]: uVar4 = (**(code **)(*local_24 + 0x44))(local_24,(uint)uStack_38);
-  Line 135 [unresolved_funcptr]: uVar4 = (**(code **)(*piVar2 + 0x48))(piVar2,uVar5);
-  Line 149 [unresolved_funcptr]: uVar4 = (**(code **)(*piVar2 + 0x44))(piVar2,local_2c);
-  Line 159 [unknown_field]: uStack_38._4_4_ = (uint)((ulonglong)lVar3 >> 0x20);
-  Line 160 [unknown_field]: uVar4 = (**(code **)(*piVar2 + 0x40))(piVar2,uStack_38._4_4_,1);
-  Line 160 [unresolved_funcptr]: uVar4 = (**(code **)(*piVar2 + 0x40))(piVar2,uStack_38._4_4_,1);
-
-====================================================================================================
 sound_snddx.cpp_CDirectSoundDevice_start_FUN_00529f60 (2 suspects)
   File: sound/snddx.cpp
 ====================================================================================================
   Line 18 [signed_shift_global_idiom]: ((int)((g_StreamBitsPerSample + (g_StreamBitsPerSample >> 0x1f) * -8) -
   Line 19 [signed_shift_global_idiom]: (uint)((g_StreamBitsPerSample >> 0x1f) << 2 < 0)) >> 3) * g_StreamSamplesPerBlock *
-
-====================================================================================================
-sound_snddx.cpp_CDirectSoundDevice_unlockSample_FUN_0052ae90 (5 suspects)
-  File: sound/snddx.cpp
-====================================================================================================
-  Line 7 [stack_param]: int in_stack_00000014;
-  Line 18 [stack_param]: *(LPVOID *)(in_stack_00000014 + 0x160),
-  Line 19 [stack_param]: *(DWORD *)(in_stack_00000014 + 0x158),
-  Line 20 [stack_param]: *(LPVOID *)(in_stack_00000014 + 0x164),
-  Line 21 [stack_param]: *(DWORD *)(in_stack_00000014 + 0x15c));
 
 ====================================================================================================
 sound_snddx.cpp_directSoundEnumerationCallback_FUN_0052bbd0 (4 suspects)
@@ -23758,8 +23728,8 @@ sound_sndmain.cpp_enableSoundSystem_FUN_00527e40 (53 suspects)
   Line 65 [unknown_field]: __BITCAST_DOUBLE(CONCAT44(g_Cached3DDistanceFactor._4_4_,g_Cached3DDistanceFactor._0_4_)));
   Line 65 [unknown_field]: __BITCAST_DOUBLE(CONCAT44(g_Cached3DDistanceFactor._4_4_,g_Cached3DDistanceFactor._0_4_)));
   Line 65 [bitcast_double_pair]: __BITCAST_DOUBLE(CONCAT44(g_Cached3DDistanceFactor._4_4_,g_Cached3DDistanceFactor._0_4_)));
-  Line 71 [raw_address_constant]: uStack00000084 = 0x528062;
-  Line 76 [raw_address_constant]: uStack00000084 = 0x52806e;
+  Line 73 [raw_address_constant]: uStack00000090 = 0x528062;
+  Line 78 [raw_address_constant]: uStack00000090 = 0x52806e;
 
 ====================================================================================================
 sound_sndmain.cpp_ensureSoundMemoryAvailable_FUN_00521ca0 (4 suspects)
@@ -24025,15 +23995,6 @@ sound_sndmain.cpp_pollAndMixSfx_FUN_005294f0 (46 suspects)
   Line 155 [stack_param]: (in_stack_ffffff80,in_stack_ffffff84,bits_per_sample,iVar3,block_align);
   Line 157 [pointer_cast]: *(int *)((int)local_44 + iVar5 + 4) =
   Line 158 [pointer_cast]: *(int *)((int)local_44 + iVar5 + 4) + block_align * iVar3;
-
-====================================================================================================
-sound_sndmain.cpp_processAudio_FUN_005288f0 (4 suspects)
-  File: sound/sndmain.cpp
-====================================================================================================
-  Line 6 [unaffected_reg]: short *unaff_EBX;
-  Line 7 [unaffected_reg]: int unaff_ESI;
-  Line 14 [unaffected_reg]: (*g_CSoundDevicePtr->vtable->poll)(g_CSoundDevicePtr,unaff_EBX,unaff_ESI);
-  Line 14 [unaffected_reg]: (*g_CSoundDevicePtr->vtable->poll)(g_CSoundDevicePtr,unaff_EBX,unaff_ESI);
 
 ====================================================================================================
 sound_sndmain.cpp_pushSfxOptions_FUN_00526340 (6 suspects)

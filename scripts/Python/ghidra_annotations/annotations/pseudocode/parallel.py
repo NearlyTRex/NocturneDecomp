@@ -18,9 +18,9 @@ from ghidra_annotations.annotations.pseudocode.decompiler import (
 from ghidra_annotations.annotations.pseudocode.assembly import (
     generate_assembly_code_rich
 )
+from ghidra_annotations.annotations.pseudocode.call_sites import estimate_call_site_params
 from ghidra_annotations.annotations.pseudocode.functions import (
-    get_function_xrefs, get_function_globals, get_function_calls,
-    estimate_call_site_params
+    get_function_xrefs, get_function_globals, get_function_calls
 )
 from ghidra_annotations.annotations.pseudocode.stack_patterns import (
     detect_stack_patterns_from_listing

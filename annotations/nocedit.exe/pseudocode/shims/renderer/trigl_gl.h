@@ -194,6 +194,19 @@ int nocturne_trigl_gl_return_depth(int width, int height);
 // it afterwards.
 void nocturne_trigl_gl_draw_batch(const NocturneTriglBatch *batch);
 
+// The batches after this are one layer of a stack of faint additive ones,
+// counted from 1; 0 is none. The target holds 256 levels, so each layer is
+// rounded as it lands, and rounding them all alike leaves edges. A layer is
+// instead rounded up or down by a pattern over the pixels, shifted from layer to
+// layer so that the errors cancel over the stack.
+//
+// `reach` is how far short of the scene's depth, in the 0..1 the depth buffer
+// holds, a layer starts to fade, so that it goes out where it meets something
+// and is not cut off there; 0 cuts it off. The scene's depth is copied as the
+// first layer of a stack is named, so what the stack is to fade against has to
+// have been drawn by then. Without a scene target nothing fades.
+void nocturne_trigl_gl_set_layer(int layer, float reach);
+
 // --- what reached the hardware -----------------------------------------------
 // Updated once per polygon rather than per vertex, so it costs nothing to leave
 // on and can be read from a debugger without a breakpoint. A breakpoint in the

@@ -7,8 +7,8 @@
 // CDemonLight*
 CDemonLight* g_CurrentLightForCorona = {};
 
-// CMatrix3x3i
-CMatrix3x3i g_CoronaCameraRotationMatrix = {};
+// CMatrix3x3f
+CMatrix3x3f g_CoronaCameraRotationMatrix = {};
 
 // SCameraEdge[10000]
 SCameraEdge g_CameraEdgeDetectionResults[10000] = {};

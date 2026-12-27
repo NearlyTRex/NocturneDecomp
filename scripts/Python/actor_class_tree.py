@@ -140,21 +140,9 @@ def ancestry(parent, cls):
     return out
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--program", default="nocturne.exe")
-    ap.add_argument("--tree", action="store_true")
-    ap.add_argument("--json")
-    ap.add_argument("--compare-doc", action="store_true",
-                    help="diff against research/01-file_structure/actor_hierarchy.txt")
-    args = ap.parse_args(argv)
-
-    unnamed = []
-    parent, where = load(args.program, unnamed)
-    roots = sorted(c for c, p in parent.items() if not p)
-    unresolved = sorted(c for c, p in parent.items()
-                        if p and p not in parent)
-    print(f"{args.program}: {len(parent)} registered actor classes, "
+def print_summary(program, parent, unnamed):
+    roots, unresolved = roots_of(parent), unregistered_parents(parent)
+    print(f"{program}: {len(parent)} registered actor classes, "
           f"{len(roots)} root(s)")
     if roots:
         print(f"  roots: {', '.join(roots)}")
@@ -167,61 +155,95 @@ def main(argv=None):
         for selfg, nameaddr, rel in unnamed:
             print(f"    {selfg} (name at {nameaddr}) in {rel}")
 
+
+def roots_of(parent):
+    return sorted(c for c, p in parent.items() if not p)
+
+
+def unregistered_parents(parent):
+    """The classes whose parent registers itself nowhere."""
+    return sorted(c for c, p in parent.items() if p and p not in parent)
+
+
+def print_tree(parent):
+    """Every class under its parent, those of an unregistered parent under its name."""
+    kids = {}
+    for c, p in parent.items():
+        kids.setdefault(p, []).append(c)
+
+    def walk(c, depth):
+        for k in sorted(kids.get(c, [])):
+            print("  " * depth + "- " + k)
+            walk(k, depth + 1)
+
+    for r in roots_of(parent):
+        print("- " + r)
+        walk(r, 1)
+    for p in sorted({parent[c] for c in unregistered_parents(parent)}):
+        print(f"- {p} (not registered)")
+        walk(p, 1)
+
+
+def doc_classes():
+    """(depth, class, whether it is marked abstract) of each line of the research document's tree."""
+    doc = os.path.join(REPO_ROOT, "research", "01-file_structure", "actor_hierarchy.txt")
+    with open(doc, encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip() and not line.lstrip().startswith("#"):
+                yield ((len(line) - len(line.lstrip())) // 2, line.strip().lstrip("- ").split(" ")[0],
+                       "(abstract)" in line)
+
+
+def compare_doc(parent):
+    """Print where the research document's parents and the registrations' differ."""
+    stack, doc_parent = [], {}
+    for depth, name, _ in doc_classes():
+        stack[depth:] = [name]
+        doc_parent[name] = stack[depth - 1] if depth else None
+    print("\nvs actor_hierarchy.txt:")
+    both = set(doc_parent) & set(parent)
+    bad = [c for c in sorted(both) if doc_parent[c] != parent[c]]
+    print(f"  {len(both)} classes in both, {len(bad)} disagree")
+    for c in bad:
+        print(f"    {c}: doc says {doc_parent[c]}, registration says {parent[c]}")
+
+
+def write_json(path, program, parent, where):
+    # "(abstract)" cannot be recovered from the binary -- an abstract class
+    # still gets a vtable and a registration. Carry the annotation over from
+    # the text file so the generated JSON is a superset of it.
+    abstract = sorted(name for _, name, is_abstract in doc_classes() if is_abstract)
+    roots = roots_of(parent)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"program": program,
+                   "source": "registerActorClass calls in staticInit",
+                   "generator": "scripts/Python/actor_class_tree.py",
+                   "root": roots[0] if len(roots) == 1 else roots,
+                   "parent": parent,
+                   "abstract": abstract,
+                   "where": where}, fh, indent=1, sort_keys=True)
+    print(f"\nwrote {path} ({len(parent)} classes, "
+          f"{len(abstract)} marked abstract)")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--program", default="nocturne.exe")
+    ap.add_argument("--tree", action="store_true")
+    ap.add_argument("--json")
+    ap.add_argument("--compare-doc", action="store_true",
+                    help="diff against research/01-file_structure/actor_hierarchy.txt")
+    args = ap.parse_args(argv)
+
+    unnamed = []
+    parent, where = load(args.program, unnamed)
+    print_summary(args.program, parent, unnamed)
     if args.tree:
-        kids = {}
-        for c, p in parent.items():
-            kids.setdefault(p, []).append(c)
-
-        def walk(c, depth):
-            print("  " * depth + "- " + c)
-            for k in sorted(kids.get(c, [])):
-                walk(k, depth + 1)
-        for r in roots:
-            walk(r, 0)
-
+        print_tree(parent)
     if args.compare_doc:
-        doc = os.path.join(REPO_ROOT, "research", "01-file_structure",
-                           "actor_hierarchy.txt")
-        stack, doc_parent = [], {}
-        with open(doc, encoding="utf-8") as fh:
-            for line in fh:
-                if not line.strip() or line.lstrip().startswith("#"):
-                    continue
-                indent = (len(line) - len(line.lstrip())) // 2
-                name = line.strip().lstrip("- ").split(" ")[0]
-                stack[indent:] = [name]
-                doc_parent[name] = stack[indent - 1] if indent else None
-        print("\nvs actor_hierarchy.txt:")
-        both = set(doc_parent) & set(parent)
-        bad = [c for c in sorted(both) if doc_parent[c] != parent[c]]
-        print(f"  {len(both)} classes in both, {len(bad)} disagree")
-        for c in bad:
-            print(f"    {c}: doc says {doc_parent[c]}, "
-                  f"registration says {parent[c]}")
-
+        compare_doc(parent)
     if args.json:
-        # "(abstract)" cannot be recovered from the binary -- an abstract class
-        # still gets a vtable and a registration. Carry the annotation over from
-        # the text file so the generated JSON is a superset of it.
-        abstract = []
-        docpath = os.path.join(REPO_ROOT, "research", "01-file_structure",
-                               "actor_hierarchy.txt")
-        with open(docpath, encoding="utf-8") as fh:
-            for line in fh:
-                if line.lstrip().startswith("#") or "(abstract)" not in line:
-                    continue
-                abstract.append(line.strip().lstrip("- ").split(" ")[0])
-
-        with open(args.json, "w", encoding="utf-8") as fh:
-            json.dump({"program": args.program,
-                       "source": "registerActorClass calls in staticInit",
-                       "generator": "scripts/Python/actor_class_tree.py",
-                       "root": roots[0] if len(roots) == 1 else roots,
-                       "parent": parent,
-                       "abstract": sorted(abstract),
-                       "where": where}, fh, indent=1, sort_keys=True)
-        print(f"\nwrote {args.json} ({len(parent)} classes, "
-              f"{len(abstract)} marked abstract)")
+        write_json(args.json, args.program, parent, where)
 
 
 if __name__ == "__main__":

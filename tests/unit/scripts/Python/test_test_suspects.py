@@ -69,13 +69,28 @@ def test_asm_and_regenerated_source_gate_their_detectors():
     assert by_type["identify_pointer_truncation_suspects"] == ("code", ["globals"], {"layout": 1})
 
 
-def test_the_suspects_package_loads_without_ghidra(monkeypatch):
-    monkeypatch.setattr(sys, "modules", dict(sys.modules))
-    for name in [m for m in sys.modules if m.startswith("ghidra_annotations")]:
-        monkeypatch.delitem(sys.modules, name)
+@pytest.fixture(name = "no_exporter")
+def fixture_no_exporter():
+    """The exporter's modules forgotten, and put back afterwards."""
+    def forget():
+        return {m: sys.modules.pop(m) for m in list(sys.modules) if m.startswith("ghidra_annotations")}
+    saved = forget()
+    yield
+    forget()
+    sys.modules.update(saved)
+
+
+@pytest.mark.usefixtures("no_exporter")
+def test_the_suspects_package_loads_without_ghidra():
     susp = ts._load_suspects_module()
     assert susp.identify_suspect_lines("") == [] and "ghidra_annotations.annotations" in sys.modules
     assert ts._load_suspects_module().identify_suspect_lines("") == []      # with its parents in place
+
+
+def test_the_suspects_package_loads_in_an_interpreter_of_its_own():
+    result = subprocess.run([sys.executable, "-c", "import test_suspects; test_suspects._load_suspects_module()"],
+                            cwd = f"{ts.REPO_ROOT}/scripts/Python", capture_output = True, text = True, check = False)
+    assert (result.returncode, result.stderr) == (0, "")
 
 
 # --- per-program types and globals ----------------------------------------------------------------

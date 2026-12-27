@@ -124,6 +124,8 @@ def test_main_reports_roots_unresolved_parents_and_unnamed_calls(tree, capsys):
     assert "  registrations with no recoverable name: 1" in out
     assert "    DAT_007bcc60 (name at 0x5d9a00) in" in out
     assert "- CDemonActor\n  - CCharacter\n    - CHero\n  - CHeroPlaceholder\n    - CTrigger\n      - CLight\n" in out
+    # A class whose parent registers nowhere is still in the tree
+    assert out.endswith("- CBasicNPC (not registered)\n  - CDoc\n- DAT_00999999 (not registered)\n  - CStray\n")
 
 
 def test_main_compares_against_the_research_doc(tree, capsys):

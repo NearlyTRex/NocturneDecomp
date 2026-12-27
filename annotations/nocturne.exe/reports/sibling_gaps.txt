@@ -182,7 +182,7 @@ A. TRANSLATION-UNIT RESIDUE
   units: 20 pairable, 145 editor-only, 2 game-only
   (crt_* units excluded; they are archive members, not source-ordered -- --include-crt)
 
-  families absent from nocturne.exe entirely: 34 class(es), 17 method categor(ies)
+  families absent from nocturne.exe entirely: 34 class(es), 16 method categor(ies)
 
 ==============================================================================
 B. UNRESOLVED BRACKETS  (the manual-pairing worklist)
@@ -310,11 +310,11 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
 ==============================================================================
   pairs compared        : 5280
   never transferred     : 7   (nocturne.exe side has no signature at all -- transfer work, not drift)
-  genuine divergence    : 65   (both sides typed, and they disagree -- investigate)
-  name core differs     : 37   (mapped as the same function under two different names)
+  genuine divergence    : 63   (both sides typed, and they disagree -- investigate)
+  name core differs     : 31   (mapped as the same function under two different names)
 
   -- genuine divergence, highest confidence first --
-  by kind: {'ret': 29, 'param': 26, 'param0': 7, 'param2': 6, 'param3': 5, 'param1': 3, 'param5': 2, 'param6': 1, 'param4': 1, 'conv': 1}
+  by kind: {'ret': 29, 'param': 24, 'param0': 7, 'param2': 6, 'param3': 5, 'param1': 3, 'param5': 2, 'param6': 1, 'param4': 1, 'conv': 1}
 
     00403740 -> 00404430  conf 1.00  shape same_mnemonics
       engine_3d.c_abortOldFuncNoOpcode
@@ -345,12 +345,12 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
       sound_sndmain.cpp_CSfxSlot_dtor
         param0 CSfxSlot* -> CSfxOptions*
         ret CSfxSlot* -> CSfxOptions*
-    005b16a0 -> 0052c800  conf 1.00  shape unshaped
-      sound_sndwav.cpp_CWavOutDevice_setReverb
-        param count 4 -> 1
+    005b16d0 -> 0052c830  conf 1.00  shape unshaped
+      sound_sndwav.cpp_CWavOutDevice_lockSample
+        param count 4 -> 5
     005b16e0 -> 0052c840  conf 1.00  shape unshaped
       sound_sndwav.cpp_CWavOutDevice_unlockSample
-        param count 4 -> 2
+        param count 4 -> 5
     005b7c30 -> 00532ba0  conf 1.00  shape similar_size
       engine_special.cpp_presentToExternalRenderer
         param count 1 -> 0
@@ -366,9 +366,6 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
     00606b17 -> 0056c007  conf 1.00  shape identical
       crt_math.c_fdiv_thunk
         ret float10 -> void
-    005b0c10 -> 0052c640  conf 0.99  shape identical
-      sound_sndwav.cpp_CWavOutDevice_poll
-        param count 1 -> 3
     004eb9a0 -> 004ae070  conf 0.99  shape identical
       core_gore.cpp_CBloodParticle_setup
         param3 EBloodType -> int
@@ -400,12 +397,6 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
       shape_multicrm.cpp_CMultiCram_getSecondModel
         param0 CMultiCram* -> void*
         ret CDSEModel* -> void*
-    005aed50 -> 0052a970  conf 0.99  shape identical
-      sound_snddx.cpp_CDirectSoundDevice_poll
-        param count 1 -> 3
-    005b0340 -> 0052bdf0  conf 0.99  shape identical
-      sound_snddx.cpp_CDirectSoundDevice_setReverb
-        param count 4 -> 1
     005ffeb2 -> 00565c12  conf 0.99  shape identical
       crt_math.c_integer_power
         param count 2 -> 0
@@ -465,7 +456,7 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
         ret void -> undefined1
     005af320 -> 0052ae90  conf 0.97  shape similar_size
       sound_snddx.cpp_CDirectSoundDevice_unlockSample
-        param count 4 -> 2
+        param count 4 -> 5
     004204f0 -> 0041ceb0  conf 0.96  shape similar_size
       core_box.cpp_CBoundingBox3D_isVisible
         param count 1 -> 2
@@ -484,6 +475,9 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
     00418e10 -> 00415b30  conf 0.93  shape similar_size
       core_bodypart.cpp_createBodyPart
         param6 EBloodType -> int
+    005af220 -> 0052adc0  conf 0.93  shape similar_size
+      sound_snddx.cpp_CDirectSoundDevice_lockSample
+        param count 4 -> 5
     004a3e20 -> 00474d70  conf 0.85  shape similar_size
       shape_edittool.cpp_CPickList_displayChoicesAndWaitForInput
         param count 4 -> 3
@@ -529,7 +523,7 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
         ret CPathMap* -> int
 
   -- same pair, different name core --
-  {'unnamed on one side': 21, 'renamed': 9, 'MAPPING SUSPECT': 4, 'stubbed in target': 3}
+  {'unnamed on one side': 20, 'MAPPING SUSPECT': 4, 'renamed': 4, 'stubbed in target': 3}
     MAPPING SUSPECT     the two names claim different CLASSES, so the
                         pair is probably wrong, not the names
     case-only spelling  same name, different capitalisation -- one build
@@ -553,24 +547,9 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
     [renamed] 004111b0 -> 0040ef60  conf 1.00  shape same_mnemonics
       nocedit.exe      CAmmo_setAmmoCount
       nocturne.exe     CAmmo_setWeaponAmmo
-    [renamed] 005b16a0 -> 0052c800  conf 1.00  shape unshaped
-      nocedit.exe      CWavOutDevice_setReverb
-      nocturne.exe     CWavOutDevice_commitDeferredSettings
-    [renamed] 005b1700 -> 0052c860  conf 1.00  shape unshaped
-      nocedit.exe      CWavOutDevice_applySfxChanges
-      nocturne.exe     CWavOutDevice_setSfxPos
     [renamed] 005bac80 -> 00534c80  conf 1.00  shape identical
       nocedit.exe      CDemonTriangle_arrdtor40
       nocturne.exe     SFly_arrdtor40
-    [renamed] 005b0340 -> 0052bdf0  conf 0.99  shape identical
-      nocedit.exe      CDirectSoundDevice_setReverb
-      nocturne.exe     CDirectSoundDevice_commitDeferredSettings
-    [renamed] 005b3c90 -> 0052ecb0  conf 0.99  shape identical
-      nocedit.exe      CSound_setReverb
-      nocturne.exe     CSound_set3DListenerOrientRight
-    [renamed] 005af750 -> 0052b270  conf 0.97  shape same_mnemonics
-      nocedit.exe      CDirectSoundDevice_applySfxChanges
-      nocturne.exe     CDirectSoundDevice_setSfxPos
     [renamed] 00571320 -> 0050aba0  conf 0.85  shape size_mismatch
       nocedit.exe      CDemonSet_isCameraPanning
       nocturne.exe     CDemonSet_renderCameraAimedAtHero
@@ -619,9 +598,6 @@ C. SIGNATURE DIVERGENCE ON MATCHED PAIRS
     [unnamed on one side] 0053ee30 -> 00540a10  conf 0.99  shape identical
       nocedit.exe      CMultiCram_getSecondModel
       nocturne.exe     unusedGetPointerAt8
-    [unnamed on one side] 005ab6e0 -> 00528630  conf 0.99  shape identical
-      nocedit.exe      setReverb
-      nocturne.exe     set3DListenerOrientRight
     [unnamed on one side] 00600e29 -> 00565e59  conf 0.99  shape identical
       nocedit.exe      fflush
       nocturne.exe     ostream_flush

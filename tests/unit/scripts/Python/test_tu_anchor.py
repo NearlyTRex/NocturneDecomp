@@ -98,11 +98,20 @@ def test_a_run_pairs_by_position_when_the_lengths_agree_else_by_unique_sizes():
     assert list(tu_anchor.resolve_run(a, b, range(0, 3), range(0, 2), {}, sizes_b)) == []
 
 
+def test_a_moved_function_is_neither_a_fixed_point_nor_paired_again():
+    source = [(0x10, "first"), (0x20, "new"), (0x30, "third"), (0x40, "last"), (0x50, "moved")]
+    target = [(0x110, "first"), (0x118, "moved"), (0x120, "FUN_120"), (0x130, "third"), (0x140, "last")]
+    known = {0x10: 0x110, 0x30: 0x130, 0x40: 0x140, 0x50: 0x118}
+    assert tu_anchor.fixed_points(source, target, known) == [(0, 0), (2, 3), (3, 4)]
+    assert tu_anchor.unit_candidates("u.cpp", (source, target), known, ({}, {})) == ([
+        {"a": "00000020", "b": "00000120", "name": "new", "tu": "u.cpp", "method": "positional"}], 0)
+
+
 def test_without_a_diff_it_writes_the_candidates_and_says_how_to_corroborate(roots, capsys):
     tu_anchor.main(args(roots, "--reviewed", "", "--merge", ""))
     out = capsys.readouterr().out
     assert "candidates: 8 (positional 7, size 1); 2 unresolved" in out
-    assert "re-run this with --diff" in out
+    assert "re-run this with --diff" in out and "diff_functions.py src.exe tgt.exe" in out
     candidates = json.loads((roots["out"] / "candidates.json").read_text())
     assert {(c["a"], c["b"], c["method"]) for c in candidates if c["tu"] == "core/y.cpp"} == {
         ("00001200", "00002210", "size")}

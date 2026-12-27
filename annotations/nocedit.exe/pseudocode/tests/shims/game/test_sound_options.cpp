@@ -22,6 +22,8 @@ using front_support::Press;
 using front_support::stand;
 
 enum { MUTE, EFFECTS, DIALOG, MUSIC, MOVIE, RATE, QUALITY, TYPE, DEVICE, MIXING };
+// With hardware mixing a Reverb line comes after MOVIE, and the rest are one down.
+const int kPastReverb = 1;
 
 const char kSound[] = "Sound Options";
 
@@ -190,6 +192,23 @@ NOCTURNE_TEST(movie_vol_steps_in_fifths) {
     CHECK_EQ(line(MOVIE), std::string("Movie Vol : 60%."));
 }
 
+// A Reverb line, below Movie Vol, only where the card mixes; it turns off and
+// on either way, and the lines below still answer to their own presses.
+NOCTURNE_TEST(the_reverb_toggles_on_a_card_that_mixes) {
+    stand.reset();
+    stand.hardware_3d = 1;
+    sound({pick(MOVIE + 1)});
+    CHECK_EQ(stand.reverb, 0);
+    CHECK_EQ(line(MOVIE + 1), std::string("Reverb : Off"));
+
+    stand.reset();
+    stand.hardware_3d = 1;
+    stand.reverb = 0;
+    sound({pick(MOVIE + 1, true)});
+    CHECK_EQ(stand.reverb, 1);
+    CHECK_EQ(line(MOVIE + 1), std::string("Reverb : On"));
+}
+
 // The rate steps through 11050, 22050 and 44100 either way; a card with 3D
 // sound stays at 44100. A change reopens the device in it.
 NOCTURNE_TEST(the_rate_steps) {
@@ -209,7 +228,7 @@ NOCTURNE_TEST(the_rate_steps) {
     stand.reset();
     stand.rate = 44100;
     stand.hardware_3d = 1;
-    sound({pick(RATE)});
+    sound({pick(RATE + kPastReverb)});
     CHECK_EQ(stand.rate, 44100);
     CHECK_EQ(stand.count("resetDevice"), 0);
 }
@@ -223,7 +242,7 @@ NOCTURNE_TEST(the_format_steps) {
 
     stand.reset();
     stand.hardware_3d = 1;
-    sound({pick(QUALITY), pick(TYPE)});
+    sound({pick(QUALITY + kPastReverb), pick(TYPE + kPastReverb)});
     CHECK_EQ(stand.bits, 16);
     CHECK_EQ(stand.channels, 2);
     CHECK_EQ(stand.count("resetDevice"), 0);
@@ -232,7 +251,7 @@ NOCTURNE_TEST(the_format_steps) {
     stand.bits = 8;
     stand.channels = 1;
     stand.hardware_3d = 1;
-    sound({pick(QUALITY), pick(TYPE)});
+    sound({pick(QUALITY + kPastReverb), pick(TYPE + kPastReverb)});
     CHECK_EQ(stand.bits, 16);
     CHECK_EQ(stand.channels, 2);
 }
@@ -254,7 +273,7 @@ NOCTURNE_TEST(the_device_is_picked) {
     stand.reset();
     stand.hardware_3d = 1;
     stand.list_choices = {0};
-    sound({pick(DEVICE)});
+    sound({pick(DEVICE + kPastReverb)});
     CHECK(stand.in_order({"initDevice", "outputMode", "soundConfigure"}));
 
     // Backed out of, nothing is reopened.

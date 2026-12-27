@@ -2,16 +2,16 @@
 DAT_ STRUCT/ARRAY DETECTION REPORT
 ================================================================================
 
-Total DAT_ globals found: 175
-Filtered out (inside named data): 6
+Total DAT_ globals found: 172
+Filtered out (inside named data): 4
 Outside the program image: 1
 Immediate constants (not real globals): 2
-Real globals remaining: 166
-Clusters detected: 31
-DAT_ globals in clusters: 158
+Real globals remaining: 165
+Clusters detected: 30
+DAT_ globals in clusters: 155
 
 Classification summary:
-  unknown              16 clusters
+  unknown              15 clusters
   struct               6 clusters
   char_array           4 clusters
   vector_groups        2 clusters
@@ -138,7 +138,7 @@ MEDIUM CONFIDENCE (4 clusters)
       0x01fff574  DAT_01fff574  undefined4
 
 --------------------------------------------------------------------------------
-LOW CONFIDENCE (23 clusters)
+LOW CONFIDENCE (22 clusters)
 --------------------------------------------------------------------------------
 
   0x01cc7d10 - 0x01cc8013  (16 items, 771 bytes span)
@@ -254,16 +254,6 @@ LOW CONFIDENCE (23 clusters)
       0x005be180  DAT_005be180  undefined4
       0x005be181  DAT_005be180+1  undefined4
       0x005be184  DAT_005be184  undefined1
-
-  0x005bed70 - 0x005bed78  (3 items, 8 bytes span)
-    Classification: unknown
-    Likely type: unknown grouping
-    Reason: 3 items, span=8 bytes
-    Referenced by: 1 functions
-     near: PTR_s_OFF_00594c3d_005bed6c (void*) at +4
-      0x005bed70  DAT_005bed70  undefined4
-      0x005bed74  DAT_005bed74  undefined4
-      0x005bed78  DAT_005bed78  undefined4
 
   0x005c1f94 - 0x005c2048  (3 items, 180 bytes span)
     Classification: unknown
@@ -383,11 +373,11 @@ LOW CONFIDENCE (23 clusters)
     Reason: 2 items, span=4 bytes
     Referenced by: 2 functions
      near: g_INT_02de5c10 (int) at -48
-      0x02de5be0  DAT_02de5be0  undefined4
+      0x02de5be0  DAT_02de5be0  undefined4 [void *]
       0x02de5be4  DAT_02de5be4  undefined4
 
 --------------------------------------------------------------------------------
-ISOLATED DAT_ GLOBALS (8 - not part of any cluster)
+ISOLATED DAT_ GLOBALS (10 - not part of any cluster)
 --------------------------------------------------------------------------------
   DAT_00767280                    addr=00767280    type=undefined4      refs=4  near: g_SRenderVertex_PTR_0076727c(+4)
   DAT_005c18a0                    addr=005c18a0    type=undefined1      refs=2 [likely byte]  near: g_StaticFilePoolStart(+12)
@@ -395,8 +385,10 @@ ISOLATED DAT_ GLOBALS (8 - not part of any cluster)
   DAT_005b9418                    addr=005b9418    type=undefined4      refs=1  near: g_ChapterMissionFiles(-56)
   DAT_01c038f0                    addr=01c038f0    type=undefined4      refs=1  near: g_INT_01c038f4(-4)
   DAT_005a1548                    addr=005a1548    type=undefined4      refs=1  near: g_CScatVTable(-12)
-  DAT_02080434                    addr=02080434    type=undefined4      refs=1  near: g_INT_02080430(+4)
+  DAT_02080434                    addr=02080434    type=undefined4      refs=1 [likely void *]  near: g_INT_02080430(+4)
+  DAT_005c410c                    addr=005c410c    type=undefined4      refs=1 [likely float10]  near: g_FLOAT10_005c4102(+10)
   DAT_006b0298                    addr=006b0298    type=undefined4      refs=1  near: g_StoredZ(+4)
+  DAT_02de209c                    addr=02de209c    type=undefined4      refs=1  near: g_MainWindowHandle(+4)
 
 --------------------------------------------------------------------------------
 OUTSIDE THE PROGRAM IMAGE (1)
@@ -407,12 +399,10 @@ computed from a register value.
   DAT_80000002
 
 --------------------------------------------------------------------------------
-FILTERED OUT - INSIDE NAMED DATA (6)
+FILTERED OUT - INSIDE NAMED DATA (4)
 --------------------------------------------------------------------------------
   DAT_0057f0fb                    inside s_CEdScrollBar_computeThum_0057f0ca
   DAT_005c1e88                    inside s_EST_005c1e08
   DAT_005c1f09                    inside s_EDT_005c1e89
-  DAT_005c410c                    inside g_FLOAT10_005c4102
   DAT_01c78b03                    inside g_InputHistory+0x13
-  DAT_02de209c                    inside g_MainWindowHandle
 

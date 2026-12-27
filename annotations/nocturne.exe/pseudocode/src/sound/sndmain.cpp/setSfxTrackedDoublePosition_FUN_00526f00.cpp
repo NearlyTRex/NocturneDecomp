@@ -19,7 +19,7 @@ int __cdecl sound_sndmain_cpp_setSfxTrackedDoublePosition_FUN_00526f00(uint sfx_
   (this_ptr->options).position_source_ptr = position_source_ptr;
   sound_sndmain_cpp_CSfxSlot_compute_FUN_00524830(this_ptr,0.0);
   if ((this_ptr->hardware_buffer_handle != 0) && (g_CSoundDevicePtr != (CSoundDevice *)0x0)) {
-    (*g_CSoundDevicePtr->vtable->setSfxPos)(g_CSoundDevicePtr,this_ptr,2);
+    (*g_CSoundDevicePtr->vtable->applySfxChanges)(g_CSoundDevicePtr,this_ptr,2);
   }
   sound_sndmain_cpp_unlockSound_FUN_00528890();
   return 1;

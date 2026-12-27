@@ -383,7 +383,8 @@ TEST_F(CSndMainIniTest, WritesWhatItReads) {
     sound_.writeIni(ini_file_);
     EXPECT_EQ(ini_text_, "[Sound]\r\nSfxChannel2Vol=1\r\nSfxChannel2Enabled=0\r\n"
                          "SfxChannel1Vol=0.5\r\nSfxChannel1Enabled=1\r\nSfxChannel0Vol=1\r\n"
-                         "SfxChannel0Enabled=1\r\nMovieVolume=100\r\nMute=0\r\nMaxSwLatency=0.5\r\n"
+                         "SfxChannel0Enabled=1\r\nReverb=1\r\nMovieVolume=100\r\nMute=0\r\n"
+                         "MaxSwLatency=0.5\r\n"
                          "HwMixingEnabled=1\r\nHz=44100\r\nChannels=2\r\nBits=16\r\n"
                          "DeviceName=pipewire: Speakers\r\n");
 }
@@ -401,6 +402,14 @@ TEST_F(CSndMainIniTest, TheMovieVolumeIsAPercentageHeldAtZeroToAHundred) {
     sound_.setMovieVolume(0.6F);
     sound_.writeIni(ini_file_);
     EXPECT_THAT(ini_text_, ::testing::HasSubstr("MovieVolume=60\r\n"));
+}
+
+TEST_F(CSndMainIniTest, TheReverbsSwitchIsKept) {
+    ini_text_ = "[Sound]\r\nReverb=0\r\n";
+    sound_.readIni(ini_file_);
+    EXPECT_FALSE(sound_.isReverbEnabled());
+    sound_.writeIni(ini_file_);
+    EXPECT_THAT(ini_text_, HasSubstr("Reverb=0\r\n"));
 }
 
 TEST_F(CSndMainIniTest, TheOriginalsMixerSettingsAreWrittenBackAsRead) {

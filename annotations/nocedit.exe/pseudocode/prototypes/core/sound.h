@@ -121,9 +121,9 @@ float __cdecl CSound::getSoundDuration(CSound *this_ptr,char *sound_name);
 // Address: 005b3c60
 int __cdecl CSound::getReverbPresetCount(CSound *this_ptr);
 
-// Original: core_sound.cpp_CSound_getSoundModeName_FUN_005b3c70
+// Original: core_sound.cpp_CSound_getReverbPresetName_FUN_005b3c70
 // Address: 005b3c70
-char * __cdecl CSound::getSoundModeName(CSound *this_ptr,int sound_mode_index);
+char * __cdecl CSound::getReverbPresetName(CSound *this_ptr,int index);
 
 // Original: core_sound.cpp_CSound_setReverb_FUN_005b3c90
 // Address: 005b3c90

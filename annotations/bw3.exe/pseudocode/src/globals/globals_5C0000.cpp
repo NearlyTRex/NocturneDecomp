@@ -5,11 +5,11 @@
 // =============================================================================
 
 // char
-char g_CHAR_005c2d63 = '\0';
-char g_CHAR_005c2e22 = 0x01;
-char g_CHAR_005c2e58 = '\0';
-char g_CHAR_005c2f87 = '\0';
-char g_CHAR_005c33d4 = '\0';
+char g_CHAR_005c2d63 = 0x96;
+char g_CHAR_005c2e22 = '1';
+char g_CHAR_005c2e58 = 0xFF;
+char g_CHAR_005c2f87 = 0xCA;
+char g_CHAR_005c33d4 = 0xEB;
 char g_CHAR_005c37de = '\0';
 char g_CHAR_005c5fe1 = '\0';
 char g_CHAR_005caa40 = '\0';

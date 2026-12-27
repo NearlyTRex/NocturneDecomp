@@ -557,9 +557,9 @@ int __cdecl getCurrentSoundDevice(void);
 // Address: 00528620
 int __cdecl getMixBufferCount(void);
 
-// Original: sound_sndmain.cpp_set3DListenerOrientRight_FUN_00528630
+// Original: sound_sndmain.cpp_setReverb_FUN_00528630
 // Address: 00528630
-void __cdecl set3DListenerOrientRight(float orient_right_x,float orient_right_y,float orient_right_z);
+void __cdecl setReverb(float volume,float decay_time,float damping);
 
 // Original: sound_sndmain.cpp_audioThreadProc_FUN_00528670
 // Address: 00528670

@@ -71,6 +71,35 @@ def test_rtti_sizes_are_checked_against_the_ghidra_types(tmp_path, capsys):
     assert "has no class name or size (skipped)" in log
 
 
+def test_a_record_named_by_a_later_string_is_linked_and_checked(tmp_path, capsys):
+    program = program_with_rtti()
+    program.getDataTypeManager().add(StructureDataType("buttonStruct", length = 40))
+    add_string(program, 0x500300, "$buttonStruct$:CChemPuzzle$$")
+    add_string(program, 0x500340, "$buttonStruct$:CAudioRecPuzzle$$")
+    add_string(program, 0x500380, "$buttonStruct$:CDoorPuzzle$$")
+    add_typeinfo(program, 0x500900, Scalar(44), Address(0x500340))
+    ti.export_type_info(program, str(tmp_path), allow_size_mismatch = True)
+    assert records(tmp_path)["buttonStruct"] == {"name": "buttonStruct", "addr": "00500340", "typeinfo_size": 44,
+                                                 "typeinfo_addr": "00500900"}
+    assert "Size mismatch for buttonStruct: Ghidra buttonStruct=40" in capsys.readouterr().out
+
+
+def test_a_record_whose_name_is_no_defined_string_is_read_from_memory(tmp_path, capsys):
+    program = program_with_rtti()
+    program.getDataTypeManager().add(StructureDataType("CMotionController", length = 84))
+    program.getMemory().add_block(".names", 0x600000, b"$CMotionController$$".ljust(0x100, bytes(1)))
+    add_typeinfo(program, 0x500900, Scalar(84), Address(0x600000))
+    add_typeinfo(program, 0x500920, Scalar(8), Address(0x600080))
+    add_typeinfo(program, 0x500940, Scalar(8), Address(0x5001e0))
+    ti.export_type_info(program, str(tmp_path))
+    found = records(tmp_path)["CMotionController"]
+    assert (found["addr"], found["typeinfo_addr"], found["typeinfo_size"]) == ("00600000", "00500900", 84)
+    log = capsys.readouterr().out
+    assert "4 checked and matching" in log
+    assert "WatcomTypeInfo at 00500940: '$MOT$$' names no type (skipped)" in log
+    assert "WatcomTypeInfo at 00500920: no class name at 00600080 (skipped)" in log
+
+
 def test_a_size_mismatch_fails_the_export_after_writing_it_unless_allowed(tmp_path, capsys):
     program = program_with_rtti()
     add_string(program, 0x500200, "$CBigOne$$")

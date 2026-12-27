@@ -129,6 +129,32 @@ NOCTURNE_TEST(the_menu_music_starts_without_a_reset) {
     CHECK(calls.empty());
 }
 
+// The music is heard without the session's reverb, which closing the menu
+// puts back.
+NOCTURNE_TEST(the_menu_music_has_no_reverb) {
+    reset();
+    g_SoundReverb = {0.5f, 2.0f, 1.0f};
+    nocturne_pause_sound_hold(nullptr);
+    CHECK_EQ(reverb, -1.0f);
+    nocturne_pause_sound_menu_music();
+    CHECK_EQ(reverb, 0.0f);
+    close_menu();
+    CHECK_EQ(reverb, 3.5f);
+    g_SoundReverb = {};
+}
+
+// What rings in the reverb is held with the sounds and carries on with them;
+// a choice that moves the game on forgets it.
+NOCTURNE_TEST(the_reverb_is_held_with_the_sounds) {
+    reset();
+    nocturne_pause_sound_hold(nullptr);
+    CHECK(ringing == "held");
+    close_menu();
+    CHECK(ringing == "plays");
+    pause({2});
+    CHECK(ringing == "silenced");
+}
+
 // Quiet stops every sound but the held ones.
 NOCTURNE_TEST(quiet_stops_all_but_the_held_sounds) {
     reset();

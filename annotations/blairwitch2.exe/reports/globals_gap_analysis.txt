@@ -2,27 +2,27 @@
 GLOBALS GAP ANALYSIS REPORT
 ================================================================================
 
-Total globals analyzed:      12460
-  Named globals:             12170
+Total globals analyzed:      12442
+  Named globals:             12152
   DAT_ globals:              290
-Gaps found:                  1793
-  With exact size bounds:    1184
-  With estimated bounds:     609
-Total gap bytes:             31,716,272
-  Exact gap bytes:           21,342,543
-Overlaps (known sizes):      8
+Gaps found:                  1754
+  With exact size bounds:    1217
+  With estimated bounds:     537
+Total gap bytes:             30,631,531
+  Exact gap bytes:           21,708,926
+Overlaps (known sizes):      0
 
 --------------------------------------------------------------------------------
 GAP SIZE DISTRIBUTION
 --------------------------------------------------------------------------------
-  1-4 bytes (likely padding/alignment)          383
-  5-16 bytes (small vars)                       292
-  17-64 bytes (structs/small arrays)            460
-  65-256 bytes (medium data)                    171
-  257-1024 bytes (large structs/arrays)         218
-  1-4 KB                                        103
-  4-64 KB                                       135
-  64+ KB                                        31
+  1-4 bytes (likely padding/alignment)          375
+  5-16 bytes (small vars)                       269
+  17-64 bytes (structs/small arrays)            459
+  65-256 bytes (medium data)                    172
+  257-1024 bytes (large structs/arrays)         219
+  1-4 KB                                        100
+  4-64 KB                                       131
+  64+ KB                                        29
 
 --------------------------------------------------------------------------------
 LARGEST GAPS (top 50)
@@ -51,21 +51,18 @@ LARGEST GAPS (top 50)
      921,596 bytes ~  at 0x0083e5e4
     after: DAT_0083e5e0                             undefined4           at 0x0083e5e0  size=4
     before: g_TempWorldPositions[1][1].x             undefined4           at 0x0091f5e0
-     806,712 bytes ~  at 0x0062202b
-    after: g_SRenderVertex_ARRAY_00622014[0].projec undefined4           at 0x00622027  size=4
-    before: g_SRenderVertex_ARRAY_00622014[16806].a+ undefined4           at 0x006e6f63
      689,548 bytes ~  at 0x020cfa68
     after: g_DeformableModelPool[0].model_filename[ undefined4           at 0x020cfa64  size=4
     before: g_CHAR_ARRAY_02177ff4                    char[256]            at 0x02177ff4
      400,640 bytes  at 0x0071e300
     after: g_RenderBufferPool                       SRenderBufferEntry[2 at 0x0070cb00  size=71,680
     before: DAT_00780000                             undefined4           at 0x00780000
-     376,567 bytes ~  at 0x014b3559
-    after: g_CameraTextureWorkBuffer[1]+1           undefined4           at 0x014b3555  size=4
-    before: g_FlatShadingLightLevel                  int                  at 0x0150f450
      360,020 bytes  at 0x01b4d374
     after: g_NumSearchHandlers                      int                  at 0x01b4d370  size=4
     before: g_INT_01ba51c8                           int                  at 0x01ba51c8
+     311,040 bytes  at 0x014c3550
+    after: g_CameraTextureWorkBuffer                uint[16384]          at 0x014b3550  size=65,536
+    before: g_FlatShadingLightLevel                  int                  at 0x0150f450
      304,632 bytes ~  at 0x00b1b6a0
     after: g_PrecomputedDepthBuffer[641]            undefined4           at 0x00b1b69c  size=4
     before: g_CameraImagePaletteData                 SRGBColorPalette     at 0x00b65c98
@@ -84,9 +81,6 @@ LARGEST GAPS (top 50)
      154,436 bytes ~  at 0x01c599ac
     after: g_StakePool[1].physics_box.is_valid      undefined4           at 0x01c599a8  size=4
     before: g_SparkAllocIndex                        int                  at 0x01c7f4f0
-     153,279 bytes ~  at 0x006e6f6d
-    after: g_SRenderVertex_ARRAY_00622014[16807].pr undefined4           at 0x006e6f69  size=4
-    before: g_SoftwareZBuffer                        void*                at 0x0070c62c
      135,908 bytes ~  at 0x01cbcb58
     after: g_BloodSplats[1].blood_type              undefined4           at 0x01cbcb54  size=4
     before: g_BloodPoolIndex                         int                  at 0x01cdde3c
@@ -138,7 +132,7 @@ LARGEST GAPS (top 50)
       57,748 bytes  at 0x00400080
     after: IMAGE_DOS_HEADER_00400000                IMAGE_DOS_HEADER     at 0x00400000  size=128
     before: switchdataD_0040e214                     void*                at 0x0040e214
-      48,000 bytes ~  at 0x020a46d8
+      48,000 bytes  at 0x020a46d8
     after: g_VDNearbyActorPointers                  CDemonActor*[2000]   at 0x020a2798  size=8,000
     before: g_ZBufferScanlineArrayBackup             uint*[1200]          at 0x020b0258
       45,648 bytes ~  at 0x0046d844
@@ -177,15 +171,22 @@ LARGEST GAPS (top 50)
       33,856 bytes ~  at 0x026349c0
     after: g_CMP3DecoderInstanceOther.num_channels  undefined4           at 0x026349bc  size=4
     before: g_CMP3DecoderInstanceOther.synthesis_his undefined4           at 0x0263ce00
+      32,864 bytes ~  at 0x0049d28c
+    after: switchdataD_0049d288                     undefined1*          at 0x0049d288  size=4
+    before: switchdataD_004a52ec                     void*                at 0x004a52ec
+      31,876 bytes ~  at 0x004af3b4
+    after: switchdataD_004af3b0                     undefined1*          at 0x004af3b0  size=4
+    before: switchdataD_004b7038                     void*                at 0x004b7038
 
 --------------------------------------------------------------------------------
-ALL EXACT GAPS (1184) - size bounds are known precisely
+ALL EXACT GAPS (1217) - size bounds are known precisely
 --------------------------------------------------------------------------------
    7,372,800 bytes  at 0x00b667a8  between g_LightBufferPoolIndex         and g_CoronaLightCache
    6,291,656 bytes  at 0x01511ce8  between g_CurrentShadowLight           and g_ShadowRestoreAllocator
    4,916,320 bytes  at 0x021780f4  between g_CHAR_ARRAY_02177ff4          and g_CHAR_ARRAY_02628554
      400,640 bytes  at 0x0071e300  between g_RenderBufferPool             and DAT_00780000
      360,020 bytes  at 0x01b4d374  between g_NumSearchHandlers            and g_INT_01ba51c8
+     311,040 bytes  at 0x014c3550  between g_CameraTextureWorkBuffer      and g_FlatShadingLightLevel
      240,000 bytes  at 0x0201a474  between g_FaceNormalArray              and g_CVector3f_ARRAY_02054df4
      235,520 bytes  at 0x01b13a20  between g_KeyframeModelCount           and g_CVector3f_01b4d220
      124,152 bytes  at 0x01308808  between g_CameraEdgeCount              and g_CameraShakeSustainTimer
@@ -193,6 +194,7 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
       64,208 bytes  at 0x01cde34c  between g_FootstepCount                and g_CGunClassInfo.name_hash
       60,000 bytes  at 0x02093d34  between g_FLOAT_ARRAY_0209394c         and g_VDNearbyActorCount
       57,748 bytes  at 0x00400080  between IMAGE_DOS_HEADER_00400000      and switchdataD_0040e214
+      48,000 bytes  at 0x020a46d8  between g_VDNearbyActorPointers        and g_ZBufferScanlineArrayBackup
       44,132 bytes  at 0x0051fcdc  between switchdataD_0051fcd8           and switchdataD_0052a940
       36,856 bytes  at 0x004b703c  between switchdataD_004b7038           and switchdataD_004c0034
       36,164 bytes  at 0x00450c1c  between switchdataD_00450c18           and switchdataD_00459960
@@ -287,11 +289,14 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
        1,792 bytes  at 0x01c34b10  between g_ColorTable16                 and g_CurrentPalette
        1,716 bytes  at 0x0051da5c  between switchdataD_0051da58           and switchdataD_0051e110
        1,604 bytes  at 0x0264b464  between g_SoundMatchCount              and g_SoundAmbientSoundName
+       1,600 bytes  at 0x00621080  between g_IID_IDirectSound3DBuffer     and g_IEEE754ExponentClassTable
+       1,536 bytes  at 0x01fc9008  between g_CDemonLight_PTR_ARRAY_01fc8e and g_INT_01fc9608
        1,512 bytes  at 0x004ecc48  between switchdataD_004ecc44           and switchdataD_004ed230
        1,440 bytes  at 0x00503454  between switchdataD_00503450           and switchdataD_005039f4
        1,384 bytes  at 0x0045f020  between switchdataD_0045f01c           and switchdataD_0045f588
        1,080 bytes  at 0x02661b00  between g_Display24BitFallback         and g_CWeaponClassInfo.name_hash
        1,076 bytes  at 0x0045d280  between switchdataD_0045d27c           and switchdataD_0045d6b4
+       1,076 bytes  at 0x026530c0  between g_ULONG_026530bc               and g_SMRGLTextureModel_026534f4
        1,024 bytes  at 0x0061c380  between g_CurrentZBufferPtr            and g_HardwareDeltaTextureU
        1,024 bytes  at 0x00b65f9c  between g_CoronaBlurFillValue          and g_LightmapTexturePalette
        1,024 bytes  at 0x013083d4  between g_DitherPatternOffset          and g_CurrentLightForCorona
@@ -301,6 +306,7 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
        1,000 bytes  at 0x02662918  between g_WeatherParticlePositions     and g_RainSoundHandle
          960 bytes  at 0x01e65910  between g_ActorLookedUpByVariable      and g_CScriptInstance
          936 bytes  at 0x005030a8  between switchdataD_005030a4           and switchdataD_00503450
+         896 bytes  at 0x026656c4  between g_WinmmDll                     and g_INT_02665a44
          880 bytes  at 0x0056e4b4  between switchdataD_0056e4b0           and switchdataD_0056e824
          800 bytes  at 0x01e4fedc  between g_PathMapCount                 and g_PathfindingCurrentX
          800 bytes  at 0x01fc97b4  between g_QueuedCoronaGlobeCount       and g_VisibleCoronaGlobeCount
@@ -315,6 +321,7 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
          768 bytes  at 0x007c060c  between g_ClipperInputBuffer           and g_ClipperWorkingBuffer
          768 bytes  at 0x007c0c0c  between g_ClipperWorkingBuffer         and g_ClipperIntermediateBuffer
          768 bytes  at 0x007c120c  between g_ClipperIntermediateBuffer    and g_ColonelIndices
+         768 bytes  at 0x01c35b38  between g_UCHAR_ARRAY_01c35838         and g_INT_01c35e38
          768 bytes  at 0x02641620  between g_SfxLastSlot                  and g_LastSampleAccessIndex
          732 bytes  at 0x00460340  between switchdataD_0046033c           and switchdataD_0046061c
          712 bytes  at 0x005fc718  between g_CSvetlanaTypeInfo            and g_CDrummerTypeInfo
@@ -337,10 +344,12 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
          520 bytes  at 0x005fca18  between g_CBassPlayerTypeInfo          and g_CTeleportTypeInfo
          520 bytes  at 0x02680284  between g_ExeFileNameBuffer_A          and g_DllFileNameBuffer_A
          516 bytes  at 0x02652eb8  between g_INT_02652eb4                 and g_ULONG_026530bc
+         512 bytes  at 0x01c35614  between g_Hardware32BitPalette         and g_RedBitPosition
          496 bytes  at 0x005f7bb0  between g_FLOAT_005f7bac               and g_CGraveTypeInfo
          480 bytes  at 0x006002c0  between g_FLOAT_006002bc               and g_CSearchPartyTypeInfo
          478 bytes  at 0x005e07cd  between g_SyncTimeout                  and s_You_have_been_disconnect_005
          444 bytes  at 0x005ca6de  between g_DOUBLE_005ca6d6              and g_MaxValidPosition
+         442 bytes  at 0x0061efa2  between g_FILE_0061ef88                and DAT_0061f15c
          440 bytes  at 0x005febf4  between g_FLOAT_005febf0               and g_FLOAT_005fedac
          440 bytes  at 0x005ffaa8  between g_CUnionTypeInfo               and g_CSteubenTypeInfo
          440 bytes  at 0x006000d8  between g_CSimpleCrossTypeInfo         and g_CGrandmaTypeInfo
@@ -546,6 +555,7 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
           82 bytes  at 0x005ec8e2  between g_FLOAT_005ec8de               and s_Texture_cache_has_wrappe_005
           80 bytes  at 0x005dc535  between g_DOUBLE_005dc52d              and g_DOUBLE_005dc585
           80 bytes  at 0x005ef7f1  between g_DOUBLE_005ef7e9              and s_gunflash2_kfm_005ef841
+          80 bytes  at 0x00613890  between g_VoxelYBitMasks               and g_CEditorToolsPtr
           80 bytes  at 0x0061bb70  between g_CShadowClassVersion          and g_CSimBoxClassVersion
           80 bytes  at 0x0061ead4  between g_CBasicEnemyClassVersion      and g_CSchnellGeistClassVersion
           80 bytes  at 0x02662d88  between g_UseMultimediaTimer           and g_InputReadIndex
@@ -568,6 +578,7 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
           72 bytes  at 0x005feb58  between g_CMeleeAxeTypeInfo            and g_SFollowSlotStructTypeInfo
           72 bytes  at 0x00609374  between g_CurrentTextColor             and g_INT_006093bc
           72 bytes  at 0x00616798  between g_CGlassClassVersion           and g_CGorePtr
+          72 bytes  at 0x01d08770  between g_CustomKeyPointers            and g_CustomKeyNames[1][0]
           68 bytes  at 0x005f755c  between g_FLOAT_005f7558               and g_CIniFileTypeInfo
           68 bytes  at 0x005fb004  between g_ScriptSentinelActor          and g_FLOAT_005fb048
           68 bytes  at 0x006098e0  between g_CBodyPartClassVersion        and g_CBoneGuyClassVersion
@@ -582,6 +593,7 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
           64 bytes  at 0x0060d1f8  between g_SkyDomeVertexScale           and g_PerspectiveNextU
           64 bytes  at 0x0061e454  between g_CTerrainPtr                  and g_CTurretClassVersion
           64 bytes  at 0x0061e888  between g_CWaterActorClassVersion      and g_CWayPointClassVersion
+          64 bytes  at 0x007bf474  between g_ClipperCullingPointers       and g_INT_007bf4b4
           64 bytes  at 0x01ba56d4  between g_INT_01ba56d0                 and g_RasterizerDepthBias
           64 bytes  at 0x01d06a7c  between g_INT_01d06a78                 and g_CHAR_PTR_01d06abc
           64 bytes  at 0x01d09814  between g_MimicIndices                 and g_INT_01d09854
@@ -612,6 +624,7 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
           56 bytes  at 0x00609f60  between g_CCrateClassVersion           and g_CameraShakePeakValue
           56 bytes  at 0x006112d0  between g_FilterBlendConstant          and g_LightmapBlendBias1
           56 bytes  at 0x00617a0c  between g_CGroundPtr                   and g_CHealthItemClassVersion
+          56 bytes  at 0x00617a90  between g_CHAR_PTR_ARRAY_00617a68      and g_CHostageClassVersion
           56 bytes  at 0x0061b428  between g_MaxViewportScanline          and g_CScriptPtr
           56 bytes  at 0x0061c318  between g_ScanlinePixelCount           and g_StartTextureU
           56 bytes  at 0x0061ed5c  between g_CChainClassVersion           and g_CharacterClassificationTable
@@ -828,8 +841,16 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
           24 bytes  at 0x00618478  between g_INT_00618474                 and s_CMotionController_0061847c+0
           24 bytes  at 0x0061b538  between g_ActorRefDefaultBuffer        and g_CSentinelClassVersion
           24 bytes  at 0x0061c360  between g_StartDepthW                  and g_CurrentScreenPtr
+          24 bytes  at 0x0061c870  between g_TextureShift1                and g_TextureShift2
+          24 bytes  at 0x0061c890  between g_TextureShift2                and g_TextureMask1
+          24 bytes  at 0x0061c8b0  between g_TextureMask1                 and g_TextureMask2
+          24 bytes  at 0x0061c8f0  between g_RedMask32                    and g_GreenMask32
+          24 bytes  at 0x0061c910  between g_GreenMask32                  and g_BlueMask32
+          24 bytes  at 0x0061c938  between g_TotalDitherShift             and g_GreenBlueDitherShift
+          24 bytes  at 0x0061c958  between g_GreenBlueDitherShift         and g_BlueBitShift
           24 bytes  at 0x0061e294  between g_PTR_0061e290                 and g_FLOAT_0061e2ac
           24 bytes  at 0x0061f424  between g_SpecialDeviceCloseFunc       and g_PTR_0061f43c
+          24 bytes  at 0x0070c614  between g_SRenderVertex_ARRAY_00622014 and g_SoftwareZBuffer
           24 bytes  at 0x0264a5f4  between g_StreamCurrentBlock           and g_IDirectSoundBuffer_PTR_ARRAY
           23 bytes  at 0x005d97fe  between g_DOUBLE_005d97f6              and s_Bip01_head_005d9815
           23 bytes  at 0x005d99fc  between g_DOUBLE_005d99f4              and s_core_hero_cpp_005d9a13
@@ -953,6 +974,7 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
           12 bytes  at 0x0061c7f4  between g_INT_0061c7f0                 and g_VertexRedStart
           12 bytes  at 0x01c21e68  between g_INT_01c21e64                 and g_CVector3f_01c21e74
           12 bytes  at 0x01c2a364  between g_EnemyVictimCandidateDistance and g_GlobalDeltaTimeInt
+          12 bytes  at 0x01c3f8d0  between g_FlameCans                    and g_SmokeParticleAllocIndex
           12 bytes  at 0x01c975e4  between g_INT_01c975e0                 and g_CExplosion_ARRAY_01c975e4[0]
           12 bytes  at 0x01d098f4  between g_FLOAT_01d098f0               and g_FLOAT_01d09900
           12 bytes  at 0x02093940  between g_INT_0209393c                 and g_FLOAT_ARRAY_0209394c
@@ -1062,6 +1084,7 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
            8 bytes  at 0x0268107c  between g_PTR_02681078                 and g_SignalHandlingActive
            7 bytes  at 0x005d80cc  between g_CheatStr_ToggleRenderMode    and s_Flaming_ammo_disabled_005d80
            7 bytes  at 0x005d8ae7  between g_FLOAT_005d8ae3               and s_awakening_msn_005d8aee
+           7 bytes  at 0x0061ee95  between g_CharacterClassificationTable and g_BYTE_0061ee9c
            7 bytes  at 0x01cb394d  between g_BYTE_01cb394c                and g_CDemonLightInstance.base.bas
            7 bytes  at 0x02630cb1  between g_BYTE_02630cb0                and g_SfxStreamReadBuffer
            6 bytes  at 0x005cc679  between g_DOUBLE_005cc671              and s_lightType_005cc67f
@@ -1312,11 +1335,13 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
            4 bytes  at 0x0061f44c  between g_SpecialConsoleInputHandler   and g_SpecialConsoleOutputHandler
            4 bytes  at 0x007bdc58  between g_StakeModelInstance           and g_CCharacterClassInfo
            4 bytes  at 0x013087fc  between g_CoronaCameraRotationMatrix   and g_CameraDownscaleIterations
+           4 bytes  at 0x0146854c  between g_CameraOutOfBoundsCoord       and g_CameraIndexedImageData
            4 bytes  at 0x01b4d254  between g_CVector3f_01b4d248           and g_INT_01b4d258
            4 bytes  at 0x01bd3c64  between g_PVSReadyFlag                 and g_PVSCubePointers[1]
            4 bytes  at 0x01c25594  between g_EditorFont                   and g_ClipboardBackupText
            4 bytes  at 0x01c2a378  between g_AnimationTimerValue          and g_MouseX
            4 bytes  at 0x01c2a388  between g_MouseButtonFlags             and g_ScreenBufferArray
+           4 bytes  at 0x01c2c90c  between g_ZBufferScanlineArray         and g_ColorCubeLookup
            4 bytes  at 0x01c3778c  between g_INT_01c37788                 and g_KeyboardState
            4 bytes  at 0x01c38ae8  between g_KeyboardState                and g_PerspectiveReciprocal
            4 bytes  at 0x01c38b10  between g_JoyWantRAxis                 and g_JoystickHasPOV
@@ -1353,44 +1378,24 @@ ALL EXACT GAPS (1184) - size bounds are known precisely
            3 bytes  at 0x0061f651  between g_DebuggerIsAttached           and PTR_crt_unknown.c_FUN_005c2150
            3 bytes  at 0x0061f7cd  between g_ConsoleHandlerRegistered     and g_MathErrorMessages
            3 bytes  at 0x007bdad9  between g_BYTE_007bdad8                and g_StakeModelInstance
+           3 bytes  at 0x01510839  between g_UCHAR_01510838               and g_StaticColorVector
+           3 bytes  at 0x01510849  between g_ColorConstantsInitialized    and g_INT_0151084c
            3 bytes  at 0x01c21e81  between g_BYTE_01c21e80                and g_ClipInputVertexCount
+           3 bytes  at 0x01cb0635  between g_GabriellaWeaponAimRotationIn and g_FLOAT_01cb0638
+           3 bytes  at 0x01e4fed1  between g_PathMapCacheInitFlag         and g_PathfindingMaxClimbHeight
+           3 bytes  at 0x020c4335  between g_FloatVertexArrayInitialized  and g_ShatterVertexArray
+           3 bytes  at 0x020ccfd9  between g_ShatterVertexArrayInitialize and g_INT_020ccfdc
            3 bytes  at 0x0263cee9  between g_BYTE_0263cee8                and g_ShutdownInProgress
            3 bytes  at 0x0264be11  between g_BYTE_0264be10                and g_StrangerWeaponEulerPlusX
            3 bytes  at 0x02662de5  between g_BYTE_02662de4                and g_CrosshairBrightness
            2 bytes  at 0x0060958c  between g_CDemonActorClassVersion      and DAT_0060958e
+           2 bytes  at 0x006182e2  between g_CPUInfoMMXSupported          and g_CMobsterClassVersion
            2 bytes  at 0x0061ee9e  between g_BYTE_0061ee9d                and g_MainHeap
+           2 bytes  at 0x0061eeb6  between g_PiOver2                      and g_WeekdayNamesShort
            2 bytes  at 0x0061f285  between g_EnvironmentStrings           and g_WindowsMinorVersion
            2 bytes  at 0x0061f64a  between g_PureVirtualCallFlag          and g_AtexitListHead
            2 bytes  at 0x02649025  between g_BYTE_02649024                and g_BYTE_02649027
            1 bytes  at 0x005d7e1e  between g_CheatStr_FreezeEnemies       and s_God_mode_enabled_005d7e1f
            1 bytes  at 0x0061f29f  between g_PTR_0061f29b                 and g_INT_0061f2a0
            1 bytes  at 0x0061f989  between g_ShiftJIS_TrailByteTable      and g_InitHandlers
-
---------------------------------------------------------------------------------
-OVERLAPS (8) - next global starts inside previous
---------------------------------------------------------------------------------
-  13 bytes overlap
-    g_FILE_0061ef88                          _FILE                at 0x0061ef88  size=26
-    g_FILE_0061ef88._flag+1                  undefined4           at 0x0061ef95
-  959981 bytes overlap
-    g_SRenderVertex_ARRAY_00622014           SRenderVertex[20000] at 0x00622014  size=960,000
-    g_SRenderVertex_ARRAY_00622014[0].projec undefined4           at 0x00622027
-  10 bytes overlap
-    g_CameraOutOfBoundsCoord                 CVector3i            at 0x01468540  size=12
-    g_CameraOutOfBoundsCoord.x+2             undefined4           at 0x01468542
-  65531 bytes overlap
-    g_CameraTextureWorkBuffer                uint[16384]          at 0x014b3550  size=65,536
-    g_CameraTextureWorkBuffer[1]+1           undefined4           at 0x014b3555
-  4795 bytes overlap
-    g_SavedScreenBufferArray                 void*[1200]          at 0x01b11db8  size=4,800
-    g_SavedScreenBufferArray[1]+1            undefined4           at 0x01b11dbd
-  4795 bytes overlap
-    g_ScreenBufferArray                      void*[1200]          at 0x01c2a38c  size=4,800
-    g_ScreenBufferArray[1]+1                 undefined4           at 0x01c2a391
-  1019 bytes overlap
-    g_Hardware32BitPalette                   uint[256]            at 0x01c35214  size=1,024
-    g_Hardware32BitPalette[1]+1              undefined4           at 0x01c35219
-  13791 bytes overlap
-    g_ChatOutMessages                        SChatOutMessage[50]  at 0x01d51054  size=13,800
-    g_ChatOutMessages[0].ack_flags+1         undefined4           at 0x01d5105d
 

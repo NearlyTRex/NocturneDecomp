@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 209,
-    "complexity_score": 636,
+    "complexity_score": 638,
     "cross_reference_count": 3,
     "function_call_count": 9,
     "global_count": 45,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 76,
+    "pseudocode_lines": 78,
     "suspect_count": 53,
     "suspect_types": [
       "bitcast_double_pair",
@@ -17,7 +17,7 @@
       "raw_address_constant",
       "unknown_field"
     ],
-    "total_lines": 285
+    "total_lines": 287
   },
   "cross_references": [
     {
@@ -882,19 +882,19 @@
       "type": "pointer_truncation"
     },
     {
-      "description": "Raw hex address 0x528062 assigned to bare local `uStack00000084`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack00000084` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 71,
+      "description": "Raw hex address 0x528062 assigned to bare local `uStack00000090`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack00000090` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 73,
       "match": "0x528062",
       "severity": "moderate",
-      "text": "uStack00000084 = 0x528062;",
+      "text": "uStack00000090 = 0x528062;",
       "type": "raw_address_constant"
     },
     {
-      "description": "Raw hex address 0x52806e assigned to bare local `uStack00000084`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack00000084` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 76,
+      "description": "Raw hex address 0x52806e assigned to bare local `uStack00000090`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack00000090` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 78,
       "match": "0x52806e",
       "severity": "moderate",
-      "text": "uStack00000084 = 0x52806e;",
+      "text": "uStack00000090 = 0x52806e;",
       "type": "raw_address_constant"
     },
     {

@@ -26,6 +26,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <span>
@@ -93,6 +94,8 @@ struct SDemonSetOwners {
     engine::CConsole &console;
     // What maps the geometry, started again with each new geometry.
     CAutomap &automap;
+    // Given the reverb preset of each camera shown.
+    std::function<void(int)> set_reverb_preset;
 };
 
 // The inventory whose item panels the scene draws, and the HUD they are laid out in.
@@ -107,7 +110,7 @@ public:
     static constexpr std::size_t kThumbWidth = 64;
     static constexpr std::size_t kThumbHeight = 48;
 
-    explicit CDemonSet(const SDemonSetOwners &owners);
+    explicit CDemonSet(SDemonSetOwners owners);
 
     // models\filename, a .SET file of any version. Fatal when it can't be opened. The raytrace
     // geometry and path maps are reloaded only when the geometry file differs from the last set's.

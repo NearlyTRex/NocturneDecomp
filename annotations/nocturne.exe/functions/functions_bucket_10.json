@@ -65307,6 +65307,54 @@
             ]
           },
           "type":"int"
+        },
+        {
+          "name":"offset",
+          "storage":{
+            "offset":12,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0xc]",
+                "offset":12,
+                "size":4
+              }
+            ]
+          },
+          "type":"int"
+        },
+        {
+          "name":"size",
+          "storage":{
+            "offset":16,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x10]",
+                "offset":16,
+                "size":4
+              }
+            ]
+          },
+          "type":"int"
+        },
+        {
+          "name":"sample",
+          "storage":{
+            "offset":20,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x14]",
+                "offset":20,
+                "size":4
+              }
+            ]
+          },
+          "type":"CSfxSample*"
         }
       ]
     }
@@ -65800,7 +65848,7 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_sound.cpp_CSound_getSoundModeName_FUN_0052ec90",
+    "name":"core_sound.cpp_CSound_getReverbPresetName_FUN_0052ec90",
     "ret":"char*",
     "vars":{
       "params":[
@@ -65821,7 +65869,7 @@
           "type":"CSound*"
         },
         {
-          "name":"sound_mode_index",
+          "name":"index",
           "storage":{
             "offset":8,
             "size":4,

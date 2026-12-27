@@ -139,16 +139,36 @@ TEST_F(CZRasterTest, TheRowsRunPastTwelveHundred) {
     EXPECT_EQ(rows_.back().y, 1209);
 }
 
-TEST_F(CZRasterTest, OnlyTheFirstThreeCornersAreTestedForFacing) {
-    // (0, 1, 2) faces away under mode 1; the rest of the fan does not matter.
-    std::vector<SRenderVertex> quad{at(10, 0), at(10, 6), at(14, 6), at(4, 3)};
-    three_d_.setCullingMode(1);
-    zraster_.rasterizeTriangle(quad, state_);
-    zraster_.rasterizePolygonCustom(quad, state_, custom_);
-    EXPECT_TRUE(rows_.empty());
+TEST_F(CZRasterTest, APolygonIsDrawnOnlyUnderTheCullingModeItFaces) {
+    std::vector<SRenderVertex> clockwise{at(10, 0), at(14, 6), at(10, 6)};
     three_d_.setCullingMode(2);
-    zraster_.rasterizeTriangle(quad, state_);
-    EXPECT_FALSE(rows_.empty());
+    zraster_.rasterizeTriangle(clockwise, state_);
+    zraster_.rasterizePolygonCustom(clockwise, state_, custom_);
+    EXPECT_TRUE(rows_.empty());
+    three_d_.setCullingMode(1);
+    zraster_.rasterizeTriangle(clockwise, state_);
+    EXPECT_EQ(rows_.size(), 6U);
+    zraster_.rasterizePolygonCustom(clockwise, state_, custom_);
+    EXPECT_EQ(rows_.size(), 12U);
+}
+
+// Clipping a corner just past the view's edge leaves two in one place.
+TEST_F(CZRasterTest, ACornerClippingRepeatedDoesNotDropThePolygon) {
+    std::vector<SRenderVertex> clipped{at(10, 0), at(14, 6), at(14, 6), at(10, 6)};
+    three_d_.setCullingMode(1);
+    zraster_.rasterizeTriangle(clipped, state_);
+    EXPECT_EQ(rows_.size(), 6U);
+    zraster_.rasterizePolygonCustom(clipped, state_, custom_);
+    EXPECT_EQ(rows_.size(), 12U);
+}
+
+TEST_F(CZRasterTest, APolygonEnclosingNothingIsCulledInEitherMode) {
+    std::vector<SRenderVertex> line{at(10, 0), at(12, 3), at(14, 6)};
+    for (const int mode : {1, 2}) {
+        three_d_.setCullingMode(mode);
+        zraster_.rasterizeTriangle(line, state_);
+    }
+    EXPECT_TRUE(rows_.empty());
 }
 
 // A vertex the clip left is put on the screen; its reciprocal depth is set only when the
@@ -206,7 +226,7 @@ TEST_F(CZRasterTest, WithTheRendererOnTheTriangleGoesToIt) {
 
 // Each polygon not culled counts as one triangle, wherever it is drawn.
 TEST_F(CZRasterTest, EachPolygonNotCulledCountsAsOneTriangle) {
-    std::vector<SRenderVertex> quad{at(10, 0), at(10, 6), at(14, 6), at(4, 3)};
+    std::vector<SRenderVertex> quad{at(10, 0), at(10, 6), at(14, 6), at(14, 0)};
     three_d_.setCullingMode(1);
     zraster_.rasterizeTriangle(quad, state_);
     zraster_.rasterizePolygonCustom(quad, state_, custom_);

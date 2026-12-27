@@ -11,6 +11,7 @@
 #include "core/dcamera/foggrid.h"
 #include "core/dlight/demonlight.h"
 #include "core/dlight/lightmappixel.h"
+#include "core/dlight/shadowfilter.h"
 #include "core/dstrender/dstrender.h"
 #include "engine/screendevice.h"
 
@@ -372,6 +373,8 @@ void CDemonCamera::saveBackdrop() {
 
 // The original took each light's three buffers from a pool of 25, so eight lights at most, and
 // with no rectangle, as only the editor asks, started the pool over.
+// Each bias is grown by the surface's slope in the light (the decomp's
+// NOCTURNE_AUTHENTIC_SHADOW_FILTER), for the entries round the pixel's it is compared with.
 // nocedit 0x0044de10
 void CDemonCamera::precomputeLight(CDemonLight &light_source, const CRect &rect) {
     if (precomputed_lights_ >= kMaxPrecomputedLights) {
@@ -390,7 +393,7 @@ void CDemonCamera::precomputeLight(CDemonLight &light_source, const CRect &rect)
     light_source.setLightMap(map);
     light_source.initializeVisibilityBuffer();
     const bool moving_screen = light_source.getFilterName() == kMovingScreenFilter;
-    const int bias = moving_screen ? kMovingScreenDepthBias : kLightDepthBias;
+    const CShadowFilter shadow = getShadowFilter(light_source);
     const std::span<int, CDemonLight::kDisplayRows> lefts = light_source.getLeftExtents();
     const std::span<int, CDemonLight::kDisplayRows> rights = light_source.getRightExtents();
     CRect area{.x_min = 0, .x_max = display_width_ - 1, .y_min = 0, .y_max = display_height_ - 1};
@@ -410,10 +413,9 @@ void CDemonCamera::precomputeLight(CDemonLight &light_source, const CRect &rect)
             const std::size_t at =
                 (static_cast<std::size_t>(y) * kDisplayColumns) + static_cast<std::size_t>(x);
             const std::optional<SLightMapPixel> found =
-                findInLight(light_source, x, y, moving_screen);
+                findInLight(light_source, shadow, x, y, moving_screen);
             map[at] = found.value_or(SLightMapPixel{});
             if (found) {
-                map[at].depth -= bias;
                 first = std::min(first, x);
                 last = std::max(last, x);
             }
@@ -423,8 +425,15 @@ void CDemonCamera::precomputeLight(CDemonLight &light_source, const CRect &rect)
     }
 }
 
-// The pixel's depth in the light before its bias, its shadow map entry and its beam texel.
-std::optional<SLightMapPixel> CDemonCamera::findInLight(CDemonLight &light_source, int x, int y,
+CShadowFilter CDemonCamera::getShadowFilter(const CDemonLight &light_source) {
+    return {light_source.source_matrix_, light_source.cached_projection_,
+            light_source.getShadowDepthBuffer(), light_source.getShadowMapWidth(),
+            light_source.getShadowMapHeight()};
+}
+
+// A pixel nearer the light than its bias is left at or below 0, which nothing lights.
+std::optional<SLightMapPixel> CDemonCamera::findInLight(CDemonLight &light_source,
+                                                        const CShadowFilter &shadow, int x, int y,
                                                         bool moving_screen) const {
     if (x < 1 || y < 1 || x * scale_factor_ > framebuffer_width_ - 2 ||
         y * scale_factor_ > framebuffer_height_ - 2) {
@@ -455,15 +464,21 @@ std::optional<SLightMapPixel> CDemonCamera::findInLight(CDemonLight &light_sourc
         << static_cast<unsigned>(light_source.getTextureRowShift());
     const auto texel_column =
         static_cast<unsigned>(screen.x >> light_source.getShadowXShift()) & mask;
-    return SLightMapPixel{.depth = screen.z,
+    int depth = screen.z - (moving_screen ? kMovingScreenDepthBias : kLightDepthBias);
+    if (depth > 0) {
+        depth = std::max(depth - shadow.getSlope(screen, normal), 1);
+    }
+    return SLightMapPixel{.depth = depth,
                           .shadow_entry = static_cast<std::uint32_t>(*entry),
                           .texel = texel_row + texel_column};
 }
 
+// The original lit a pixel or not by the one shadow map entry it falls on; it takes the share of
+// those round it (the decomp's NOCTURNE_AUTHENTIC_SHADOW_FILTER).
 // nocedit 0x00450e30
 void CDemonCamera::addLightmapToCorona(const CDemonLight &light_source) {
     const std::span<const SLightMapPixel> map = light_source.getLightMap();
-    const std::span<const std::uint16_t> shadow = light_source.getShadowDepthBuffer();
+    const CShadowFilter shadow = getShadowFilter(light_source);
     const std::span<const std::uint8_t> beam = light_source.getPrecomputedLightingTextures();
     std::vector<std::uint8_t> &light = owners_.tables.corona_light;
     for (std::size_t y = 0; std::cmp_less(y, display_height_); ++y) {
@@ -472,9 +487,11 @@ void CDemonCamera::addLightmapToCorona(const CDemonLight &light_source) {
         for (int x = first; x <= last; ++x) {
             const std::size_t at = (y * kDisplayColumns) + static_cast<std::size_t>(x);
             const SLightMapPixel &pixel = map[at];
-            if (pixel.depth != 0 && std::cmp_less_equal(static_cast<unsigned>(pixel.depth),
-                                                        shadow[pixel.shadow_entry])) {
-                light[at] = static_cast<std::uint8_t>(light[at] + beam[pixel.texel]);
+            if (pixel.depth != 0) {
+                light[at] = static_cast<std::uint8_t>(
+                    light[at] + shadow.dimToLitShare(pixel.shadow_entry,
+                                                     static_cast<unsigned>(pixel.depth),
+                                                     beam[pixel.texel]));
             }
         }
     }

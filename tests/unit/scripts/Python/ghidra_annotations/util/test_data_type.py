@@ -94,6 +94,12 @@ def test_resolve_wraps_pointers_to_their_depth(program):
     assert dt.resolve_data_type_obj(program, "NoSuchType *") is DefaultDataType.dataType
 
 
+def test_resolve_takes_a_pointer_the_program_holds_as_it_is(program):
+    held = PointerDataType(StructureDataType("CHero", category = "/actors"))
+    program.getDataTypeManager().add(held)
+    assert dt.resolve_data_type_obj(program, "CHero *") is held
+
+
 def test_resolve_builds_an_array_of_the_resolved_element(program):
     array = dt.resolve_data_type_obj(program, "CHero[3]")
     assert (array.getNumElements(), array.getDataType().getName()) == (3, "CHero")
@@ -328,9 +334,9 @@ def test_resolve_circular_dependencies_drops_self_dependencies_first(capsys):
 
 def test_resolve_circular_dependencies_gives_up_at_the_depth_limit(capsys):
     with pytest.raises(SystemExit):
-        dt.resolve_circular_dependencies({"A": {"B"}, "B": {"A"}}, {"A": {}, "B": {}}, max_depth = 0)
+        dt.resolve_circular_dependencies({"A": {"B"}, "B": {"A"}}, {"A": {}, "B": {}}, max_breaks = 0)
     out = capsys.readouterr().out
-    assert "Maximum recursion depth (0) exceeded" in out
+    assert "Maximum number of broken dependencies (0) exceeded" in out
     assert "Remaining types in cycle: ['A', 'B']" in out
     assert "[ERROR] Consider manually breaking the cycle" in out
 

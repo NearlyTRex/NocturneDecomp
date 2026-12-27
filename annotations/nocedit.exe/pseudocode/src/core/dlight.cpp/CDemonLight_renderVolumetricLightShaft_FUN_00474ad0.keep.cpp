@@ -36,7 +36,12 @@ void __cdecl core_dlight_cpp_CDemonLight_renderVolumetricLightShaft_FUN_00474ad0
   CDemonRenderer *this_ptr_00;
   float fVar1;
   float fVar2;
-  
+
+#if !NOCTURNE_AUTHENTIC_LIGHT_BEAM
+  if (nocturne_light_beam_render(this_ptr) != 0) {
+    return;
+  }
+#endif
   if ((this_ptr->volumetric_enabled != 0) && (g_CGamePtr->halo_mode == 2)) {
     engine_drender_cpp_CDemonRenderer_getCameraOriginWorld_FUN_0048c780
               (g_CDemonRendererPtr2,&local_8c);

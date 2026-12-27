@@ -79,8 +79,6 @@ Needs macOS 11 Big Sur or later.
 vanilla app). Attach the newest one, along with the `nocturne_*.log` files from
 `~/Library/Application Support/NocturneDecomp/`.
 
-The macOS builds are compiled in CI but have had little testing on real Macs yet.
-
 ## Linux
 
 | Archive | System | Flavour |
@@ -101,7 +99,13 @@ yours with `ldd --version`.
 along with the `nocturne_*.log` files from the game folder. On distributions that use
 systemd-coredump, `coredumpctl info nocturne` shows the backtrace of the most recent crash.
 
-The Arm builds are compiled and unit-tested in CI but have had little testing on real machines yet.
+## Netplay testers wanted
+
+Netplay is in the enhanced builds, under MULTIPLAYER on the main menu. It works but needs more
+play between real machines. Both players need the same release, and two machines on the same
+system and architecture are the most likely to stay in step. What to report, whether it worked
+or not, is in
+[docs/ports.md](https://github.com/{repository}/blob/{tag}/docs/ports.md#netplay-testers-wanted).
 
 ## Cutscenes
 

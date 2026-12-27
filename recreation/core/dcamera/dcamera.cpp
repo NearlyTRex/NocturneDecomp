@@ -9,7 +9,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <span>
 
 namespace nocturne::core {
 namespace {
@@ -17,8 +16,6 @@ namespace {
 // The .SET version that first held the fog's temperature.
 constexpr int kTemperatureVersion = 26;
 constexpr int kFixedShift = 16;
-// From the rasteriser's depths to the outline's.
-constexpr int kDepthShift = 8;
 
 } // namespace
 
@@ -26,13 +23,14 @@ constexpr int kDepthShift = 8;
 // of.
 // nocedit 0x004502e0
 void initializeCoronaBuffers(SCoronaOutline &outline) {
-    std::ranges::fill(outline.depths, SCoronaOutline::kFarthest);
     outline.left_extents.fill(0);
     outline.right_extents.fill(static_cast<int>(SCoronaOutline::kWidth) - 1);
 }
 
 // The original skipped the rows between display rows only at one or two halvings, the most it
 // made. It also kept the light level at each row's ends, which nothing read.
+// The original also ramped the shape's depth along the row, which overflowed near the camera (the
+// decomp's NOCTURNE_AUTHENTIC_LIGHT_OUTLINE).
 // nocedit 0x00450320
 void renderCoronaDepthScanline(SCoronaOutline &outline, int downscale_iterations,
                                const engine::SClipRect &clip, int scanline_y,
@@ -45,21 +43,8 @@ void renderCoronaDepthScanline(SCoronaOutline &outline, int downscale_iterations
     const auto row = static_cast<std::size_t>(frame_row >> downscale_iterations);
     const int first_x = ((first.x_current >> kFixedShift) - clip.left) >> downscale_iterations;
     const int second_x = ((second.x_current >> kFixedShift) - clip.left) >> downscale_iterations;
-    const bool second_leads = second_x < first_x;
-    const engine::SSoftwareEdge &left_edge = second_leads ? second : first;
-    const engine::SSoftwareEdge &right_edge = second_leads ? first : second;
-    const int left = std::min(first_x, second_x);
-    const int right = std::max(first_x, second_x);
-    outline.left_extents.at(row) = std::min(outline.left_extents.at(row), left);
-    outline.right_extents.at(row) = std::max(outline.right_extents.at(row), right);
-    const int step = (right_edge.depth_current - left_edge.depth_current) / (right - left + 1);
-    int depth = left_edge.depth_current;
-    const std::span<int> depths =
-        std::span(outline.depths).subspan(row * SCoronaOutline::kWidth, SCoronaOutline::kWidth);
-    for (int x = left; x < right; ++x) {
-        depths[static_cast<std::size_t>(x)] = depth >> kDepthShift;
-        depth += step;
-    }
+    outline.left_extents.at(row) = std::min({outline.left_extents.at(row), first_x, second_x});
+    outline.right_extents.at(row) = std::max({outline.right_extents.at(row), first_x, second_x});
 }
 
 // nocedit 0x00453e50

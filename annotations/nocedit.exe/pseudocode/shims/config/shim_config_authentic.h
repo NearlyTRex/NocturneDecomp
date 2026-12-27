@@ -102,6 +102,8 @@
 // | `NOCTURNE_AUTHENTIC_LOAD_WALK` | 0 | defect | an NPC saved mid-walk stands when the save loads instead of walking on for ever |
 // | `NOCTURNE_AUTHENTIC_HELPER_DEATH` | 0 | defect | a companion's death holds the hero still and ends on Game Over |
 // | `NOCTURNE_AUTHENTIC_PAUSE_SOUND` | 0 | defect | pausing holds every sound where it is, dialogue and music included |
+// | `NOCTURNE_AUTHENTIC_LIGHT_OUTLINE` | 0 | defect | a light whose edge passes the camera leaves no dark patch on the ground |
+// | `NOCTURNE_AUTHENTIC_CLIPPED_FACING` | 0 | defect | triangle-shaped shadows do not blink on and off as a light sways |
 // | `NOCTURNE_AUTHENTIC_PICKUP_WIELDS` | 0 | choice | a pickup is never drawn without the player asking |
 // | `NOCTURNE_AUTHENTIC_OPTIONS_RESUMES_GAME` | 0 | choice | leaving Options returns to the pause menu |
 // | `NOCTURNE_AUTHENTIC_CONFIRM_PROMPTS` | 0 | choice | no bracketed hotkey letters, and a short form when the long one will not fit |
@@ -128,6 +130,8 @@
 // | `NOCTURNE_AUTHENTIC_DEBUG_WINDOW` | 0 | addition | the script and light debug views open in a window of their own |
 // | `NOCTURNE_AUTHENTIC_ATTRACT_MOVIES` | 0 | addition | the menu cycles NOC1..NOC4 after its music |
 // | `NOCTURNE_AUTHENTIC_ENVMAP_SHADING` | 0 | addition | reflections are shaded per pixel, not per facet |
+// | `NOCTURNE_AUTHENTIC_SHADOW_FILTER` | 0 | addition | shadow edges are soft, and sloping ground does not shade itself in stripes |
+// | `NOCTURNE_AUTHENTIC_LIGHT_BEAM` | 0 | addition | the flashlight's beam is smooth from in front, not a stack of steps |
 // | `NOCTURNE_AUTHENTIC_NETPLAY` | 0 | addition | netplay is reachable, with its fixes |
 // | `NOCTURNE_AUTHENTIC_NET_CONFIG` | 0 | addition | network parameters come from system/netplay.ini |
 // | `NOCTURNE_AUTHENTIC_RNG` | 0 | addition | every draw goes through the sim/cosmetic funnel |
@@ -2088,6 +2092,46 @@
 #define NOCTURNE_AUTHENTIC_PAUSE_SOUND 0
 #endif
 
+// NOCTURNE_AUTHENTIC_LIGHT_OUTLINE
+//   What happens to the flashlight's beam, or the light of a flame or lamp, when
+//   its edge passes within a foot of the camera.
+//
+//   The beam's cone and a lamp's ball are drawn into g_CoronaDepthBuffer, and
+//   only the backdrop behind them is lit. rasterizePolygonCustom shifts each
+//   vertex's 1 / depth left by 8 (SHL EAX,0x8 at 005fd81e), which no longer fits
+//   in 32 bits nearer than a foot. The depth between wraps round to a far one,
+//   and a sharp-cornered patch of the ground under the light stays dark, like a
+//   shadow of nothing there.
+//
+//   1: the wrapped depths, as shipped.
+//   0: the outline says where on the screen to look and no more. Each pixel is
+//      tested against the light's own view or radius after it in any case,
+//      which rules out all the depth was there to.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_LIGHT_OUTLINE=1.
+#ifndef NOCTURNE_AUTHENTIC_LIGHT_OUTLINE
+#define NOCTURNE_AUTHENTIC_LIGHT_OUTLINE 0
+#endif
+
+// NOCTURNE_AUTHENTIC_CLIPPED_FACING
+//   Which way rasterizeTriangle (005fcfc0) and rasterizePolygonCustom (005fd4e0)
+//   take a clipped polygon to face.
+//
+//   They test its first three corners alone. When a corner has only just crossed
+//   the edge of the view, clipping puts two corners in one place, the three
+//   enclose nothing, and the whole polygon is dropped as facing away. In a
+//   light's shadow map that takes a wall or floor triangle out for a frame, and
+//   a shadow the shape of the triangle blinks on or off as the light sways.
+//   clipper.c's polygons are tested by every triangle in them, and do not blink.
+//
+//   1: the first three corners, as shipped.
+//   0: the area all the corners enclose (polygon_facing.h).
+//
+//   Override with -DNOCTURNE_AUTHENTIC_CLIPPED_FACING=1.
+#ifndef NOCTURNE_AUTHENTIC_CLIPPED_FACING
+#define NOCTURNE_AUTHENTIC_CLIPPED_FACING 0
+#endif
+
 // =============================================================================
 // C. THE SHIPPED BINARY IS NOT WRONG, WE PREFER OTHERWISE
 // =============================================================================
@@ -2759,7 +2803,9 @@
 //          subtitles and the rating, with Text font picking bitmap or system
 //          text from the next launch (shims/core/os_font.h) and Menu text the
 //          menus' font.
-//        - Sound Options (game/sound_options). A Movie Vol line.
+//        - Sound Options (game/sound_options). A Movie Vol line, and with
+//          hardware mixing a Reverb line, which turns off the rooms' echo
+//          (game/reverb_setting.h, directx/reverb.h).
 //        - Control Options (game/control_options). Movement picks tank
 //          controls or movement relative to the camera (game/movement.h,
 //          applied in CGame::playerControls as the controls SPlayerInput
@@ -2885,6 +2931,55 @@
 //   Override with -DNOCTURNE_AUTHENTIC_ENVMAP_SHADING=1.
 #ifndef NOCTURNE_AUTHENTIC_ENVMAP_SHADING
 #define NOCTURNE_AUTHENTIC_ENVMAP_SHADING 0
+#endif
+
+// NOCTURNE_AUTHENTIC_SHADOW_FILTER
+//   How the backdrop's pixels are tested against a light's shadow map.
+//
+//   A map is 256 texels across and holds 1/256ths of a foot. The flashlight's
+//   beam (CDemonCamera::renderLightCoronas) and the set's lights
+//   (precomputeLight, addLightmapToCorona) each compare a pixel with the one
+//   texel it falls in, half a foot of tolerance either way, and light it wholly
+//   or not at all. Where the light grazes the ground, the ground's own depth
+//   changes by more than that within a texel, so it shades itself in stripes,
+//   and an edge is a staircase of texels.
+//
+//   The beam is also dropped from any surface facing away from the way the
+//   light points, rather than from the light. Ground nearly level with the beam
+//   goes from lit to dark all at once as the hand holding it sways.
+//
+//   1: one texel, all or nothing, as shipped.
+//   0: the share of the texels round the pixel that pass (shadow_filter.h),
+//      each compared with the depth the pixel's own surface has there, by its
+//      normal. The beam fades out as it comes to graze a surface, by the angle
+//      at the pixel, and falls off by the pixel's own depth.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_SHADOW_FILTER=1.
+#ifndef NOCTURNE_AUTHENTIC_SHADOW_FILTER
+#define NOCTURNE_AUTHENTIC_SHADOW_FILTER 0
+#endif
+
+// NOCTURNE_AUTHENTIC_LIGHT_BEAM
+//   How the flashlight's beam is built up when it points toward the camera.
+//
+//   CDemonLight::renderVolumetricLightShaft adds 25 pictures of one round glow
+//   to the frame, each as wide as the beam is at its distance. Three things
+//   leave the layers showing as steps: there are few enough to see the rim of
+//   each; each adds so little that rounding it to one of a channel's 256 levels
+//   leaves an edge wherever it goes from one level to the next; and the depth
+//   test cuts each off in a line where it meets the ground or whatever lies on
+//   it. More layers alone have more such edges.
+//
+//   1: 25 layers, each rounded alike, as shipped.
+//   0: three times the layers for the same light (light_beam.h). The renderer
+//      rounds each up or down by a pattern that differs with the pixel and the
+//      layer, so that the rounding averages out, and fades each out as it nears
+//      the scene behind it. Hardware rendering only: the software renderer
+//      draws the shipped beam.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_LIGHT_BEAM=1.
+#ifndef NOCTURNE_AUTHENTIC_LIGHT_BEAM
+#define NOCTURNE_AUTHENTIC_LIGHT_BEAM 0
 #endif
 
 // NOCTURNE_AUTHENTIC_NETPLAY

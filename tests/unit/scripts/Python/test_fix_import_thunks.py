@@ -189,9 +189,12 @@ class ApplySignature:
         return True
 
 
+# JPype turns a path object into a java.io.File, but not a plain string
 class Archive:
     @staticmethod
-    def openFileArchive(_file, _writable):
+    def openFileArchive(file, _writable):
+        if not isinstance(file, os.PathLike):
+            raise TypeError("No matching overloads found")
         return Archive()
 
     def getAllDataTypes(self):

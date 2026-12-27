@@ -8,6 +8,7 @@
 #include "platform/fwd.h"
 #include "shape/edittool/strlist.h"
 #include "sound/fwd.h"
+#include "sound/sndmain/reverbsettings.h"
 
 #include <array>
 #include <cstddef>
@@ -118,6 +119,8 @@ public:
     void killSound(std::uint32_t sfx_handle) override;
     // In seconds, the name ending at an '@', a '*' or whitespace; -1 when there is no such sound.
     [[nodiscard]] float getSoundDuration(std::string_view sound_name);
+    // The reverb the session's sounds are heard in, one of the 27 kinds of room, 0 being none; the
+    // menus are heard without it.
     void setReverbPreset(int index);
     void setVolumeFade(float target_volume, float fade_time);
 
@@ -132,6 +135,7 @@ private:
         std::uint32_t sfx_handle = 0;
     };
 
+    void setReverb(const sound::SReverbSettings &settings);
     void reportMusic(float seconds) const;
     // The menu music at the output's rate, the output opened for it.
     void startMenuMusic();
@@ -199,6 +203,8 @@ private:
     std::function<int(const common::CVector3f &)> room_size_at_;
     shape::CStrList sound_file_list_;
     std::function<void(float)> music_handler_;
+    // The session's, which the menus leave for init to put back.
+    sound::SReverbSettings reverb_;
     std::string ambient_sound_name_;
     std::uint32_t ambient_sfx_handle_ = 0;
     // The original's g_SoundAudioInitialized: init has run, and shutdown hasn't since.

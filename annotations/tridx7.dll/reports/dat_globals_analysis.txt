@@ -13,20 +13,18 @@ Current type breakdown:
   undefined2                     26
   undefined1                     23
 
-DAT_ globals with type hints: 70 / 195
+DAT_ globals with type hints: 78 / 195
 
 --------------------------------------------------------------------------------
-HIGH CONFIDENCE INFERENCES (34)
+HIGH CONFIDENCE INFERENCES (31)
 --------------------------------------------------------------------------------
   DAT_10016d64                    addr=10016d64    current=undefined4      likely=char            refs=1
     nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c (void*) at offset +8
   DAT_10016d80                    addr=10016d80    current=undefined4      likely=int             refs=4
     nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c (void*) at offset +36
-  DAT_10016dd8                    addr=10016dd8    current=undefined4      likely=int             refs=2
-    nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c (void*) at offset +124
   DAT_10017080                    addr=10017080    current=undefined4      likely=function_ptr    refs=3
     nearby: PTR_DAT_10017088 (void*) at offset -8
-  DAT_100170a8                    addr=100170a8    current=undefined4      likely=_FILE *         refs=3
+  DAT_100170a8                    addr=100170a8    current=undefined4      likely=_FILE           refs=3
     nearby: PTR_DAT_10017088 (void*) at offset +32
   DAT_10017774                    addr=10017774    current=undefined4      likely=function_ptr    refs=1
     nearby: PTR_LAB_10017798 (undefined1*) at offset -36
@@ -45,8 +43,6 @@ HIGH CONFIDENCE INFERENCES (34)
   DAT_10017960                    addr=10017960    current=undefined2      likely=uint            refs=1
     nearby: PTR_s_dutch_belgian_10012c2c_10017a28 (void*) at offset -200
   DAT_10240794                    addr=10240794    current=undefined4      likely=function_ptr    refs=2
-  DAT_10240798                    addr=10240798    current=undefined1      likely=LPWSTR          refs=1
-  DAT_102407a8                    addr=102407a8    current=undefined4      likely=LPTIME_ZONE_INFORMATION  refs=1
   DAT_102407ee                    addr=102407ee    current=undefined2      likely=uint            refs=2
   DAT_102407f0                    addr=102407f0    current=undefined2      likely=uint            refs=1
   DAT_102407f2                    addr=102407f2    current=undefined2      likely=uint            refs=1
@@ -67,7 +63,7 @@ HIGH CONFIDENCE INFERENCES (34)
   DAT_10241984                    addr=10241984    current=undefined4      likely=function_ptr    refs=1
 
 --------------------------------------------------------------------------------
-MEDIUM CONFIDENCE INFERENCES (36)
+MEDIUM CONFIDENCE INFERENCES (41)
 --------------------------------------------------------------------------------
   DAT_10012320                    addr=10012320    current=undefined4      likely=byte            refs=1
     nearby: u_HAN#)_10012318+1 (undefined4) at offset +7
@@ -83,6 +79,8 @@ MEDIUM CONFIDENCE INFERENCES (36)
     nearby: s_C_COLLATE_10012740+1 (undefined4) at offset +79
   DAT_10012792                    addr=10012792    current=undefined1      likely=byte            refs=1
     nearby: s_C_COLLATE_10012740+1 (undefined4) at offset +81
+  DAT_10016c78                    addr=10016c78    current=undefined4      likely=array           refs=3
+    nearby: LPCRITICAL_SECTION_10016c7c (LPCRITICAL_SECTION) at offset -4
   DAT_10016d98                    addr=10016d98    current=undefined4      likely=byte            refs=1
     nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c (void*) at offset +60
   DAT_10016db4                    addr=10016db4    current=undefined1      likely=byte            refs=1
@@ -98,6 +96,8 @@ MEDIUM CONFIDENCE INFERENCES (36)
     nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 (void*) at offset -243
   DAT_10016f12                    addr=10016f12    current=undefined4      likely=byte            refs=1
     nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 (void*) at offset -242
+  DAT_10016ff8                    addr=10016ff8    current=undefined4      likely=array           refs=2
+    nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 (void*) at offset -12
   DAT_1001748a                    addr=1001748a    current=undefined4      likely=short           refs=7
     nearby: PTR_DAT_10017484 (void*) at offset +6
   DAT_1001748b                    addr=1001748b    current=undefined4      likely=byte            refs=5
@@ -107,6 +107,8 @@ MEDIUM CONFIDENCE INFERENCES (36)
     nearby: PTR_LAB_10017798 (undefined1*) at offset -16
   DAT_10017789                    addr=10017789    current=undefined1      likely=byte            refs=2
     nearby: PTR_LAB_10017798 (undefined1*) at offset -15
+  DAT_10017794                    addr=10017794    current=undefined4      likely=array           refs=3
+    nearby: PTR_LAB_10017798 (undefined1*) at offset -4
   DAT_100177e8                    addr=100177e8    current=undefined1      likely=byte            refs=1
     nearby: PTR_DAT_100177d0 (undefined1*) at offset +24
   DAT_100177e9                    addr=100177e9    current=undefined1      likely=byte            refs=1
@@ -133,18 +135,26 @@ MEDIUM CONFIDENCE INFERENCES (36)
     nearby: PTR_DAT_100185b0 (void*) at offset -61
   DAT_100185af                    addr=100185af    current=undefined1      likely=byte            refs=1
     nearby: PTR_DAT_100185b0 (void*) at offset -1
+  DAT_100185dc                    addr=100185dc    current=undefined4      likely=array           refs=2
+    nearby: PTR_DAT_100185b4 (void*) at offset +40
+  DAT_10240798                    addr=10240798    current=undefined1      likely=byte            refs=1
   DAT_102407ec                    addr=102407ec    current=undefined2      likely=short           refs=1
   DAT_10240840                    addr=10240840    current=undefined2      likely=short           refs=1
 
 --------------------------------------------------------------------------------
-LOW CONFIDENCE INFERENCES (0)
+LOW CONFIDENCE INFERENCES (6)
 --------------------------------------------------------------------------------
+  DAT_10012754                    addr=10012754    current=undefined4      maybe=void *          refs=2
+  DAT_10016d38                    addr=10016d38    current=undefined4      maybe=void *          refs=1
+  DAT_10016f04                    addr=10016f04    current=undefined4      maybe=void *          refs=1
+  DAT_10017758                    addr=10017758    current=undefined4      maybe=void *          refs=2
+  DAT_10017940                    addr=10017940    current=undefined4      maybe=void *          refs=1
+  DAT_102407a8                    addr=102407a8    current=undefined4      maybe=void *          refs=1
 
 --------------------------------------------------------------------------------
-NO TYPE HINTS (125)
+NO TYPE HINTS (117)
 --------------------------------------------------------------------------------
   DAT_10010028                    addr=10010028    type=undefined4      refs=1
-  DAT_10012754                    addr=10012754    type=undefined4      refs=2  nearby: s_C_COLLATE_10012740+1 at +19
   DAT_10012754+1                  addr=10012755    type=undefined4      refs=1  nearby: s_C_COLLATE_10012740+1 at +20
   DAT_10012774                    addr=10012774    type=undefined4      refs=1  nearby: s_C_COLLATE_10012740+1 at +51
   DAT_1001277c                    addr=1001277c    type=undefined4      refs=1  nearby: s_C_COLLATE_10012740+1 at +59
@@ -154,8 +164,6 @@ NO TYPE HINTS (125)
   DAT_10016c64                    addr=10016c64    type=undefined4      refs=2  nearby: PTR_crt_startup.c__exit_crt_FUN_100075c0_10016c6c at -8
   DAT_10016c70                    addr=10016c70    type=undefined4      refs=4  nearby: PTR_crt_startup.c__exit_crt_FUN_100075c0_10016c6c at +4
   DAT_10016c74                    addr=10016c74    type=undefined4      refs=7  nearby: PTR_crt_startup.c__exit_crt_FUN_100075c0_10016c6c at +8
-  DAT_10016c78                    addr=10016c78    type=undefined4      refs=3  nearby: LPCRITICAL_SECTION_10016c7c at -4
-  DAT_10016d38                    addr=10016d38    type=undefined4      refs=1  nearby: PTR_u_HAN#_10016d40 at -8
   DAT_10016d60                    addr=10016d60    type=undefined4      refs=1  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +4
   DAT_10016d68                    addr=10016d68    type=undefined4      refs=1  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +12
   DAT_10016d6c                    addr=10016d6c    type=undefined4      refs=1  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +16
@@ -168,6 +176,7 @@ NO TYPE HINTS (125)
   DAT_10016d9c                    addr=10016d9c    type=undefined4      refs=2  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +64
   DAT_10016da0                    addr=10016da0    type=undefined4      refs=1  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +68
   DAT_10016da4                    addr=10016da4    type=undefined4      refs=4  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +72
+  DAT_10016dd8                    addr=10016dd8    type=undefined4      refs=2  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +124
   DAT_10016dd8+3                  addr=10016ddb    type=undefined4      refs=1  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +127
   DAT_10016ddc                    addr=10016ddc    type=undefined1      refs=2  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c at +128
   DAT_10016edc                    addr=10016edc    type=undefined4      refs=4
@@ -178,13 +187,11 @@ NO TYPE HINTS (125)
   DAT_10016ef4                    addr=10016ef4    type=undefined4      refs=2
   DAT_10016ef9                    addr=10016ef9    type=undefined1      refs=1
   DAT_10016f00                    addr=10016f00    type=undefined4      refs=1
-  DAT_10016f04                    addr=10016f04    type=undefined4      refs=1  nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 at -256
   DAT_10016f08                    addr=10016f08    type=undefined4      refs=1  nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 at -252
   DAT_10016f13                    addr=10016f13    type=undefined4      refs=1  nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 at -241
   DAT_10016f30                    addr=10016f30    type=undefined4      refs=1  nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 at -212
   DAT_10016ff0                    addr=10016ff0    type=undefined4      refs=2  nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 at -20
   DAT_10016ff4                    addr=10016ff4    type=undefined4      refs=1  nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 at -16
-  DAT_10016ff8                    addr=10016ff8    type=undefined4      refs=2  nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 at -12
   DAT_10017000                    addr=10017000    type=undefined4      refs=2  nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 at -4
   DAT_10017008                    addr=10017008    type=undefined4      refs=2  nearby: PTR_s_R6008_not_enough_space_f_10012620_10017004 at +4
   DAT_10017098                    addr=10017098    type=undefined4      refs=1  nearby: PTR_DAT_10017088 at +16
@@ -201,13 +208,11 @@ NO TYPE HINTS (125)
   DAT_1001774c                    addr=1001774c    type=undefined4      refs=2  nearby: PTR_LAB_10017798 at -76
   DAT_10017750                    addr=10017750    type=undefined4      refs=1  nearby: PTR_LAB_10017798 at -72
   DAT_10017754                    addr=10017754    type=undefined4      refs=2  nearby: PTR_LAB_10017798 at -68
-  DAT_10017758                    addr=10017758    type=undefined4      refs=2  nearby: PTR_LAB_10017798 at -64
   DAT_10017760                    addr=10017760    type=undefined4      refs=10  nearby: PTR_LAB_10017798 at -56
   DAT_10017770                    addr=10017770    type=undefined4      refs=13  nearby: PTR_LAB_10017798 at -40
   DAT_10017780                    addr=10017780    type=undefined4      refs=3  nearby: PTR_LAB_10017798 at -24
   DAT_1001778a                    addr=1001778a    type=undefined1      refs=2  nearby: PTR_LAB_10017798 at -14
   DAT_1001778b                    addr=1001778b    type=undefined1      refs=2  nearby: PTR_LAB_10017798 at -13
-  DAT_10017794                    addr=10017794    type=undefined4      refs=3  nearby: PTR_LAB_10017798 at -4
   DAT_100177e0                    addr=100177e0    type=undefined4      refs=1  nearby: PTR_DAT_100177d0 at +16
   DAT_100177ea                    addr=100177ea    type=undefined4      refs=1  nearby: PTR_DAT_100177d0 at +26
   DAT_100177eb                    addr=100177eb    type=undefined4      refs=1  nearby: PTR_DAT_100177d0 at +27
@@ -223,7 +228,6 @@ NO TYPE HINTS (125)
   DAT_10017910                    addr=10017910    type=undefined4      refs=1
   DAT_10017914                    addr=10017914    type=undefined4      refs=1
   DAT_10017918                    addr=10017918    type=undefined4      refs=1
-  DAT_10017940                    addr=10017940    type=undefined4      refs=1  nearby: PTR_s_dutch_belgian_10012c2c_10017a28 at -232
   DAT_10017f3a                    addr=10017f3a    type=undefined4      refs=1
   DAT_10018210                    addr=10018210    type=undefined4      refs=2  nearby: PTR_PTR_1001820c at +4
   DAT_10018214                    addr=10018214    type=undefined4      refs=3  nearby: PTR_PTR_1001820c at +8
@@ -245,7 +249,6 @@ NO TYPE HINTS (125)
   DAT_100185d0                    addr=100185d0    type=undefined4      refs=3  nearby: PTR_DAT_100185b4 at +28
   DAT_100185d4                    addr=100185d4    type=undefined4      refs=2  nearby: PTR_DAT_100185b4 at +32
   DAT_100185d8                    addr=100185d8    type=undefined4      refs=2  nearby: PTR_DAT_100185b4 at +36
-  DAT_100185dc                    addr=100185dc    type=undefined4      refs=2  nearby: PTR_DAT_100185b4 at +40
   DAT_100185e0                    addr=100185e0    type=undefined4      refs=1  nearby: PTR_DAT_100185b4 at +44
   DAT_10018614                    addr=10018614    type=undefined4      refs=1  nearby: CDX7TextureCache_10018660 at -76
   DAT_10018618                    addr=10018618    type=undefined4      refs=1  nearby: CDX7TextureCache_10018660 at -72
@@ -294,16 +297,16 @@ MOST REFERENCED DAT_ GLOBALS (top 50)
   DAT_10016ee0                    addr=10016ee0    refs=3     type=undefined4    
   DAT_10017780                    addr=10017780    refs=3     type=undefined4      nearby: PTR_LAB_10017798(-24)
   DAT_10241874                    addr=10241874    refs=3     type=undefined4    
-  DAT_100170a8                    addr=100170a8    refs=3     type=undefined4      likely=_FILE *  nearby: PTR_DAT_10017088(+32)
+  DAT_100170a8                    addr=100170a8    refs=3     type=undefined4      likely=_FILE  nearby: PTR_DAT_10017088(+32)
   DAT_102407a0                    addr=102407a0    refs=3     type=undefined4    
   DAT_10016dd8+1                  addr=10016dd9    refs=3     type=undefined4      likely=byte  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c(+125)
   DAT_10017788                    addr=10017788    refs=3     type=undefined1      likely=byte  nearby: PTR_LAB_10017798(-16)
-  DAT_10017794                    addr=10017794    refs=3     type=undefined4      nearby: PTR_LAB_10017798(-4)
+  DAT_10017794                    addr=10017794    refs=3     type=undefined4      likely=array  nearby: PTR_LAB_10017798(-4)
   DAT_100178f8                    addr=100178f8    refs=3     type=undefined4    
   DAT_100178fc                    addr=100178fc    refs=3     type=undefined4    
   DAT_10017080                    addr=10017080    refs=3     type=undefined4      likely=function_ptr  nearby: PTR_DAT_10017088(-8)
   DAT_10017308                    addr=10017308    refs=3     type=undefined4    
-  DAT_10016c78                    addr=10016c78    refs=3     type=undefined4      nearby: LPCRITICAL_SECTION_10016c7c(-4)
+  DAT_10016c78                    addr=10016c78    refs=3     type=undefined4      likely=array  nearby: LPCRITICAL_SECTION_10016c7c(-4)
   DAT_10018214                    addr=10018214    refs=3     type=undefined4      nearby: PTR_PTR_1001820c(+8)
   DAT_100185c0                    addr=100185c0    refs=3     type=undefined4      nearby: PTR_DAT_100185b4(+12)
   DAT_100185d0                    addr=100185d0    refs=3     type=undefined4      nearby: PTR_DAT_100185b4(+28)
@@ -312,13 +315,13 @@ MOST REFERENCED DAT_ GLOBALS (top 50)
   DAT_10240794                    addr=10240794    refs=2     type=undefined4      likely=function_ptr
   DAT_10017f38                    addr=10017f38    refs=2     type=undefined4      likely=short
   DAT_10018254                    addr=10018254    refs=2     type=undefined4      nearby: PTR_PTR_1001820c(+72)
-  DAT_10016dd8                    addr=10016dd8    refs=2     type=undefined4      likely=int  nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c(+124)
+  DAT_10016dd8                    addr=10016dd8    refs=2     type=undefined4      nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c(+124)
   DAT_10016ddc                    addr=10016ddc    refs=2     type=undefined1      nearby: PTR_crt_fpu.c__fptrap_FUN_10009ab0_10016d5c(+128)
   DAT_10016ee8                    addr=10016ee8    refs=2     type=undefined4    
   DAT_10016eec                    addr=10016eec    refs=2     type=undefined4    
   DAT_10016ef0                    addr=10016ef0    refs=2     type=undefined4    
   DAT_10016ef4                    addr=10016ef4    refs=2     type=undefined4    
-  DAT_10012754                    addr=10012754    refs=2     type=undefined4      nearby: s_C_COLLATE_10012740+1(+19)
+  DAT_10012754                    addr=10012754    refs=2     type=undefined4      likely=void *  nearby: s_C_COLLATE_10012740+1(+19)
   DAT_10017789                    addr=10017789    refs=2     type=undefined1      likely=byte  nearby: PTR_LAB_10017798(-15)
   DAT_1001778a                    addr=1001778a    refs=2     type=undefined1      nearby: PTR_LAB_10017798(-14)
   DAT_1001778b                    addr=1001778b    refs=2     type=undefined1      nearby: PTR_LAB_10017798(-13)

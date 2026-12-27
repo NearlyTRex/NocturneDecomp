@@ -31,7 +31,7 @@ int __cdecl CWavOutDevice::setMode(CWavOutDevice *this_ptr,int bits_per_sample,i
 
 // Original: sound_sndwav.cpp_CWavOutDevice_poll_FUN_0052c640
 // Address: 0052c640
-int __cdecl CWavOutDevice::poll(CWavOutDevice *this_ptr,short *output_buffer,int num_samples);
+int __cdecl CWavOutDevice::poll(CWavOutDevice *this_ptr);
 
 // Original: sound_sndwav.cpp_enumerateWavOutDevice_FUN_0052c6c0
 // Address: 0052c6c0
@@ -61,9 +61,9 @@ void __cdecl CWavOutDevice::set3DListenerVelocity(CWavOutDevice *this_ptr,double
 // Address: 0052c7f0
 void __cdecl CWavOutDevice::set3DListenerDistanceFactor(CWavOutDevice *this_ptr,double distance_in_feet);
 
-// Original: sound_sndwav.cpp_CWavOutDevice_commitDeferredSettings_FUN_0052c800
+// Original: sound_sndwav.cpp_CWavOutDevice_setReverb_FUN_0052c800
 // Address: 0052c800
-void __cdecl CWavOutDevice::commitDeferredSettings(CWavOutDevice *this_ptr);
+void __cdecl CWavOutDevice::setReverb(CWavOutDevice *this_ptr,float volume,float decay_time,float damping);
 
 // Original: sound_sndwav.cpp_CWavOutDevice_allocateSample_FUN_0052c810
 // Address: 0052c810
@@ -75,19 +75,19 @@ void __cdecl CWavOutDevice::freeSample(CWavOutDevice *this_ptr,int buffer_id);
 
 // Original: sound_sndwav.cpp_CWavOutDevice_lockSample_FUN_0052c830
 // Address: 0052c830
-void * __cdecl CWavOutDevice::lockSample(CWavOutDevice *this_ptr,int buffer_id,int offset,int size);
+void * __cdecl CWavOutDevice::lockSample(CWavOutDevice *this_ptr,int buffer_id,int offset,int size,CSfxSample *sample);
 
 // Original: sound_sndwav.cpp_CWavOutDevice_unlockSample_FUN_0052c840
 // Address: 0052c840
-void __cdecl CWavOutDevice::unlockSample(CWavOutDevice *this_ptr,int buffer_id);
+void __cdecl CWavOutDevice::unlockSample(CWavOutDevice *this_ptr,int buffer_id,int offset,int size,CSfxSample *sample);
 
 // Original: sound_sndwav.cpp_CWavOutDevice_allocateSfx_FUN_0052c850
 // Address: 0052c850
 int __cdecl CWavOutDevice::allocateSfx(CWavOutDevice *this_ptr,int sample_buffer_id);
 
-// Original: sound_sndwav.cpp_CWavOutDevice_setSfxPos_FUN_0052c860
+// Original: sound_sndwav.cpp_CWavOutDevice_applySfxChanges_FUN_0052c860
 // Address: 0052c860
-int __cdecl CWavOutDevice::setSfxPos(CWavOutDevice *this_ptr,CSfxSlot *slot,int update_flags);
+int __cdecl CWavOutDevice::applySfxChanges(CWavOutDevice *this_ptr,CSfxSlot *slot,int update_flags);
 
 // Original: sound_sndwav.cpp_CWavOutDevice_getSfxPlaybackPos_FUN_0052c870
 // Address: 0052c870

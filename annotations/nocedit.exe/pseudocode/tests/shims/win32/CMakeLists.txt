@@ -88,6 +88,7 @@ nocturne_test_suite(shims_win32_sdl
         ${_win32_socket_backend}
         shims/directx/ddraw.cpp
         shims/directx/dsound.cpp
+        shims/directx/reverb.cpp
         shims/net/net_config.cpp
         shims/core/host_memory.cpp
         shims/watcom/path.cpp

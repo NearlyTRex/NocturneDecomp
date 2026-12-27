@@ -30,6 +30,7 @@
 #include "types/structs/SMRGLPrimitiveQuad.h"
 #include "types/structs/SMRGLTextureBasic.h"
 #include "types/structs/SMpegLayer3BandIndex.h"
+#include "types/structs/SReverbPreset.h"
 
 // =============================================================================
 // GLOBAL VARIABLES - Range 0x5B0000
@@ -150,6 +151,9 @@ extern SMRGLTextureBasic g_AudioSpectrumTextures[8];
 
 // SMpegLayer3BandIndex[6]
 extern SMpegLayer3BandIndex g_Layer3BandIndex[6];
+
+// SReverbPreset[27]
+extern SReverbPreset g_ReverbPresetTable[27];
 
 // UINT
 extern UINT g_WaveOutDeviceID;

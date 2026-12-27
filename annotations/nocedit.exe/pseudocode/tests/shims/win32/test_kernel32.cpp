@@ -51,6 +51,7 @@ typedef long long ssize_t;
 #include <unistd.h>
 #endif
 
+#include "watcom/path.h"     // watcom_set_path_roots
 #include "win32/shim_init.h" // shims_init_kernel32 — C++ linkage, as declared
 
 extern "C" void *nocturne_test_proc_one(void);
@@ -585,6 +586,30 @@ NOCTURNE_TEST(the_find_data_describes_the_file) {
     handle = g_FindFirstFileAFunc("pods", &data);
     CHECK(handle != kInvalidHandle);
     CHECK(data.dwFileAttributes & kAttributeDirectory);
+    g_FindCloseFunc(handle);
+}
+
+// With the game's folder given by --data-dir, the save list is dated from here.
+NOCTURNE_TEST(a_file_in_the_data_directory_is_described_from_elsewhere) {
+    Pods pods;
+    std::error_code ec;
+    fs::current_path(pods.root / "existing", ec);
+    watcom_set_path_roots({pods.root.generic_string(), ""});
+    const std::time_t before = std::time(nullptr) - 60;
+
+    WIN32_FIND_DATAA data;
+    HANDLE handle = g_FindFirstFileAFunc("pods\\*.txt", &data);
+    watcom_set_path_roots({});
+    CHECK(handle != kInvalidHandle);
+    CHECK_EQ(std::string(data.cFileName), std::string("notes.txt"));
+    CHECK_EQ(data.nFileSizeLow, 9u);
+    // 100ns units since 1601
+    const unsigned long long written =
+        ((unsigned long long)data.ftLastWriteTime.dwHighDateTime << 32) |
+        data.ftLastWriteTime.dwLowDateTime;
+    const auto since_1970 = (long long)(written / 10000000ULL) - 11644473600LL;
+    CHECK(since_1970 >= (long long)before);
+    CHECK(since_1970 <= (long long)before + 120);
     g_FindCloseFunc(handle);
 }
 

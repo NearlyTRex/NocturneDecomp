@@ -20,8 +20,8 @@ Signature accuracy rate: 91.3%
 
 Mismatches by confidence:
   High confidence:   14 (multiple call sites agree)
-  Medium confidence: 69 (some agreement)
-  Low confidence:    203 (limited data)
+  Medium confidence: 72 (some agreement)
+  Low confidence:    200 (limited data)
 
 ====================================================================================================
 HIGH CONFIDENCE MISMATCHES - Likely signature issues
@@ -179,6 +179,7 @@ MEDIUM CONFIDENCE MISMATCHES
   crt_unknown.c_FUN_005c9db8                         declared:0 est:4 (+4) [2 calls]
   crt_unknown.c_FUN_005c9f30                         declared:0 est:4 (+4) [2 calls]
   crt_unknown.c_FUN_005ca500                         declared:0 est:4 (+4) [2 calls]
+  crt_unknown.c_FUN_005ca924                         declared:0 est:4 (+4) [2 calls]
   crt_unknown.c_FUN_005cb6f0                         declared:0 est:4 (+4) [4 calls]
   crt_unknown.c_FUN_005cc1c0                         declared:0 est:4 (+4) [4 calls]
   crt_unknown.c_FUN_005cce60                         declared:0 est:4 (+4) [2 calls]
@@ -216,15 +217,14 @@ MEDIUM CONFIDENCE MISMATCHES
   cockpit_drawsurf.cpp_CDrawSurface_drawTextCentered declared:5 est:6 (+1) [2 calls]
   cockpit_drawsurf.cpp_CDrawSurface_drawTextCentered declared:6 est:7 (+1) [2 calls]
   cockpit_drawsurf.cpp_CDrawSurface_drawTextCentered declared:5 est:6 (+1) [2 calls]
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextCentered declared:4 est:5 (+1) [2 calls]
 
-  ... and 19 more
+  ... and 22 more
 
 ====================================================================================================
 LOW CONFIDENCE MISMATCHES (limited data)
 ====================================================================================================
 
-  203 functions with low-confidence mismatches
+  200 functions with low-confidence mismatches
   Sample:
     engine_2d.c_drawTextRightAlignedColor_FUN_004 declared:3 est:0 (-3)
     core_box.cpp_CBox_processPhysics_FUN_0041e130 declared:2 est:1 (-1)

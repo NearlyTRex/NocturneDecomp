@@ -7,10 +7,10 @@ NOCTURNE DECOMPILATION ANALYSIS REPORT
 SUMMARY
 ----------------------------------------
 Total functions: 4929
-Clean functions: 3121 (63.3%)
-Functions with suspects: 1808 (36.7%)
+Clean functions: 3125 (63.4%)
+Functions with suspects: 1804 (36.6%)
 
-Total suspect patterns: 15426
+Total suspect patterns: 15407
 Average suspects per function: 3.13
 
 Virtual files: 202 total, 16 at 100%, 18 at 90%+
@@ -18,7 +18,7 @@ Virtual files: 202 total, 16 at 100%, 18 at 90%+
 Pseudocode lines:
   Min: 4, Max: 3317, Average: 44.3
 
-Average complexity score: 79.8
+Average complexity score: 79.7
 
 SUSPECT PATTERN BREAKDOWN
 ----------------------------------------
@@ -28,18 +28,18 @@ SUSPECT PATTERN BREAKDOWN
   unknown_field             811
   concat_reconstruction     661
   shadow_pointer_walk       609
-  stack_param               586
+  stack_param               574
   unrolled_strcpy           485
   negative_offset           461
   stack_ref                 398
   raw_address_constant      310
-  unaffected_reg            291
+  unaffected_reg            287
   nonstandard_int           267
   unrolled_strlen           238
   unrolled_memset           235
   warning_type_propagation  141
-  undefined_data            125
   suspect_float             123
+  undefined_data            122
   bitcast_double_pair       100
   sub84_truncation          98
   stack_alignment_array     97
@@ -144,7 +144,7 @@ EASIEST FUNCTIONS (Clean, Sorted by Size)
   00414e60: core_battery.cpp_CBattery_process_FUN_00414e60 (4 lines)
   00414f40: core_battery.cpp_CBattery_getCollisionType_FUN_00414f40 (4 lines)
   00415040: core_beast.cpp_CBeast_getActorType_FUN_00415040 (4 lines)
-  ... and 3071 more
+  ... and 3075 more
 
 MOST COMPLEX FUNCTIONS (Highest Complexity Score)
 ----------------------------------------
@@ -260,7 +260,7 @@ FUNCTIONS BY SUSPECT TYPE
     00407120: engine_3d.c_renderPolygonFogTexturedPlaneMaskedOp41_FUN_00407120
     ... and 293 more
 
-  stack_param (65 functions):
+  stack_param (63 functions):
     004013d0: engine_2d.c_drawAntialiasedChar_FUN_004013d0
     00405870: engine_3d.c_drawLineStrip2D_FUN_00405870
     00405900: engine_3d.c_drawLineStrip3D_FUN_00405900
@@ -271,7 +271,7 @@ FUNCTIONS BY SUSPECT TYPE
     00421540: core_bugs.cpp_CBugs_renderOpaque_FUN_00421540
     00429220: core_charactr.cpp_CCharacter_updateCarriedObjects_FUN_00429220
     0042d3f0: cockpit_ckptutil.c_loadACTToIndexedPalette_FUN_0042d3f0
-    ... and 55 more
+    ... and 53 more
 
   unrolled_strcpy (202 functions):
     004023b0: engine_2d.c_wrapTextToWidth_FUN_004023b0
@@ -325,7 +325,7 @@ FUNCTIONS BY SUSPECT TYPE
     0040b300: core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040b300
     ... and 97 more
 
-  unaffected_reg (38 functions):
+  unaffected_reg (37 functions):
     00401710: engine_2d.c_drawLine3D_FUN_00401710
     00401850: engine_2d.c_findBestPaletteMatch_FUN_00401850
     00402e90: engine_2d.c_buildFogTable_FUN_00402e90
@@ -336,7 +336,7 @@ FUNCTIONS BY SUSPECT TYPE
     00429220: core_charactr.cpp_CCharacter_updateCarriedObjects_FUN_00429220
     00437ab0: core_cloth.cpp_CCloth_renderBone_FUN_00437ab0
     0043dad0: core_curtain.cpp_CCurtain_setup_FUN_0043dad0
-    ... and 28 more
+    ... and 27 more
 
   nonstandard_int (22 functions):
     00445650: core_dcamera.cpp_blendCoronaTextureSpan_FUN_00445650
@@ -390,19 +390,6 @@ FUNCTIONS BY SUSPECT TYPE
     00414b40: core_batman.cpp_CBatman_getTargetPoints_FUN_00414b40
     ... and 131 more
 
-  undefined_data (24 functions):
-    0040bff0: core_actor.cpp_adjustIndentationLevel_FUN_0040bff0
-    00430630: cockpit_ckptutil.c_traceConnectedEdges_FUN_00430630
-    00470730: shape_edittool.cpp_CEditorTools_showDirectoryBrowser_FUN_00470730
-    004771f0: shape_edittool.cpp_CEdCheck_setupWithText_FUN_004771f0
-    004838c0: core_fire.cpp_CSpark_render_FUN_004838c0
-    00484390: core_fire.cpp_CFireball_render_FUN_00484390
-    0048d050: core_flame.cpp_CFlame_setup_FUN_0048d050
-    0048d5d0: core_flame.cpp_CFlame_renderTransparent_FUN_0048d5d0
-    004c2470: core_inv.cpp_CInventory_renderAllItems_FUN_004c2470
-    004c85e0: core_main.c_enterMainGameMenu_FUN_004c85e0
-    ... and 14 more
-
   suspect_float (50 functions):
     00409d30: core_actor.cpp_CDemonActor_ctor_FUN_00409d30
     0040b300: core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040b300
@@ -415,6 +402,19 @@ FUNCTIONS BY SUSPECT TYPE
     00426e80: core_charactr.cpp_CCharacter_renderBurn_FUN_00426e80
     0043d1c0: core_crossbow.cpp_CCrossbow_fire_FUN_0043d1c0
     ... and 40 more
+
+  undefined_data (23 functions):
+    0040bff0: core_actor.cpp_adjustIndentationLevel_FUN_0040bff0
+    00430630: cockpit_ckptutil.c_traceConnectedEdges_FUN_00430630
+    00470730: shape_edittool.cpp_CEditorTools_showDirectoryBrowser_FUN_00470730
+    004771f0: shape_edittool.cpp_CEdCheck_setupWithText_FUN_004771f0
+    004838c0: core_fire.cpp_CSpark_render_FUN_004838c0
+    00484390: core_fire.cpp_CFireball_render_FUN_00484390
+    0048d050: core_flame.cpp_CFlame_setup_FUN_0048d050
+    0048d5d0: core_flame.cpp_CFlame_renderTransparent_FUN_0048d5d0
+    004c2470: core_inv.cpp_CInventory_renderAllItems_FUN_004c2470
+    004c85e0: core_main.c_enterMainGameMenu_FUN_004c85e0
+    ... and 13 more
 
   bitcast_double_pair (23 functions):
     0041e5e0: core_boxactor.cpp_CBoxActor_process_FUN_0041e5e0
@@ -790,7 +790,7 @@ FUNCTIONS BY SUSPECT TYPE
 
   dropped_fyl2x (3 functions):
     004c4970: core_larva.cpp_CLarva_process_FUN_004c4970
-    0052b270: sound_snddx.cpp_CDirectSoundDevice_setSfxPos_FUN_0052b270
+    0052b270: sound_snddx.cpp_CDirectSoundDevice_applySfxChanges_FUN_0052b270
     00554980: core_weather.cpp_CWeather_update_FUN_00554980
 
   warning_max_restarts (3 functions):

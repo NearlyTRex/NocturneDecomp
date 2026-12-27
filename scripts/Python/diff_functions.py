@@ -53,6 +53,8 @@ from difflib import SequenceMatcher
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_OP_REG, CS_OP_IMM
 
+import sibling_match as sm
+
 # What a line number reads as, in the immediates and the displacements.
 LINE = "LINE"
 STACK_REGISTERS = ("esp", "ebp")
@@ -391,8 +393,8 @@ def cave_ranges(path):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("exe_a")
-    ap.add_argument("exe_b")
+    ap.add_argument("exe_a", help="an .exe, or the name of an annotated program")
+    ap.add_argument("exe_b", help="likewise, the other build")
     ap.add_argument("anchors")
     ap.add_argument("--funcs-a", required=True)
     ap.add_argument("--funcs-b", required=True)
@@ -401,7 +403,8 @@ def main(argv=None):
     ap.add_argument("--show", default="logic-change")
     args = ap.parse_args(argv)
 
-    image_a, image_b = Image(args.exe_a), Image(args.exe_b)
+    image_a, image_b = (Image(exe if os.path.exists(exe) else sm.find_program_exe(exe))
+                        for exe in (args.exe_a, args.exe_b))
     print(f"{args.exe_a}: {len(image_a.reloc)} reloc dwords", file=sys.stderr)
     print(f"{args.exe_b}: {len(image_b.reloc)} reloc dwords", file=sys.stderr)
 

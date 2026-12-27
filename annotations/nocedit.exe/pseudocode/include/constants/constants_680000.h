@@ -228,6 +228,9 @@ static char* g_DirectionCharacters[9] = {
     "SW"
 };
 
+// char[11] constants
+static char s_filebuf_00685484[11] = "$filebuf$$";
+
 // char[12] constants
 static char g_MonthInitial[12] = { 'J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D' };
 static char g_MonthSecondInitial[12] = { 'a', 'e', 'a', 'p', 'a', 'u', 'u', 'u', 'e', 'c', 'o', 'e' };
@@ -304,9 +307,6 @@ static char g_WeekdayThirdInitial[7] = { 'n', 'n', 'e', 'd', 'u', 'i', 't' };
 
 // char[7][4] constants
 static char g_WeekdayNamesShort[7][4] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-
-// char[8] constants
-static char s_filebuf_00685484[8] = { '$', 'f', 'i', 'l', 'e', 'b', 'u', 'f' };
 
 // double constants
 static double g_ExpUnderflowLimit = 709.78271289338397;

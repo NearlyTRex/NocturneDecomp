@@ -6,11 +6,10 @@
 
 namespace nocturne::core {
 
-// The whole display as the outline, at the farthest depth.
+// The whole display as the outline.
 void initializeCoronaBuffers(SCoronaOutline &outline);
 // A frame row of the corona's shape, between the edges in either order, into the display row it
-// falls on, when it is that row's first frame row: the row's extents widened to it, and its
-// depths ramped from the left edge's to just short of the right's.
+// falls on, when it is that row's first frame row: the row's extents widened to it.
 void renderCoronaDepthScanline(SCoronaOutline &outline, int downscale_iterations,
                                const engine::SClipRect &clip, int scanline_y,
                                const engine::SSoftwareEdge &first,

@@ -56,11 +56,17 @@ void __cdecl engine_zraster_c_rasterizeTriangle_FUN_005fcfc0(SRenderVertex *vert
       pSVar6 = pSVar6 + 1;
     } while (iVar8 < vertex_count);
   }
+#if NOCTURNE_AUTHENTIC_CLIPPED_FACING
   if ((g_CullingMode != 0) &&
      (iVar6 = engine_prim_c_calculateTriangleWindingOrder_FUN_00552150
                         (vertex_buffer,vertex_buffer + 1,vertex_buffer + 2), iVar6 == 0)) {
     return;
   }
+#else
+  if ((g_CullingMode != 0) && (nocturne_polygon_faces_viewer(vertex_buffer,vertex_count) == 0)) {
+    return;
+  }
+#endif
   g_RenderedTriangleCount = g_RenderedTriangleCount + 1;
   if ((g_UseExternalRenderer != 0) && (g_TexturesDisabled == 0)) {
     engine_special_cpp_drawPolygon_FUN_005b75e0(vertex_buffer,vertex_count,g_RenderStateFlags.dword)

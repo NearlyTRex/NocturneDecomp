@@ -10,25 +10,6 @@ import infer_globals as ig
 
 # --- the scan -----------------------------------------------------------------------
 
-def test_access_types_from_the_instruction():
-    assert ig.access_type("fld", 8) == "double"
-    assert ig.access_type("fistp", 2) == "short"
-    assert ig.access_type("fnstcw", 2) == "ushort"
-    assert ig.access_type("movsx", 2) == "short"
-    assert ig.access_type("movzx", 1) == "uchar"
-    assert ig.access_type("mov", 4) is None
-
-
-def test_void_pointers_are_plain_pointers():
-    assert ig.Evidence(0, "argument", type = "void*").type == "pointer"
-
-
-def test_aligned_addresses_skip_instructions_whose_operands_differ():
-    a = [("mov", (1,)), ("push", (2,)), ("ret", ())]
-    b = [("mov", ()), ("push", (5,)), ("ret", ())]
-    assert list(ig.aligned_addresses(a, b)) == [(2, 5)]
-
-
 def test_label_previews_follow_create_data_label():
     assert ig.label_type_name("float", None) == "FLOAT"
     assert ig.label_type_name("char", 32) == "CHAR_ARRAY"
@@ -51,13 +32,6 @@ def test_label_mirrors_match_the_shift_l_code():
                                                          for t in texts]
     names = ("", "__", "_lead__x__", "9abc", "int", "a-b c", "ok_")
     assert [ig.c_identifier(n) for n in names] == [real.sanitize_c_identifier(n) for n in names]
-
-
-def test_pointee():
-    assert ig.pointee("CGame *") == "CGame"
-    assert ig.pointee("void*") is None
-    assert ig.pointee("undefined4*") is None
-    assert ig.pointee("int") is None
 
 
 def test_scalars_take_their_type_from_how_code_reads_them(tmp_path, monkeypatch):

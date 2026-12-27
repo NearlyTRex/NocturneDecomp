@@ -3373,6 +3373,226 @@ SMpegLayer3BandIndex g_Layer3BandIndex[6] = {
     }
 };
 
+// SReverbPreset[27]
+SReverbPreset g_ReverbPresetTable[27] = {
+    {
+        .name = (char *)s_OFF_00594c3d,
+        .reverb = {
+            .volume = 0.0f,
+            .decay_time = 0.0f,
+            .damping = 0.0f
+        }
+    },
+    {
+        .name = (char *)s_GENERIC_00594c41,
+        .reverb = {
+            .volume = 0.5f,
+            .decay_time = 1.493f,
+            .damping = 0.5f
+        }
+    },
+    {
+        .name = (char *)s_PADDEDCELL_00594c49,
+        .reverb = {
+            .volume = 0.25f,
+            .decay_time = 0.1f,
+            .damping = 0.0f
+        }
+    },
+    {
+        .name = (char *)s_ROOM_00594c54,
+        .reverb = {
+            .volume = 0.417f,
+            .decay_time = 0.40000001f,
+            .damping = 0.66600001f
+        }
+    },
+    {
+        .name = (char *)s_BATHROOM_00594c59,
+        .reverb = {
+            .volume = 0.653f,
+            .decay_time = 1.499f,
+            .damping = 0.16599999f
+        }
+    },
+    {
+        .name = (char *)s_LIVINGROOM_00594c62,
+        .reverb = {
+            .volume = 0.208f,
+            .decay_time = 0.47799999f,
+            .damping = 0.0f
+        }
+    },
+    {
+        .name = (char *)s_STONEROOM_00594c6d,
+        .reverb = {
+            .volume = 0.5f,
+            .decay_time = 2.309f,
+            .damping = 0.88800001f
+        }
+    },
+    {
+        .name = (char *)s_AUDITORIUM_00594c77,
+        .reverb = {
+            .volume = 0.403f,
+            .decay_time = 4.2789998f,
+            .damping = 0.5f
+        }
+    },
+    {
+        .name = (char *)s_CONCERTHALL_00594c82,
+        .reverb = {
+            .volume = 0.5f,
+            .decay_time = 3.961f,
+            .damping = 0.5f
+        }
+    },
+    {
+        .name = (char *)s_CAVE_00594c8e,
+        .reverb = {
+            .volume = 0.5f,
+            .decay_time = 2.8859999f,
+            .damping = 1.304f
+        }
+    },
+    {
+        .name = (char *)s_ARENA_00594c93,
+        .reverb = {
+            .volume = 0.361f,
+            .decay_time = 7.2839999f,
+            .damping = 0.33199999f
+        }
+    },
+    {
+        .name = (char *)s_HANGAR_00594c99,
+        .reverb = {
+            .volume = 0.5f,
+            .decay_time = 10.0f,
+            .damping = 0.30000001f
+        }
+    },
+    {
+        .name = (char *)s_CARPETEDHALLWAY_00594ca0,
+        .reverb = {
+            .volume = 0.153f,
+            .decay_time = 0.259f,
+            .damping = 2.0f
+        }
+    },
+    {
+        .name = (char *)s_HALLWAY_00594cb0,
+        .reverb = {
+            .volume = 0.361f,
+            .decay_time = 1.493f,
+            .damping = 0.0f
+        }
+    },
+    {
+        .name = (char *)s_STONECORRIDOR_00594cb8,
+        .reverb = {
+            .volume = 0.44400001f,
+            .decay_time = 2.697f,
+            .damping = 0.63800001f
+        }
+    },
+    {
+        .name = (char *)s_ALLEY_00594cc6,
+        .reverb = {
+            .volume = 0.25f,
+            .decay_time = 1.752f,
+            .damping = 0.77600002f
+        }
+    },
+    {
+        .name = (char *)s_FOREST_00594ccc,
+        .reverb = {
+            .volume = 0.111f,
+            .decay_time = 3.145f,
+            .damping = 0.472f
+        }
+    },
+    {
+        .name = (char *)s_CITY_00594cd3,
+        .reverb = {
+            .volume = 0.111f,
+            .decay_time = 2.767f,
+            .damping = 0.22400001f
+        }
+    },
+    {
+        .name = (char *)s_MOUNTAINS_00594cd8,
+        .reverb = {
+            .volume = 0.19400001f,
+            .decay_time = 7.8410001f,
+            .damping = 0.472f
+        }
+    },
+    {
+        .name = (char *)s_QUARRY_00594ce2,
+        .reverb = {
+            .volume = 1.0f,
+            .decay_time = 1.499f,
+            .damping = 0.5f
+        }
+    },
+    {
+        .name = (char *)s_PLAIN_00594ce9,
+        .reverb = {
+            .volume = 0.097000003f,
+            .decay_time = 2.767f,
+            .damping = 0.22400001f
+        }
+    },
+    {
+        .name = (char *)s_PARKINGLOT_00594cef,
+        .reverb = {
+            .volume = 0.208f,
+            .decay_time = 1.652f,
+            .damping = 1.5f
+        }
+    },
+    {
+        .name = (char *)s_SEWERPIPE_00594cfa,
+        .reverb = {
+            .volume = 0.65200001f,
+            .decay_time = 2.8859999f,
+            .damping = 0.25f
+        }
+    },
+    {
+        .name = (char *)s_UNDERWATER_00594d04,
+        .reverb = {
+            .volume = 1.0f,
+            .decay_time = 1.499f,
+            .damping = 0.0f
+        }
+    },
+    {
+        .name = (char *)s_DRUGGED_00594d0f,
+        .reverb = {
+            .volume = 0.875f,
+            .decay_time = 8.3920002f,
+            .damping = 1.388f
+        }
+    },
+    {
+        .name = (char *)s_DIZZY_00594d17,
+        .reverb = {
+            .volume = 0.139f,
+            .decay_time = 17.233999f,
+            .damping = 0.66600001f
+        }
+    },
+    {
+        .name = (char *)s_PSYCHOTIC_00594d1d,
+        .reverb = {
+            .volume = 0.486f,
+            .decay_time = 7.5630002f,
+            .damping = 0.80599999f
+        }
+    }
+};
+
 // UINT
 UINT g_WaveOutDeviceID = 0xFFFFFFFF;
 

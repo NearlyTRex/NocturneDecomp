@@ -102,6 +102,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from typing import NamedTuple
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(THIS_DIR))
@@ -271,7 +272,110 @@ def diff(old, new, show):
             print(f"    ... and {len(rows) - show} more (raise --show)")
 
 
-def main(argv=None):
+class Registry(NamedTuple):
+    """A stage that reads pairs off a registry the compiler wrote, and vetoes a mapping it contradicts."""
+    script: str
+    label: str
+    # What its pairs are
+    pairs: str
+    refusal: str
+
+
+DESTRUCTORS = Registry(
+    "map_destructor_pairs.py", "dtor-registry", "destructor",
+    "the destructor registry contradicts the mapping.\nThe registry is compiler-authored and "
+    "does not infer, so each conflict is a mapping error that a transfer would turn into a "
+    "wrong name.")
+FACTORIES = Registry(
+    "map_factory_pairs.py", "factory-registry", "factory",
+    "the static-init registry contradicts the mapping.\nThe class name comes from the "
+    "registerActorClass call itself, so each conflict is a mapping error.")
+
+
+def quiet_flag(args):
+    return ["-q"] if args.quiet else []
+
+
+def add_registry_pairs(args, registry, mapping_path, tmpdir):
+    """Merge a registry's pairs into the mapping, or stop the refresh when it contradicts the mapping."""
+    pairs_path = os.path.join(tmpdir, registry.label + ".json")
+    rc = run(registry.script,
+             ["--from-program", args.a_prog, "--program", args.b_prog,
+              "--mapping", mapping_path, "--out-pairs", pairs_path,
+              "--fail-on-conflict"] + quiet_flag(args),
+             args.quiet, allow_fail=True)
+    if rc == 2 and not args.allow_dtor_conflicts:
+        sys.exit(f"\nREFUSING TO WRITE: {registry.refusal}\nInvestigate, or re-run with "
+                 "--allow-dtor-conflicts to write anyway.")
+    if rc not in (0, 2):
+        sys.exit(f"ERROR: {registry.script} failed (exit {rc})")
+    added = merge_extra_pairs(mapping_path, pairs_path, mapping_path)
+    print(f"[{registry.label}] merged {added} deterministic {registry.pairs} pair(s)")
+
+
+def add_vtable_pairs(args, raw, merged, tmpdir):
+    """Write to `merged` the raw mapping with the pairs of vtables whose slot counts differ."""
+    if args.no_vtable_slots:
+        shutil.copy2(raw, merged)
+        print("\n[--no-vtable-slots] skipping drifted-vtable recovery")
+        return
+    vt = os.path.join(tmpdir, "vtable_pairs.json")
+    run("map_vtable_slots.py",
+        ["--mapping", raw, "--from-program", args.a_prog,
+         "--program", args.b_prog, "--out-pairs", vt], args.quiet)
+    added = merge_extra_pairs(raw, vt, merged)
+    print(f"\n[vtable-slots] merged {added} drifted-vtable pair(s) "
+          f"that the equal-slot-count test in stage 1 cannot reach")
+
+
+def build_mapping(args, tmpdir):
+    """Run the pipeline in tmpdir; the path of the mapping it verified."""
+    raw, merged, verified = (os.path.join(tmpdir, name) for name in ("mapping.json", "merged.json", "verified.json"))
+    ledger_argv = (["--no-ledger"] if args.no_ledger else
+                   ["--ledger", args.ledger] if args.ledger else [])
+    run("map_sibling_functions.py",
+        ["--from", args.a_prog, "--to", args.b_prog, "-o", raw,
+         "--min-confidence", str(args.min_confidence)] + ledger_argv + quiet_flag(args), args.quiet)
+    add_vtable_pairs(args, raw, merged, tmpdir)
+    # Deterministic evidence: adds pairs, and vetoes the whole refresh if it
+    # contradicts what the earlier stages produced.
+    if not args.no_dtor_pairs:
+        add_registry_pairs(args, DESTRUCTORS, merged, tmpdir)
+    if not args.no_factory_pairs:
+        add_registry_pairs(args, FACTORIES, merged, tmpdir)
+    # verify's --out emits {**mapping, "pairs": verified}, so its output is
+    # the canonical file -- do not merge anything by hand after this.
+    run("verify_sibling_signatures.py", [merged, "--out", verified], args.quiet)
+    return verified
+
+
+def install(args, verified, out):
+    """Diff the verified mapping against the canonical file, and write it there unless --check."""
+    new = load(verified)
+    if new is None or not new.get("pairs"):
+        sys.exit("ERROR: pipeline produced no pairs; refusing to overwrite")
+    diff(load(out), new, args.show)
+
+    if args.check:
+        print(f"\n[--check] {out} left unchanged")
+        return
+    if os.path.exists(out) and not args.no_backup:
+        shutil.copy2(out, out + ".prev.json")
+        print(f"\nprevious kept at {out}.prev.json")
+    shutil.copy2(verified, out)
+    print(f"wrote {out}  ({len(new['pairs'])} pairs)")
+
+    # After the canonical file, never before: the report reads it.
+    if not args.no_gap_report:
+        write_gap_report(args.a_prog, args.b_prog, out,
+                         os.path.join(os.path.dirname(out), "sibling_gaps.txt"),
+                         args.quiet)
+
+    print("\nNEXT: re-run the per-TU sweep; pairs the old mapping missed "
+          "may now resolve.")
+
+
+def parse_args(argv):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--from", dest="a_prog", default="nocedit.exe")
@@ -304,98 +408,16 @@ def main(argv=None):
                          "pairs in the actor hierarchy; for debugging only.")
     ap.add_argument("-q", "--quiet", action="store_true",
                     help="suppress stage output unless a stage fails")
-    args = ap.parse_args(argv)
+    return ap.parse_args(argv)
 
+
+def main(argv=None):
+    args = parse_args(argv)
     out = os.path.abspath(args.out) if args.out else canonical_path(args.b_prog)
     os.makedirs(os.path.dirname(out), exist_ok=True)
-
     tmpdir = tempfile.mkdtemp(prefix="siblingmap_")
-    raw = os.path.join(tmpdir, "mapping.json")
-    vt = os.path.join(tmpdir, "vtable_pairs.json")
-    merged = os.path.join(tmpdir, "merged.json")
-    dt = os.path.join(tmpdir, "dtor_pairs.json")
-    fc = os.path.join(tmpdir, "factory_pairs.json")
-    verified = os.path.join(tmpdir, "verified.json")
     try:
-        ledger_argv = (["--no-ledger"] if args.no_ledger else
-                       ["--ledger", args.ledger] if args.ledger else [])
-        run("map_sibling_functions.py",
-            ["--from", args.a_prog, "--to", args.b_prog, "-o", raw,
-             "--min-confidence", str(args.min_confidence)]
-            + ledger_argv + (["-q"] if args.quiet else []), args.quiet)
-
-        if args.no_vtable_slots:
-            shutil.copy2(raw, merged)
-            print("\n[--no-vtable-slots] skipping drifted-vtable recovery")
-        else:
-            run("map_vtable_slots.py",
-                ["--mapping", raw, "--from-program", args.a_prog,
-                 "--program", args.b_prog, "--out-pairs", vt], args.quiet)
-            n_added = merge_extra_pairs(raw, vt, merged)
-            print(f"\n[vtable-slots] merged {n_added} drifted-vtable pair(s) "
-                  f"that the equal-slot-count test in stage 1 cannot reach")
-
-        # Deterministic destructor evidence: adds pairs, and vetoes the whole
-        # refresh if it contradicts what the earlier stages produced.
-        if not args.no_dtor_pairs:
-            rc = run("map_destructor_pairs.py",
-                     ["--from-program", args.a_prog, "--program", args.b_prog,
-                      "--mapping", merged, "--out-pairs", dt,
-                      "--fail-on-conflict"] + (["-q"] if args.quiet else []),
-                     args.quiet, allow_fail=True)
-            if rc == 2 and not args.allow_dtor_conflicts:
-                sys.exit("\nREFUSING TO WRITE: the destructor registry contradicts "
-                         "the mapping.\nThe registry is compiler-authored and does not "
-                         "infer, so each conflict is a mapping error that a transfer "
-                         "would turn into a wrong name.\nInvestigate, or re-run with "
-                         "--allow-dtor-conflicts to write anyway.")
-            if rc not in (0, 2):
-                sys.exit(f"ERROR: map_destructor_pairs.py failed (exit {rc})")
-            n_dt = merge_extra_pairs(merged, dt, merged)
-            print(f"[dtor-registry] merged {n_dt} deterministic destructor pair(s)")
-
-        if not args.no_factory_pairs:
-            rc = run("map_factory_pairs.py",
-                     ["--from-program", args.a_prog, "--program", args.b_prog,
-                      "--mapping", merged, "--out-pairs", fc,
-                      "--fail-on-conflict"] + (["-q"] if args.quiet else []),
-                     args.quiet, allow_fail=True)
-            if rc == 2 and not args.allow_dtor_conflicts:
-                sys.exit("\nREFUSING TO WRITE: the static-init registry contradicts "
-                         "the mapping.\nThe class name comes from the registerActorClass "
-                         "call itself, so each conflict is a mapping error.\nInvestigate, "
-                         "or re-run with --allow-dtor-conflicts to write anyway.")
-            if rc not in (0, 2):
-                sys.exit(f"ERROR: map_factory_pairs.py failed (exit {rc})")
-            n_fc = merge_extra_pairs(merged, fc, merged)
-            print(f"[factory-registry] merged {n_fc} deterministic factory pair(s)")
-
-        # verify's --out emits {**mapping, "pairs": verified}, so its output is
-        # the canonical file -- do not merge anything by hand after this.
-        run("verify_sibling_signatures.py", [merged, "--out", verified], args.quiet)
-
-        new = load(verified)
-        if new is None or not new.get("pairs"):
-            sys.exit("ERROR: pipeline produced no pairs; refusing to overwrite")
-        diff(load(out), new, args.show)
-
-        if args.check:
-            print(f"\n[--check] {out} left unchanged")
-            return 0
-        if os.path.exists(out) and not args.no_backup:
-            shutil.copy2(out, out + ".prev.json")
-            print(f"\nprevious kept at {out}.prev.json")
-        shutil.copy2(verified, out)
-        print(f"wrote {out}  ({len(new['pairs'])} pairs)")
-
-        # After the canonical file, never before: the report reads it.
-        if not args.no_gap_report:
-            write_gap_report(args.a_prog, args.b_prog, out,
-                             os.path.join(os.path.dirname(out), "sibling_gaps.txt"),
-                             args.quiet)
-
-        print("\nNEXT: re-run the per-TU sweep; pairs the old mapping missed "
-              "may now resolve.")
+        install(args, build_mapping(args, tmpdir), out)
         return 0
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)

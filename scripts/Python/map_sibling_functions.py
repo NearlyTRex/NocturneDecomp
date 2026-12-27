@@ -807,7 +807,73 @@ def build_mapping(a_img, b_img, verbose=True, use_order=True,
     return mapping, log, editor_only
 
 
-def main(argv=None):
+def print_report(images, mapping, show):
+    """The mapping's size, confidence and signals, and its `show` surest pairs."""
+    a_img, b_img = images
+    total_b = len(b_img.functions)
+    details = mapping.detail
+    named = sum(not sm.is_unnamed(a_img.by_addr[a]["name"]) for a in details)
+    print(f"\nmatched {len(mapping)} pairs "
+          f"({100.0 * len(mapping) / total_b:.1f}% of {b_img.program}'s {total_b} functions)")
+    print(f"  carrying a real name from {a_img.program}: {named}")
+    print(f"  ambiguous (runner-up close): {sum(1 for d in details.values() if d['ambiguous'])}")
+
+    by_band = Counter(sm.confidence_band(d["confidence"]) for d in details.values())
+    print("\nby confidence band:")
+    for band, _ in sm.CONFIDENCE_BANDS:
+        if by_band[band]:
+            print(f"  {band:>6} : {by_band[band]}")
+    print("\nby supporting signal (pairs may have several):")
+    for sig, n in Counter(e.split(":", 1)[0] for d in details.values() for e in d["evidence"]).most_common():
+        print(f"  {sig:<14}: {n}")
+
+    if show:
+        print(f"\nsample of {show} matches:")
+        for a, d in sorted(details.items(), key=lambda kv: -kv[1]["confidence"])[:show]:
+            name = sm.strip_addr_suffix(a_img.by_addr[a]["name"])
+            print(f"  {d['confidence']:.2f} {a} -> {mapping.a2b[a]}  {name[:64]}")
+            print(f"        {', '.join(d['evidence'])[:110]}")
+
+
+def mapping_document(images, mapping, editor_only, min_confidence):
+    """The mapping as JSON: its pairs of at least min_confidence, and what they leave unmatched."""
+    a_img, b_img = images
+    shapes_a, shapes_b = sm.shapes_for(a_img), sm.shapes_for(b_img)
+    pairs = []
+    for a, b in sorted(mapping.a2b.items()):
+        d, rec_a = mapping.detail[a], a_img.by_addr[a]
+        if d["confidence"] >= min_confidence:
+            pairs.append({
+                "a": a,
+                "b": b,
+                "name": rec_a["name"],
+                "confidence": d["confidence"],
+                "ambiguous": d["ambiguous"],
+                "evidence": d["evidence"],
+                "shape_agreement": shape_agreement(shapes_a.get(a), shapes_b.get(b)),
+                "conv": rec_a.get("conv"),
+                "ret": rec_a.get("ret"),
+            })
+
+    # A pair left out for its confidence leaves its functions unmatched
+    def unmatched(image, side):
+        return sorted({f["addr"].lower() for f in image.functions} - {p[side] for p in pairs})
+
+    return {
+        "from": a_img.program,
+        "to": b_img.program,
+        "pairs": pairs,
+        # Bracketed by matched neighbours on both sides with nothing
+        # between them in the game build: present in the editor only.
+        # Stronger than "unmatched", which merely means "not found".
+        "editor_only": [{"a": a, "tu": tu, "name": a_img.by_addr[a]["name"]}
+                        for tu, a in sorted(editor_only, key=lambda t: t[1])],
+        "unmatched_a": unmatched(a_img, "a"),
+        "unmatched_b": unmatched(b_img, "b"),
+    }
+
+
+def parse_args(argv):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--from", dest="a_prog", default="nocedit.exe",
@@ -829,10 +895,12 @@ def main(argv=None):
     ap.add_argument("--no-ledger", action="store_true",
                     help="ignore the manual pair ledger (for A/B)")
     ap.add_argument("-q", "--quiet", action="store_true")
-    args = ap.parse_args(argv)
+    return ap.parse_args(argv)
 
-    a_img = sm.Image(args.a_prog)
-    b_img = sm.Image(args.b_prog)
+
+def main(argv=None):
+    args = parse_args(argv)
+    images = a_img, b_img = sm.Image(args.a_prog), sm.Image(args.b_prog)
     if not args.quiet:
         print(f"{args.a_prog}: {len(a_img.functions)} functions\n"
               f"{args.b_prog}: {len(b_img.functions)} functions\n", file=sys.stderr)
@@ -841,81 +909,12 @@ def main(argv=None):
                                             use_order=not args.no_order,
                                             use_vtable_lcs=not args.no_vtable_lcs,
                                             ledger=None if args.no_ledger else args.ledger)
-
-    # ---- report ----------------------------------------------------------
-    by_signal = Counter()
-    by_band = Counter()
-    named_transfers = 0
-    for a, d in mapping.detail.items():
-        for e in d["evidence"]:
-            by_signal[e.split(":", 1)[0]] += 1
-        c = d["confidence"]
-        band = "0.95+" if c >= 0.95 else "0.90+" if c >= 0.90 else \
-               "0.80+" if c >= 0.80 else "0.60+" if c >= 0.60 else "<0.60"
-        by_band[band] += 1
-        if not sm.is_unnamed(a_img.by_addr[a]["name"]):
-            named_transfers += 1
-
-    total_b = len(b_img.functions)
-    print(f"\nmatched {len(mapping)} pairs "
-          f"({100.0 * len(mapping) / total_b:.1f}% of {args.b_prog}'s {total_b} functions)")
-    print(f"  carrying a real name from {args.a_prog}: {named_transfers}")
-    print(f"  ambiguous (runner-up close): "
-          f"{sum(1 for d in mapping.detail.values() if d['ambiguous'])}")
-    print("\nby confidence band:")
-    for band in ("0.95+", "0.90+", "0.80+", "0.60+", "<0.60"):
-        if by_band[band]:
-            print(f"  {band:>6} : {by_band[band]}")
-    print("\nby supporting signal (pairs may have several):")
-    for sig, n in by_signal.most_common():
-        print(f"  {sig:<14}: {n}")
-
-    if args.show:
-        print(f"\nsample of {args.show} matches:")
-        rows = sorted(mapping.detail.items(), key=lambda kv: -kv[1]["confidence"])
-        for a, d in rows[:args.show]:
-            name = sm.strip_addr_suffix(a_img.by_addr[a]["name"])
-            print(f"  {d['confidence']:.2f} {a} -> {mapping.a2b[a]}  {name[:64]}")
-            print(f"        {', '.join(d['evidence'])[:110]}")
-
-    # ---- output ----------------------------------------------------------
+    print_report(images, mapping, args.show)
     if args.out:
-        shapes_a, shapes_b = sm.shapes_for(a_img), sm.shapes_for(b_img)
-        pairs = []
-        for a, b in sorted(mapping.a2b.items()):
-            d = mapping.detail[a]
-            if d["confidence"] < args.min_confidence:
-                continue
-            rec_a = a_img.by_addr[a]
-            pairs.append({
-                "a": a,
-                "b": b,
-                "name": rec_a["name"],
-                "confidence": d["confidence"],
-                "ambiguous": d["ambiguous"],
-                "evidence": d["evidence"],
-                "shape_agreement": shape_agreement(shapes_a.get(a), shapes_b.get(b)),
-                "conv": rec_a.get("conv"),
-                "ret": rec_a.get("ret"),
-            })
-        payload = {
-            "from": args.a_prog,
-            "to": args.b_prog,
-            "pairs": pairs,
-            # Bracketed by matched neighbours on both sides with nothing
-            # between them in the game build: present in the editor only.
-            # Stronger than "unmatched", which merely means "not found".
-            "editor_only": [{"a": a, "tu": tu,
-                             "name": a_img.by_addr[a]["name"]}
-                            for tu, a in sorted(editor_only, key=lambda t: t[1])],
-            "unmatched_a": sorted(f["addr"].lower() for f in a_img.functions
-                                  if not mapping.has_a(f["addr"].lower())),
-            "unmatched_b": sorted(f["addr"].lower() for f in b_img.functions
-                                  if not mapping.has_b(f["addr"].lower())),
-        }
+        doc = mapping_document(images, mapping, editor_only, args.min_confidence)
         with open(args.out, "w", encoding="utf-8") as fh:
-            json.dump(payload, fh, indent=1)
-        print(f"\nwrote {args.out} ({len(pairs)} pairs)")
+            json.dump(doc, fh, indent=1)
+        print(f"\nwrote {args.out} ({len(doc['pairs'])} pairs)")
 
 
 if __name__ == "__main__":

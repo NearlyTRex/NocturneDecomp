@@ -36,7 +36,7 @@ void * __cdecl sound_sndmain_cpp_CSfxSample_lock_FUN_00523ba0(CSfxSample *this_p
       return (void *)0x0;
     }
     psVar2 = (*g_CSoundDevicePtr->vtable->lockSample)
-                       (g_CSoundDevicePtr,this_ptr->buffer_id,lock_offset,lock_length);
+                       (g_CSoundDevicePtr,this_ptr->buffer_id,lock_offset,lock_length,this_ptr);
   }
   if (psVar2 != (short *)0x0) {
     this_ptr->locked_length = lock_length;

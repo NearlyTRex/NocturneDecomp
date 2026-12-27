@@ -14,7 +14,7 @@ SUMMARY STATISTICS
   Total functions analyzed:          6,453
   Unnamed functions (FUN_):          0 ( 0.0%)
   Functions with unnamed params:     0 ( 0.0%)
-  Functions with type issues:        19 ( 0.3%)
+  Functions with type issues:        18 ( 0.3%)
   (Name/address mismatches and duplicate names are reported at the end)
 
   Type issue breakdown:
@@ -22,12 +22,12 @@ SUMMARY STATISTICS
     Wrong return type (wide/64-bit):   0
     Missing register params:           0
     Wrong calling convention:          0
-    Undefined types in variables:      19
+    Undefined types in variables:      18
     Unresolved stack params:           0
 
-  Excluded (.keep / MMX / by-value):   197 functions
+  Excluded (.keep / MMX / by-value):   198 functions
     Wrong calling convention:          0
-    Undefined types in variables:      197
+    Undefined types in variables:      198
     Unresolved stack params:           0
 
 ====================================================================================================
@@ -81,7 +81,7 @@ Unresolved stack parameters (missing from signature) (0)
   (none)
 
 --------------------------------------------------------------------------------
-Undefined types in variables (19)
+Undefined types in variables (18)
 --------------------------------------------------------------------------------
 
   CBugs_sampleGroundHeight
@@ -169,11 +169,6 @@ Undefined types in variables (19)
     Locals:  local_18 (undefined8)
     Suggested: Resolve undefined types to concrete types
 
-  CDirectSoundDevice_setReverb
-    Address: 0x005b0340  File: sound/snddx.cpp
-    Locals:  local_10 (undefined4[4])
-    Suggested: Resolve undefined types to concrete types
-
   waitForMutexTimeout
     Address: 0x005f4010  File: wincore/winrun.cpp
     Locals:  local_8 (undefined4)
@@ -188,7 +183,7 @@ manual .keep.cpp files, MMX inline assembly transforms, or by-value struct
 passing patterns. Issues here are expected and not actionable.
 
 --------------------------------------------------------------------------------
-Undefined types - .keep overrides (197)
+Undefined types - .keep overrides (198)
 --------------------------------------------------------------------------------
 
   CSkeleton_importSkeletonFile
@@ -1134,6 +1129,11 @@ Undefined types - .keep overrides (197)
   CDirectSoundDevice_setMode
     Address: 0x005ae830  File: sound/snddx.cpp
     Locals:  uStack_18 (undefined4)
+    Suggested: Resolve undefined types to concrete types
+
+  CDirectSoundDevice_setReverb
+    Address: 0x005b0340  File: sound/snddx.cpp
+    Locals:  local_10 (undefined4[4])
     Suggested: Resolve undefined types to concrete types
 
   CSfxSlot_updatePlaybackPos

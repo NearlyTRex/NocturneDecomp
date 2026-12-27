@@ -2,13 +2,14 @@
 # Provides extraction of global variables and constants from the program
 
 import re
+from dataclasses import replace
 from ghidra.program.model.mem import MemoryAccessException
 from ghidra_annotations.util.annotations import HEX_ADDRESS, load_json_files
 from ghidra_annotations.util.data_type import resolve_data_type_name
 from ghidra_annotations.util.log import log_info
-from ghidra_annotations.util.string import sanitize_c_identifier
+from ghidra_annotations.util.string import read_ascii_string, sanitize_c_identifier
 from ghidra_annotations.annotations.pseudocode.basetypes import strip_type_prefix, type_includes
-from ghidra_annotations.annotations.pseudocode.char_buffer import is_char_buffer
+from ghidra_annotations.annotations.pseudocode.char_buffer import is_char_buffer, is_one_dimensional_char_array
 from ghidra_annotations.annotations.pseudocode.data_initializers import DataItem, initializer_of
 
 
@@ -119,6 +120,7 @@ def format_variable_declaration(type_name, var_name):
 
 # Labels of code and of pointers, whose data is not a variable
 NOT_VARIABLES = ("FUN_", "LAB_", "LOOP_", "IMAGE_", "SWITCH_", "PTR_")
+MAX_STRING_LENGTH = 8192
 
 
 def _read_bytes(memory, addr, length):
@@ -127,6 +129,26 @@ def _read_bytes(memory, addr, length):
         return [memory.getByte(addr.add(i)) & 0xFF for i in range(length)]
     except MemoryAccessException:
         return None
+
+
+def _whole_string(memory, addr, item):
+    """The item, with all of its string when Ghidra's char array holds only the start of it.
+
+    A table indexed from 1 is addressed in the code one entry before its data,
+    so Ghidra starts it there, on the end of whatever the compiler put before
+    it. A string there is left a char array without its end. The program's
+    memory still holds all of it. An array of characters that is no string
+    (g_MonthInitial) runs on into the next one too, so only an s_ label counts.
+    """
+    if (not item.name.startswith("s_") or not is_one_dimensional_char_array(item.type_name)
+            or not item.raw_bytes or 0 in item.raw_bytes):
+        return item
+    text = read_ascii_string(memory, addr, MAX_STRING_LENGTH)
+    if text is None or _read_bytes(memory, addr.add(len(text)), 1) != [0]:
+        return item
+    log_info("globals: %s at %s is cut short by the data after it; writing all %d bytes of its string"
+             % (item.name, addr, len(text) + 1))
+    return replace(item, type_name="char[%d]" % (len(text) + 1), raw_bytes=[*text.encode("ascii"), 0], value=text)
 
 
 def _data_items(current_program, string_map):
@@ -138,9 +160,10 @@ def _data_items(current_program, string_map):
         symbol = symbol_table.getPrimarySymbol(addr)
         name = sanitize_c_identifier(symbol.getName() if symbol else "DAT_%s" % str(addr).replace("0x", "").upper())
         if not name.startswith(NOT_VARIABLES):
-            yield str(addr), DataItem(name, data_type, resolve_data_type_name(current_program, data_type),
-                                      _read_bytes(memory, addr, data_type.getLength()), data.getValue(),
-                                      current_program, string_map)
+            item = DataItem(name, data_type, resolve_data_type_name(current_program, data_type),
+                            _read_bytes(memory, addr, data_type.getLength()), data.getValue(),
+                            current_program, string_map)
+            yield str(addr), _whole_string(memory, addr, item)
 
 
 def _is_constant(item):

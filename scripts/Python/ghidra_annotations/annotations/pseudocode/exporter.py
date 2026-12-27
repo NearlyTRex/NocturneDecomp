@@ -29,9 +29,7 @@ from ghidra_annotations.annotations.pseudocode.callfixups import (
 from ghidra_annotations.annotations.pseudocode.chunk_transform import preload_chunked_flags
 from ghidra_annotations.annotations.pseudocode.cleanup import delete_pseudocode
 from ghidra_annotations.annotations.pseudocode.compiler_config import DEFAULT_COMPILER
-from ghidra_annotations.annotations.pseudocode.dat_report import (
-    generate_dat_report, generate_struct_detection_report, generate_globals_gap_report
-)
+from ghidra_annotations.annotations.pseudocode.dat_report import generate_dat_reports
 from ghidra_annotations.annotations.pseudocode.data_files import (
     build_prototypes_from_decompile_results, write_constant_files, write_crt_header, write_global_files,
     write_prototype_files
@@ -372,7 +370,7 @@ def _write_reports(paths, timer):
     make_dirs(paths.reports)
     for name, generators in (
             ("analysis report", (generate_analysis_report,)),
-            ("DAT globals report", (generate_dat_report, generate_struct_detection_report, generate_globals_gap_report)),
+            ("DAT globals report", (generate_dat_reports,)),
             ("ADJ pointer types report", (generate_adj_pointer_report,)),
             ("actor cast mismatch report", (generate_actor_cast_report,)),
             # .keep files the export has left behind: orphaned by a rename, or with a

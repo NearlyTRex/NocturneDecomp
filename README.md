@@ -20,9 +20,9 @@ included; you need your own copy. More in **[docs/about.md](docs/about.md)**.
 
 ## Status
 
-- **The decompilation is playable on Linux and Windows.** It is alpha quality: mostly
-  playable, with rough edges still being fixed. macOS and Arm Linux build but haven't been
-  played yet, so [testers are wanted](docs/ports.md).
+- **The decompilation is playable on Linux, Windows and macOS.** It is alpha quality: mostly
+  playable, with rough edges still being fixed. Netplay needs more play between real machines,
+  so [testers are wanted](docs/ports.md#netplay-testers-wanted).
 - **The recreation is being ported** in startup order, under a 100% coverage gate, and is not
   playable yet. [Itinerary](docs/recreation-itinerary.md), [screenshots](screenshots/README.md).
 - **The Ghidra annotation is ongoing** for `nocedit.exe`, `nocturne.exe`, `tridx7.dll` and the
@@ -43,10 +43,9 @@ Presets, prerequisites and the Windows, macOS and Arm lanes are in
 
 | | Status |
 |---|---|
-| Linux and Windows | Playable |
-| Netplay | Works; the text-only lobby will be replaced |
+| Linux (x86-64 and Arm), Windows, macOS | Playable: [ports](docs/ports.md) |
+| Netplay | Works, [testers wanted](docs/ports.md#netplay-testers-wanted); the text-only lobby will be replaced |
 | Window modes, controllers, HUD scaling above 640x480 | Done in the decompilation, moving to the recreation |
-| macOS, Arm Linux | Built, untested: [ports](docs/ports.md) |
 | The recreation | Ongoing: [itinerary](docs/recreation-itinerary.md) |
 | Mod packages | Package loading, archives and game-content manifests done in the recreation: [mod support](docs/mod-support.md) |
 | Blair Witch Volumes 1–3 as packages | Binaries mapped against Nocturne's: [mod support](docs/mod-support.md#the-blair-witch-games) |
@@ -60,7 +59,7 @@ Presets, prerequisites and the Windows, macOS and Arm lanes are in
 | [About](docs/about.md) | Goals, the two source trees, licensing, tools |
 | [Screenshots](screenshots/README.md) | Screenshots from the decompilation/recreation |
 | [Progress](docs/progress.md) | Decompilation and compilation charts for every binary |
-| [Ports](docs/ports.md) | Each platform's status, and how to report a test |
+| [Ports](docs/ports.md) | Each platform's status, and how to report a netplay test |
 | [Mod support](docs/mod-support.md) | Packages, manifests and the Blair Witch games |
 | [Extracting game files](docs/extracting-game-files.md) | Getting the game files off your discs or images without running the installer |
 | [Translations](docs/translations.md) | Translating the project's own text, and how it is merged into a localised release |

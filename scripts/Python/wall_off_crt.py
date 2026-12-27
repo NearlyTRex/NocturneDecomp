@@ -118,6 +118,77 @@ def classify(b_img, mapping):
     return out
 
 
+CRT_KINDS = ("crt_named", "crt_region")
+
+
+def crt_boundary(kinds, callers):
+    """{CRT function: its callers in game code}, for those that have one."""
+    boundary = {}
+    for addr, (kind, _) in kinds.items():
+        game_callers = sorted(c for c in callers.get(addr, ())
+                              if kinds.get(c, ("game",))[0] == "game") if kind in CRT_KINDS else ()
+        if game_callers:
+            boundary[addr] = game_callers
+    return boundary
+
+
+def print_kinds(program, tally):
+    total = sum(tally.values())
+    print(f"{program}: {total} functions")
+    for k in ("game", "crt_named", "crt_region", "import"):
+        if tally[k]:
+            print(f"  {k:<11}: {tally[k]:5d}  ({100.0 * tally[k] / total:.1f}%)")
+    n_crt = sum(tally[k] for k in CRT_KINDS)
+    print(f"\nCRT total: {n_crt} functions "
+          f"({100.0 * n_crt / total:.1f}% of the binary)")
+
+
+def print_boundary(kinds, boundary, n_crt, source):
+    """The boundary's size, its most-called functions, and those still to name."""
+    print(f"  called directly from game code : {len(boundary)}   <- need names")
+    print(f"  reachable only from other CRT  : {n_crt - len(boundary)}   <- wall off, leave anonymous")
+
+    by_callers = sorted(boundary, key=lambda a: (-len(boundary[a]), a))
+    unnamed = [a for a in by_callers if kinds[a][0] != "crt_named"]
+    n_named = len(boundary) - len(unnamed)
+    print(f"\nof the {len(boundary)} boundary functions:")
+    print(f"  {n_named:4d} already carry a CRT name, from {source} or their own")
+    print(f"  {len(unnamed):4d} are unidentified   <- the actual manual worklist")
+
+    if n_named:
+        print("\nmost-called CRT entry points:")
+        for addr in by_callers[:15]:
+            print(f"  {addr}  {len(boundary[addr]):4d} game callers  {label_of(kinds, addr)}")
+    if unnamed:
+        print(f"\nunidentified CRT functions called from game code "
+              f"({len(unnamed)}) -- name these:")
+        for addr in unnamed[:25]:
+            print(f"  {addr}  {len(boundary[addr]):4d} game callers")
+
+
+def label_of(kinds, addr):
+    name = kinds[addr][1]
+    return sm.strip_addr_suffix(name) if name else "(unidentified)"
+
+
+def write_wall(path, program, kinds, boundary):
+    crt = sorted(a for a, (k, _) in kinds.items() if k in CRT_KINDS)
+    payload = {
+        "program": program,
+        "region_start": crt[0] if crt else None,
+        "counts": dict(Counter(k for k, _ in kinds.values())),
+        "crt_boundary": [
+            {"addr": a,
+             "name": kinds[a][1],
+             "game_callers": boundary[a]}
+            for a in sorted(boundary)],
+        "crt_interior": [a for a in crt if a not in boundary],
+    }
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=1)
+    print(f"\nwrote {path}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -131,82 +202,22 @@ def main(argv=None):
 
     with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
-    if args.min_confidence:
-        mapping["pairs"] = [p for p in mapping["pairs"]
-                            if p["confidence"] >= args.min_confidence]
+    mapping["pairs"] = [p for p in mapping["pairs"]
+                        if p["confidence"] >= args.min_confidence]
 
     b_img = sm.Image(mapping["to"])
     kinds = classify(b_img, mapping)
-
     tally = Counter(k for k, _ in kinds.values())
-    total = len(kinds)
-    crt_addrs = sorted(int(a, 16) for a, (k, _) in kinds.items()
-                       if k in ("crt_named", "crt_region"))
-    region_start = crt_addrs[0] if crt_addrs else None
-    print(f"{mapping['to']}: {total} functions")
-    for k in ("game", "crt_named", "crt_region", "import"):
-        if tally[k]:
-            print(f"  {k:<11}: {tally[k]:5d}  ({100.0 * tally[k] / total:.1f}%)")
-
-    crt = {a for a, (k, _) in kinds.items() if k in ("crt_named", "crt_region")}
-    print(f"\nCRT total: {len(crt)} functions "
-          f"({100.0 * len(crt) / total:.1f}% of the binary)")
-
-    # ---- the boundary ----------------------------------------------------
-    inv = b_img.callers_of()
-    boundary = {}
-    for addr in crt:
-        game_callers = sorted(c for c in inv.get(addr, ())
-                              if kinds.get(c, ("game",))[0] == "game")
-        if game_callers:
-            boundary[addr] = game_callers
-
-    interior = len(crt) - len(boundary)
-    print(f"  called directly from game code : {len(boundary)}   <- need names")
-    print(f"  reachable only from other CRT  : {interior}   <- wall off, leave anonymous")
-
-    named = {a: kinds[a][1] for a in boundary if kinds[a][0] == "crt_named"}
-    unnamed = sorted(a for a in boundary if kinds[a][0] != "crt_named")
-    print(f"\nof the {len(boundary)} boundary functions:")
-    print(f"  {len(named):4d} already carry a CRT name, from {mapping['from']} or their own")
-    print(f"  {len(unnamed):4d} are unidentified   <- the actual manual worklist")
-
-    if named:
-        print("\nmost-called named CRT entry points:")
-        for addr, callers in sorted(boundary.items(),
-                                    key=lambda kv: -len(kv[1]))[:15]:
-            nm = kinds[addr][1]
-            label = sm.strip_addr_suffix(nm) if nm else "(unidentified)"
-            print(f"  {addr}  {len(callers):4d} game callers  {label}")
-
-    if unnamed:
-        print(f"\nunidentified CRT functions called from game code "
-              f"({len(unnamed)}) -- name these:")
-        for addr in sorted(unnamed, key=lambda a: -len(boundary[a]))[:25]:
-            print(f"  {addr}  {len(boundary[addr]):4d} game callers")
+    boundary = crt_boundary(kinds, b_img.callers_of())
+    print_kinds(mapping["to"], tally)
+    print_boundary(kinds, boundary, sum(tally[k] for k in CRT_KINDS), mapping["from"])
 
     if args.list_boundary:
         print(f"\nall {len(boundary)} boundary functions:")
         for addr in sorted(boundary):
-            nm = kinds[addr][1]
-            print(f"  {addr}  {len(boundary[addr]):4d}  "
-                  f"{sm.strip_addr_suffix(nm) if nm else '(unidentified)'}")
-
+            print(f"  {addr}  {len(boundary[addr]):4d}  {label_of(kinds, addr)}")
     if args.out:
-        payload = {
-            "program": mapping["to"],
-            "region_start": f"{region_start:08x}" if region_start else None,
-            "counts": {k: tally[k] for k in tally},
-            "crt_boundary": [
-                {"addr": a,
-                 "name": kinds[a][1],
-                 "game_callers": boundary[a]}
-                for a in sorted(boundary)],
-            "crt_interior": sorted(a for a in crt if a not in boundary),
-        }
-        with open(args.out, "w", encoding="utf-8") as fh:
-            json.dump(payload, fh, indent=1)
-        print(f"\nwrote {args.out}")
+        write_wall(args.out, mapping["to"], kinds, boundary)
 
 
 if __name__ == "__main__":

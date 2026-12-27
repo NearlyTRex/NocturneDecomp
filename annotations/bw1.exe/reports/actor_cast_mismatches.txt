@@ -3,7 +3,7 @@ ACTOR POINTER CAST MISMATCH REPORT
 ====================================================================================================
 
 This report identifies locations where actor resolution functions
-(castToClassHash, resolveActorByName, getActor) return a pointer
+(castToClassHash, resolveActorByName, getActor, createActorByName) return a pointer
 that is cast to a type incompatible with the class specified by
 the ClassInfo argument. The ClassInfo tells us what class the actor
 actually is; when the cast doesn't match, all downstream field

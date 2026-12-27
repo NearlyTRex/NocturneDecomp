@@ -81,6 +81,40 @@ def test_what_is_written_is_a_global_and_what_is_read_only_may_be_a_constant():
                      "g_buffer": "global", "g_scale": "constant", "g_zero": "global", "DAT_00637000": "global"}
 
 
+# --- strings another item cuts short --------------------------------------------------
+
+def test_a_string_the_next_item_cuts_short_is_written_whole():
+    world = World()
+    world.add(Array(CHAR, 15), list(b"$CMotionController$$\0"), "$CMotionControl", name = "s_CMotionController")
+    kind, entry = world.extract()["s_CMotionController"]
+    # Its size stays what it covers in the program, where the next item starts
+    assert (kind, entry["type"], entry["initializer"], entry["size"]) == (
+        "constant", "char[21]", '"$CMotionController$$"', 15)
+    assert 'static char s_CMotionController[21] = "$CMotionController$$";' in gl.generate_constants_file([entry])
+
+
+@pytest.mark.parametrize("name, length, data, initializer", [
+    # Letters of a table, which runs on into the next one
+    ("g_MonthInitial", 3, b"JFMaea\0", "{ 'J', 'F', 'M' }"),
+    # What follows is not text, or the memory ends before the string does
+    ("s_key", 3, b"abc\x01\0", "{ 'a', 'b', 'c' }"),
+    ("s_end", 3, b"abcde", "{ 'a', 'b', 'c' }"),
+    # The string ends inside its array
+    ("s_whole", 4, b"abc\0def\0", '"abc"'),
+])
+def test_other_character_arrays_keep_their_declared_size(name, length, data, initializer):
+    world = World()
+    world.add(Array(CHAR, length), list(data), data[:length].split(b"\0")[0].decode(), name = name)
+    entry = world.extract()[name][1]
+    assert (entry["type"], entry["initializer"]) == (f"char[{length}]", initializer)
+
+
+def test_a_string_longer_than_any_is_not_written_cut():
+    world = World()
+    world.add(Array(CHAR, 2), list(b"a" * (gl.MAX_STRING_LENGTH + 1) + b"\0"), "aa", name = "s_long")
+    assert world.extract()["s_long"][1]["type"] == "char[2]"
+
+
 # --- constants files -------------------------------------------------------------------
 
 def test_an_empty_constants_file_says_so():

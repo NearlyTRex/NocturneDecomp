@@ -16,8 +16,8 @@ delta per instruction, so a `MOV [ESP + disp]` store lands at frame offset
 stack_frame.variables[].offset in the .json.
 
 This is a REVIEW FLAG, not a mechanical rewrite - each hit is a triage between a
-genuine dropped store and a store whose value nothing ever reads. Five gates keep
-the list small enough to read in one sitting - roughly two dozen hits over
+genuine dropped store and a store whose value nothing ever reads. Six gates keep
+the list small enough to read in one sitting - roughly thirty hits over
 nocedit, against about 1700 ungated. Each gate exists because of an observed
 false-positive class:
 
@@ -29,6 +29,10 @@ false-positive class:
   x87 operand sizes            `FSUB float ptr [ESP+0x64]` is a read; missing
                                float/double from the operand regex made every
                                folded float scratch look like a dropped store
+  FST and FIST stores          the value stays on the x87 stack and is used
+                               from there; Watcom leaves such a copy of nearly
+                               every temporary vector (zombie.cpp
+                               canBeAttracted)
   escapes to a CALL, via a     Watcom stages by-value struct arguments with
   contiguous run bottoming     `MOV [ESP+n], reg` and Ghidra names those slots
   out on a referenced local    local_NN too (stranger.cpp ladder helpers)
@@ -48,8 +52,9 @@ What does separate them is whether the escaping object is VARIABLE-LENGTH. A
 packet builder sets `header.size` explicitly, so the callee reads far past the
 head local; a `CVector3f *` / `CMatrix3x4f *` / `CBoundingBox3D *` / `char[N]`
 with a separate length argument does not. Triage each hit by the callee's
-parameter, not by geometry. Every true positive found in nocedit so far has been
-a `core/netgame.cpp` packet field.
+parameter, not by geometry. The true positives found in nocedit so far are
+`core/netgame.cpp` packet fields and the fourth vertex of a quad whose local was
+typed as a triangle (font.cpp render3DCharacter).
 
 Reads the Ghidra .cpp rather than the .keep on purpose: the dead local is a fact
 about what the decompiler emitted, and a .keep that reconstructed the field no
@@ -65,22 +70,27 @@ import re
 import sys
 from collections import defaultdict
 
+from x86_registers import GENERAL_REGISTERS, IMPLICIT_WRITES, READ_ONLY, written_register
+
 PTR = {'byte': 1, 'word': 2, 'dword': 4, 'qword': 8, 'tbyte': 10,
        'float': 4, 'double': 8}   # x87 operands render as float/double ptr
 SIZES = 'byte|word|dword|qword|tbyte|float|double'
-REGS = ('EAX', 'EBX', 'ECX', 'EDX', 'ESI', 'EDI', 'EBP')
 
 # "@00542e79 [ESP:-200]  # MOV dword ptr [ESP + 0x9], EAX"
 LINE = re.compile(r'^@([0-9a-f]+)\s+\[ESP:(-?\d+)\]\S*\s+#\s+(.*)$')
 # Only real stores. CMP/TEST/PUSH also take a memory operand first but read it.
-STORE = re.compile(r'^(?:MOV|FSTP?|FISTP?|SET\w+)\s+(' + SIZES + r')\s+ptr\s+'
-                   r'\[ESP(?:\s*([+-])\s*(0x[0-9a-f]+|\d+))?\]\s*,')
+# An x87 store and SETcc have no operand after it.
+STORE = re.compile(r'^(MOV|FSTP?|FISTP?|SET\w+)\s+(' + SIZES + r')\s+ptr\s+'
+                   r'\[ESP(?:\s*([+-])\s*(0x[0-9a-f]+|\d+))?\]\s*(?:,|$)')
+# These leave the value on the x87 stack, so the function goes on using it from
+# there and the slot is a leftover copy, not a value Ghidra lost
+COPIES = ('FST', 'FIST')
 ESP_MEM = re.compile(r'(' + SIZES + r')\s+ptr\s+'
                      r'\[ESP(?:\s*([+-])\s*(0x[0-9a-f]+|\d+))?\]')
 LEA_ESP = re.compile(r'^LEA\s+(\w+)\s*,\s*\[ESP(?:\s*([+-])\s*(0x[0-9a-f]+|\d+))?\]')
 LEA_REG = re.compile(r'^LEA\s+(\w+)\s*,\s*\[(\w+)(?:\s*([+-])\s*(0x[0-9a-f]+|\d+))?\]')
 REG_MEM = re.compile(r'(?:(' + SIZES + r')\s+ptr\s+)?'
-                     r'\[(' + '|'.join(REGS) + r')(?:\s*([+-])\s*(0x[0-9a-f]+|\d+))?\]')
+                     r'\[(' + '|'.join(sorted(GENERAL_REGISTERS)) + r')(?:\s*([+-])\s*(0x[0-9a-f]+|\d+))?\]')
 MOV_RR = re.compile(r'^MOV\s+(\w+)\s*,\s*(\w+)\s*$')
 DECL = re.compile(r'^\s{2,4}[A-Za-z_][\w \*\[\]]*?\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*;\s*$')
 
@@ -111,6 +121,77 @@ def unreferenced_locals(src_path):
     return out
 
 
+class _FrameScan:
+    """What a function's instructions do to its frame, one instruction at a time."""
+
+    def __init__(self):
+        self.writes, self.reads, self.arg_escapes = [], [], []
+        self.base_of = {}          # register -> frame offset it points at
+        self.pending = []          # frame addresses handed to the call being set up
+
+    def call(self, seq):
+        self.arg_escapes.extend((base, seq) for base in self.pending)
+        self.pending = []
+        # scratch registers do not survive the call
+        self.base_of = {r: b for r, b in self.base_of.items() if r in ('EBX', 'ESI', 'EDI', 'EBP')}
+
+    def _pointer(self, asm, delta):
+        """(register, frame offset) when the instruction points a register into the frame, else None."""
+        lea = LEA_ESP.match(asm)
+        if lea:
+            return lea.group(1), delta + _disp(lea.group(2), lea.group(3))
+        lea = LEA_REG.match(asm)
+        if lea and lea.group(2) in self.base_of:
+            return lea.group(1), self.base_of[lea.group(2)] + _disp(lea.group(3), lea.group(4))
+        copy = MOV_RR.match(asm)
+        if copy and copy.group(2) == 'ESP':
+            return copy.group(1), delta      # MOV reg,ESP - same escape as LEA reg,[ESP]
+        if copy and copy.group(2) in self.base_of:
+            return copy.group(1), self.base_of[copy.group(2)]
+        return None
+
+    def _access(self, asm, delta, address, seq):
+        """Record what the instruction writes and reads in the frame, directly or through a register."""
+        dest = None
+        store = STORE.match(asm)
+        if store:
+            dest = delta + _disp(store.group(3), store.group(4))
+            if store.group(1) not in COPIES:
+                self.writes.append((dest, PTR[store.group(2)], address, asm, seq))
+        for mm in ESP_MEM.finditer(asm):
+            off = delta + _disp(mm.group(2), mm.group(3))
+            if off != dest:
+                self.reads.append((off, PTR[mm.group(1)]))
+        for mm in REG_MEM.finditer(asm):
+            if mm.group(2) in self.base_of:
+                off = self.base_of[mm.group(2)] + _disp(mm.group(3), mm.group(4))
+                self.reads.append((off, PTR[mm.group(1) or 'dword']))
+
+    def step(self, asm, delta, address, seq):
+        """Apply one instruction at an ESP delta; seq is its place in the function."""
+        mnemonic, _, operands = asm.partition(' ')
+        mnemonic = mnemonic.split('.')[0]        # MOVSD.REP
+        if mnemonic == 'CALL':
+            self.call(seq)
+            return
+        pointer = self._pointer(asm, delta)
+        if pointer:
+            self.base_of[pointer[0]] = pointer[1]
+            return
+        # a frame address handed to a call, by push or via an outgoing-arg slot
+        source = operands.split(',')[-1].strip()
+        if source in self.base_of and (mnemonic == 'PUSH' or STORE.match(asm)):
+            self.pending.append(self.base_of[source])
+        # the delta is the one after the instruction, but a PUSH finds its operand
+        # before it moves ESP
+        self._access(asm, delta + 4 if mnemonic == 'PUSH' else delta, address, seq)
+        # any other definition of a register drops the base it was holding
+        written = None if mnemonic in READ_ONLY else written_register(operands)
+        for register in (written, *IMPLICIT_WRITES.get(mnemonic, ())):
+            if register:
+                self.base_of.pop(register, None)
+
+
 def scan(pcode_path):
     """(writes, reads, call_arg_escapes) in frame-offset coordinates.
 
@@ -119,76 +200,12 @@ def scan(pcode_path):
     the object is handed over. A store after every escape cannot be a dropped
     field of the escaped object - it is a dead spill that merely abuts one.
     """
-    writes, reads, arg_escapes = [], [], []
-    base_of = {}          # register -> frame offset it points at
-    pending = []          # LEA'd bases handed to the call being set up
-    seq = -1
-
+    frame = _FrameScan()
     with open(pcode_path, encoding='utf-8', errors='replace') as f:
-        pcode_lines = f.read().split('\n')
-    for line in pcode_lines:
-        m = LINE.match(line.strip())
-        if not m:
-            continue
-        # the line is stripped, so the text after '#' is never empty
-        addr, delta, asm = m.group(1), int(m.group(2)), m.group(3)
-        mnem = asm.split()[0]
-        seq += 1
-
-        if mnem == 'CALL':
-            arg_escapes.extend((base, seq) for base in pending)
-            pending = []
-            # scratch registers do not survive the call
-            base_of = {r: b for r, b in base_of.items()
-                       if r in ('EBX', 'ESI', 'EDI', 'EBP')}
-            continue
-
-        lea = LEA_ESP.match(asm)
-        if lea:
-            base_of[lea.group(1)] = delta + _disp(lea.group(2), lea.group(3))
-            continue
-        lea = LEA_REG.match(asm)
-        if lea and lea.group(2) in base_of:
-            base_of[lea.group(1)] = base_of[lea.group(2)] + _disp(lea.group(3), lea.group(4))
-            continue
-
-        mr = MOV_RR.match(asm)
-        if mr and mr.group(2) == 'ESP':
-            base_of[mr.group(1)] = delta      # MOV reg,ESP - same escape as LEA reg,[ESP]
-            continue
-        if mr:
-            if mr.group(2) in base_of:
-                base_of[mr.group(1)] = base_of[mr.group(2)]
-            else:
-                base_of.pop(mr.group(1), None)
-            continue
-
-        # a frame address handed to a call, by push or via an outgoing-arg slot
-        st = STORE.match(asm)
-        if mnem == 'PUSH' and asm.split()[-1] in base_of:
-            pending.append(base_of[asm.split()[-1]])
-        if st and asm.rstrip().split(',')[-1].strip() in base_of:
-            pending.append(base_of[asm.rstrip().split(',')[-1].strip()])
-
-        dest = None
-        if st:
-            dest = delta + _disp(st.group(2), st.group(3))
-            writes.append((dest, PTR.get(st.group(1), 4), addr, asm, seq))
-        for mm in ESP_MEM.finditer(asm):
-            off = delta + _disp(mm.group(2), mm.group(3))
-            if off != dest:
-                reads.append((off, PTR.get(mm.group(1), 4)))
-        # reads through a register that points into the frame
-        for mm in REG_MEM.finditer(asm):
-            if mm.group(2) in base_of:
-                off = base_of[mm.group(2)] + _disp(mm.group(3), mm.group(4))
-                reads.append((off, PTR.get(mm.group(1) or 'dword', 4)))
-
-        # any other definition of a register drops the base it was holding
-        if mnem in ('MOV', 'POP', 'ADD', 'SUB', 'XOR', 'AND', 'OR', 'MOVZX', 'MOVSX'):
-            base_of.pop(asm.split()[1].rstrip(','), None)
-
-    return writes, reads, arg_escapes
+        found = [m for m in (LINE.match(line.strip()) for line in f) if m]
+    for seq, m in enumerate(found):
+        frame.step(m.group(3), int(m.group(2)), m.group(1), seq)
+    return frame.writes, frame.reads, frame.arg_escapes
 
 
 def _function_files(json_path):
@@ -268,7 +285,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     all_hits = []
     for root in args.roots:
-        for json_path in glob.glob(os.path.join(root, '**', '*.json'), recursive=True):
+        for json_path in sorted(glob.glob(os.path.join(root, '**', '*.json'), recursive=True)):
             all_hits.extend(analyse(json_path))
 
     for src, name, typ, off, size, writes, head in all_hits:

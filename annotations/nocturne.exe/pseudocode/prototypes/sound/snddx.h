@@ -47,7 +47,7 @@ int __cdecl CDirectSoundDevice::setMode(CDirectSoundDevice *this_ptr,int bits_pe
 
 // Original: sound_snddx.cpp_CDirectSoundDevice_poll_FUN_0052a970
 // Address: 0052a970
-int __cdecl CDirectSoundDevice::poll(CDirectSoundDevice *this_ptr,short *output_buffer,int num_samples);
+int __cdecl CDirectSoundDevice::poll(CDirectSoundDevice *this_ptr);
 
 // Original: sound_snddx.cpp_CDirectSoundDevice_hasHardware3D_FUN_0052aa40
 // Address: 0052aa40
@@ -83,11 +83,11 @@ void __cdecl CDirectSoundDevice::freeSample(CDirectSoundDevice *this_ptr,int buf
 
 // Original: sound_snddx.cpp_CDirectSoundDevice_lockSample_FUN_0052adc0
 // Address: 0052adc0
-void * __cdecl CDirectSoundDevice::lockSample(CDirectSoundDevice *this_ptr,int buffer_id,int offset,int size);
+void * __cdecl CDirectSoundDevice::lockSample(CDirectSoundDevice *this_ptr,int buffer_id,int offset,int size,CSfxSample *sample);
 
 // Original: sound_snddx.cpp_CDirectSoundDevice_unlockSample_FUN_0052ae90
 // Address: 0052ae90
-void __cdecl CDirectSoundDevice::unlockSample(CDirectSoundDevice *this_ptr,int buffer_id);
+void __cdecl CDirectSoundDevice::unlockSample(CDirectSoundDevice *this_ptr,int buffer_id,int offset,int size,CSfxSample *sample);
 
 // Original: sound_snddx.cpp_CDirectSoundDevice_allocateSfx_FUN_0052af50
 // Address: 0052af50
@@ -97,9 +97,9 @@ int __cdecl CDirectSoundDevice::allocateSfx(CDirectSoundDevice *this_ptr,int sam
 // Address: 0052b240
 int __cdecl isValidSfxHandle(int sfx_handle);
 
-// Original: sound_snddx.cpp_CDirectSoundDevice_setSfxPos_FUN_0052b270
+// Original: sound_snddx.cpp_CDirectSoundDevice_applySfxChanges_FUN_0052b270
 // Address: 0052b270
-int __cdecl CDirectSoundDevice::setSfxPos(CDirectSoundDevice *this_ptr,CSfxSlot *slot,int update_flags);
+int __cdecl CDirectSoundDevice::applySfxChanges(CDirectSoundDevice *this_ptr,CSfxSlot *slot,int update_flags);
 
 // Original: sound_snddx.cpp_CDirectSoundDevice_isSfxPlaying_FUN_0052b7e0
 // Address: 0052b7e0
@@ -121,9 +121,9 @@ void __cdecl CDirectSoundDevice::killSfx(CDirectSoundDevice *this_ptr,CSfxSlot *
 // Address: 0052bbd0
 int __cdecl directSoundEnumerationCallback(LPGUID device_guid,LPCSTR description,LPCSTR module,LPVOID context);
 
-// Original: sound_snddx.cpp_CDirectSoundDevice_commitDeferredSettings_FUN_0052bdf0
+// Original: sound_snddx.cpp_CDirectSoundDevice_setReverb_FUN_0052bdf0
 // Address: 0052bdf0
-void __cdecl CDirectSoundDevice::commitDeferredSettings(CDirectSoundDevice *this_ptr);
+void __cdecl CDirectSoundDevice::setReverb(CDirectSoundDevice *this_ptr,float volume,float decay_time,float damping);
 
 // Original: sound_snddx.cpp_enumerateDirectSoundDevice_FUN_0052be40
 // Address: 0052be40

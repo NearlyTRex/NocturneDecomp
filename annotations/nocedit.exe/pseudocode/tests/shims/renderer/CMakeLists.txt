@@ -11,16 +11,24 @@ set(_trigl_pure
 # provides: the real one is trigl_exports.cpp, which reaches GL. And the mirror
 # pass's field of view, over the engine's viewport stack and projection scale:
 # the globals files that define them reach most of the game, so a stand-in
-# defines the three.
+# defines the three. And the shadow filter, over a light the test draws, the
+# display's buffers and the game's functions stood in for the same way, as is
+# the renderer under the flashlight's beam. And which way a polygon faces, under
+# the culling mode its test sets.
 nocturne_test_suite(shims_renderer
     EXCLUDE "_sequence\\.cpp$"
     SUBJECTS
         ${_trigl_pure}
         shims/renderer/builtin_dll.cpp
+        shims/renderer/light_beam.cpp
         shims/renderer/mirror_projection.cpp
+        shims/renderer/polygon_facing.cpp
+        shims/renderer/shadow_filter.cpp
         # Where the debug log goes.
         shims/watcom/path.cpp
     SUPPORT
+        beam_renderer_support.cpp
+        shadow_globals_support.cpp
         trigl_exports_support.cpp
         viewport_globals_support.cpp
 )

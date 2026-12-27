@@ -4,6 +4,7 @@
 
 #include "front_support.h"
 
+#include "game/reverb_setting.h"
 #include "gl/display_settings.h"
 #include "win32/mouse_capture.h"
 
@@ -684,6 +685,14 @@ float nocturne_movie_volume_get(void) {
 
 void nocturne_movie_volume_set(float volume) {
     stand.movie_level = volume;
+}
+
+int nocturne_reverb_enabled(void) {
+    return stand.reverb;
+}
+
+void nocturne_reverb_enable(int enabled) {
+    stand.reverb = enabled;
 }
 
 int __cdecl sound_sndmain_cpp_getAudioSampleRate_FUN_005ab260(void) {

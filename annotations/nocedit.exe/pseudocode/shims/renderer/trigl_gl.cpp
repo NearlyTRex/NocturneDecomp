@@ -167,6 +167,9 @@ const char *kFragmentSource = NOCTURNE_GLSL_VERSION
     "uniform vec3 u_fog_color;\n"
     "uniform int  u_debug;\n"
     "uniform int  u_envmap;\n"
+    "uniform int  u_layer;\n"
+    "uniform sampler2D u_layer_depth;\n"
+    "uniform float u_layer_fade;\n"
     "in vec4 v_color;\n"
     "in vec4 v_specular;\n"
     "in vec2 v_uv;\n"
@@ -211,6 +214,22 @@ const char *kFragmentSource = NOCTURNE_GLSL_VERSION
     "    if (u_fog_enabled != 0) {\n"
     "        c.rgb = mix(u_fog_color, c.rgb, clamp(v_specular.a, 0.0, 1.0));\n"
     "    }\n"
+    // One of a stack of additive layers is scaled by its alpha and rounded here,
+    // while the fraction is still known. The threshold is interleaved gradient
+    // noise, which is even over any few neighbouring pixels, stepped by the
+    // golden ratio, which is even over any few successive layers. Before that it
+    // is faded by how close behind it the scene is, or the depth test would cut
+    // each layer off in a line where it meets the ground.
+    "    if (u_layer > 0) {\n"
+    "        if (u_layer_fade > 0.0) {\n"
+    "            float behind = texelFetch(u_layer_depth, ivec2(gl_FragCoord.xy), 0).r;\n"
+    "            c.a *= clamp((behind - gl_FragCoord.z) * u_layer_fade, 0.0, 1.0);\n"
+    "        }\n"
+    "        float noise = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy),\n"
+    "                                                   vec2(0.06711056, 0.00583715))));\n"
+    "        float threshold = fract(noise + float(u_layer) * 0.61803399);\n"
+    "        c = vec4(floor(c.rgb * c.a * 255.0 + threshold) / 255.0, 1.0);\n"
+    "    }\n"
     "    o_color = c;\n"
     "}\n";
 
@@ -248,6 +267,9 @@ GLint g_loc_fog_enabled = -1;
 GLint g_loc_fog_color = -1;
 GLint g_loc_debug = -1;
 GLint g_loc_envmap = -1;
+GLint g_loc_layer = -1;
+GLint g_loc_layer_depth = -1;
+GLint g_loc_layer_fade = -1;
 
 // Scratch for one batch's worth of hardware vertices.
 std::vector<HardwareVertex> g_scratch;
@@ -262,6 +284,12 @@ int g_envmap_pass = 0;
 // What the shader was last told about reflections. The program starts with the
 // uniform at zero, so a build that never marks one never states it.
 int g_envmap_mode = 0;
+// The layer the batches are of, and the one the shader was last told of.
+int g_layer = 0;
+int g_layer_told = 0;
+// The same of how steeply a layer fades, 0 when there is no depth to fade by.
+float g_layer_fade = 0.0f;
+float g_layer_fade_told = 0.0f;
 bool g_current_valid = false;
 
 // Bumped every time that record is abandoned. Callers keep their own view of
@@ -318,6 +346,10 @@ bool build_program() {
     g_loc_fog_color = gl.GetUniformLocation(program, "u_fog_color");
     g_loc_debug = gl.GetUniformLocation(program, "u_debug");
     g_loc_envmap = gl.GetUniformLocation(program, "u_envmap");
+    g_loc_layer = gl.GetUniformLocation(program, "u_layer");
+    g_loc_layer_depth = gl.GetUniformLocation(program, "u_layer_depth");
+    g_loc_layer_fade =
+        (gl.Uniform1f != nullptr) ? gl.GetUniformLocation(program, "u_layer_fade") : -1;
 
     // The sampler never moves off unit 0, so it is set once.
     gl.UseProgram(program);
@@ -589,6 +621,83 @@ void release_depth_copy(MasterDepth &m) {
     m.width = m.height = 0;
 }
 
+// --- the depth behind a stack of layers --------------------------------------
+// A copy the shader can read, which a renderbuffer is not and the target being
+// drawn to must not be. Its unit is its own: 0 is the draws'.
+const int kLayerDepthUnit = 1;
+
+struct LayerDepth {
+    GLuint fbo = 0;
+    GLuint texture = 0;
+    int width = 0;
+    int height = 0;
+};
+
+LayerDepth g_layer_depth;
+
+void release_layer_depth() {
+    if (g_layer_depth.fbo != 0) {
+        gl.DeleteFramebuffers(1, &g_layer_depth.fbo);
+        gl.DeleteTextures(1, &g_layer_depth.texture);
+    }
+    g_layer_depth = LayerDepth();
+}
+
+// The texture and its framebuffer at the target's size, the texture left bound
+// to its unit. The entry points are ones gl_api requires of a context.
+bool ensure_layer_depth() {
+    gl.ActiveTexture(GL_TEXTURE0 + kLayerDepthUnit);
+    if (g_layer_depth.fbo != 0 && g_layer_depth.width == g_target_width &&
+        g_layer_depth.height == g_target_height) {
+        gl.BindTexture(GL_TEXTURE_2D, g_layer_depth.texture);
+        return true;
+    }
+    release_layer_depth();
+    gl.GenTextures(1, &g_layer_depth.texture);
+    gl.BindTexture(GL_TEXTURE_2D, g_layer_depth.texture);
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    // The scene's own depth format, or the two could not be copied between.
+    gl.TexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, g_target_width, g_target_height, 0,
+                  GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nullptr);
+    gl.GenFramebuffers(1, &g_layer_depth.fbo);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, g_layer_depth.fbo);
+    gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
+                            g_layer_depth.texture, 0);
+    gl.DrawBuffer(GL_NONE);
+    gl.ReadBuffer(GL_NONE);
+    g_layer_depth.width = g_target_width;
+    g_layer_depth.height = g_target_height;
+    if (gl.CheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE)
+        return true;
+    DLOG("render", "trigl_gl: layer depth incomplete at %dx%d", g_target_width, g_target_height);
+    release_layer_depth();
+    return false;
+}
+
+// Copy what the scene's depth is now, for the layers about to be drawn over it.
+bool take_layer_depth() {
+    const GLuint scene = (GLuint)nocturne_gl_scene_fbo();
+    if (!g_ready || scene == 0 || g_target_width <= 0 || g_loc_layer_fade < 0)
+        return false;
+    const bool made = ensure_layer_depth();
+    gl.ActiveTexture(GL_TEXTURE0);
+    if (made) {
+        gl.BindFramebuffer(GL_READ_FRAMEBUFFER, scene);
+        gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, g_layer_depth.fbo);
+        gl.BlitFramebuffer(0, 0, g_target_width, g_target_height, 0, 0, g_target_width,
+                           g_target_height, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+        gl.UseProgram(g_program);
+        gl.Uniform1i(g_loc_layer_depth, kLayerDepthUnit);
+        gl.UseProgram(0);
+    }
+    gl.BindFramebuffer(GL_FRAMEBUFFER, scene);
+    return made;
+}
+
+// Whether the stack being drawn has one.
+bool g_layer_depth_taken = false;
+
 } // namespace
 
 int nocturne_trigl_gl_init(void) {
@@ -633,10 +742,13 @@ void nocturne_trigl_gl_shutdown(void) {
     g_vbo_capacity = g_ibo_capacity = 0;
     // What the program was told went with it: there is no target until the next
     // one is told its size, it has no fog colour, and it starts with reflections
-    // off. The chained texture's name may be handed out again to another image.
+    // off and no layer. The chained texture's name may be handed out again to
+    // another image.
     g_target_width = g_target_height = 0;
     g_fog_color_dirty = true;
     g_envmap_mode = 0;
+    g_layer_told = 0;
+    g_layer_fade_told = 0.0f;
     g_envmap_chained = 0;
     g_ready = false;
     g_tried = false;
@@ -1070,6 +1182,7 @@ void nocturne_trigl_gl_release_depth(void) {
     for (int i = 0; i < kMasterDepthSlots; ++i)
         release_depth_copy(g_master_depth[i]);
     release_depth_copy(g_held_depth);
+    release_layer_depth();
 }
 
 int nocturne_trigl_gl_hold_depth(int width, int height) {
@@ -1169,10 +1282,27 @@ void nocturne_trigl_gl_draw_batch(const NocturneTriglBatch *batch) {
     }
 
     gl.UseProgram(g_program);
+    if (g_loc_layer >= 0 && g_layer != g_layer_told) {
+        gl.Uniform1i(g_loc_layer, g_layer);
+        g_layer_told = g_layer;
+    }
+    if (g_layer_fade != g_layer_fade_told) {
+        gl.Uniform1f(g_loc_layer_fade, g_layer_fade);
+        g_layer_fade_told = g_layer_fade;
+    }
     gl.DrawElements(GL_TRIANGLES, (GLsizei)batch->index_count, GL_UNSIGNED_SHORT, nullptr);
 
     gl.BindVertexArray(0);
     gl.UseProgram(0);
+}
+
+void nocturne_trigl_gl_set_layer(int layer, float reach) {
+    if (layer == 0)
+        g_layer_depth_taken = false;
+    else if (g_layer == 0)
+        g_layer_depth_taken = take_layer_depth();
+    g_layer = layer;
+    g_layer_fade = (g_layer_depth_taken && reach > 0.0f) ? 1.0f / reach : 0.0f;
 }
 
 #else // !NOCTURNE_GL_PRESENT
@@ -1235,5 +1365,6 @@ int nocturne_trigl_gl_return_depth(int, int) {
     return 0;
 }
 void nocturne_trigl_gl_draw_batch(const NocturneTriglBatch *) {}
+void nocturne_trigl_gl_set_layer(int, float) {}
 
 #endif // NOCTURNE_GL_PRESENT

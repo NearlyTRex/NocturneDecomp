@@ -4,7 +4,7 @@ Category `/Nocturne/Class/Game`.
 
 | build | size | state | RTTI size |
 |---|---:|---|---:|
-| nocedit | 84 | fields | — |
+| nocedit | 84 | fields | 84 |
 | nocturne | 84 | fields | 84 |
 | bw1 | 84 | fields | 84 |
 | blairwitch2 | 84 | fields | 84 |

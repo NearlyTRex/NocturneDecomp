@@ -9,8 +9,7 @@
 namespace nocturne::engine {
 
 // zraster.c's rasterisers, which step only x and depth (and red for the custom one) down the
-// edges, with depth in 24.8, and run the rows to the polygon's end. Back-face culling tests the
-// first three corners alone.
+// edges, with depth in 24.8, and run the rows to the polygon's end.
 class CZRaster {
 public:
     CZRaster(CSpecial &special, const C2d &two_d, const C3d &three_d,
@@ -27,6 +26,7 @@ public:
                                 const CustomScanlineDrawer &scanline_renderer);
 
 private:
+    // Whether the polygon faces away under the culling mode, by the area all its corners enclose.
     [[nodiscard]] bool isCulled(std::span<const platform::SRenderVertex> vertices) const;
 
     CSpecial &special_;

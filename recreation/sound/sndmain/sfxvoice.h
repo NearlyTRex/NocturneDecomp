@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sound/fwd.h"
+#include "sound/sndmain/sfxsend.h"
 
 #include <cstdint>
 #include <miniaudio.h>
@@ -29,6 +30,8 @@ public:
     void release();
     // One gain per output channel, in the sample's own scale: 1 plays it as recorded.
     void setGains(std::span<const float> channel_volumes);
+    // The gain it is sent to the reverb at, over the ones it plays at.
+    void setReverbSend(float gain);
     // A multiple of the sample's rate.
     void setPitch(float pitch);
     void setLooping(bool looping);
@@ -39,6 +42,7 @@ public:
 
 private:
     CSfxMixer &mixer_;
+    CSfxSend send_;
     ma_audio_buffer_ref data_{};
     ma_sound sound_{};
 };

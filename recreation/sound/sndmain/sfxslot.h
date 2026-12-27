@@ -54,6 +54,8 @@ public:
     float effective_frequency = 1.0F;
     std::array<float, kMaxChannels> distance_to_speakers{};
     std::array<float, kMaxChannels> channel_volumes{};
+    // The gain it goes to the reverb at, over the channels'.
+    float reverb_send = 0.0F;
     // The sample's distances, taken when it starts.
     float reference_distance = 0.0F;
     float min_distance = 0.0F;
@@ -69,6 +71,8 @@ private:
     void updateBoundPositionAndVelocity();
     void computeDistancesToSpeakers();
     void computeChannelVolumes();
+    void computeReverbSend();
+    void updateVoice();
     void advanceFade(float delta_time);
     [[nodiscard]] double computeDoppler() const;
     [[nodiscard]] std::size_t getChannelCount() const;

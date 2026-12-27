@@ -33,10 +33,12 @@ import argparse
 import json
 import sys
 from collections import Counter, defaultdict
+from dataclasses import dataclass, field
 
 
 import sibling_match as sm
 from diff_line_pins import classify
+from order_alignment import shape_agreement
 
 
 def pin_index(image, pins):
@@ -84,6 +86,117 @@ def tu_classes(pins_a, pins_b):
             for f in set(lines_a) | set(lines_b)}
 
 
+def pin_verdict(lines_a, lines_b, shifts):
+    """What the pins of a pair's two functions, {file: set(line)} each, say of the pair."""
+    if not lines_a or not lines_b:
+        return "unpinned"
+    shared = set(lines_a) & set(lines_b)
+    if not shared:
+        # Different source file on the two sides. This is the only sound
+        # error signal here: line numbers can legitimately move, filenames
+        # cannot.
+        return "conflict"
+    # Same file. Lines aligning under one of the file's supported
+    # deltas is stronger evidence still, but failing to align is not
+    # proof of error -- a local edit inside the function moves its
+    # lines without moving anything else.
+    aligned = any({x + d for x in lines_a[f]} & lines_b[f] for f in shared for d in shifts.get(f, {0}))
+    return "agree_line" if aligned else "agree_file"
+
+
+@dataclass
+class Scores:
+    """The verdicts on a mapping's pairs, and their tallies."""
+    # Verdict -> pairs, over all pairs, per supporting signal and per confidence band
+    overall: Counter = field(default_factory=Counter)
+    by_signal: defaultdict = field(default_factory=lambda: defaultdict(Counter))
+    by_band: defaultdict = field(default_factory=lambda: defaultdict(Counter))
+    # Shape agreement -> pairs. This second oracle is independent of the pins: pairs
+    # matched purely by call-graph propagation never consulted the shape, so
+    # disagreement there is a real error signal covering far more pairs.
+    shapes: Counter = field(default_factory=Counter)
+    # A record of each pair the pins decide
+    verdicts: list = field(default_factory=list)
+
+    def add(self, pair, verdict, shape):
+        self.overall[verdict] += 1
+        self.shapes[shape] += 1
+        self.by_band[sm.confidence_band(pair["confidence"])][verdict] += 1
+        for evidence in pair["evidence"]:
+            self.by_signal[evidence.split(":", 1)[0]][verdict] += 1
+
+
+def score(images, pins, pairs):
+    """The Scores of the pairs, from (source, target) images and pins."""
+    lines_a, lines_b = (pin_index(image, side) for image, side in zip(images, pins))
+    shapes_a, shapes_b = (sm.shapes_for(image) for image in images)
+    tus, shifts = tu_classes(*pins), tu_shifts(*pins)
+    print(f"pins: {len(pins[0])} in {images[0].program} ({len(lines_a)} functions), "
+          f"{len(pins[1])} in {images[1].program} ({len(lines_b)} functions)\n")
+    scores = Scores()
+    for pair in pairs:
+        a, b = pair["a"], pair["b"]
+        files_a, files_b = lines_a.get(a, {}), lines_b.get(b, {})
+        verdict = pin_verdict(files_a, files_b, shifts)
+        scores.add(pair, verdict, shape_agreement(shapes_a.get(a), shapes_b.get(b)))
+        if verdict != "unpinned":
+            scores.verdicts.append({
+                "a": a, "b": b, "name": pair["name"], "verdict": verdict,
+                "confidence": pair["confidence"], "evidence": pair["evidence"],
+                "a_files": sorted(files_a), "b_files": sorted(files_b),
+                "tu_class": tus.get(sorted(files_a)[0], "unknown"),
+            })
+    return scores
+
+
+def print_overall(scores):
+    overall, total = scores.overall, sum(scores.overall.values())
+    scored = total - overall["unpinned"]
+    print(f"{total} pairs: {scored} scoreable ({overall['unpinned']} unpinned)")
+    if scored:
+        for label, verdict, meaning in (("agree (line)", "agree_line", "same file, lines align"),
+                                        ("agree (file)", "agree_file", "same file, lines moved"),
+                                        ("CONFLICT    ", "conflict", "different source file")):
+            print(f"  {label}  {overall[verdict]:5d}  ({100.0*overall[verdict]/scored:.1f}%)  {meaning}")
+    print("\nindependent shape cross-check (all pairs, pins not involved):")
+    for k in ("identical", "same_mnemonics", "similar_size", "size_mismatch", "unshaped"):
+        if scores.shapes[k]:
+            print(f"  {k:<16}: {scores.shapes[k]:5d}  ({100.0*scores.shapes[k]/total:.1f}%)")
+
+
+def print_table(title, data, order):
+    print(f"\n{title}")
+    print(f"  {'':<15} {'line':>6} {'file':>6} {'CONFLICT':>9} {'err%':>7} {'unpinned':>9}")
+    for key in order:
+        c = data.get(key)
+        if not c:
+            continue
+        n = c["agree_line"] + c["agree_file"] + c["conflict"]
+        err = f"{100.0 * c['conflict'] / n:.1f}%" if n else "-"
+        print(f"  {key:<15} {c['agree_line']:>6} {c['agree_file']:>6} "
+              f"{c['conflict']:>9} {err:>7} {c['unpinned']:>9}")
+
+
+def print_conflicts(verdicts, listed):
+    # A conflict inside a diverged TU is far less alarming than one inside an
+    # identical TU, where the two builds' sources agree and a mismatch is
+    # unambiguously a matcher error.
+    conflicts = [v for v in verdicts if v["verdict"] == "conflict"]
+    if not conflicts:
+        return
+    print("\nconflicts by TU class of the source-side file:")
+    for tu, n in Counter(v["tu_class"] for v in conflicts).most_common():
+        print(f"  {tu:<15}: {n}")
+    if not listed:
+        return
+    print(f"\nall {len(conflicts)} conflicts:")
+    for v in sorted(conflicts, key=lambda v: -v["confidence"]):
+        print(f"  {v['confidence']:.2f} {v['a']} -> {v['b']}  "
+              f"{sm.strip_addr_suffix(v['name'])[:56]}")
+        print(f"        A={','.join(v['a_files'])}  B={','.join(v['b_files'])}")
+        print(f"        {', '.join(v['evidence'])[:110]}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -97,140 +210,19 @@ def main(argv=None):
 
     with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
+    scores = score((sm.Image(mapping["from"]), sm.Image(mapping["to"])),
+                   (sm.load_pins(args.pins_a), sm.load_pins(args.pins_b)), mapping["pairs"])
 
-    a_img = sm.Image(mapping["from"])
-    b_img = sm.Image(mapping["to"])
-    pins_a = sm.load_pins(args.pins_a)
-    pins_b = sm.load_pins(args.pins_b)
-
-    fa = pin_index(a_img, pins_a)
-    fb = pin_index(b_img, pins_b)
-    tus = tu_classes(pins_a, pins_b)
-    shifts = tu_shifts(pins_a, pins_b)
-
-    # Second, independent oracle: the relaxed instruction shape. Pairs matched
-    # purely by call-graph propagation never consulted it, so disagreement
-    # there is a real error signal covering far more pairs than the pins do.
-    shapes_a = sm.shapes_for(a_img)
-    shapes_b = sm.shapes_for(b_img)
-
-    print(f"pins: {len(pins_a)} in {mapping['from']} ({len(fa)} functions), "
-          f"{len(pins_b)} in {mapping['to']} ({len(fb)} functions)\n")
-
-    verdicts = []
-    # per-signal and per-band tallies: Counter of (bucket -> agree/conflict)
-    by_signal = defaultdict(Counter)
-    by_band = defaultdict(Counter)
-    overall = Counter()
-    shape_check = Counter()
-
-    for pair in mapping["pairs"]:
-        a, b = pair["a"], pair["b"]
-        sa, sb = fa.get(a, {}), fb.get(b, {})
-        if not sa or not sb:
-            verdict = "unpinned"
-        elif set(sa).isdisjoint(sb):
-            # Different source file on the two sides. This is the only sound
-            # error signal here: line numbers can legitimately move, filenames
-            # cannot.
-            verdict = "conflict"
-        else:
-            # Same file. Lines aligning under one of the file's supported
-            # deltas is stronger evidence still, but failing to align is not
-            # proof of error -- a local edit inside the function moves its
-            # lines without moving anything else.
-            verdict = "agree_file"
-            for f in set(sa) & set(sb):
-                deltas = shifts.get(f, {0})
-                if any({x + d for x in sa[f]} & sb[f] for d in deltas):
-                    verdict = "agree_line"
-                    break
-
-        overall[verdict] += 1
-
-        # shape cross-check (independent of pins entirely)
-        sha, shb = shapes_a.get(a), shapes_b.get(b)
-        if sha and shb:
-            if sha.strict == shb.strict:
-                shape_check["identical"] += 1
-            elif sha.relaxed == shb.relaxed:
-                shape_check["same_mnemonics"] += 1
-            elif abs(sha.ninsn - shb.ninsn) <= max(4, 0.25 * sha.ninsn):
-                shape_check["similar_size"] += 1
-            else:
-                shape_check["size_mismatch"] += 1
-        else:
-            shape_check["unshaped"] += 1
-        c = pair["confidence"]
-        band = "0.95+" if c >= 0.95 else "0.90+" if c >= 0.90 else \
-               "0.80+" if c >= 0.80 else "0.60+" if c >= 0.60 else "<0.60"
-        by_band[band][verdict] += 1
-        for e in pair["evidence"]:
-            by_signal[e.split(":", 1)[0]][verdict] += 1
-
-        if verdict != "unpinned":
-            verdicts.append({
-                "a": a, "b": b, "name": pair["name"], "verdict": verdict,
-                "confidence": c, "evidence": pair["evidence"],
-                "a_files": sorted(sa), "b_files": sorted(sb),
-                "tu_class": tus.get(sorted(sa)[0], "unknown"),
-            })
-
-    scored = overall["agree_line"] + overall["agree_file"] + overall["conflict"]
-    print(f"{len(mapping['pairs'])} pairs: {scored} scoreable "
-          f"({overall['unpinned']} unpinned)")
-    if scored:
-        print(f"  agree (line)  {overall['agree_line']:5d}  "
-              f"({100.0*overall['agree_line']/scored:.1f}%)  same file, lines align")
-        print(f"  agree (file)  {overall['agree_file']:5d}  "
-              f"({100.0*overall['agree_file']/scored:.1f}%)  same file, lines moved")
-        print(f"  CONFLICT      {overall['conflict']:5d}  "
-              f"({100.0*overall['conflict']/scored:.1f}%)  different source file")
-
-    print("\nindependent shape cross-check (all pairs, pins not involved):")
-    tot = sum(shape_check.values())
-    for k in ("identical", "same_mnemonics", "similar_size", "size_mismatch", "unshaped"):
-        if shape_check[k]:
-            print(f"  {k:<16}: {shape_check[k]:5d}  ({100.0*shape_check[k]/tot:.1f}%)")
-
-    def table(title, data, order=None):
-        print(f"\n{title}")
-        print(f"  {'':<15} {'line':>6} {'file':>6} {'CONFLICT':>9} {'err%':>7} {'unpinned':>9}")
-        for key in (order or sorted(data, key=lambda k: -sum(data[k].values()))):
-            c = data.get(key)
-            if not c:
-                continue
-            n = c["agree_line"] + c["agree_file"] + c["conflict"]
-            err = f"{100.0 * c['conflict'] / n:.1f}%" if n else "-"
-            print(f"  {key:<15} {c['agree_line']:>6} {c['agree_file']:>6} "
-                  f"{c['conflict']:>9} {err:>7} {c['unpinned']:>9}")
-
-    table("by supporting signal (a pair counts under each of its signals):", by_signal)
-    table("by confidence band:", by_band,
-          order=["0.95+", "0.90+", "0.80+", "0.60+", "<0.60"])
-
-    # A conflict inside a diverged TU is far less alarming than one inside an
-    # identical TU, where the two builds' sources agree and a mismatch is
-    # unambiguously a matcher error.
-    conflicts = [v for v in verdicts if v["verdict"] == "conflict"]
-    if conflicts:
-        print("\nconflicts by TU class of the source-side file:")
-        for tu, n in Counter(v["tu_class"] for v in conflicts).most_common():
-            print(f"  {tu:<15}: {n}")
-
-    if args.list_conflicts and conflicts:
-        print(f"\nall {len(conflicts)} conflicts:")
-        for v in sorted(conflicts, key=lambda v: -v["confidence"]):
-            print(f"  {v['confidence']:.2f} {v['a']} -> {v['b']}  "
-                  f"{sm.strip_addr_suffix(v['name'])[:56]}")
-            print(f"        A={','.join(v['a_files'])}  B={','.join(v['b_files'])}")
-            print(f"        {', '.join(v['evidence'])[:110]}")
+    print_overall(scores)
+    print_table("by supporting signal (a pair counts under each of its signals):", scores.by_signal,
+                sorted(scores.by_signal, key=lambda k: -sum(scores.by_signal[k].values())))
+    print_table("by confidence band:", scores.by_band, [band for band, _ in sm.CONFIDENCE_BANDS])
+    print_conflicts(scores.verdicts, args.list_conflicts)
 
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
-            json.dump({"mapping": args.mapping, "verdicts": verdicts}, fh, indent=1)
+            json.dump({"mapping": args.mapping, "verdicts": scores.verdicts}, fh, indent=1)
         print(f"\nwrote {args.out}", file=sys.stderr)
-
     return 0
 
 

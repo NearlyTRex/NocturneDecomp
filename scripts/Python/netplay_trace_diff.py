@@ -36,6 +36,18 @@ Defaults to build/netplay/Host and build/netplay/Client.
 import os
 import sys
 from collections import defaultdict
+from typing import NamedTuple
+
+
+class SimFrame(NamedTuple):
+    """One frame of a trace."""
+    number: int
+    header: str
+    # Slot -> the line of each character
+    chars: dict
+    # Index -> (name, position, area) of every actor so far
+    actors: dict
+    events: list
 
 
 def _actor(fields):
@@ -69,7 +81,7 @@ def _trace_lines(path):
 
 
 def sim_frames(path):
-    """Yield (frame, header, {slot: line}, {actor_index: (name, pos, area)}, [event]).
+    """Yield each frame of a trace.
 
     The actor dict is cumulative - the writer emits an actor only when it moved,
     so state carries forward until the next change. The event list is per-frame:
@@ -84,7 +96,7 @@ def sim_frames(path):
     for seq, kind, line in _trace_lines(path):
         if kind == 'F':
             if frame is not None:
-                yield frame, header, chars, actors, events
+                yield SimFrame(frame, header, chars, actors, events)
             frame, header, chars, events = seq, line.rstrip('\n'), {}, []
         elif kind == 'E':
             events.append(' '.join(line.split()[2:]))
@@ -95,78 +107,82 @@ def sim_frames(path):
         elif frame is not None:
             _add_line(chars, kind, line.rstrip('\n'))
     if frame is not None:
-        yield frame, header, chars, actors, events
+        yield SimFrame(frame, header, chars, actors, events)
 
 
-def diff_sim(host_path, guest_path):
-    host, guest = sim_frames(host_path), sim_frames(guest_path)
-    try:
-        hf, hh, hc, ha, he = next(host)
-        gf, gh, gc, ga, ge = next(guest)
-    except StopIteration:
-        print("  one of the traces is empty")
-        return
-    # When each machine first emitted a given event line, so an event that
-    # happens on both but at different frames is reported as the skew it is
-    # rather than as two unrelated divergences.
-    h_first, g_first = {}, {}
+def _note_events(first_seen, frame):
+    """Remember the frame an event line was first emitted on."""
+    for event in frame.events:
+        first_seen.setdefault(event, frame.number)
 
-    found = {}
-    common = 0
-    while True:
-        if hf < gf:
-            for e in he:
-                h_first.setdefault(e, hf)
-            try:
-                hf, hh, hc, ha, he = next(host)
-            except StopIteration:
-                break
-            continue
-        if gf < hf:
-            for e in ge:
-                g_first.setdefault(e, gf)
-            try:
-                gf, gh, gc, ga, ge = next(guest)
-            except StopIteration:
-                break
-            continue
 
-        for e in he:
-            h_first.setdefault(e, hf)
-        for e in ge:
-            g_first.setdefault(e, gf)
-        common += 1
-        if 'header' not in found and hh.split(None, 2)[2] != gh.split(None, 2)[2]:
-            found['header'] = (hf, hh, gh)
-        if 'character' not in found:
-            for slot in sorted(set(hc) & set(gc)):
-                if hc[slot] != gc[slot]:
-                    found['character'] = (hf, hc[slot], gc[slot])
-                    break
-        if 'actor' not in found:
-            for idx in sorted(set(ha) & set(ga)):
-                if ha[idx] != ga[idx]:
-                    found['actor'] = (hf, f"{idx} {ha[idx]}", f"{idx} {ga[idx]}")
-                    break
-            if 'actor' not in found and set(ha) != set(ga):
-                only = (set(ha) ^ set(ga))
-                idx = sorted(only)[0]
-                side = 'host' if idx in ha else 'guest'
-                found['actor'] = (hf, f"{idx} only on {side}", '')
+def common_frames(host, guest, host_first, guest_first):
+    """(host frame, guest frame) for each frame number both traces have.
 
-        try:
-            hf, hh, hc, ha, he = next(host)
-            gf, gh, gc, ga, ge = next(guest)
-        except StopIteration:
-            break
+    host_first and guest_first are given each event line's first frame on that
+    machine, so an event that happens on both but at different frames is reported
+    as the skew it is rather than as two unrelated divergences. Once a trace ends
+    the other's later frames only complete such a skew: an event of theirs the
+    ended trace lacks may just not have happened there yet."""
+    host_frame, guest_frame = next(host, None), next(guest, None)
+    while host_frame is not None and guest_frame is not None:
+        ahead = host_frame.number - guest_frame.number
+        if ahead <= 0:
+            _note_events(host_first, host_frame)
+        if ahead >= 0:
+            _note_events(guest_first, guest_frame)
+        if ahead == 0:
+            yield host_frame, guest_frame
+        if ahead <= 0:
+            host_frame = next(host, None)
+        if ahead >= 0:
+            guest_frame = next(guest, None)
+    for frame, rest, own, other in ((host_frame, host, host_first, guest_first),
+                                    (guest_frame, guest, guest_first, host_first)):
+        while frame is not None:
+            _note_events(own, frame._replace(events=[e for e in frame.events if e in other]))
+            frame = next(rest, None)
 
-    print(f"  frames compared: {common}")
-    skewed = sorted(((g_first[e] - h_first[e], e, h_first[e], g_first[e])
-                     for e in set(h_first) & set(g_first)
-                     if h_first[e] != g_first[e]),
+
+def _differing_key(host, guest):
+    """The first key both have with different values, or None."""
+    return next((key for key in sorted(set(host) & set(guest)) if host[key] != guest[key]), None)
+
+
+def _header_difference(host, guest):
+    # without the frame number and the F; a trace cut off mid-line has nothing after them
+    if host.header.split(None, 2)[2:] == guest.header.split(None, 2)[2:]:
+        return None
+    return host.header, guest.header
+
+
+def _character_difference(host, guest):
+    slot = _differing_key(host.chars, guest.chars)
+    return None if slot is None else (host.chars[slot], guest.chars[slot])
+
+
+def _actor_difference(host, guest):
+    index = _differing_key(host.actors, guest.actors)
+    if index is not None:
+        return f"{index} {host.actors[index]}", f"{index} {guest.actors[index]}"
+    one_sided = sorted(set(host.actors) ^ set(guest.actors))
+    if not one_sided:
+        return None
+    side = 'host' if one_sided[0] in host.actors else 'guest'
+    return f"{one_sided[0]} only on {side}", ''
+
+
+DIFFERENCES = {'header': _header_difference, 'character': _character_difference, 'actor': _actor_difference}
+
+
+def _print_events(host_first, guest_first):
+    """The events whose first frame differs, and those only one machine had."""
+    skewed = sorted(((guest_first[e] - host_first[e], e, host_first[e], guest_first[e])
+                     for e in set(host_first) & set(guest_first)
+                     if host_first[e] != guest_first[e]),
                     key=lambda r: min(r[2], r[3]))
-    only = sorted([(h_first[e], 'host ', e) for e in set(h_first) - set(g_first)] +
-                  [(g_first[e], 'guest', e) for e in set(g_first) - set(h_first)])
+    only = sorted([(host_first[e], 'host ', e) for e in set(host_first) - set(guest_first)] +
+                  [(guest_first[e], 'guest', e) for e in set(guest_first) - set(host_first)])
     if skewed:
         print(f"\n  {len(skewed)} event(s) happen on both machines at DIFFERENT frames"
               f" - earliest first:")
@@ -178,15 +194,37 @@ def diff_sim(host_path, guest_path):
             print(f"    frame {fr:6d}  {side} only  {e}")
     if not skewed and not only:
         print("  no event-list divergence")
-    for kind in ('header', 'character', 'actor'):
-        if kind in found:
-            frame, a, b = found[kind]
-            print(f"\n  first {kind} divergence at frame {frame}")
-            print(f"    host : {a}")
-            if b:
-                print(f"    guest: {b}")
-        else:
-            print(f"  no {kind} divergence")
+
+
+def _print_difference(kind, difference):
+    """The first divergence of one kind: (frame, host's side, guest's side), or None."""
+    if difference is None:
+        print(f"  no {kind} divergence")
+        return
+    frame, host, guest = difference
+    print(f"\n  first {kind} divergence at frame {frame}")
+    print(f"    host : {host}")
+    if guest:
+        print(f"    guest: {guest}")
+
+
+def diff_sim(host_path, guest_path):
+    if any(next(sim_frames(path), None) is None for path in (host_path, guest_path)):
+        print("  one of the traces is empty")
+        return
+    host_first, guest_first, found = {}, {}, {}
+    common = 0
+    for host, guest in common_frames(sim_frames(host_path), sim_frames(guest_path), host_first, guest_first):
+        common += 1
+        for kind, difference_of in DIFFERENCES.items():
+            difference = None if kind in found else difference_of(host, guest)
+            if difference:
+                found[kind] = (host.number, *difference)
+
+    print(f"  frames compared: {common}")
+    _print_events(host_first, guest_first)
+    for kind in DIFFERENCES:
+        _print_difference(kind, found.get(kind))
 
 
 def diff_rng(host_path, guest_path):

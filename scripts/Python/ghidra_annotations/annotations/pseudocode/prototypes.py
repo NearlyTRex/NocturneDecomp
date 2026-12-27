@@ -3,7 +3,7 @@
 import re
 from ghidra_annotations.util.log import log_info
 from ghidra_annotations.annotations.pseudocode.basetypes import type_includes
-from ghidra_annotations.annotations.pseudocode.functions import _detect_format_attribute
+from ghidra_annotations.annotations.pseudocode.functions import detect_format_attribute
 
 
 _WORD_RE = re.compile(r'\b[A-Za-z_][A-Za-z0-9_]*\b')
@@ -176,7 +176,7 @@ def _generate_template_prototype(signature, funcdef_param_indices):
 def _format_attribute(signature):
     """The printf/scanf format attribute of a variadic function, empty for any other."""
     before_params, params_str = _split_signature(signature)
-    return _detect_format_attribute(params_str, before_params.split()[-1]) if before_params else ""
+    return detect_format_attribute(params_str, before_params.split()[-1]) if before_params else ""
 
 
 def _prototype_lines(signature, funcdef_types):

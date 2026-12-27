@@ -190,6 +190,85 @@ def _find_resolution_calls(filepath, classinfo_map):
     return results
 
 
+def _pseudocode_files(src_dir):
+    """Every function's .cpp, or its .keep.cpp in place of it.
+
+    The *.cpp glob finds both, and the unit directories, which are named x.cpp.
+    """
+    found = [f for f in glob.glob(os.path.join(src_dir, '**', '*.cpp'), recursive=True) if os.path.isfile(f)]
+    kept = {f.removesuffix('.keep.cpp') + '.cpp' for f in found if f.endswith('.keep.cpp')}
+    return sorted(f for f in found if f not in kept)
+
+
+def _section(title):
+    return ["=" * 100, title, "=" * 100, ""]
+
+
+def _grouped(calls, key):
+    """key(call) -> its calls, in their order."""
+    groups = defaultdict(list)
+    for call in calls:
+        groups[key(call)].append(call)
+    return groups
+
+
+def _summary_lines(resolved, mismatches, unresolved):
+    lines = ["-" * 100, "SUMMARY", "-" * 100, "",
+             "  Total resolution calls found:  %d" % len(resolved),
+             "  Type mismatches found:         %d" % len(mismatches),
+             "  Unresolved (indirect variable): %d" % len(unresolved),
+             ""]
+    if resolved:
+        by_func = _grouped(resolved, lambda call: call['function'])
+        lines += ["  Calls by function:",
+                  *("    %-30s %d calls" % (func, len(by_func[func])) for func in sorted(by_func)), ""]
+    if mismatches:
+        by_expected = _grouped(mismatches, lambda call: call['expected_class'])
+        lines += ["  Mismatches by expected class:",
+                  *("    %-25s %d mismatches" % (cls, len(by_expected[cls]))
+                    for cls in sorted(by_expected, key=lambda c: -len(by_expected[c]))), ""]
+        by_cast = _grouped(mismatches, lambda call: call['cast_type'])
+        lines += ["  Mismatches by actual cast type:",
+                  *("    %-25s %d times (should be: %s)" % (
+                      cls, len(by_cast[cls]), ', '.join(sorted({call['expected_class'] for call in by_cast[cls]})))
+                    for cls in sorted(by_cast, key=lambda c: -len(by_cast[c]))), ""]
+    return lines
+
+
+def _file_lines(calls, src_dir, detail):
+    """The calls under a heading for each file; detail(call) gives the lines below a call's own."""
+    lines = []
+    by_file = _grouped(calls, lambda call: os.path.relpath(call['file'], src_dir))
+    for rel_path in sorted(by_file):
+        lines += ["-" * 80, "  %s" % rel_path, "-" * 80]
+        for call in by_file[rel_path]:
+            lines += ["", "  Line %d: %s()" % (call['line_no'], call['function']), *detail(call)]
+        lines.append("")
+    return lines
+
+
+def _mismatch_lines(mismatches, src_dir, hierarchy):
+    if not mismatches:
+        return []
+
+    def detail(call):
+        for label, class_name in (("Expected class:", call['expected_class']), ("Actual cast:", call['cast_type'])):
+            yield "    %-15s %-20s (%s)" % (label, class_name, ' -> '.join(ancestor_chain(class_name, hierarchy)))
+    return _section("DETAILED FINDINGS") + _file_lines(mismatches, src_dir, detail)
+
+
+def _unresolved_lines(unresolved, src_dir):
+    """The calls whose class is passed via an intermediate variable."""
+    if not unresolved:
+        return []
+    return [*_section("UNRESOLVED CALLS (class identity passed via variable)"),
+            "These calls pass the class hash or name through an intermediate variable",
+            "rather than directly from a ClassInfo global or string literal.",
+            "Manual inspection is needed to determine the expected class.",
+            "",
+            *_file_lines(unresolved, src_dir, lambda call: [call['window']])]
+
+
 def generate_actor_cast_report(pseudocode_src_dir, reports_dir):
     """Generate actor pointer cast mismatch report.
 
@@ -197,157 +276,35 @@ def generate_actor_cast_report(pseudocode_src_dir, reports_dir):
         pseudocode_src_dir: Path to pseudocode/src directory
         reports_dir: Path to output reports directory
     """
-    pseudocode_dir = os.path.dirname(pseudocode_src_dir)
-    headers_dir = os.path.join(pseudocode_dir, 'include', 'types', 'classes')
-    globals_dir = os.path.join(pseudocode_dir, 'include', 'globals')
-
-    hierarchy = build_class_hierarchy(headers_dir)
+    include_dir = os.path.join(os.path.dirname(pseudocode_src_dir), 'include')
+    hierarchy = build_class_hierarchy(os.path.join(include_dir, 'types', 'classes'))
     log_info("Actor cast report: %d classes in hierarchy" % len(hierarchy))
-
-    classinfo_map = _build_classinfo_map(globals_dir)
+    classinfo_map = _build_classinfo_map(os.path.join(include_dir, 'globals'))
     log_info("Actor cast report: %d ClassInfo globals" % len(classinfo_map))
 
-    # Scan all pseudocode .cpp files, a function's .keep.cpp in place of its .cpp
-    # (the *.cpp glob finds both, and the unit directories, which are named x.cpp),
-    # chosen by name, not by which one the glob, in the filesystem's order, gave first.
-    found = [f for f in glob.glob(os.path.join(pseudocode_src_dir, '**', '*.cpp'), recursive=True)
-             if os.path.isfile(f)]
-    kept = {f.removesuffix('.keep.cpp') + '.cpp' for f in found if f.endswith('.keep.cpp')}
-    cpp_files = sorted(f for f in found if f not in kept)
+    calls = [call for path in _pseudocode_files(pseudocode_src_dir)
+             for call in _find_resolution_calls(path, classinfo_map)]
+    resolved = [call for call in calls if call['expected_class'] is not None]
+    unresolved = [call for call in calls if call['expected_class'] is None]
+    mismatches = [call for call in resolved if call['cast_type'] != '(unknown)'
+                  and not _is_compatible_type(call['cast_type'], call['expected_class'], hierarchy)]
 
-    all_calls = []
-    mismatches = []
-    unresolved = []
-    for filepath in cpp_files:
-        calls = _find_resolution_calls(filepath, classinfo_map)
-        for call in calls:
-            if call['expected_class'] is None:
-                unresolved.append(call)
-                continue
-            all_calls.append(call)
-            if call['cast_type'] == '(unknown)':
-                continue
-            if not _is_compatible_type(call['cast_type'], call['expected_class'], hierarchy):
-                mismatches.append(call)
-
-    # Build report
-    lines = []
-    lines.append("=" * 100)
-    lines.append("ACTOR POINTER CAST MISMATCH REPORT")
-    lines.append("=" * 100)
-    lines.append("")
-    lines.append("This report identifies locations where actor resolution functions")
-    lines.append("(castToClassHash, resolveActorByName, getActor) return a pointer")
-    lines.append("that is cast to a type incompatible with the class specified by")
-    lines.append("the ClassInfo argument. The ClassInfo tells us what class the actor")
-    lines.append("actually is; when the cast doesn't match, all downstream field")
-    lines.append("accesses and vtable calls will be wrong.")
-    lines.append("")
-
-    # Summary
-    lines.append("-" * 100)
-    lines.append("SUMMARY")
-    lines.append("-" * 100)
-    lines.append("")
-    lines.append("  Total resolution calls found:  %d" % len(all_calls))
-    lines.append("  Type mismatches found:         %d" % len(mismatches))
-    lines.append("  Unresolved (indirect variable): %d" % len(unresolved))
-    lines.append("")
-
-    if all_calls:
-        by_func = defaultdict(int)
-        for call in all_calls:
-            by_func[call['function']] += 1
-        lines.append("  Calls by function:")
-        for func in sorted(by_func):
-            lines.append("    %-30s %d calls" % (func, by_func[func]))
-        lines.append("")
-
-    if mismatches:
-        by_expected = defaultdict(list)
-        for m in mismatches:
-            by_expected[m['expected_class']].append(m)
-
-        lines.append("  Mismatches by expected class:")
-        for cls in sorted(by_expected, key=lambda c: -len(by_expected[c])):
-            lines.append("    %-25s %d mismatches" % (cls, len(by_expected[cls])))
-        lines.append("")
-
-        by_cast = defaultdict(list)
-        for m in mismatches:
-            by_cast[m['cast_type']].append(m)
-
-        lines.append("  Mismatches by actual cast type:")
-        for cls in sorted(by_cast, key=lambda c: -len(by_cast[c])):
-            lines.append("    %-25s %d times (should be: %s)" % (
-                cls, len(by_cast[cls]),
-                ', '.join(sorted(set(m['expected_class'] for m in by_cast[cls])))))
-        lines.append("")
-
-        # Detailed findings
-        lines.append("=" * 100)
-        lines.append("DETAILED FINDINGS")
-        lines.append("=" * 100)
-        lines.append("")
-
-        by_file = defaultdict(list)
-        for m in mismatches:
-            rel = os.path.relpath(m['file'], pseudocode_src_dir)
-            by_file[rel].append(m)
-
-        for rel_path in sorted(by_file):
-            file_mismatches = by_file[rel_path]
-            lines.append("-" * 80)
-            lines.append("  %s" % rel_path)
-            lines.append("-" * 80)
-            for m in file_mismatches:
-                expected_chain = ' -> '.join(
-                    ancestor_chain(m['expected_class'], hierarchy))
-                cast_chain = ' -> '.join(
-                    ancestor_chain(m['cast_type'], hierarchy))
-                lines.append("")
-                lines.append("  Line %d: %s()" % (m['line_no'], m['function']))
-                lines.append("    Expected class: %-20s (%s)" % (
-                    m['expected_class'], expected_chain))
-                lines.append("    Actual cast:    %-20s (%s)" % (
-                    m['cast_type'], cast_chain))
-            lines.append("")
-
-    # Unresolved calls (class passed via intermediate variable)
-    if unresolved:
-        lines.append("=" * 100)
-        lines.append("UNRESOLVED CALLS (class identity passed via variable)")
-        lines.append("=" * 100)
-        lines.append("")
-        lines.append("These calls pass the class hash or name through an intermediate variable")
-        lines.append("rather than directly from a ClassInfo global or string literal.")
-        lines.append("Manual inspection is needed to determine the expected class.")
-        lines.append("")
-
-        by_file = defaultdict(list)
-        for u in unresolved:
-            rel = os.path.relpath(u['file'], pseudocode_src_dir)
-            by_file[rel].append(u)
-
-        for rel_path in sorted(by_file):
-            file_unresolved = by_file[rel_path]
-            lines.append("-" * 80)
-            lines.append("  %s" % rel_path)
-            lines.append("-" * 80)
-            for u in file_unresolved:
-                lines.append("")
-                lines.append("  Line %d: %s()" % (u['line_no'], u['function']))
-                lines.append(u['window'])
-            lines.append("")
-
-    # Summary line including unresolved count
-    summary_parts = ["%d calls" % len(all_calls), "%d mismatches" % len(mismatches)]
-    if unresolved:
-        summary_parts.append("%d unresolved" % len(unresolved))
-
-    report_text = '\n'.join(lines)
+    lines = [*_section("ACTOR POINTER CAST MISMATCH REPORT"),
+             "This report identifies locations where actor resolution functions",
+             "(%s) return a pointer" % ', '.join(RESOLUTION_FUNCTIONS),
+             "that is cast to a type incompatible with the class specified by",
+             "the ClassInfo argument. The ClassInfo tells us what class the actor",
+             "actually is; when the cast doesn't match, all downstream field",
+             "accesses and vtable calls will be wrong.",
+             "",
+             *_summary_lines(resolved, mismatches, unresolved),
+             *_mismatch_lines(mismatches, pseudocode_src_dir, hierarchy),
+             *_unresolved_lines(unresolved, pseudocode_src_dir)]
     output_path = os.path.join(reports_dir, 'actor_cast_mismatches.txt')
     with open(output_path, 'w', encoding='utf-8') as f:
-        f.write(report_text)
+        f.write('\n'.join(lines))
 
+    summary_parts = ["%d calls" % len(resolved), "%d mismatches" % len(mismatches)]
+    if unresolved:
+        summary_parts.append("%d unresolved" % len(unresolved))
     log_info("Actor cast report: %s -> %s" % (', '.join(summary_parts), output_path))

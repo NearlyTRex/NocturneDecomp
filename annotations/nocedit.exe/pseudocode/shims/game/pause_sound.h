@@ -13,6 +13,7 @@
 // The menu holds the engine's sound slots instead. A held slot is neither
 // computed nor mixed, and its hardware voice is held too (directx/sound_hold.h),
 // so it keeps its place in either mixing mode while the menu's own sounds play.
+// So is the reverb, or a room's echo would ring out behind the menu.
 // Each held sound is also written down: its sample, its options with its
 // position, and the serial its handle carries. Return, Save or a visit to
 // Options lets the held slots go; a held sound the menu lost meanwhile, to a
@@ -51,7 +52,8 @@ int nocturne_pause_sound_held(void);
 // 1 for a slot the hold keeps still: CSfxSlot::compute and mix leave it be.
 int nocturne_pause_sound_slot_held(const struct CSfxSlot *slot);
 
-// The menu music CSound::configure plays, without its reset. Nothing when
+// The menu music CSound::configure plays, without its reset, and like it
+// without the session's reverb, which closing the menu puts back. Nothing when
 // muted.
 void nocturne_pause_sound_menu_music(void);
 

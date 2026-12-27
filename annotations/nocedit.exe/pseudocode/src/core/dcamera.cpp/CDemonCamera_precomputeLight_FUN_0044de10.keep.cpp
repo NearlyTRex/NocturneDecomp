@@ -161,4 +161,7 @@ LAB_0044e087:
       light_source->right_extent[local_2c] = local_38;
     }
   }
+#if !NOCTURNE_AUTHENTIC_SHADOW_FILTER
+  nocturne_shadow_allow_for_slopes(this_ptr,light_source);
+#endif
 }

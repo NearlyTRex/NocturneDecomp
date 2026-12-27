@@ -20,34 +20,32 @@ Consecutive MOVSD groups:  3283
   Est. cave space:        ~102957 bytes
 
 REP MOVSD sites:           798
-  Fixable (struct copy):  560
+  Fixable (struct copy):  592
   No artifacts (OK):      28
-  Too large (buffer):     112
+  Too large (buffer):     80
   Dynamic count:          59
   Pass-by-value:          39
 
   REP MOVSD by copy size:
     unknown count:        59 sites
-      4 dwords (  16 bytes): 2 sites
+      1 dwords (   4 bytes): 2 sites
       6 dwords (  24 bytes): 336 sites
       7 dwords (  28 bytes): 2 sites
       9 dwords (  36 bytes): 2 sites
      10 dwords (  40 bytes): 19 sites
      11 dwords (  44 bytes): 2 sites
-     12 dwords (  48 bytes): 249 sites
+     12 dwords (  48 bytes): 281 sites
      13 dwords (  52 bytes): 10 sites
      15 dwords (  60 bytes): 4 sites
-     16 dwords (  64 bytes): 17 sites
+     16 dwords (  64 bytes): 19 sites
      18 dwords (  72 bytes): 3 sites
      21 dwords (  84 bytes): 5 sites
      24 dwords (  96 bytes): 3 sites
      25 dwords ( 100 bytes): 10 sites
      32 dwords ( 128 bytes): 2 sites
      44 dwords ( 176 bytes): 1 sites
-     48 dwords ( 192 bytes): 28 sites
-     49 dwords ( 196 bytes): 4 sites
      50 dwords ( 200 bytes): 3 sites
-     64 dwords ( 256 bytes): 6 sites
+     64 dwords ( 256 bytes): 5 sites
      65 dwords ( 260 bytes): 4 sites
      66 dwords ( 264 bytes): 4 sites
      70 dwords ( 280 bytes): 1 sites
@@ -56,14 +54,13 @@ REP MOVSD sites:           798
      84 dwords ( 336 bytes): 5 sites
     128 dwords ( 512 bytes): 2 sites
     137 dwords ( 548 bytes): 1 sites
+    150 dwords ( 600 bytes): 1 sites
     174 dwords ( 696 bytes): 2 sites
+    192 dwords ( 768 bytes): 4 sites
     256 dwords (1024 bytes): 1 sites
-    600 dwords (2400 bytes): 1 sites
-    768 dwords (3072 bytes): 4 sites
-    1024 dwords (4096 bytes): 1 sites
-    2050 dwords (8200 bytes): 1 sites
-    3200 dwords (12800 bytes): 1 sites
-    4800 dwords (19200 bytes): 1 sites
+    512 dwords (2048 bytes): 1 sites
+    800 dwords (3200 bytes): 1 sites
+    1200 dwords (4800 bytes): 1 sites
 
 Total MOVSD sites:         4081
 
@@ -4172,7 +4169,7 @@ UNFIXABLE 1x MOVSD SITES (4 bytes copy, 72 sites)
     0x00594e51  1x MOVSD (4 bytes copy)  only 1 bytes available (need 5)
 
 ----------------------------------------------------------------------------------------------------
-FIXABLE REP MOVSD STRUCT COPIES (560 sites)
+FIXABLE REP MOVSD STRUCT COPIES (592 sites)
 ----------------------------------------------------------------------------------------------------
   CDoc_computeWeaponAttachXForm_FUN_004568e0                              27 sites
     0x00456a20  REP MOVSD 12 dwords (48 bytes)
@@ -4260,6 +4257,28 @@ FIXABLE REP MOVSD STRUCT COPIES (560 sites)
     0x00408169  REP MOVSD 12 dwords (48 bytes)
     0x004081e8  REP MOVSD 12 dwords (48 bytes)
     0x004081fd  REP MOVSD 12 dwords (48 bytes)
+  clipPolygonToViewFrustumAdvanced_FUN_00432880                           10 sites
+    0x00432a00  REP MOVSD 12 dwords (48 bytes)
+    0x00432a71  REP MOVSD 12 dwords (48 bytes)
+    0x00432b06  REP MOVSD 12 dwords (48 bytes)
+    0x00432bb5  REP MOVSD 12 dwords (48 bytes)
+    0x00432c5f  REP MOVSD 12 dwords (48 bytes)
+    0x00432d0f  REP MOVSD 12 dwords (48 bytes)
+    0x00432dc1  REP MOVSD 12 dwords (48 bytes)
+    0x00432e40  REP MOVSD 12 dwords (48 bytes)
+    0x00432ebf  REP MOVSD 12 dwords (48 bytes)
+    0x00432f3e  REP MOVSD 12 dwords (48 bytes)
+  clipPolygonToViewport_FUN_00433000                                      10 sites
+    0x00433181  REP MOVSD 12 dwords (48 bytes)
+    0x0043320c  REP MOVSD 12 dwords (48 bytes)
+    0x004332a6  REP MOVSD 12 dwords (48 bytes)
+    0x00433355  REP MOVSD 12 dwords (48 bytes)
+    0x004333ff  REP MOVSD 12 dwords (48 bytes)
+    0x004334af  REP MOVSD 12 dwords (48 bytes)
+    0x00433563  REP MOVSD 12 dwords (48 bytes)
+    0x004335e2  REP MOVSD 12 dwords (48 bytes)
+    0x00433661  REP MOVSD 12 dwords (48 bytes)
+    0x004336e0  REP MOVSD 12 dwords (48 bytes)
   CCharacter_addDamageDecal_FUN_00426a10                                   7 sites
     0x00426ccf  REP MOVSD 12 dwords (48 bytes)
     0x00426d16  REP MOVSD 12 dwords (48 bytes)
@@ -4343,6 +4362,10 @@ FIXABLE REP MOVSD STRUCT COPIES (560 sites)
     0x005982f3  REP MOVSD 12 dwords (48 bytes)
     0x005983d0  REP MOVSD 6 dwords (24 bytes)
     0x00598480  REP MOVSD 12 dwords (48 bytes)
+  CDemonActor_doCheckForInvalidPointers_FUN_0040adf0                       3 sites
+    0x0040ae7f  REP MOVSD 12 dwords (48 bytes)
+    0x0040af15  REP MOVSD 12 dwords (48 bytes)
+    0x0040afaa  REP MOVSD 12 dwords (48 bytes)
   CCloth_computeBoneTransform_FUN_005af3b0                                 3 sites
     0x005af41f  REP MOVSD 12 dwords (48 bytes)
     0x005af43b  REP MOVSD 12 dwords (48 bytes)
@@ -4631,11 +4654,25 @@ FIXABLE REP MOVSD STRUCT COPIES (560 sites)
   drawLineStrip3D_FUN_00404620                                             2 sites
     0x0040466a  REP MOVSD 12 dwords (48 bytes)
     0x0040467d  REP MOVSD 12 dwords (48 bytes)
+  clipPolygonBottomPlaneGlobal_FUN_004326a0                                2 sites
+    0x00432722  REP MOVSD 12 dwords (48 bytes)
+    0x00432792  REP MOVSD 12 dwords (48 bytes)
+  clipPolygonLeftPlaneGlobal_FUN_00432420                                  2 sites
+    0x004324a1  REP MOVSD 12 dwords (48 bytes)
+    0x00432511  REP MOVSD 12 dwords (48 bytes)
+  clipPolygonRightPlaneGlobal_FUN_004322e0                                 2 sites
+    0x0043235b  REP MOVSD 12 dwords (48 bytes)
+    0x004323c7  REP MOVSD 12 dwords (48 bytes)
+  clipPolygonTopPlaneGlobal_FUN_00432560                                   2 sites
+    0x004325dc  REP MOVSD 12 dwords (48 bytes)
+    0x0043264c  REP MOVSD 12 dwords (48 bytes)
   clipToUserPlane_FUN_004f8610                                             2 sites
     0x004f86d8  REP MOVSD 9 dwords (36 bytes)
     0x004f8727  REP MOVSD 9 dwords (36 bytes)
   CDemonActor_getAllowedMeleeAttackTypes_FUN_00409f20                      1 sites
     0x00409f51  REP MOVSD 6 dwords (24 bytes)
+  copyToActorDebugBuffer_FUN_0040ada0                                      1 sites
+    0x0040add2  REP MOVSD 12 dwords (48 bytes)
   CAmmo_renderOpaque_FUN_0040e0f0                                          1 sites
     0x0040e128  REP MOVSD 6 dwords (24 bytes)
   CAmmoBox_renderOpaque_FUN_0040e780                                       1 sites
@@ -5062,7 +5099,7 @@ REP MOVSD — NO ARTIFACTS (decompiler handles OK) (28 sites)
     0x004e8561  REP MOVSD 6 dwords (24 bytes)
     0x004e859c  REP MOVSD 6 dwords (24 bytes)
   CPackedBitmap_writePBMFile_FUN_00516e60                                  1 sites
-    0x00516e81  REP MOVSD 4 dwords (16 bytes)
+    0x00516e81  REP MOVSD 1 dwords (4 bytes)
   CDemonActor_getBoundingBox_FUN_00408b40                                  1 sites
     0x00408b77  REP MOVSD 6 dwords (24 bytes)
   CBarrier_getBoundingBox_FUN_00410d40                                     1 sites
@@ -5115,34 +5152,8 @@ REP MOVSD — NO ARTIFACTS (decompiler handles OK) (28 sites)
     0x00407f83  REP MOVSD 12 dwords (48 bytes)
 
 ----------------------------------------------------------------------------------------------------
-REP MOVSD — TOO LARGE FOR STRUCT COPY (buffer/string) (112 sites)
+REP MOVSD — TOO LARGE FOR STRUCT COPY (buffer/string) (80 sites)
 ----------------------------------------------------------------------------------------------------
-  clipPolygonToViewFrustumAdvanced_FUN_00432880                           10 sites
-    0x00432a00  REP MOVSD 48 dwords (192 bytes)
-    0x00432a71  REP MOVSD 48 dwords (192 bytes)
-    0x00432b06  REP MOVSD 48 dwords (192 bytes)
-    0x00432bb5  REP MOVSD 48 dwords (192 bytes)
-    0x00432c5f  REP MOVSD 48 dwords (192 bytes)
-    0x00432d0f  REP MOVSD 48 dwords (192 bytes)
-    0x00432dc1  REP MOVSD 48 dwords (192 bytes)
-    0x00432e40  REP MOVSD 48 dwords (192 bytes)
-    0x00432ebf  REP MOVSD 48 dwords (192 bytes)
-    0x00432f3e  REP MOVSD 48 dwords (192 bytes)
-  clipPolygonToViewport_FUN_00433000                                      10 sites
-    0x00433181  REP MOVSD 48 dwords (192 bytes)
-    0x0043320c  REP MOVSD 48 dwords (192 bytes)
-    0x004332a6  REP MOVSD 48 dwords (192 bytes)
-    0x00433355  REP MOVSD 48 dwords (192 bytes)
-    0x004333ff  REP MOVSD 48 dwords (192 bytes)
-    0x004334af  REP MOVSD 48 dwords (192 bytes)
-    0x00433563  REP MOVSD 48 dwords (192 bytes)
-    0x004335e2  REP MOVSD 48 dwords (192 bytes)
-    0x00433661  REP MOVSD 48 dwords (192 bytes)
-    0x004336e0  REP MOVSD 48 dwords (192 bytes)
-  CDemonActor_doCheckForInvalidPointers_FUN_0040adf0                       3 sites
-    0x0040ae7f  REP MOVSD 49 dwords (196 bytes)
-    0x0040af15  REP MOVSD 49 dwords (196 bytes)
-    0x0040afaa  REP MOVSD 49 dwords (196 bytes)
   CDemonMission_readMissionFile_FUN_004fb590                               3 sites
     0x004fb781  REP MOVSD 25 dwords (100 bytes)
     0x004fbaf3  REP MOVSD 25 dwords (100 bytes)
@@ -5176,18 +5187,6 @@ REP MOVSD — TOO LARGE FOR STRUCT COPY (buffer/string) (112 sites)
   CInventory_load_FUN_004dc4b0                                             2 sites
     0x004dc5db  REP MOVSD 25 dwords (100 bytes)
     0x004dc5fc  REP MOVSD 25 dwords (100 bytes)
-  clipPolygonBottomPlaneGlobal_FUN_004326a0                                2 sites
-    0x00432722  REP MOVSD 48 dwords (192 bytes)
-    0x00432792  REP MOVSD 48 dwords (192 bytes)
-  clipPolygonLeftPlaneGlobal_FUN_00432420                                  2 sites
-    0x004324a1  REP MOVSD 48 dwords (192 bytes)
-    0x00432511  REP MOVSD 48 dwords (192 bytes)
-  clipPolygonRightPlaneGlobal_FUN_004322e0                                 2 sites
-    0x0043235b  REP MOVSD 48 dwords (192 bytes)
-    0x004323c7  REP MOVSD 48 dwords (192 bytes)
-  clipPolygonTopPlaneGlobal_FUN_00432560                                   2 sites
-    0x004325dc  REP MOVSD 48 dwords (192 bytes)
-    0x0043264c  REP MOVSD 48 dwords (192 bytes)
   clipAgainstPlane0_FUN_004f6300                                           2 sites
     0x004f6386  REP MOVSD 16 dwords (64 bytes)
     0x004f63e6  REP MOVSD 16 dwords (64 bytes)
@@ -5213,25 +5212,23 @@ REP MOVSD — TOO LARGE FOR STRUCT COPY (buffer/string) (112 sites)
     0x0055073c  REP MOVSD 24 dwords (96 bytes)
     0x005507c5  REP MOVSD 24 dwords (96 bytes)
   loadACTPaletteFile_FUN_0042c780                                          1 sites
-    0x0042c8d5  REP MOVSD 768 dwords (3072 bytes)
-  copyToActorDebugBuffer_FUN_0040ada0                                      1 sites
-    0x0040add2  REP MOVSD 49 dwords (196 bytes)
+    0x0042c8d5  REP MOVSD 192 dwords (768 bytes)
   CDemonCamera_loadImage_FUN_0043e930                                      1 sites
-    0x0043eff3  REP MOVSD 768 dwords (3072 bytes)
+    0x0043eff3  REP MOVSD 192 dwords (768 bytes)
   CDemonCamera_uploadBackdropTexture_FUN_0043e860                          1 sites
-    0x0043e907  REP MOVSD 768 dwords (3072 bytes)
+    0x0043e907  REP MOVSD 192 dwords (768 bytes)
   CDemonCube_load_FUN_004467a0                                             1 sites
-    0x0044688f  REP MOVSD 64 dwords (256 bytes)
+    0x0044688f  REP MOVSD 16 dwords (64 bytes)
   CDemonRaytrace_commitShadowBuffer_FUN_004770c0                           1 sites
-    0x0047714b  REP MOVSD 64 dwords (256 bytes)
+    0x0047714b  REP MOVSD 16 dwords (64 bytes)
   CEmitter_renderOpaque_FUN_00487790                                       1 sites
     0x0048783e  REP MOVSD 21 dwords (84 bytes)
   CEventList_process_FUN_004893d0                                          1 sites
-    0x004893fe  REP MOVSD 3200 dwords (12800 bytes)
+    0x004893fe  REP MOVSD 800 dwords (3200 bytes)
   CGame_loadGame_FUN_004bbf70                                              1 sites
     0x004bc58c  REP MOVSD 50 dwords (200 bytes)
   CGame_playerControls_FUN_004b7050                                        1 sites
-    0x004b70b5  REP MOVSD 600 dwords (2400 bytes)
+    0x004b70b5  REP MOVSD 150 dwords (600 bytes)
   joinNetworkGame_FUN_004bd3a0                                             1 sites
     0x004bd3c9  REP MOVSD 25 dwords (100 bytes)
   CScript_dbLoad_FUN_00529c10                                              1 sites
@@ -5253,9 +5250,9 @@ REP MOVSD — TOO LARGE FOR STRUCT COPY (buffer/string) (112 sites)
   renderPolygonFullEffectsDirectOp66_FUN_00407490                          1 sites
     0x004075af  REP MOVSD 18 dwords (72 bytes)
   CAlphaBitmap_initPalette_FUN_0040dca0                                    1 sites
-    0x0040dce3  REP MOVSD 1024 dwords (4096 bytes)
+    0x0040dce3  REP MOVSD 256 dwords (1024 bytes)
   CBitFont_setAcceleration_FUN_004a7fd0                                    1 sites
-    0x004a81c2  REP MOVSD 768 dwords (3072 bytes)
+    0x004a81c2  REP MOVSD 192 dwords (768 bytes)
   clipAndFillPolygon_FUN_004f6be0                                          1 sites
     0x004f6c2a  REP MOVSD 16 dwords (64 bytes)
   matrixPushLoad_FUN_004f3120                                              1 sites
@@ -5269,9 +5266,9 @@ REP MOVSD — TOO LARGE FOR STRUCT COPY (buffer/string) (112 sites)
   CPodFile_getDependencyRecord_FUN_0051ae70                                1 sites
     0x0051af48  REP MOVSD 66 dwords (264 bytes)
   presentToExternalRenderer_FUN_0055ff40                                   1 sites
-    0x0055ff87  REP MOVSD 4800 dwords (19200 bytes)
+    0x0055ff87  REP MOVSD 1200 dwords (4800 bytes)
   CMP3Decoder_huffmanDecodeLayer3Samples_FUN_00507240                      1 sites
-    0x00507597  REP MOVSD 2050 dwords (8200 bytes)
+    0x00507597  REP MOVSD 512 dwords (2048 bytes)
   createUserSample_FUN_005516d0                                            1 sites
     0x00551760  REP MOVSD 84 dwords (336 bytes)
   getRecordingDeviceInfo_FUN_00552d60                                      1 sites
@@ -5293,10 +5290,10 @@ REP MOVSD — TOO LARGE FOR STRUCT COPY (buffer/string) (112 sites)
   dnsRequestGetResult_FUN_0057a7c0                                         1 sites
     0x0057a7e8  REP MOVSD 174 dwords (696 bytes)
   COutStreamDebug_write_FUN_0057e270                                       1 sites
-    0x0057e2ac  REP MOVSD 256 dwords (1024 bytes)
+    0x0057e2ac  REP MOVSD 64 dwords (256 bytes)
 
 ----------------------------------------------------------------------------------------------------
-REP MOVSD — DYNAMIC COUNT (ECX not immediate) (59 sites)
+REP MOVSD — DYNAMIC COUNT (ECX not known) (59 sites)
 ----------------------------------------------------------------------------------------------------
   rotateCircularBitmap_FUN_0042dd00                                        3 sites
     0x0042ddc2  REP MOVSD (dynamic count)
@@ -5454,7 +5451,7 @@ REP MOVSD — PASS-BY-VALUE (39 sites)
     0x0050a849  REP MOVSD 7 dwords (28 bytes)
     0x0050a90f  REP MOVSD 7 dwords (28 bytes)
   writePBGHeader_FUN_00517200                                              1 sites
-    0x0051721b  REP MOVSD 4 dwords (16 bytes)
+    0x0051721b  REP MOVSD 1 dwords (4 bytes)
   archiveLocalizedString_FUN_0040b850                                      1 sites
     0x0040b86b  REP MOVSD 75 dwords (300 bytes)
   CBodyPart_getBoundingBox_FUN_00416620                                    1 sites

@@ -179,6 +179,7 @@ class CScat;
 class CScreenModePage;
 class CScript;
 class CSentinel;
+class CShadowFilter;
 class CShell;
 class CShotgun;
 class CShovel;
