@@ -21,9 +21,11 @@ to new platforms.
 
 ## Where it is now
 
-- The decompiled game **builds and plays on Linux and Windows** as a 64-bit program, with macOS
-  and Arm Linux build lanes too. It is **alpha-quality**: mostly playable, with rough edges still
-  being found and fixed.
+- The decompiled game **builds and plays on Linux, Windows and macOS** as a 64-bit program, on
+  x86-64 and Arm. It is **alpha-quality**: mostly playable, with rough edges still being found and
+  fixed.
+- **Netplay testers are wanted.** It works but needs more play between real machines.
+  [docs/ports.md](https://github.com/NearlyTRex/NocturneDecomp/blob/main/docs/ports.md#netplay-testers-wanted) says what to report.
 - DirectX and Win32 are replaced by SDL-backed shims, and rendering goes through `trigl`, a
   renderer written against GL 3.3 core. Sound, music and FMV all play.
 - Beyond running it, there are quality-of-life additions and fixes for bugs that shipped in the

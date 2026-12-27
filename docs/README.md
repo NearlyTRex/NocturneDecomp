@@ -9,7 +9,7 @@ project is built and worked on.
 |---|---|
 | [about.md](about.md) | Goals, the two source trees, licensing, tools |
 | [progress.md](progress.md) | Decompilation and compilation charts for every binary |
-| [ports.md](ports.md) | Each platform's status, and how to report a test |
+| [ports.md](ports.md) | Each platform's status, and how to report a netplay test |
 | [mod-support.md](mod-support.md) | Packages, manifests and the Blair Witch games |
 | [extracting-game-files.md](extracting-game-files.md) | Getting a release's game files out of its discs or images without running the installer |
 | [translations.md](translations.md) | The `translations/` lists of the project's own text, and how the decomp and the recreation merge them |
