@@ -30,3 +30,11 @@ regexTarget = "line"
 regexes = [
   '''\bs_\S*_[0-9a-f]{8} +cur: s_\S*_[0-9a-f]{8}\b''',
 ]
+
+[[allowlists]]
+description = "A type name in an old analyze_local_type_mismatches.py comment"
+# "accesses = CQuaternion4f" reads as an access key.
+regexTarget = "match"
+regexes = [
+  '''^accesses = CQuaternion4f\s*$''',
+]
