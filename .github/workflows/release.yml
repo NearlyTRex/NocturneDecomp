@@ -15,7 +15,7 @@ permissions: {}
 jobs:
   check:
     name: Check
-    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
@@ -27,7 +27,7 @@ jobs:
 
   pending:
     name: Pending
-    uses: NearlyTRex/Workflows/.github/workflows/release-check.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/release-check.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
@@ -38,7 +38,7 @@ jobs:
     name: Package (${{ matrix.preset }})
     needs: pending
     if: needs.pending.outputs.pending == 'true'
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     strategy:
@@ -115,21 +115,6 @@ jobs:
               libxrandr-dev libxss-dev libwayland-dev libxkbcommon-dev
               wayland-protocols libegl-dev libdecor-0-dev libpulse-dev
               libasound2-dev
-          # The apt list is skipped off Linux; Xcode's clang and CMake are on
-          # the runner already. The minimum macOS is the toolchain file's
-          # deployment target, not the runner's release.
-          - preset: exe-macos-x86_64
-            os: macos-26
-            floors: macos:11.0
-          - preset: exe-macos-vanilla-x86_64
-            os: macos-26
-            floors: macos:11.0
-          - preset: exe-macos-arm64
-            os: macos-26
-            floors: macos:11.0
-          - preset: exe-macos-vanilla-arm64
-            os: macos-26
-            floors: macos:11.0
     with:
       runs-on: ${{ matrix.os }}
       linux-image: ${{ matrix.image }}
@@ -137,7 +122,6 @@ jobs:
       llvm-on-path: true
       cmake-version: ${{ matrix.cmake }}
       apt-packages: cmake clang ninja-build pkg-config python3 zip ${{ matrix.packages }}
-      brew-packages: ninja
       # git describe needs the tags and enough history to count commits against
       # them; a shallow checkout reports a bare hash.
       fetch-depth: 0
@@ -168,10 +152,52 @@ jobs:
       artifact-path: dist/*
       os-floors: ${{ matrix.floors }}
 
+  # Apart from the other lanes, so the release can go out without them when
+  # GitHub finds no macOS runner (docs/releasing.md adds them afterwards).
+  # Xcode's clang and CMake are on the runner. The minimum macOS is the
+  # toolchain file's deployment target, not the runner's release. The inputs
+  # are as in package.
+  package-macos:
+    name: Package (${{ matrix.preset }})
+    needs: pending
+    if: needs.pending.outputs.pending == 'true'
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [exe-macos-x86_64, exe-macos-vanilla-x86_64, exe-macos-arm64, exe-macos-vanilla-arm64]
+    with:
+      runs-on: macos-26
+      brew-packages: ninja
+      fetch-depth: 0
+      cache-paths: |
+        build/${{ matrix.preset }}/_deps
+        build/${{ matrix.preset }}/ffmpeg
+      cache-key-files: |
+        cmake/bundledlibs.cmake
+        cmake/ffmpeg.cmake
+        cmake/platforms/*.cmake
+        cmake/toolchains/*.cmake
+      ccache: true
+      ccache-max-size: 2G
+      cache-key: ${{ matrix.preset }}
+      local-tag: ${{ needs.pending.outputs.tag }}
+      build-command: ./scripts/Bash/package_release.sh "${{ matrix.preset }}"
+      artifact: nocturne-${{ matrix.preset }}
+      artifact-path: dist/*
+      os-floors: macos:11.0
+
+  # Abandoned is GitHub's result for a job it found no runner for. A macOS lane
+  # that ran and failed still stops the release.
   release:
     name: Release
-    needs: [check, package]
-    uses: NearlyTRex/Workflows/.github/workflows/release.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    needs: [check, package, package-macos]
+    if: >-
+      !cancelled() && needs.check.result == 'success' && needs.package.result == 'success' &&
+      (needs.package-macos.result == 'success' || needs.package-macos.result == 'abandoned')
+    uses: NearlyTRex/Workflows/.github/workflows/release.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: write
     with:
