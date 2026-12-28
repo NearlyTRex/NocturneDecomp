@@ -29,7 +29,7 @@ jobs:
   # preset also runs clang-tidy over each shim as it compiles.
   build-linux:
     name: Build (${{ matrix.preset }})
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     strategy:
@@ -104,7 +104,7 @@ jobs:
   # release.yml has the setup.
   package-linux:
     name: Package (exe-linux-x86_64, Ubuntu 22.04)
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
@@ -140,21 +140,21 @@ jobs:
   # the other runners. The runner is Apple silicon, so the x86_64 leg is also
   # the check that Apple clang's cross build works, and its tests run under
   # Rosetta 2. Xcode's clang and CMake are on the runner.
-  build-macos:
-    name: Build (${{ matrix.preset }})
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+  #
+  # GitHub is often short of macOS runners and gives up on the job, so CI Passed
+  # lets these two go without one. They are two jobs, not a matrix, whose legs
+  # share one result: a leg without a runner could hide the other's failure.
+  build-macos-x86_64:
+    name: Build (exe-macos-x86_64)
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        preset: [exe-macos-x86_64, exe-macos-arm64]
     with:
       runs-on: macos-26
       brew-packages: ninja
       cache-paths: |
-        build/${{ matrix.preset }}/_deps
-        build/${{ matrix.preset }}/ffmpeg
+        build/exe-macos-x86_64/_deps
+        build/exe-macos-x86_64/ffmpeg
       # The platform and toolchain files hand FFmpeg the deployment target.
       cache-key-files: |
         cmake/bundledlibs.cmake
@@ -163,12 +163,39 @@ jobs:
         cmake/toolchains/*.cmake
       ccache: true
       ccache-max-size: 2G
-      cache-key: ${{ matrix.preset }}
+      cache-key: exe-macos-x86_64
       build-command: |
-        ci-phase Package ./scripts/Bash/package_release.sh ${{ matrix.preset }}
-        ci-phase "Build tests" cmake --build build/${{ matrix.preset }} --target nocturne_tests
+        ci-phase Package ./scripts/Bash/package_release.sh exe-macos-x86_64
+        ci-phase "Build tests" cmake --build build/exe-macos-x86_64 --target nocturne_tests
       test-command: |
-        ci-phase Tests ctest --test-dir build/${{ matrix.preset }} --output-on-failure
+        ci-phase Tests ctest --test-dir build/exe-macos-x86_64 --output-on-failure
+      os-floors: macos:11.0
+      os-floor-paths: dist/*
+
+  build-macos-arm64:
+    name: Build (exe-macos-arm64)
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
+    permissions:
+      contents: read
+    with:
+      runs-on: macos-26
+      brew-packages: ninja
+      cache-paths: |
+        build/exe-macos-arm64/_deps
+        build/exe-macos-arm64/ffmpeg
+      cache-key-files: |
+        cmake/bundledlibs.cmake
+        cmake/ffmpeg.cmake
+        cmake/platforms/*.cmake
+        cmake/toolchains/*.cmake
+      ccache: true
+      ccache-max-size: 2G
+      cache-key: exe-macos-arm64
+      build-command: |
+        ci-phase Package ./scripts/Bash/package_release.sh exe-macos-arm64
+        ci-phase "Build tests" cmake --build build/exe-macos-arm64 --target nocturne_tests
+      test-command: |
+        ci-phase Tests ctest --test-dir build/exe-macos-arm64 --output-on-failure
       os-floors: macos:11.0
       os-floor-paths: dist/*
 
@@ -181,7 +208,7 @@ jobs:
   # objects (/Z7), as ccache can't cache /Zi.
   build-windows:
     name: Build (${{ matrix.preset }})
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     strategy:
@@ -225,7 +252,7 @@ jobs:
   # loader and heap are not Windows'.
   build-windows-tests:
     name: Build (exe-windows-x86_64 tests)
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
@@ -259,7 +286,7 @@ jobs:
   windows-tests:
     name: Windows tests (exe-windows-x86_64)
     needs: build-windows-tests
-    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
@@ -269,7 +296,7 @@ jobs:
   windows-tests-msvc:
     name: Windows tests (exe-windows-msvc)
     needs: build-windows
-    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
@@ -284,7 +311,7 @@ jobs:
   # a row of timings on the run's summary page.
   recreation:
     name: Recreation
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
@@ -327,7 +354,7 @@ jobs:
   # carries those results from run to run.
   recreation-tidy:
     name: Recreation tidy
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
@@ -361,7 +388,7 @@ jobs:
   # omit list in pyproject.toml; everything else is held to every line and branch.
   python:
     name: Python
-    uses: NearlyTRex/Workflows/.github/workflows/python-ci.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/python-ci.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
@@ -377,7 +404,7 @@ jobs:
 
   lint:
     name: Lint
-    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
@@ -395,13 +422,15 @@ jobs:
       # Logic belongs in a script that can be tested
       inline-scripts: true
 
-  # The one check to require: it fails unless every job above passed
+  # The one check to require: it fails unless every job above passed, or is a
+  # macOS one that GitHub found no runner for
   passed:
     name: CI Passed
-    needs: [build-linux, package-linux, build-macos, build-windows, build-windows-tests, windows-tests, windows-tests-msvc, recreation, recreation-tidy, python, lint]
+    needs: [build-linux, package-linux, build-macos-x86_64, build-macos-arm64, build-windows, build-windows-tests, windows-tests, windows-tests-msvc, recreation, recreation-tidy, python, lint]
     if: always()
-    uses: NearlyTRex/Workflows/.github/workflows/checks-passed.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    uses: NearlyTRex/Workflows/.github/workflows/checks-passed.yml@028c392091ff90288d44ea6059034d8a8381c26d # v0.2.39
     permissions:
       contents: read
     with:
       needs: ${{ toJSON(needs) }}
+      optional: build-macos-x86_64 build-macos-arm64

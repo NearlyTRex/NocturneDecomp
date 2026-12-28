@@ -21,3 +21,12 @@ regexTarget = "line"
 regexes = [
   '''"s_[A-Za-z0-9_:.%-]*_[0-9a-f]{8}"''',
 ]
+
+[[allowlists]]
+description = "The same labels, unquoted, in normalize_strings.py's reports"
+# A report line is the address, the type, the new label and "cur:" the old one.
+# No paths here: gitleaks then skips those files whole, real keys included.
+regexTarget = "line"
+regexes = [
+  '''\bs_\S*_[0-9a-f]{8} +cur: s_\S*_[0-9a-f]{8}\b''',
+]

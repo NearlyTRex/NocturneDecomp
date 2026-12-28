@@ -107,6 +107,28 @@ the draft to add anything specific to the release.
 A push that doesn't change the version finds its tag already there and builds nothing, so the
 version in `CMakeLists.txt` and the tag cannot drift apart.
 
+### When GitHub has no macOS runner
+
+GitHub gives up on a macOS job after about 15 minutes without a runner. CI passes with a warning
+then, and the release is drafted without that lane's archive; a macOS build that ran and failed
+still fails CI. The release's macOS lanes share one result, so when an archive is missing, check
+that none of them failed.
+
+To add the missing archives, use **Re-run failed jobs** on the Release run until they build. The
+re-run leaves the existing release alone, so attach them by hand:
+
+```sh
+gh run download <run id> --pattern 'nocturne-exe-macos-*' --dir macos
+gh release download v<version> --pattern SHA256SUMS.txt
+for f in macos/*/*.tar.gz; do
+    grep -qF "$(basename "$f")" SHA256SUMS.txt ||
+        (cd "$(dirname "$f")" && sha256sum "$(basename "$f")") >> SHA256SUMS.txt
+done
+gh release upload v<version> macos/*/*.tar.gz SHA256SUMS.txt --clobber
+```
+
+If you publish before then, say in the notes that the macOS archives are still to come.
+
 The workflows come from the shared
 [NearlyTRex/Workflows](https://github.com/NearlyTRex/Workflows) library; see its README for how
 `release-check`, `cpp-build` and `release` fit together.
