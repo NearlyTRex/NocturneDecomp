@@ -57,6 +57,17 @@ if(NOCTURNE_USE_CCACHE)
         # "ccache" in docs/building.md. Xcode's clang reports AppleClang.
         add_compile_options(
             "$<$<OR:$<COMPILE_LANG_AND_ID:C,Clang,AppleClang>,$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>>:-Xclang=-fno-pch-timestamp>")
+        # ccache refuses every clang-cl compile with a /clang: option. CMake 4.3
+        # and later write the dependency files with some, so go back to the
+        # /showIncludes it used before. SDL adds two that only tune
+        # documentation warnings.
+        if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+            foreach(_lang C CXX)
+                set(CMAKE_DEPFILE_FLAGS_${_lang} "/showIncludes")
+                set(CMAKE_${_lang}_DEPFILE_FORMAT msvc)
+            endforeach()
+            set(HAVE_CLANG_COMMENT_BLOCK_COMMANDS OFF CACHE INTERNAL "")
+        endif()
     else()
         message(STATUS "ccache: not found (install with apt/brew for faster rebuilds)")
     endif()

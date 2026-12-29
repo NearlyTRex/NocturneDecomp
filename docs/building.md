@@ -389,5 +389,9 @@ cacheable:
 `shims/core/version.cpp`, also includes the version header regenerated on every commit, so it is
 never a hit across commits and its build date stays current.
 
+With clang-cl, ccache refuses every compile that has a `/clang:` option, so pass those options as
+`-Xclang=` instead. CMake 4.3 and later add some of their own to write dependency files;
+`cmake/options.cmake` puts back the `/showIncludes` they replaced.
+
 `ccache --show-stats --verbose` breaks the calls down by reason, including any still rejected as
 `could not use precompiled header`.

@@ -31,10 +31,11 @@ set(NOCTURNE_COMMON_WARNINGS
 # signed and arm64 Linux's is not. Lockstep netplay needs every build to round
 # alike, and arm64 fuses a multiply and an add into one rounding by default,
 # which the x86_64 baseline (no FMA) cannot. The Microsoft ABI's char is signed
-# everywhere, so clang-cl needs only the second. They ride on the warning list
-# because every target, the tests and the check lane already take it.
+# everywhere, so clang-cl needs only the second, and by -Xclang= because ccache
+# refuses a compile with a /clang: option. They ride on the warning list because
+# every target, the tests and the check lane already take it.
 if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-    set(NOCTURNE_CODEGEN_FLAGS /clang:-ffp-contract=off)
+    set(NOCTURNE_CODEGEN_FLAGS -Xclang=-ffp-contract=off)
 else()
     set(NOCTURNE_CODEGEN_FLAGS -fsigned-char -ffp-contract=off)
 endif()

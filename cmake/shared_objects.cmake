@@ -37,6 +37,17 @@ if(APPLE)
     foreach(_arch IN LISTS CMAKE_OSX_ARCHITECTURES)
         list(APPEND _flags -arch "${_arch}")
     endforeach()
+    # Xcode's own clang finds no system header until it is told the SDK. CMake
+    # tells it on every compile, even with CMAKE_OSX_SYSROOT left empty.
+    set(_sdk "${CMAKE_OSX_SYSROOT}")
+    if(NOT _sdk)
+        execute_process(COMMAND xcrun --show-sdk-path
+                        OUTPUT_VARIABLE _sdk OUTPUT_STRIP_TRAILING_WHITESPACE
+                        ERROR_QUIET)
+    endif()
+    if(_sdk)
+        list(APPEND _flags -isysroot "${_sdk}")
+    endif()
 endif()
 
 get_directory_property(_options COMPILE_OPTIONS)
