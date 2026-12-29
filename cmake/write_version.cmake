@@ -25,11 +25,12 @@ set(NOCTURNE_VERSION "${VERSION}")
 
 # A release archive has no .git, and a shallow CI checkout has no tags. Neither
 # is an error: the bare version is still true, it just cannot name the commit.
+# Only version tags count: the nightly release's tag moves, and is no version.
 set(NOCTURNE_VERSION_GIT "${VERSION}")
 find_package(Git QUIET)
 if(GIT_FOUND AND DEFINED SOURCE_DIR AND EXISTS "${SOURCE_DIR}/.git")
     execute_process(
-        COMMAND "${GIT_EXECUTABLE}" describe --tags --always --dirty
+        COMMAND "${GIT_EXECUTABLE}" describe --tags --match "v[0-9]*" --always --dirty
         WORKING_DIRECTORY "${SOURCE_DIR}"
         OUTPUT_VARIABLE _described
         OUTPUT_STRIP_TRAILING_WHITESPACE

@@ -42,9 +42,9 @@
 // testVisibility installs it while a mirror pass is active.
 //
 // Inert when NOCTURNE_AUTHENTIC_MIRROR_CULL is 1 — nothing writes or reads it,
-// and testVisibility keeps the shipped g_BackgroundSavedCameraState swap.
-
-#if !NOCTURNE_AUTHENTIC_MIRROR_CULL
+// and testVisibility keeps the shipped g_BackgroundSavedCameraState swap. It is
+// declared either way: nocturne.h has to read the same under every toggle for
+// the two flavours of a lane to share objects (cmake/shared_objects.cmake).
 
 // shim_config.h is reached from the top of nocturne.h, before types.h, so the
 // struct is still incomplete here — forward-declare the tag. Every use site
@@ -56,5 +56,3 @@ struct SCameraViewportState;
 // Only meaningful while CDemonSet::active_mirror is non-null, which is the only
 // window in which testVisibility consults it.
 extern struct SCameraViewportState g_MirrorCullCameraState;
-
-#endif

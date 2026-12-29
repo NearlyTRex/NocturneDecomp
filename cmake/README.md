@@ -37,6 +37,7 @@ includes the stages below in the order they run:
 | `sources.cmake` | Running `collect_sources.py` for the per-module source lists |
 | `compile_flags.cmake` | The shared warning set, the codegen flags and the sanitizers |
 | `check_target.cmake` | `nocturne_check`, the per-file syntax pass |
+| `shared_objects.cmake` | Linking the game objects a lane and its vanilla twin have in common, which `shared_objects.py` finds |
 | `game_modules.cmake` | One OBJECT library per decompiled module, and the shared PCH |
 | `shims.cmake` | `nocturne_shims`, its definitions and clang-tidy; `window_icon.cmake` beside it |
 | `executable.cmake` | Linking `nocturne`, the release manifest, `run.sh` / `debug.sh` |

@@ -1,0 +1,20 @@
+name: Prune Caches
+
+# GitHub keeps 10 GB of caches and evicts the least recently used, which are the
+# ones a rarely built lane needs. This deletes the superseded ones first.
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  prune:
+    name: Prune
+    uses: NearlyTRex/Workflows/.github/workflows/prune-caches.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    permissions:
+      actions: write
+      pull-requests: read
+    with:
+      runs-on: ubuntu-26.04

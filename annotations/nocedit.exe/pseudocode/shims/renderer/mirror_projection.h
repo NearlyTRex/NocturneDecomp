@@ -51,9 +51,8 @@
 //
 // Inert when NOCTURNE_AUTHENTIC_MIRROR_PROJECTION is 1 — nothing writes or
 // reads the state, restoreCameraAfterMirror keeps the shipped rebuild, and
-// setupMirrorRendering keeps the shipped sample.
-
-#if !NOCTURNE_AUTHENTIC_MIRROR_PROJECTION
+// setupMirrorRendering keeps the shipped sample. Both are declared either way,
+// for the reason in mirror_cull.h.
 
 // shim_config.h is reached from the top of nocturne.h, before types.h, so the
 // struct is still incomplete here — forward-declare the tag. Every use site
@@ -68,5 +67,3 @@ extern struct SCameraViewportState g_MirrorSceneCameraState;
 // The field of view the mirror camera is built from, taken over the projection
 // scale a pushed viewport stacked rather than the 0x10000 it left live.
 float nocturne_mirror_projection_factor(void);
-
-#endif
