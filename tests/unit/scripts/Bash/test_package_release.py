@@ -90,6 +90,27 @@ def test_builds_each_preset_first_unless_told_not_to(checkout, shell_traced_env)
     assert stub_calls(checkout) == [f"build.sh {PRESET}", "SKIP_REGEN=1"]
 
 
+def test_a_label_names_the_archive_in_place_of_the_version(checkout, shell_traced_env):
+    configure(checkout)
+    package(shell_traced_env, checkout, "--no-build", "--label", "nightly")
+    archive = checkout / "dist" / f"nocturne-nightly-{PRESET}.tar.gz"
+    assert read_member(archive, f"nocturne-nightly-{PRESET}/VERSION.txt") == "NocturneDecomp 1.2.3 (test)\n"
+
+
+@pytest.mark.parametrize("presets, shared", [
+    (["exe-linux-x86_64", "exe-linux-vanilla-x86_64"], ["", "exe-linux-x86_64"]),
+    (["exe-linux-vanilla-x86_64", "exe-linux-x86_64"], ["", ""]),
+    (["exe-linux-aarch64", "exe-linux-vanilla-x86_64"], ["", ""]),
+], ids = ["after its enhanced lane", "before it", "after another lane"])
+def test_a_vanilla_lane_shares_the_objects_of_the_enhanced_one_just_built(checkout, shell_traced_env, presets, shared):
+    for preset in presets:
+        configure(checkout, preset)
+    stub(checkout, "build.sh", 'echo "shared=$NOCTURNE_SHARED_BUILD" >> "$(dirname "$0")/calls.log"')
+    assert package(shell_traced_env, checkout, *presets).returncode == 0
+    assert stub_calls(checkout)[1::2] == [
+        f"shared={checkout / 'build' / name if name else ''}" for name in shared]
+
+
 def test_a_bundle_ships_whole_with_its_symlinks_and_without_loose_mappings(checkout, shell_traced_env):
     build = configure(checkout)
     app = build / "Nocturne.app"

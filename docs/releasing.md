@@ -8,7 +8,7 @@ written. Everything else derives from it:
 | Thing | Where it comes from |
 |---|---|
 | `NOCTURNE_VERSION` | the `project()` line |
-| `NOCTURNE_VERSION_GIT` | `git describe --tags --always --dirty` at build time |
+| `NOCTURNE_VERSION_GIT` | `git describe` at build time, from the last `v*` tag |
 | `NOCTURNE_VERSION_BUILD` | `NOCTURNE_BUILD_TAG`, set per preset in `CMakePresets.json` |
 
 `cmake/write_version.cmake` writes `build/<preset>/generated/nocturne_version.h` from
@@ -86,6 +86,19 @@ renderer starts on a built-in one (trigl) rather than the shipped default `trid3
 **Two binaries, not one switch.** The toggles are compile-time and `shim_config.h` reaches every
 translation unit, so a single binary cannot carry both sets.
 
+**Most of the game compiles once.** Only a few hundred of its ~6,500 sources read a toggle, so
+`package_release.sh` given a lane and then its vanilla twin links the rest from the first build into
+the second:
+
+```sh
+./scripts/Bash/package_release.sh exe-linux-x86_64 exe-linux-vanilla-x86_64
+```
+
+`cmake/shared_objects.py` shares an object only when its source names no toggle and includes only
+`nocturne.h`, and only while that header reads the same under both sets of toggles. So a shim header
+that `nocturne.h` reaches must not put a declaration behind `#if NOCTURNE_AUTHENTIC_*`: the configure
+then warns, and the vanilla build compiles everything itself.
+
 ## Cutting a release
 
 1. **Actions → Prepare Release → Run workflow**, with `patch`, `minor`, `major` or an exact
@@ -93,7 +106,7 @@ translation unit, so a single binary cannot carry both sets.
    a pull request.
 2. **Merge it.** The `Release` workflow sees a version with no tag yet, builds ten lanes —
    `exe-linux-x86_64`, `exe-linux-aarch64`, `exe-windows-x86_64`, `exe-macos-x86_64`,
-   `exe-macos-arm64` and their vanilla twins — tags the merge commit, and
+   `exe-macos-arm64` and their vanilla twins, each pair in one job — tags the merge commit, and
    attaches the archives and a `SHA256SUMS.txt` to a **draft** release. Don't tag it yourself:
    a tag that already exists tells the workflow the version is released, and it builds nothing.
    `exe-windows-msvc` is built by CI but not released: one Windows archive per flavour is
@@ -107,10 +120,40 @@ the draft to add anything specific to the release.
 A push that doesn't change the version finds its tag already there and builds nothing, so the
 version in `CMakeLists.txt` and the tag cannot drift apart.
 
+## What is built when
+
+| When | What |
+|---|---|
+| Pull request | Linux x86_64 and both Windows builds with their tests, the recreation, Python and lint |
+| Merge to `main` | The same, with Linux Arm and the Ubuntu 22.04 archive |
+| Every night, if `main` changed | Every archive, and the macOS tests |
+| Version bump merged | Every archive, as a draft release |
+
+The recreation's build and tidy are skipped when nothing they read has changed (`recreation-changes`
+in `ci.yml` lists it); its itinerary check always runs.
+
+For a change that could break a lane its pull request leaves out, run **Actions → CI → Run workflow**
+on the branch: that builds everything, macOS included.
+
+### Nightlies
+
+The `Release` workflow's nightly run replaces the [`nightly`](https://github.com/NearlyTRex/NocturneDecomp/releases/tag/nightly)
+prerelease with archives named `nocturne-nightly-<preset>`. If a lane fails, the last nightly stays
+up. If GitHub has no macOS runner, it goes out without the macOS archives: run **Release** by hand
+with **force** to try again.
+
+The `nightly` tag moves with it, so `git describe` counts only `v*` tags.
+
+### The dependency package
+
+SDL, FFmpeg and the other libraries are built once per lane and kept in the `nocturne-dependencies`
+package on GitHub, which `main`'s builds fill whenever their versions change. The package has to be
+public for the builds to read it; GitHub makes it private when it first appears.
+
 ### When GitHub has no macOS runner
 
 GitHub gives up on a macOS job after about 15 minutes without a runner. CI passes with a warning
-then, and the release is drafted without that lane's archive; a macOS build that ran and failed
+then, and the release is drafted without that lane's archives; a macOS build that ran and failed
 still fails CI. The release's macOS lanes share one result, so when an archive is missing, check
 that none of them failed.
 
@@ -144,8 +187,8 @@ The workflows come from the shared
 A binary asks for the system it was built on unless told otherwise, so a runner image moving on
 would move every archive's floor with it. Each release lane names its floors in `release.yml`'s
 `floors`, and `cpp-build`'s `os-floors` fails the lane if any binary in the archive needs more.
-The CI `Package` lanes do the same for the Linux 22.04 build and the macOS builds on every pull
-request, so a change that raises the floor fails there instead of at release. Every runner names
+CI does the same for the Linux 22.04 build on every merge, and the nightly for every lane, so a
+change that raises a floor fails there instead of at release. Every runner names
 its image, and lint's `pinned-runners` fails on a `-latest` label.
 
 To raise a floor, change the image or deployment target, the `floors` and `os-floors` in both

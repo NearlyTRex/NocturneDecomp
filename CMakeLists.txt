@@ -68,6 +68,7 @@ if(NOCTURNE_BUILD_CHECK)
 endif()
 
 if(NOCTURNE_BUILD_EXE)
+    include("${CMAKE_SOURCE_DIR}/cmake/shared_objects.cmake")
     include("${CMAKE_SOURCE_DIR}/cmake/game_modules.cmake")
     include("${CMAKE_SOURCE_DIR}/cmake/shims.cmake")
     include("${CMAKE_SOURCE_DIR}/cmake/executable.cmake")

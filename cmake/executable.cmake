@@ -4,7 +4,7 @@
 # (cmake/shims.cmake), linked; the release manifest; and on the platforms that
 # ask for them, the run.sh / debug.sh launchers. Only with NOCTURNE_BUILD_EXE.
 # -----------------------------------------------------------------------------
-add_executable(nocturne)
+add_executable(nocturne ${NOCTURNE_SHARED_OBJECTS})
 target_compile_features(nocturne PRIVATE cxx_std_17)
 target_include_directories(nocturne PRIVATE
     "${NOCTURNE_INCLUDE_DIR}" "${NOCTURNE_SHIMS_DIR}"

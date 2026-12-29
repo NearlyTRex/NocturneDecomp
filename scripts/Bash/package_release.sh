@@ -6,9 +6,16 @@
 #   ./scripts/Bash/package_release.sh exe-windows-x86_64
 #   ./scripts/Bash/package_release.sh exe-linux-x86_64 exe-windows-x86_64
 #
+# A vanilla preset named after its enhanced one links the game objects the two
+# have in common instead of compiling them again:
+#
+#   ./scripts/Bash/package_release.sh exe-linux-x86_64 exe-linux-vanilla-x86_64
+#
 # Options:
 #   --out-dir DIR   where the archives land (default: dist/)
 #   --no-build      package what is already in build/<preset>/
+#   --label LABEL   name the archives after LABEL instead of the version, for a
+#                   nightly; the binary still says which commit it is
 #
 # Archives are named from the project version and the preset, so two lanes of
 # the same version never collide:
@@ -32,13 +39,15 @@ ROOT_DIR="${NOCTURNE_SOURCE_DIR:-$(cd "${SCRIPT_DIR}/../.." && pwd)}"
 
 OUT_DIR="${ROOT_DIR}/dist"
 DO_BUILD=1
+LABEL=""
 PRESETS=()
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --out-dir) OUT_DIR="$2"; shift 2 ;;
         --no-build) DO_BUILD=0; shift ;;
-        -h|--help) sed -n '3,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --label) LABEL="$2"; shift 2 ;;
+        -h|--help) sed -n '3,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
         -*) echo "package_release.sh: unknown option '$1'" >&2; exit 2 ;;
         *) PRESETS+=("$1"); shift ;;
     esac
@@ -76,12 +85,19 @@ COMMON_FILES=(
     "README.md"
 )
 
+built=" "
 for preset in "${PRESETS[@]}"; do
     build_dir="${ROOT_DIR}/build/${preset}"
 
     if [ "${DO_BUILD}" -eq 1 ]; then
         echo "package_release.sh: building ${preset}"
-        SKIP_REGEN=1 "${ROOT_DIR}/build.sh" "${preset}"
+        # Only from a build this run has just made, which is sure to be up to
+        # date (cmake/shared_objects.cmake).
+        enhanced="${preset/-vanilla/}"
+        shared=""
+        case "${built}" in *" ${enhanced} "*) shared="${ROOT_DIR}/build/${enhanced}" ;; esac
+        NOCTURNE_SHARED_BUILD="${shared}" SKIP_REGEN=1 "${ROOT_DIR}/build.sh" "${preset}"
+        built="${built}${preset} "
     fi
 
     if [ ! -d "${build_dir}" ]; then
@@ -114,7 +130,7 @@ for preset in "${PRESETS[@]}"; do
         exit 1
     fi
 
-    stage="${OUT_DIR}/nocturne-${VERSION}-${preset}"
+    stage="${OUT_DIR}/nocturne-${LABEL:-${VERSION}}-${preset}"
     rm -rf "${stage}"
     mkdir -p "${stage}"
     if [ -n "${bundle}" ]; then
@@ -141,7 +157,7 @@ for preset in "${PRESETS[@]}"; do
     "${binary}" --version > "${stage}/VERSION.txt" 2>/dev/null || \
         echo "NocturneDecomp ${VERSION}, ${preset}" > "${stage}/VERSION.txt"
 
-    archive="${OUT_DIR}/nocturne-${VERSION}-${preset}.${format}"
+    archive="${stage}.${format}"
     rm -f "${archive}"
     case "${format}" in
         zip)    if command -v zip >/dev/null; then
