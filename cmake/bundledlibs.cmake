@@ -23,9 +23,12 @@
 include(FetchContent)
 
 # Pin to the versions Ubuntu 24.04 shipped, so behavior matches the apt path
-# this replaces (SDL 2.30.0, SDL_ttf 2.22.0). FFmpeg's pin is in ffmpeg.cmake.
-set(NOCTURNE_SDL2_TAG     "release-2.30.0" CACHE STRING "SDL2 git tag")
-set(NOCTURNE_SDL2TTF_TAG  "release-2.22.0" CACHE STRING "SDL2_ttf git tag")
+# this replaces. FFmpeg's pin is in ffmpeg.cmake. Release archives, not git
+# clones: a clone's history is most of its size, and CI caches a copy per lane.
+set(NOCTURNE_SDL2_VERSION    "2.30.0")
+set(NOCTURNE_SDL2_SHA256     "36e2e41557e0fa4a1519315c0f5958a87ccb27e25c51776beb6f1239526447b0")
+set(NOCTURNE_SDL2TTF_VERSION "2.22.0")
+set(NOCTURNE_SDL2TTF_SHA256  "d48cbd1ce475b9e178206bf3b72d56b66d84d44f64ac05803328396234d67723")
 
 # ----------------------------------------------------------------------------
 # SDL2 (shared). Backends (X11/Wayland/PulseAudio/ALSA/PipeWire) are dlopen'd
@@ -56,10 +59,9 @@ set(SDL_VIRTUAL_JOYSTICK ON CACHE BOOL "" FORCE)
 # The patch is SDL's own fix for newer clang-cl, which has _m_prefetch as a
 # builtin; see the script.
 FetchContent_Declare(sdl2
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG        ${NOCTURNE_SDL2_TAG}
-    GIT_SHALLOW    TRUE
-    PATCH_COMMAND  ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_LIST_DIR}/patch_sdl2_endian.cmake)
+    URL           https://github.com/libsdl-org/SDL/releases/download/release-${NOCTURNE_SDL2_VERSION}/SDL2-${NOCTURNE_SDL2_VERSION}.tar.gz
+    URL_HASH      SHA256=${NOCTURNE_SDL2_SHA256}
+    PATCH_COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_LIST_DIR}/patch_sdl2_endian.cmake)
 
 # ----------------------------------------------------------------------------
 # SDL2_ttf (shared, vendored freetype + harfbuzz — built static inside the
@@ -69,11 +71,10 @@ set(SDL2TTF_VENDORED ON  CACHE BOOL "" FORCE)
 set(SDL2TTF_SAMPLES  OFF CACHE BOOL "" FORCE)
 set(SDL2TTF_INSTALL  OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(sdl2_ttf
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
-    GIT_TAG        ${NOCTURNE_SDL2TTF_TAG}
-    GIT_SHALLOW    TRUE)
+    URL      https://github.com/libsdl-org/SDL_ttf/releases/download/release-${NOCTURNE_SDL2TTF_VERSION}/SDL2_ttf-${NOCTURNE_SDL2TTF_VERSION}.tar.gz
+    URL_HASH SHA256=${NOCTURNE_SDL2TTF_SHA256})
 
-message(STATUS "bundledlibs: fetching SDL2 ${NOCTURNE_SDL2_TAG} + SDL2_ttf ${NOCTURNE_SDL2TTF_TAG} for ${NOCTURNE_PLATFORM} (first configure clones + builds; cached after)")
+message(STATUS "bundledlibs: fetching SDL2 ${NOCTURNE_SDL2_VERSION} + SDL2_ttf ${NOCTURNE_SDL2TTF_VERSION} for ${NOCTURNE_PLATFORM} (first configure downloads + builds; cached after)")
 
 # SDL_ttf's vendored freetype still opens with cmake_minimum_required(VERSION 3.0).
 # That is a declaration about *freetype's* compatibility floor, not about the CMake
