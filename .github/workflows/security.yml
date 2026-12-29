@@ -19,7 +19,7 @@ concurrency:
 jobs:
   security:
     name: Security
-    uses: NearlyTRex/Workflows/.github/workflows/security.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/security.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       contents: read
     with:
@@ -28,7 +28,7 @@ jobs:
 
   codeql:
     name: CodeQL
-    uses: NearlyTRex/Workflows/.github/workflows/codeql.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/codeql.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       actions: read
       contents: read
@@ -40,7 +40,7 @@ jobs:
   dependency-review:
     name: Dependency Review
     if: github.event_name == 'pull_request'
-    uses: NearlyTRex/Workflows/.github/workflows/dependency-review.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/dependency-review.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       contents: read
     with:
@@ -51,7 +51,7 @@ jobs:
     name: Security Passed
     needs: [security, codeql, dependency-review]
     if: always()
-    uses: NearlyTRex/Workflows/.github/workflows/checks-passed.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/checks-passed.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       contents: read
     with:

@@ -28,7 +28,7 @@ permissions: {}
 jobs:
   check:
     name: Check
-    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       contents: read
     with:
@@ -41,7 +41,7 @@ jobs:
   pending:
     name: Pending
     if: github.event_name == 'push'
-    uses: NearlyTRex/Workflows/.github/workflows/release-check.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/release-check.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       contents: read
     with:
@@ -51,7 +51,7 @@ jobs:
   nightly-pending:
     name: Nightly pending
     if: github.event_name != 'push'
-    uses: NearlyTRex/Workflows/.github/workflows/nightly-check.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/nightly-check.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       contents: read
     with:
@@ -65,7 +65,7 @@ jobs:
     if: >-
       !cancelled() &&
       (needs.pending.outputs.pending == 'true' || needs.nightly-pending.outputs.pending == 'true')
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       contents: read
     strategy:
@@ -189,7 +189,7 @@ jobs:
     if: >-
       !cancelled() &&
       (needs.pending.outputs.pending == 'true' || needs.nightly-pending.outputs.pending == 'true')
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       contents: read
     strategy:
@@ -227,7 +227,7 @@ jobs:
     name: Dependencies
     needs: [package, package-macos]
     if: "!cancelled() && needs.package.result != 'skipped'"
-    uses: NearlyTRex/Workflows/.github/workflows/publish-dependencies.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/publish-dependencies.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       packages: write
     with:
@@ -243,7 +243,7 @@ jobs:
       !cancelled() && needs.pending.outputs.pending == 'true' &&
       needs.check.result == 'success' && needs.package.result == 'success' &&
       (needs.package-macos.result == 'success' || needs.package-macos.result == 'abandoned')
-    uses: NearlyTRex/Workflows/.github/workflows/release.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/release.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       contents: write
     with:
@@ -265,11 +265,11 @@ jobs:
       !cancelled() && needs.nightly-pending.outputs.pending == 'true' &&
       needs.check.result == 'success' && needs.package.result == 'success' &&
       (needs.package-macos.result == 'success' || needs.package-macos.result == 'abandoned')
-    uses: NearlyTRex/Workflows/.github/workflows/nightly-release.yml@31381398431cf8b9eb085ac5c9a629dad7e97c2a # v0.2.41
+    uses: NearlyTRex/Workflows/.github/workflows/nightly-release.yml@035ac3ccfb60957cd1ae5ed8185d054a904dbdc5 # v0.2.43
     permissions:
       contents: write
     with:
       runs-on: ubuntu-26.04
       assets: nocturne-*
       checksums: true
-      notes-file: .github/release-notes.md
+      notes-file: .github/nightly-notes.md

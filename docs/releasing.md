@@ -140,7 +140,8 @@ on the branch: that builds everything, macOS included.
 The `Release` workflow's nightly run replaces the [`nightly`](https://github.com/NearlyTRex/NocturneDecomp/releases/tag/nightly)
 prerelease with archives named `nocturne-nightly-<preset>`. If a lane fails, the last nightly stays
 up. If GitHub has no macOS runner, it goes out without the macOS archives: run **Release** by hand
-with **force** to try again.
+with **force** to try again. Its notes are [`.github/nightly-notes.md`](../.github/nightly-notes.md),
+which lists the archives too, so a new lane goes in both files.
 
 The `nightly` tag moves with it, so `git describe` counts only `v*` tags.
 
