@@ -27,6 +27,11 @@ cmake_minimum_required(VERSION 3.20)
 if(POLICY CMP0141)
     cmake_policy(SET CMP0141 NEW)
 endif()
+# Files unpacked from a downloaded archive get the time they were unpacked, so a
+# new version of a library rebuilds what the old one built.
+if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+endif()
 
 project(NocturneDecomp VERSION 0.1.16 LANGUAGES C CXX)
 

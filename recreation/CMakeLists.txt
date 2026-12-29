@@ -323,20 +323,24 @@ if(_mock_checks)
 endif()
 
 if(NOCTURNE_RECREATION_GAME)
+    # Release archives where there is one with everything in it: a clone's history is most of
+    # its size, and CI caches a copy per job.
     FetchContent_Declare(SDL3
-        GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-        GIT_TAG        release-3.4.16
-        GIT_SHALLOW    TRUE
+        URL      https://github.com/libsdl-org/SDL/releases/download/release-3.4.16/SDL3-3.4.16.tar.gz
+        URL_HASH SHA256=7322236cd12090c3eb40b9728be4d49c76f66ad17d04369584d4ecad5cf77c68
         SYSTEM)
     set(SDL_SHARED OFF CACHE BOOL "" FORCE)
     set(SDL_STATIC ON CACHE BOOL "" FORCE)
     set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+    # Clang stamps SDL's precompiled header with the time it was built, so after a rebuild none
+    # of SDL's files would hit ccache.
+    set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON)
     FetchContent_MakeAvailable(SDL3)
+    unset(CMAKE_DISABLE_PRECOMPILE_HEADERS)
 
     FetchContent_Declare(SDL3_net
-        GIT_REPOSITORY https://github.com/libsdl-org/SDL_net.git
-        GIT_TAG        release-3.2.0
-        GIT_SHALLOW    TRUE
+        URL      https://github.com/libsdl-org/SDL_net/releases/download/release-3.2.0/SDL3_net-3.2.0.tar.gz
+        URL_HASH SHA256=098522fc26d4e302ef9348aee6e76e67fe504dfefd7f596236568f8330570c41
         SYSTEM)
     set(SDLNET_INSTALL OFF CACHE BOOL "" FORCE)
     set(SDLNET_SAMPLES OFF CACHE BOOL "" FORCE)
@@ -344,7 +348,8 @@ if(NOCTURNE_RECREATION_GAME)
     FetchContent_MakeAvailable(SDL3_net)
 
     # The game draws single-byte Windows text, so there is no shaping and no colour emoji;
-    # FreeType comes vendored so no system -dev package is needed.
+    # FreeType comes vendored so no system -dev package is needed. The release archive leaves
+    # it out, so this one is cloned.
     FetchContent_Declare(SDL3_ttf
         GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
         GIT_TAG        release-3.2.2

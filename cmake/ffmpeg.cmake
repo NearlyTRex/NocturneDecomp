@@ -21,7 +21,10 @@
 include_guard(GLOBAL)
 include(ExternalProject)
 
-set(NOCTURNE_FFMPEG_TAG "n6.1.1" CACHE STRING "FFmpeg git tag")
+# The release archive, not a git clone, whose history is most of its size. The
+# hash is of the archive FFmpeg's release key signed.
+set(NOCTURNE_FFMPEG_VERSION "6.1.1")
+set(NOCTURNE_FFMPEG_SHA256 "8684f4b00f94b85461884c3719382f1261f0d9eb3d59640a1f4ac0873616f968")
 
 function(nocturne_add_ffmpeg target)
     cmake_parse_arguments(PARSE_ARGV 1 ARG "" "PREFIX;TARGET_OS;ARCH"
@@ -54,6 +57,8 @@ function(nocturne_add_ffmpeg target)
         --arch=${ARG_ARCH} --target-os=${ARG_TARGET_OS}
         --enable-static --disable-shared --enable-pic
         --disable-programs --disable-doc --disable-network --disable-debug
+        # Libraries neither build links, and a good part of the compile
+        --disable-avfilter --disable-avdevice
         --disable-x86asm
         --disable-zlib --disable-bzlib --disable-lzma --disable-iconv
         --disable-libxcb --disable-sdl2 --disable-autodetect
@@ -71,13 +76,9 @@ function(nocturne_add_ffmpeg target)
     endif()
 
     ExternalProject_Add(${target}
-        GIT_REPOSITORY https://github.com/FFmpeg/FFmpeg.git
-        GIT_TAG        ${NOCTURNE_FFMPEG_TAG}
-        GIT_SHALLOW    TRUE
-        # The tag is pinned, so there is nothing to update; an update step would
-        # otherwise run on every build and take configure, build and install with it.
-        UPDATE_DISCONNECTED TRUE
-        PREFIX         "${ARG_PREFIX}"
+        URL            https://ffmpeg.org/releases/ffmpeg-${NOCTURNE_FFMPEG_VERSION}.tar.xz
+        URL_HASH       SHA256=${NOCTURNE_FFMPEG_SHA256}
+        PREFIX        "${ARG_PREFIX}"
         INSTALL_DIR    "${_install}"
         CONFIGURE_COMMAND ${_configure}
         BUILD_COMMAND   make -j${_jobs}
