@@ -168,8 +168,10 @@ jobs:
       # too (locally, never pushed), or git describe stamps a bare hash into the
       # binary instead of the release it is. A nightly has no version to tag.
       local-tag: ${{ needs.pending.outputs.tag }}
+      # Through ci-phase, as in ci.yml: it runs the build under a UTF-8 locale,
+      # and ccache shares nothing between two locales.
       build-command: >-
-        ./scripts/Bash/package_release.sh ${{ github.event_name != 'push' && '--label nightly' || '' }}
+        ci-phase Package ./scripts/Bash/package_release.sh ${{ github.event_name != 'push' && '--label nightly' || '' }}
         "${{ matrix.preset }}" "${{ matrix.vanilla }}"
       artifact: nocturne-${{ matrix.preset }}
       artifact-path: dist/*
