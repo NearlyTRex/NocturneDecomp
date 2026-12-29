@@ -56,9 +56,9 @@ jobs:
         libxrandr-dev libxss-dev libwayland-dev libxkbcommon-dev
         wayland-protocols libegl-dev libdecor-0-dev libpulse-dev
         libasound2-dev
-      # SDL2 and SDL2_ttf are fetched from git and FFmpeg is built from source,
-      # so a cold build is most of the wall clock. The pinned tags in
-      # bundledlibs.cmake decide when the cache is stale.
+      # SDL2, SDL2_ttf and FFmpeg are built from source, so a cold build is most
+      # of the wall clock. The pinned versions in bundledlibs.cmake and
+      # ffmpeg.cmake decide when the cache is stale.
       cache-paths: |
         build/${{ matrix.preset }}/_deps
         build/${{ matrix.preset }}/ffmpeg
@@ -332,9 +332,10 @@ jobs:
         recreation/CMakePresets.json
         recreation/cmake/*.cmake
         cmake/ffmpeg.cmake
-      # About 950 translation units, rebuilt with coverage flags on every run.
+      # About 3,100 compiles with coverage flags, which overflow 1G: ccache
+      # then evicts as it goes, and the next run misses most of them.
       ccache: true
-      ccache-max-size: 1G
+      ccache-max-size: 2G
       cache-key: recreation-ci
       # The itinerary first: it fails on a ported function that leaves one of the original's
       # calls or one of its keep's shim hooks out without a word.
