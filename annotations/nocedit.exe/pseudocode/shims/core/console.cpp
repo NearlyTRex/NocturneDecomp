@@ -260,6 +260,9 @@ void nocturne_console_draw_char(int char_code, int x, int y, int color, int scal
     if ((int)(sizeof(g_ScreenBufferArray) / sizeof(g_ScreenBufferArray[0])) < y + cell_h) {
         return;
     }
+    if (nocturne_screen_glyph(char_code, x, y, color, scale) != 0) {
+        return;
+    }
 
     for (row = 0; row < cell_h; row++) {
         void *line = g_ScreenBufferArray[y + row];

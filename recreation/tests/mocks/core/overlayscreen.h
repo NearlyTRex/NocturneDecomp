@@ -20,11 +20,12 @@ inline constexpr int kMediumGlyphHeight = 4;
 inline constexpr int kTinyGlyphWidth = 1;
 inline constexpr int kTinyGlyphHeight = 3;
 
-// The game's screen device drawing on screen's rows with its colours and palette, whatever size
-// and depth the device answers with.
+// The game's screen device drawing on screen's rows with its colours and palette, or with its
+// sprites if it has them, whatever size and depth the device answers with.
 inline void drawGameDrawingOnto(::testing::NiceMock<engine::MockScreenDevice> &device,
                                 engine::CMemoryScreen &screen) {
     ON_CALL(device, getScreenRows()).WillByDefault([&screen] { return screen.getScreenRows(); });
+    ON_CALL(device, getSprites()).WillByDefault([&screen] { return screen.getSprites(); });
     ON_CALL(device, getZBufferRows()).WillByDefault([&screen] { return screen.getZBufferRows(); });
     ON_CALL(device, getColorTable16()).WillByDefault([&screen] {
         return screen.getColorTable16();

@@ -154,7 +154,9 @@ private:
         int saved_viewport_width = 0;
         int saved_viewport_height = 0;
         std::string text_buffer;
-        // The screen's bytes under the window, row by row; empty when it saved none.
+        // What was on the screen under the window: held by the hardware renderer, or its bytes, row
+        // by row; neither when it saved none.
+        bool screen_held = false;
         std::vector<std::byte> screen_backup_buffer;
         // A progress window's last drawn percentage, -1 before the first, and in seconds when it
         // opened and was last drawn.

@@ -139,36 +139,53 @@ float CBitFont::drawCharacterScaled(std::size_t char_code, float x, float y, int
                             y + (static_cast<float>(shadow_offset_y_) * scale), color_value,
                             kNoShadow, scale);
     }
-    const auto glyph_width = static_cast<float>(char_widths_[char_code]);
-    const auto glyph_height = static_cast<float>(char_heights_[char_code]);
     const auto left = static_cast<int>(std::lround(x));
     const auto top =
         static_cast<int>(std::lround(y + (static_cast<float>(char_y_offsets_[char_code]) * scale)));
-    const auto width = static_cast<int>(std::ceil(glyph_width * scale));
-    const auto height = static_cast<int>(std::ceil(glyph_height * scale));
+    if (drawGlyphSprite(char_code, {.x = left, .y = top}, scale, 1, color_mode)) {
+        return advance;
+    }
+    const common::SExtent size = getScaledSize(char_code, scale);
     const SClipRect clip = two_d_.getClipRect();
     const std::span<void *> rows = screen_.getScreenRows();
-    const SGlyphSource glyph{.sheet = &sheets_[char_bitmap_index_[char_code]],
-                             .position = *position};
+    const SGlyphSource glyph = getGlyphSource(char_code);
     const std::uint32_t solid =
         screen_.getBitsPerPixel() == 16 ? getSolidColor16(color_mode) : getSolidColor32(color_mode);
-    const int last_row = std::min(height, clip.bottom - top + 1);
-    const int last_column = std::min(width, clip.right - left + 1);
+    const int last_row = std::min(size.height, clip.bottom - top + 1);
+    const int last_column = std::min(size.width, clip.right - left + 1);
     for (int dy = std::max(0, clip.top - top); dy < last_row; ++dy) {
         const int screen_y = top + dy;
         void *row = rows[static_cast<std::size_t>(screen_y)];
         for (int dx = std::max(0, clip.left - left); dx < last_column; ++dx) {
-            const SSheetArea area{
-                .left = static_cast<float>(dx) / scale,
-                .top = static_cast<float>(dy) / scale,
-                .right = std::min(static_cast<float>(dx + 1) / scale, glyph_width),
-                .bottom = std::min(static_cast<float>(dy + 1) / scale, glyph_height)};
-            const SCoverage coverage = measureCoverage(glyph, area);
+            const SCoverage coverage =
+                measureCoverage(glyph, getPixelArea(char_code, dx, dy, scale));
             plotCoverage(row, left + dx, coverage,
                          color_mode == kSheetColors ? coverage.color : solid);
         }
     }
     return advance;
+}
+
+CBitFont::SGlyphSource CBitFont::getGlyphSource(std::size_t char_code) const {
+    return {.sheet = &sheets_[char_bitmap_index_[char_code]],
+            .position = char_positions_[char_code].value_or(0)};
+}
+
+common::SExtent CBitFont::getScaledSize(std::size_t char_code, float scale) const {
+    return {.width =
+                static_cast<int>(std::ceil(static_cast<float>(char_widths_[char_code]) * scale)),
+            .height =
+                static_cast<int>(std::ceil(static_cast<float>(char_heights_[char_code]) * scale))};
+}
+
+CBitFont::SSheetArea CBitFont::getPixelArea(std::size_t char_code, int x, int y,
+                                            float scale) const {
+    return {.left = static_cast<float>(x) / scale,
+            .top = static_cast<float>(y) / scale,
+            .right = std::min(static_cast<float>(x + 1) / scale,
+                              static_cast<float>(char_widths_[char_code])),
+            .bottom = std::min(static_cast<float>(y + 1) / scale,
+                               static_cast<float>(char_heights_[char_code]))};
 }
 
 CBitFont::SCoverage CBitFont::measureCoverage(const SGlyphSource &glyph,

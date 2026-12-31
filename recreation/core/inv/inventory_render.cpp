@@ -21,7 +21,6 @@
 #include "engine/font/uiscale.h"
 #include "engine/package/gamecontent.h"
 #include "engine/screendevice.h"
-#include "engine/special/special.h"
 #include "support/newmsg/newmsg.h"
 
 #include <algorithm>
@@ -139,7 +138,9 @@ void drawDescription(engine::C2d &two_d, engine::CBitFont &font, std::string_vie
 // it. The bar's fill is the hero's share of its own most health (the decomp's
 // NOCTURNE_AUTHENTIC_HERO_ACTIONS), and the weapons that show no count are the game's
 // [[weapons.weapon]], the Baron's and the shovel among them (the decomp's
-// NOCTURNE_AUTHENTIC_HERO_WEAPON).
+// NOCTURNE_AUTHENTIC_HERO_WEAPON). The original set the hardware renderer aside for it, drawing on
+// the CPU's screen; here that renderer draws it where it draws the frame (the decomp's
+// NOCTURNE_AUTHENTIC_MENU).
 // dropped: CInventory::isWeaponInCategory, the [[weapons.weapon]] rows saying which weapons show a
 //   count and which name their rounds in its place
 // dropped: CAlphaBitmap::render, the health bar's cut fill drawn by displayScaledWithin's clip
@@ -172,8 +173,6 @@ void CInventory::renderAllItems(const SInventoryHud &hud) const {
     if (hud.assets.getScreenHeight() != hud.screen.getWindowHeight()) {
         hud.assets.loadAssets();
     }
-    const bool external = hud.special.getUseExternalRenderer();
-    hud.special.setUseExternalRenderer(false);
     engine::CBitFont &font =
         hasSmallPanels(hud) ? *hud.fonts.getMicroFont() : *hud.fonts.getSmallEditorFont();
     if (selected_weapon_ != nullptr && weapon_highlight_timer_ > 0.0F) {
@@ -183,7 +182,6 @@ void CInventory::renderAllItems(const SInventoryHud &hud) const {
         renderItemText(hud, font);
     }
     renderHealthBar(hud);
-    hud.special.setUseExternalRenderer(external);
 }
 
 bool CInventory::hasSmallPanels(const SInventoryHud &hud) const {

@@ -493,20 +493,18 @@ TEST_F(CDisplayOptionsPageTest, ANewResolutionIsTheFrontEndsModeAtOnce) {
     EXPECT_EQ(page.endFrame(), EMenuOutcome::Stay);
 }
 
-// The front end draws in software, so acceleration alone leaves the renderer off; one already
-// in use is reset to the new size.
-TEST_F(CDisplayOptionsPageTest, OnlyARendererInUseFollowsTheNewMode) {
+// The renderer draws the front end, so it is started again at the new size.
+TEST_F(CDisplayOptionsPageTest, TheRendererIsStartedAgainInTheNewMode) {
     loadRenderer();
+    special_.setUseExternalRenderer(true);
     CDisplayOptionsPage page(menu_, menu_owners_);
     static_cast<void>(texts(page));
-    EXPECT_EQ(page.choose(kResolution, EMenuStep::On), EMenuOutcome::Stay);
-    EXPECT_CALL(screen_, setScreenResolution(800, 600, _)).WillOnce(Return(true));
     EXPECT_CALL(screen_, resetGraphicsSystem).Times(0);
     EXPECT_EQ(page.endFrame(), EMenuOutcome::Stay);
     ::testing::Mock::VerifyAndClearExpectations(&screen_);
-    special_.setUseExternalRenderer(true);
     EXPECT_EQ(page.choose(kResolution, EMenuStep::On), EMenuOutcome::Stay);
-    EXPECT_CALL(screen_, setScreenResolution(_, _, _)).WillOnce(Return(true));
+    const ::testing::InSequence in_order;
+    EXPECT_CALL(screen_, setScreenResolution(800, 600, _)).WillOnce(Return(true));
     EXPECT_CALL(screen_, resetGraphicsSystem);
     EXPECT_EQ(page.endFrame(), EMenuOutcome::Stay);
 }

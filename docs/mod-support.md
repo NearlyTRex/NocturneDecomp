@@ -229,6 +229,7 @@ with weapon selection.
 | Key | What it sets |
 |---|---|
 | `[[stories.loading]]` | Loading screens: each picture, with its moon placement and tint or its icon |
+| `[stories.loading_indicator]` | An optional `min_seconds` (0 to 60) keeps a level's loading screen up at least that long, so a quick load doesn't flash by; the shipped games have 3 |
 | `[stories.loading_indicator.moon]` | The loading moon's model, glow, windows, light and status line |
 | `[stories.loading_indicator.progress_bar]` | The loading bar's size and colours, and its status line's box, font and colour |
 | `[stories.loading_indicator.icon]` | How the loading picture's icon fades in; each picture version's `icon = { picture, x, y, width, height }` places it on that version's art |

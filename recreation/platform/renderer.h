@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/fwd.h"
 #include "platform/fwd.h"
 
 #include <cstdint>
@@ -78,6 +79,18 @@ public:
     // scene's depth is put back after. False, and nothing changed, without a mode.
     [[nodiscard]] virtual bool beginOverlay(const SOverlayPlacement &placement) = 0;
     virtual void endOverlay() = 0;
+    // What 2D is drawn with while the newest of the frame is the renderer's own, such as after a
+    // clear or an overlay; null while it is in the image lockFrame hands over, or being drawn.
+    [[nodiscard]] virtual ISpriteRenderer *getSprites() = 0;
+    // Brings that image up to a frame that is the renderer's own, to be drawn on without a lock.
+    virtual void settleFrame() = 0;
+    // Keeps what a frame of the renderer's own has in area, in a numbered place, for a window
+    // about to be drawn there; returning it, as often as wanted, puts it back and makes the frame
+    // the renderer's own again. False when the frame isn't, or nothing is held there, as after a
+    // change of mode.
+    [[nodiscard]] virtual bool holdArea(int place, const common::SViewport &area) = 0;
+    [[nodiscard]] virtual bool returnArea(int place) = 0;
+    virtual void dropArea(int place) = 0;
 };
 
 } // namespace nocturne::platform

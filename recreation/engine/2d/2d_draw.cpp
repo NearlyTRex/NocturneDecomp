@@ -2,6 +2,7 @@
 #include "engine/2d/2d.h"
 #include "engine/rawinput.h"
 #include "engine/screendevice.h"
+#include "platform/spriterenderer.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -12,10 +13,14 @@
 namespace nocturne::engine {
 namespace {
 
+constexpr std::uint32_t kOpaque = 0xff000000;
+
+// The same columns of each row.
 template <typename TPixel>
-void fillPixels(std::span<void *> rows, int x, int y, int count, TPixel value) {
-    auto *row = static_cast<TPixel *>(rows[static_cast<std::size_t>(y)]);
-    std::fill_n(row + x, count, value);
+void fillPixels(std::span<void *> rows, int x, int width, TPixel value) {
+    for (void *const row : rows) {
+        std::fill_n(static_cast<TPixel *>(row) + x, width, value);
+    }
 }
 
 // The sides of the bounds a point is past, a bit each.
@@ -53,18 +58,27 @@ constexpr int kFixedShift = 16;
 
 } // namespace
 
-bool C2d::fillRun(int x, int y, int count) {
-    const std::span<void *> rows = screen_.getScreenRows();
+bool C2d::fillArea(int x, int y, int width, int height) {
     const auto color = static_cast<std::size_t>(active_render_color_);
+    if (platform::ISpriteRenderer *const sprites = screen_.getSprites()) {
+        sprites->drawSolidSprite({.x = static_cast<float>(x),
+                                  .y = static_cast<float>(y),
+                                  .width = static_cast<float>(width),
+                                  .height = static_cast<float>(height),
+                                  .color = screen_.getColorTable32()[color] | kOpaque});
+        return true;
+    }
+    const std::span<void *> rows = screen_.getScreenRows().subspan(
+        static_cast<std::size_t>(y), static_cast<std::size_t>(height));
     switch (screen_.getBitsPerPixel()) {
     case 8:
-        fillPixels(rows, x, y, count, static_cast<std::uint8_t>(active_render_color_));
+        fillPixels(rows, x, width, static_cast<std::uint8_t>(active_render_color_));
         return true;
     case 16:
-        fillPixels(rows, x, y, count, screen_.getColorTable16()[color]);
+        fillPixels(rows, x, width, screen_.getColorTable16()[color]);
         return true;
     case 32:
-        fillPixels(rows, x, y, count, screen_.getColorTable32()[color]);
+        fillPixels(rows, x, width, screen_.getColorTable32()[color]);
         return true;
     default:
         return false;
@@ -72,16 +86,18 @@ bool C2d::fillRun(int x, int y, int count) {
 }
 
 // Bounded by the screen rather than the clip. The original drew any depth but 8 and 16 as 32-bit.
+// The hardware renderer fills it as drawHLine's (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x00401140
 void C2d::plotPixel(int x, int y) {
     if (static_cast<unsigned>(x) >= static_cast<unsigned>(screen_.getWindowWidth()) ||
         static_cast<unsigned>(y) >= static_cast<unsigned>(screen_.getWindowHeight())) {
         return;
     }
-    fillRun(x, y, 1);
+    fillArea(x, y, 1, 1);
 }
 
-// Bresenham's line from the upper end down, both ends drawn.
+// Bresenham's line from the upper end down, both ends drawn, by the hardware renderer too (the
+// decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x004011b0
 void C2d::drawLine(int x1, int y1, int x2, int y2) {
     if (y2 < y1) {
@@ -170,6 +186,7 @@ void C2d::clipLineGlobal(int x1, int y1, int x2, int y2) {
     clipAndDrawLine(x1, y1, x2, y2, getClipRect());
 }
 
+// The hardware renderer fills it where it draws the frame (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x00402ee0
 void C2d::drawHLine(int x1, int y, int x2) {
     if (y < clip_top_ || y > clip_bottom_) {
@@ -178,11 +195,12 @@ void C2d::drawHLine(int x1, int y, int x2) {
     x1 = std::max(x1, clip_left_);
     x2 = std::min(x2, clip_right_);
     const int count = (x2 - x1) + 1;
-    if (count > 0 && !fillRun(x1, y, count)) {
+    if (count > 0 && !fillArea(x1, y, count, 1)) {
         common::displayErrorAndQuit("hLine - invalid bitsPerPixel");
     }
 }
 
+// The hardware renderer fills it as drawHLine's (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x00402ff0
 void C2d::drawVLine(int x, int y1, int y2) {
     if (x < clip_left_ || x > clip_right_) {
@@ -190,10 +208,8 @@ void C2d::drawVLine(int x, int y1, int y2) {
     }
     y1 = std::max(y1, clip_top_);
     y2 = std::min(y2, clip_bottom_);
-    for (int y = y1; y <= y2; ++y) {
-        if (!fillRun(x, y, 1)) {
-            common::displayErrorAndQuit("vLine - invalid bitsPerPixel");
-        }
+    if (y1 <= y2 && !fillArea(x, y1, 1, (y2 - y1) + 1)) {
+        common::displayErrorAndQuit("vLine - invalid bitsPerPixel");
     }
 }
 
@@ -205,6 +221,7 @@ void C2d::drawRect(int x1, int y1, int x2, int y2) {
     drawVLine(x2, y1, y2);
 }
 
+// The original drew it a drawHLine to a row.
 // nocedit 0x00403170
 void C2d::fillRectColor(int x1, int y1, int x2, int y2, int color) {
     const int saved_color = active_render_color_;
@@ -214,8 +231,8 @@ void C2d::fillRectColor(int x1, int y1, int x2, int y2, int color) {
         y1 = std::max(y1, clip_top_);
         y2 = std::min(y2, clip_bottom_);
         active_render_color_ = color;
-        for (int y = y1; y <= y2; ++y) {
-            drawHLine(x1, y, x2);
+        if (y1 <= y2 && !fillArea(x1, y1, (x2 - x1) + 1, (y2 - y1) + 1)) {
+            common::displayErrorAndQuit("hLine - invalid bitsPerPixel");
         }
     }
     active_render_color_ = saved_color;

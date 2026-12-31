@@ -90,6 +90,10 @@ struct Device {
     bool frame_has_2d = false;
     bool frame_antialiased = false;
 
+    // Whether the engine's scanlines are the hold buffer's, which is then what
+    // it draws its 2D into.
+    bool hold_locked = false;
+
     // An overlay pass, and where it places its space.
     bool overlay = false;
     float overlay_scale_x = 1.0f;
@@ -185,6 +189,7 @@ void nocturne_trigl_device_close(void) {
     g_dev.geometry_drawn = false;
     g_dev.frame_has_2d = false;
     g_dev.frame_antialiased = false;
+    g_dev.hold_locked = false;
     g_dev.overlay = false;
     g_dev.open = false;
     g_dev.width = g_dev.height = g_dev.bpp = 0;
@@ -300,6 +305,8 @@ int nocturne_trigl_device_lock_frame(void) {
     // Geometry has to have landed before the target can be read.
     if (g_dev.in_scene)
         nocturne_trigl_device_end_scene();
+    // So do sprites, which are drawn outside a scene.
+    nocturne_trigl_device_flush();
 
     // Nothing has been drawn since the two last agreed, so the CPU image is the
     // newer of the pair and reading the target back would overwrite it.
@@ -343,6 +350,76 @@ int nocturne_trigl_device_unlock_frame(void) {
 
 int nocturne_trigl_device_frame_locked(void) {
     return g_dev.frame_locked ? 1 : 0;
+}
+
+int nocturne_trigl_device_target_ahead(void) {
+    return (g_dev.target_ahead && !g_dev.frame_locked && !g_dev.hold_locked && !g_dev.in_scene) ? 1
+                                                                                                : 0;
+}
+
+void nocturne_trigl_device_begin_sprites(void) {
+    nocturne_trigl_device_flush();
+    reframe_scene();
+    g_dev.frame_has_2d = true;
+}
+
+int nocturne_trigl_device_finish_frame(void) {
+    if (nocturne_trigl_device_target_ahead() == 0)
+        return 0;
+    nocturne_trigl_device_flush();
+    reframe_scene();
+    return 1;
+}
+
+void nocturne_trigl_device_settle(void) {
+    if (nocturne_trigl_device_target_ahead() == 0)
+        return;
+    nocturne_trigl_device_lock_frame();
+    // Unlocked without an upload: the image is what the target holds.
+    g_dev.frame_locked = false;
+}
+
+void nocturne_trigl_device_publish(void) {
+    // A locked frame goes up when it is unlocked.
+    if (g_dev.target_ahead || g_dev.frame_locked || nocturne_trigl_device_lock_frame() == 0)
+        return;
+    nocturne_trigl_device_unlock_frame();
+}
+
+int nocturne_trigl_device_hold_rect(int left, int top, int width, int height) {
+    nocturne_trigl_device_flush();
+    reframe_scene();
+    return nocturne_trigl_gl_hold_color(0, left, g_dev.height - top - height, width, height);
+}
+
+int nocturne_trigl_device_return_rect(void) {
+    nocturne_trigl_device_flush();
+    return nocturne_trigl_gl_return_color(0);
+}
+
+// The place after the rectangle's.
+int nocturne_trigl_device_hold_frame(int place) {
+    nocturne_trigl_device_flush();
+    reframe_scene();
+    return nocturne_trigl_gl_hold_color(place + 1, 0, 0, g_dev.width, g_dev.height);
+}
+
+int nocturne_trigl_device_return_frame(int place) {
+    nocturne_trigl_device_flush();
+    if (nocturne_trigl_gl_return_color(place + 1) == 0)
+        return 0;
+    // It was finished when it was held, and there is nothing under it to do.
+    g_dev.scene_composited = false;
+    g_dev.geometry_drawn = false;
+    g_dev.frame_has_2d = true;
+    g_dev.target_ahead = true;
+    if (g_dev.frame_locked)
+        nocturne_trigl_device_lock_frame();
+    return 1;
+}
+
+void nocturne_trigl_device_drop_frame(int place) {
+    nocturne_trigl_gl_release_color(place + 1);
 }
 
 int nocturne_trigl_device_begin_overlay(float scale_x, float scale_y, float offset_x,
@@ -396,6 +473,7 @@ int nocturne_trigl_device_lock_hold_buffer(void) {
         rows = g_dev.engine_scanline_count;
     memcpy((void *)g_dev.engine_scanlines, (const void *)g_dev.hold_lines.data(),
            (size_t)rows * sizeof(void *));
+    g_dev.hold_locked = true;
     return 1;
 }
 
@@ -419,6 +497,7 @@ int nocturne_trigl_device_unlock_hold_buffer(void) {
     // replaced — including the 2D drawn over it on the previous frame.
     g_dev.target_ahead = true;
     g_dev.scene_composited = true;
+    g_dev.hold_locked = false;
     return 1;
 }
 
@@ -523,6 +602,28 @@ int nocturne_trigl_device_unlock_frame(void) {
 int nocturne_trigl_device_frame_locked(void) {
     return 0;
 }
+int nocturne_trigl_device_target_ahead(void) {
+    return 0;
+}
+void nocturne_trigl_device_begin_sprites(void) {}
+int nocturne_trigl_device_finish_frame(void) {
+    return 0;
+}
+void nocturne_trigl_device_settle(void) {}
+void nocturne_trigl_device_publish(void) {}
+int nocturne_trigl_device_hold_rect(int, int, int, int) {
+    return 0;
+}
+int nocturne_trigl_device_return_rect(void) {
+    return 0;
+}
+int nocturne_trigl_device_hold_frame(int) {
+    return 0;
+}
+int nocturne_trigl_device_return_frame(int) {
+    return 0;
+}
+void nocturne_trigl_device_drop_frame(int) {}
 int nocturne_trigl_device_begin_overlay(float, float, float, float) {
     return 0;
 }

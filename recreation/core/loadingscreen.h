@@ -1,8 +1,18 @@
 #pragma once
 
+#include "engine/fwd.h"
+#include "platform/fwd.h"
+
+#include <cstdint>
 #include <string_view>
 
 namespace nocturne::core {
+
+// A loading screen shown at the clock's shown stays up until min_seconds have passed since, the
+// window's messages handled a frame at a time meanwhile and nothing presented; closing the window
+// ends it.
+void holdLoadingScreen(platform::IClock &clock, engine::IRawInput &raw_input, std::uint64_t shown,
+                       double min_seconds);
 
 // The loading screen, for what loads while it shows.
 class ILoadingScreen {

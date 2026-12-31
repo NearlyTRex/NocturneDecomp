@@ -51,6 +51,7 @@
 #include "tests/mocks/engine/mockfont.h"
 #include "tests/mocks/engine/twodfixture.h"
 #include "tests/mocks/platform/memoryfile.h"
+#include "tests/mocks/platform/memorysprites.h"
 #include "tests/mocks/platform/mockdisplay.h"
 #include "tests/mocks/platform/mockrenderer.h"
 #include "tests/mocks/sound/wavfile.h"
@@ -60,6 +61,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <ctime>
@@ -120,6 +122,18 @@ protected:
 
     [[nodiscard]] CHero &hero() {
         return *mission_.getLocalHero();
+    }
+
+    void startHardwareRenderer() {
+        engine::CSpecial &special = game_parts_.getSpecial();
+        platform::MockRenderer &renderer = game_parts_.getRenderer();
+        drawGameDrawingOnto(game_parts_.getScreen(), screen_);
+        ON_CALL(renderer, init(_)).WillByDefault(Return(1));
+        ON_CALL(renderer, setVideoMode2(_, _, _, _)).WillByDefault(Return(1));
+        ON_CALL(renderer, lockFrame()).WillByDefault(Return(1));
+        special.setUseDirect3D(true);
+        ASSERT_EQ(special.setResolutionAndColorTable(0, 0, 32), 1);
+        ASSERT_TRUE(special.getUseExternalRenderer());
     }
 
     // What the scene leaves on the row, the screen's fill on the first and last.
@@ -306,26 +320,25 @@ TEST_F(CGameFrameTest, ThePausedFrameDrawsTheOverlayAndThePointer) {
 
 // With the hardware renderer, the frame is drawn into its locked screen.
 TEST_F(CGameFrameTest, TheHardwareRenderersScreenIsOpenedForTheFrame) {
-    engine::CSpecial &special = game_parts_.getSpecial();
+    startHardwareRenderer();
     platform::MockRenderer &renderer = game_parts_.getRenderer();
-    engine::SColorChannels channels;
-    std::array<std::uint16_t, 256> colors16{};
-    ON_CALL(game_parts_.getScreen(), getColorChannels())
-        .WillByDefault(::testing::ReturnRef(channels));
-    ON_CALL(game_parts_.getScreen(), getColorTable16())
-        .WillByDefault(Return(std::span<std::uint16_t, 256>(colors16)));
-    ON_CALL(renderer, init(_)).WillByDefault(Return(1));
-    ON_CALL(renderer, setVideoMode2(_, _, _, _)).WillByDefault(Return(1));
-    ON_CALL(renderer, lockFrame()).WillByDefault(Return(1));
-    special.setUseDirect3D(true);
-    ASSERT_EQ(special.setResolutionAndColorTable(0, 0, 32), 1);
-    ASSERT_TRUE(special.getUseExternalRenderer());
     const ::testing::InSequence order;
     EXPECT_CALL(game_parts_.getScreen(), openScreenDevice());
     EXPECT_CALL(renderer, lockFrame());
     EXPECT_CALL(renderer, unlockFrame());
     EXPECT_CALL(game_parts_.getScreen(), closeScreenDevice());
     game_.processFrame(session_);
+}
+
+// A frame the renderer can draw the 2D on isn't locked, so nothing of it passes through the rows.
+TEST_F(CGameFrameTest, AFrameTheRendererDrawsThe2DOnIsNotLocked) {
+    startHardwareRenderer();
+    platform::CMemorySprites sprites;
+    screen_.sprites = &sprites;
+    EXPECT_CALL(game_parts_.getRenderer(), lockFrame()).Times(0);
+    EXPECT_CALL(game_parts_.getRenderer(), unlockFrame()).Times(0);
+    game_.processFrame(session_);
+    EXPECT_FALSE(sprites.drawn.empty());
 }
 
 TEST_F(CGameFrameTest, TheSoftwareFrameLeavesTheScreenDeviceAlone) {
@@ -1255,6 +1268,42 @@ TEST_F(CGameIrisTest, AFocusOffTheScreenLeavesTheMiddle) {
     game_.updateFadeTransition();
     frame();
     EXPECT_EQ(screen_.pixel(kMiddleX, kMiddleY), sceneAt(kMiddleY));
+}
+
+// The renderer blacks the rows past the disc whole and the rest to each side of it: together every
+// pixel outside, and none inside.
+TEST_F(CGameIrisTest, TheRendererBlacksOutsideTheDisc) {
+    openForHalfASecond();
+    const float radius = step(0.0F, game_.getDeltaTimeInt(), 1);
+    const auto threshold = static_cast<int>(std::lround(radius * radius));
+    platform::CMemorySprites sprites;
+    screen_.sprites = &sprites;
+    frame();
+    std::vector<bool> black(static_cast<std::size_t>(kWidth * kHeight));
+    const auto at = [](int x, int y) {
+        return (static_cast<std::size_t>(y) * static_cast<std::size_t>(kWidth)) +
+               static_cast<std::size_t>(x);
+    };
+    for (const platform::CMemorySprites::SDrawn &drawn : sprites.drawn) {
+        if (drawn.image || drawn.sprite.color != 0xff000000) {
+            continue;
+        }
+        const platform::SSprite &sprite = drawn.sprite;
+        const auto left = static_cast<int>(sprite.x);
+        const auto top = static_cast<int>(sprite.y);
+        for (int y = top; y < top + static_cast<int>(sprite.height); ++y) {
+            for (int x = left; x < left + static_cast<int>(sprite.width); ++x) {
+                black[at(x, y)] = true;
+            }
+        }
+    }
+    for (int y = 0; y < kHeight; ++y) {
+        for (int x = 0; x < kWidth; ++x) {
+            const int dx = x - kMiddleX;
+            const int dy = y - kMiddleY;
+            ASSERT_EQ(black[at(x, y)], (dx * dx) + (dy * dy) > threshold) << x << ',' << y;
+        }
+    }
 }
 
 // At 16 bits the disc's outside goes black too, where the original left it.

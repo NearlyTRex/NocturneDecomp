@@ -157,7 +157,8 @@ FetchContent_MakeAvailable(miniaudio)
 target_compile_definitions(miniaudio PUBLIC MA_NO_DEVICE_IO)
 
 # Package manifests and the known-release catalogue are TOML; the package layer hashes PODs
-# with xxHash's XXH3-128. Both are header-only and stay private to engine/package.
+# with xxHash's XXH3-128. Both are header-only; toml++ stays private to engine/package, and xxHash
+# to it and common/image, which keys pictures with it.
 FetchContent_Declare(tomlplusplus
     GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git
     GIT_TAG        v3.4.0

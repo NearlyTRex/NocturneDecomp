@@ -349,7 +349,9 @@ protected:
                                 .crt_random = crt_random_,
                                 .console = console_,
                                 .content = content_,
-                                .display = display_}};
+                                .display = display_,
+                                .clock = clock_,
+                                .raw_input = raw_input_}};
     CDemonMission mission_{{.dosio = dosio_,
                             .messages = messages_,
                             .game = game_,
@@ -422,6 +424,12 @@ TEST_F(CInitializeGameSystemsTest, TheFrontEndStartsAtThePickedResolution) {
     start();
     EXPECT_EQ(screen_.requested_width, 800);
     EXPECT_EQ(screen_.requested_height, 600);
+}
+
+// So the loading screen is the renderer's already.
+TEST_F(CInitializeGameSystemsTest, TheRendererIsStartedBeforeTheLoadingScreen) {
+    start();
+    EXPECT_LT(common::required(screen_.swaps_at_reset), screen_.swaps);
 }
 
 TEST_F(CInitializeGameSystemsTest, AWidePickStartsTheFrontEndAtIt) {

@@ -3,6 +3,7 @@
 #include "core/frontend.h"
 #include "core/game/game.h"
 #include "core/menu/menu.h"
+#include "engine/2d/2d.h"
 #include "engine/package/gamecontent.h"
 #include "engine/special/special.h"
 #include "platform/antialias.h"
@@ -198,9 +199,13 @@ void CGraphicOptionsPage::listCards() {
 }
 
 // Turned on, the renderer is loaded again, which turns acceleration back off if it won't start.
+// Turned off, the screen's rows are taken back from its image before that goes.
 void CGraphicOptionsPage::toggleAcceleration() {
     engine::CSpecial &special = getOwners().special;
     const bool turning_on = !special.getUseDirect3D();
+    if (!turning_on) {
+        getOwners().two_d.reinitializeGraphicsSystem();
+    }
     special.setUseDirect3D(turning_on);
     special.kill();
     if (turning_on) {

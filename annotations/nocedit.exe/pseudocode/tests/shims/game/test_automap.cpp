@@ -758,6 +758,16 @@ NOCTURNE_TEST(the_scene_is_painted_out) {
     }
 }
 
+// By the renderer where it has the frame, leaving the CPU image be.
+NOCTURNE_TEST(the_scene_is_painted_out_by_the_renderer) {
+    start();
+    stand.on_target = 1;
+    open_map();
+    frame();
+    CHECK_EQ(stand.blacks, 1);
+    CHECK_EQ((int)((const unsigned char *)g_ScreenBufferArray[0])[0], 0xff);
+}
+
 // At 16bpp the colours are found in the 16-bit table; at 8bpp they are the
 // fallback index itself.
 NOCTURNE_TEST(colours_are_found_at_each_depth) {

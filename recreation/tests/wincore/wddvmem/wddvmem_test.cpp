@@ -11,6 +11,7 @@
 #include "tests/mocks/platform/mockdisplay.h"
 #include "tests/mocks/platform/mocklog.h"
 #include "tests/mocks/platform/mockrenderer.h"
+#include "tests/mocks/platform/mockspriterenderer.h"
 #include "tests/mocks/platform/mockwindow.h"
 #include "wincore/wddvmem/wddvmem.h"
 #include "wincore/winrun/winrun.h"
@@ -311,6 +312,37 @@ TEST_F(CWddVMemTest, TheFrameRateIsLoggedOnceASecondAtFirst) {
     }
     EXPECT_EQ(rates, std::vector<std::string>{
                          "13.0 frames a second over 1.0s (13 frames), the slowest 100.0ms"});
+}
+
+TEST_F(CWddVMemTest, TheRenderersSpritesDrawA32BitFrameItHolds) {
+    ASSERT_TRUE(wddvmem_.setScreenResolution(4, 2, 32));
+    EXPECT_EQ(wddvmem_.getSprites(), nullptr);
+    startRenderer();
+    platform::MockSpriteRenderer sprites;
+    ON_CALL(renderer_, getSprites()).WillByDefault(Return(&sprites));
+    EXPECT_CALL(renderer_, settleFrame()).Times(0);
+    EXPECT_EQ(wddvmem_.getSprites(), &sprites);
+}
+
+// 2D then goes on the rows, so they are given the frame first.
+TEST_F(CWddVMemTest, AtAnotherDepthTheFrameIsSettledOnTheRows) {
+    ASSERT_TRUE(wddvmem_.setScreenResolution(4, 2, 16));
+    startRenderer();
+    platform::MockSpriteRenderer sprites;
+    ON_CALL(renderer_, getSprites()).WillByDefault(Return(&sprites));
+    EXPECT_CALL(renderer_, settleFrame()).Times(2);
+    EXPECT_EQ(wddvmem_.getSprites(), nullptr);
+    wddvmem_.settleFrame();
+}
+
+// Its image is the old mode's size, and the rows are the new mode's own.
+TEST_F(CWddVMemTest, ANewModeTurnsTheRendererOff) {
+    ASSERT_TRUE(wddvmem_.setScreenResolution(4, 2, 32));
+    startRenderer();
+    ASSERT_TRUE(special_.getUseExternalRenderer());
+    EXPECT_CALL(renderer_, restoreVideoMode());
+    ASSERT_TRUE(wddvmem_.setScreenResolution(2, 2, 32));
+    EXPECT_FALSE(special_.getUseExternalRenderer());
 }
 
 TEST_F(CWddVMemTest, TheDepthCanBeHandedToTheRenderer) {

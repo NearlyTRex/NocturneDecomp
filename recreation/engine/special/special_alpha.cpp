@@ -110,7 +110,7 @@ std::optional<std::uint32_t> CSpecial::getAlphaPixel(std::uint8_t index, std::ui
 
 std::optional<std::uint32_t> CSpecial::getColorPixel(std::uint32_t source, std::uint32_t coverage,
                                                      std::uint32_t dest) const {
-    if (three_d_.getBlendMode() == C3d::kAdditiveBlend) {
+    if (isBlendAdditive()) {
         return addPixel(source, dest, coverage >> 8U);
     }
     if (coverage >= kOpaqueCoverage) {

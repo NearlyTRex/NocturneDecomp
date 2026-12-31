@@ -32,6 +32,7 @@ struct Text {
 struct Blit {
     const CAlphaBitmap *bitmap;
     int x, y, alpha, scale;
+    int accelerated; // g_UseExternalRenderer as it was drawn
 };
 struct Fill {
     int x1, y1, x2, y2, color;
@@ -72,6 +73,7 @@ struct Stand {
     int loads = 0;           // loadAssets
     std::vector<Overlay> overlays;
     int overlay_ends = 0;
+    int on_target = 0;       // nocturne_screen_on_target
     int ui_scale = 1;        // nocturne_ui_scale
     float text_scale = 1.0f; // nocturne_ui_text_scale
     int text_scales = 1;     // nocturne_ui_text_scale_supported

@@ -157,6 +157,9 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004da100(CGame *this_ptr)
                 (g_CConsolePtr,"screen paint : %3.2f ms\n",(double)dVar4);
     }
     if (this_ptr->skip_frame_render == 0) {
+#if !NOCTURNE_AUTHENTIC_MENU
+      if (nocturne_screen_frame_begin(this_ptr) == 0)
+#endif
       engine_special_cpp_lockFrame_FUN_005b7210();
       if (this_ptr->goggles_active != 0) {
         core_set_cpp_CDemonSet_renderGogglesView_FUN_0056c990(g_CDemonSetPtr);
@@ -193,9 +196,6 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004da100(CGame *this_ptr)
 #endif
 #if !NOCTURNE_AUTHENTIC_AUTOMAP
       nocturne_automap_render();
-#endif
-#if !NOCTURNE_AUTHENTIC_HOTKEYS
-      nocturne_perf_overlay_render();
 #endif
       if (g_MovieRecordingArmed != 0) {
         iVar5 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LCONTROL);
@@ -283,6 +283,9 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004da100(CGame *this_ptr)
       core_script_cpp_CScript_renderSubtitles_FUN_00559b20(g_CScriptPtr);
       core_game_cpp_CGame_renderOverlay_FUN_004d8040(this_ptr);
       core_game_cpp_CGame_renderIrisFade_FUN_004e0aa0(this_ptr);
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+      nocturne_perf_overlay_render();
+#endif
       if (this_ptr->camera_debug_enabled == 0) {
         DOUBLE_02d7c2e0 = 0.0;
         FLOAT_02d7c2e8 = 0.0;
@@ -434,6 +437,9 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004da100(CGame *this_ptr)
       if (this_ptr->is_paused != 0) {
         shape_edittool_cpp_CEditorTools_drawMousePointer_FUN_004a1380(g_CEditorToolsPtr,0);
       }
+#if !NOCTURNE_AUTHENTIC_MENU
+      if (nocturne_screen_frame_end() == 0)
+#endif
       engine_special_cpp_unlockFrame_FUN_005b7250(0);
     }
     if (local_40 != 0) {

@@ -22,6 +22,8 @@ public:
     MOCK_METHOD(int, getBitsPerPixel, (), (const, override));
     MOCK_METHOD(void, setBitsPerPixel, (int bits_per_pixel), (override));
     MOCK_METHOD(std::span<void *>, getScreenRows, (), (override));
+    MOCK_METHOD(platform::ISpriteRenderer *, getSprites, (), (override));
+    MOCK_METHOD(void, settleFrame, (), (override));
     MOCK_METHOD(std::span<std::uint32_t *>, getZBufferRows, (), (override));
     MOCK_METHOD((std::span<std::uint16_t, 256>), getColorTable16, (), (override));
     MOCK_METHOD((std::span<const std::uint32_t, 256>), getColorTable32, (), (const, override));

@@ -97,6 +97,9 @@ struct Stand {
     int front_end_width = 0;
     int front_end_height = 0;
     int front_end_takes = 1;
+    // nocturne_front_end_mode_held: 1 once the mode is set and 0 once the
+    // screen is put in software; until either, whether the screen is its size.
+    int front_end_asked = -1;
 
     // --- the pick list ---------------------------------------------------------
     std::vector<std::string> rows; // CStrList_add, for the last list built

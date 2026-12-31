@@ -458,7 +458,9 @@ private:
                                       .crt_random = crt_random_,
                                       .console = console_,
                                       .content = pod_.getGameContent(),
-                                      .display = display_}};
+                                      .display = display_,
+                                      .clock = clock_,
+                                      .raw_input = winrun_}};
     core::CDemonMission mission_{{.dosio = dosio_,
                                   .messages = messages_,
                                   .game = game_,

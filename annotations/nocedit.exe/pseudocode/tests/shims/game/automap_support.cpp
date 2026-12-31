@@ -343,6 +343,11 @@ char *nocturne_chapter_environment_name(const char *) {
     return (char *)stand.place;
 }
 
+extern "C" int nocturne_screen_black(void) {
+    stand.blacks += stand.on_target;
+    return stand.on_target;
+}
+
 int nocturne_ui_scale(void) {
     return stand.ui;
 }

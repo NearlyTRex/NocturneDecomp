@@ -1510,6 +1510,8 @@ struct SGameContent {
     // The tiled_scroll title backdrop's values.
     std::optional<STiledScroll> tiled_scroll;
     std::vector<SLoadingPicture> loading;
+    // The least seconds a level's loading screen stays up; none or 0 for as long as loading takes.
+    std::optional<double> loading_min_seconds;
     // The moon loading indicator's values.
     std::optional<SMoonIndicator> moon_indicator;
     std::optional<SProgressBarIndicator> progress_bar_indicator;

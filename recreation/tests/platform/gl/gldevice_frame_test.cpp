@@ -1,7 +1,4 @@
-#include "platform/gl/gldevice.h"
-#include "tests/mocks/platform/glrecorder.h"
-#include "tests/mocks/platform/mockglframepresenter.h"
-#include "tests/mocks/platform/mocklog.h"
+#include "tests/platform/gl/gldevice_fixture.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -18,42 +15,20 @@ using ::testing::ElementsAre;
 using ::testing::Return;
 using ::testing::StrictMock;
 
-constexpr GLuint kSceneFramebuffer = 15;
-// 32-bit, so a row is four bytes a pixel.
-constexpr int kWidth = 8;
-constexpr int kHeight = 4;
-constexpr int kPitch = kWidth * 4;
-
-// Geometry drawn before the 2D asks whether to smooth it; Off unless a test says otherwise.
-struct SFixture {
-    SFixture() {
-        EXPECT_CALL(presenter, getAntialias())
-            .Times(::testing::AnyNumber())
-            .WillRepeatedly(Return(EAntialias::Off));
-        EXPECT_TRUE(device.setMode(kWidth, kHeight, 32, scanlines));
-        gl.read_pixels.assign(static_cast<std::size_t>(kPitch) * kHeight, std::byte{0x5A});
-    }
-
-    std::byte &pixel(std::size_t row) {
-        return *static_cast<std::byte *>(scanlines[row]);
-    }
-    void drawTriangle() {
-        EXPECT_TRUE(device.beginScene());
-        EXPECT_EQ(device.getBatch().addPolygon(3).size(), 3U);
-    }
-
-    CGlRecorder gl;
-    StrictMock<MockGlFramePresenter> presenter;
-    CNullLog log;
-    CGlDevice device{gl.getApi(), presenter, log};
-    std::vector<void *> scanlines = std::vector<void *>(kHeight);
-};
+using SFixture = SGlDeviceFixture;
+constexpr int kWidth = SFixture::kWidth;
+constexpr int kHeight = SFixture::kHeight;
 
 std::vector<std::string> callNames(const CGlRecorder &gl) {
     std::vector<std::string> names;
     std::ranges::transform(gl.getCalls(), std::back_inserter(names),
                            [](const SGlCall &call) { return call.name; });
     return names;
+}
+
+// Times the image went up to the target, the first of a size making its texture.
+std::size_t countUploads(const CGlRecorder &gl) {
+    return gl.count("TexImage2D") + gl.count("TexSubImage2D");
 }
 
 TEST(CGlDeviceFrame, NothingLocksWithoutAMode) {
@@ -387,82 +362,185 @@ TEST(CGlDeviceFrame, ANewModeEndsAnOverlay) {
     EXPECT_FALSE(f.device.getOverlay().has_value());
 }
 
-TEST(CGlDeviceFrame, ClearingColourDrawsWhatIsPendingThenClearsTheTarget) {
+TEST(CGlDeviceFrame, AnOverlayIsASceneOfItsOwnOutsideOne) {
     SFixture f;
-    f.drawTriangle();
-    f.gl.clear();
-    f.device.clearColor();
-    const std::vector<SGlCall> &calls = f.gl.getCalls();
-    EXPECT_THAT(std::vector(calls.end() - 3, calls.end()),
-                ElementsAre(glCall("BindFramebuffer", GL_FRAMEBUFFER, kSceneFramebuffer),
-                            glCall("ClearColor", 0.0F, 0.0F, 0.0F, 1.0F),
-                            glCall("Clear", GL_COLOR_BUFFER_BIT)));
-    EXPECT_EQ(f.gl.count("DrawElements"), 1U);
+    ASSERT_TRUE(f.device.beginOverlay({}));
+    EXPECT_TRUE(f.device.isInScene());
+    f.device.endOverlay();
+    EXPECT_FALSE(f.device.isInScene());
+
+    ASSERT_TRUE(f.device.beginScene());
+    ASSERT_TRUE(f.device.beginOverlay({}));
+    f.device.endOverlay();
+    EXPECT_TRUE(f.device.isInScene());
 }
 
-TEST(CGlDeviceFrame, AClearedTargetIsReadBackAtTheNextLock) {
+// 2D drawn on the rows before it is under the overlay, not lost to the target's older frame.
+TEST(CGlDeviceFrame, AnOverlayTakesTheImageWithItWhereThatIsTheNewest) {
     SFixture f;
+    f.gl.clear();
+    ASSERT_TRUE(f.device.beginOverlay({}));
+    EXPECT_EQ(countUploads(f.gl), 1U);
+    f.device.endOverlay();
+
     f.device.clearColor();
     f.gl.clear();
+    ASSERT_TRUE(f.device.beginOverlay({}));
+    f.device.endOverlay();
+    EXPECT_EQ(countUploads(f.gl), 0U);
+
     ASSERT_TRUE(f.device.lockFrame());
+    f.gl.clear();
+    ASSERT_TRUE(f.device.beginOverlay({}));
+    EXPECT_EQ(countUploads(f.gl), 0U);
+}
+
+// Queued geometry in a scene is already newer than the image.
+TEST(CGlDeviceFrame, AnOverlayWithinASceneLeavesTheImageAlone) {
+    SFixture f;
+    ASSERT_TRUE(f.device.beginScene());
+    f.gl.clear();
+    ASSERT_TRUE(f.device.beginOverlay({}));
+    EXPECT_EQ(countUploads(f.gl), 0U);
+}
+
+TEST(CGlDeviceFrame, TheFrameIsOnTheTargetOnceDrawnThereUntilItIsLockedOrOpen) {
+    SFixture f;
+    EXPECT_FALSE(f.device.isFrameOnTarget());
+    f.device.clearColor();
+    EXPECT_TRUE(f.device.isFrameOnTarget());
+    ASSERT_TRUE(f.device.beginScene());
+    EXPECT_FALSE(f.device.isFrameOnTarget());
+    ASSERT_TRUE(f.device.endScene());
+    EXPECT_TRUE(f.device.isFrameOnTarget());
+    ASSERT_TRUE(f.device.lockFrame());
+    EXPECT_FALSE(f.device.isFrameOnTarget());
+    ASSERT_TRUE(f.device.unlockFrame());
+    EXPECT_FALSE(f.device.isFrameOnTarget());
+}
+
+// Unlocking puts the image over it, 2D and all.
+TEST(CGlDeviceFrame, ASceneDrawnWhileLockedLeavesTheFrameInTheImage) {
+    SFixture f;
+    ASSERT_TRUE(f.device.lockFrame());
+    f.drawTriangle();
+    ASSERT_TRUE(f.device.endScene());
+    EXPECT_FALSE(f.device.isFrameOnTarget());
+    f.gl.clear();
+    f.device.settleFrame();
+    EXPECT_EQ(f.gl.count("ReadPixels"), 0U);
+    EXPECT_TRUE(f.device.isFrameLocked());
+}
+
+TEST(CGlDeviceFrame, WithTheHoldBufferLockedTheFrameIsNotOnTheTarget) {
+    SHoldFixture f;
+    f.device.clearColor();
+    ASSERT_TRUE(f.device.lockHoldBuffer());
+    EXPECT_FALSE(f.device.isFrameOnTarget());
+    ASSERT_TRUE(f.device.unlockHoldBuffer());
+    EXPECT_TRUE(f.device.isFrameOnTarget());
+}
+
+// The rows then hold the frame, and what is drawn on them waits for the next lock's upload.
+TEST(CGlDeviceFrame, SettlingReadsTheTargetBackAndLeavesTheImageTheNewest) {
+    SFixture f;
+    f.device.settleFrame();
+    f.device.clearColor();
+    f.gl.clear();
+    f.device.settleFrame();
+    EXPECT_EQ(f.gl.count("ReadPixels"), 1U);
+    EXPECT_EQ(countUploads(f.gl), 0U);
+    EXPECT_FALSE(f.device.isFrameLocked());
+    EXPECT_FALSE(f.device.isFrameOnTarget());
+    EXPECT_EQ(f.pixel(0), std::byte{0x5A});
+    f.device.settleFrame();
     EXPECT_EQ(f.gl.count("ReadPixels"), 1U);
 }
 
-// Unlocking uploads the image over the target, so a clear while locked has to reach it.
-TEST(CGlDeviceFrame, ClearingColourWhileLockedClearsTheImageToo) {
+constexpr common::SViewport kHeldArea{.x = 1, .y = 1, .width = 4, .height = 2};
+
+// What is queued lands before the copy, and only a frame on the target can be held.
+TEST(CGlDeviceFrame, AnAreaIsHeldFromAFrameOnTheTarget) {
     SFixture f;
-    ASSERT_TRUE(f.device.lockFrame());
-    f.pixel(1) = std::byte{0x22};
+    EXPECT_FALSE(f.device.holdArea(0, kHeldArea));
     f.device.clearColor();
-    EXPECT_EQ(f.pixel(1), std::byte{0});
-    ASSERT_TRUE(f.device.unlockFrame());
+    static_cast<void>(f.device.getBatch().addPolygon(3));
     f.gl.clear();
-    ASSERT_TRUE(f.device.lockFrame());
+    ASSERT_TRUE(f.device.holdArea(0, kHeldArea));
+    EXPECT_EQ(f.gl.count("DrawElements"), 1U);
+    EXPECT_EQ(f.gl.count("BlitFramebuffer"), 1U);
+    EXPECT_FALSE(f.device.returnArea(1));
+}
+
+// An image that is the newest goes up first, so the frame round the area is kept.
+TEST(CGlDeviceFrame, ReturningAnAreaPutsTheFrameOnTheTarget) {
+    SFixture f;
+    f.device.clearColor();
+    ASSERT_TRUE(f.device.holdArea(0, kHeldArea));
+    f.gl.clear();
+    ASSERT_TRUE(f.device.returnArea(0));
+    EXPECT_EQ(countUploads(f.gl), 0U);
+    f.device.settleFrame();
+    f.gl.clear();
+    ASSERT_TRUE(f.device.returnArea(0));
+    EXPECT_EQ(countUploads(f.gl), 1U);
+    EXPECT_EQ(f.gl.count("BlitFramebuffer"), 1U);
     EXPECT_EQ(f.gl.count("ReadPixels"), 0U);
+    EXPECT_TRUE(f.device.isFrameOnTarget());
 }
 
-TEST(CGlDeviceFrame, ClearingDepthTurnsWritesOnThroughThePipeline) {
+TEST(CGlDeviceFrame, AnAreaReturnedToALockedFrameReachesItsImage) {
     SFixture f;
-    f.device.getPipeline().apply({.depth_write_enabled = false});
+    f.device.clearColor();
+    ASSERT_TRUE(f.device.holdArea(0, kHeldArea));
+    ASSERT_TRUE(f.device.lockFrame());
     f.gl.clear();
-    f.device.clearDepth();
-    EXPECT_THAT(f.gl.getCalls(),
-                ElementsAre(glCall("BindFramebuffer", GL_FRAMEBUFFER, kSceneFramebuffer),
-                            glCall("DepthMask", GL_TRUE), glCall("ClearDepth", 1.0),
-                            glCall("Clear", GL_DEPTH_BUFFER_BIT)));
-    EXPECT_TRUE(f.device.getPipeline().getState().depth_write_enabled);
+    ASSERT_TRUE(f.device.returnArea(0));
+    EXPECT_EQ(f.gl.count("ReadPixels"), 1U);
+    EXPECT_TRUE(f.device.isFrameLocked());
+    EXPECT_FALSE(f.device.isFrameOnTarget());
 }
 
-TEST(CGlDeviceFrame, ABoxClearIsScissoredBottomUp) {
+TEST(CGlDeviceFrame, AHeldAreaGoesWhenDroppedOrTheModeChanges) {
     SFixture f;
-    f.gl.clear();
-    f.device.clearDepthBox({.left = 1, .top = 1, .right = 5, .bottom = 3});
-    EXPECT_THAT(f.gl.getCalls(),
-                ElementsAre(glCall("BindFramebuffer", GL_FRAMEBUFFER, kSceneFramebuffer),
-                            glCall("Enable", GL_SCISSOR_TEST), glCall("Scissor", 1, 1, 4, 2),
-                            glCall("DepthMask", GL_TRUE), glCall("ClearDepth", 1.0),
-                            glCall("Clear", GL_DEPTH_BUFFER_BIT),
-                            glCall("Disable", GL_SCISSOR_TEST)));
+    f.device.clearColor();
+    ASSERT_TRUE(f.device.holdArea(0, kHeldArea));
+    ASSERT_TRUE(f.device.holdArea(1, kHeldArea));
+    f.device.dropArea(0);
+    EXPECT_FALSE(f.device.returnArea(0));
+    ASSERT_TRUE(f.device.setMode(SFixture::kWidth, SFixture::kHeight, 32, f.scanlines));
+    EXPECT_TRUE(f.device.returnArea(1));
+    ASSERT_TRUE(f.device.setMode(SFixture::kWidth, SFixture::kHeight, 16, f.scanlines));
+    EXPECT_FALSE(f.device.returnArea(1));
+    f.device.clearColor();
+    ASSERT_TRUE(f.device.holdArea(1, kHeldArea));
+    f.gl.framebuffer_status = GL_FRAMEBUFFER_UNSUPPORTED;
+    ASSERT_FALSE(f.device.setMode(SFixture::kWidth * 2, SFixture::kHeight, 32, f.scanlines));
+    EXPECT_FALSE(f.device.returnArea(1));
 }
 
-TEST(CGlDeviceFrame, AnEmptyBoxClearsNothing) {
+TEST(CGlDeviceFrame, AFrameLeftOnTheTargetIsSmoothedAsItIsPresented) {
     SFixture f;
+    f.drawTriangle();
+    EXPECT_CALL(f.presenter, getAntialias()).WillRepeatedly(Return(EAntialias::Fxaa));
+    EXPECT_CALL(f.presenter, presentScene(::testing::_, kWidth, kHeight));
     f.gl.clear();
-    f.device.clearDepthBox({.left = 5, .top = 1, .right = 5, .bottom = 3});
-    f.device.clearDepthBox({.left = 1, .top = 3, .right = 5, .bottom = 3});
-    EXPECT_TRUE(f.gl.getCalls().empty());
+    f.device.present();
+    EXPECT_EQ(f.gl.count("DrawArrays"), 1U);
 }
 
-TEST(CGlDeviceFrame, NothingClearsWithoutAMode) {
-    CGlRecorder gl;
-    StrictMock<MockGlFramePresenter> presenter;
-    CNullLog log;
-    CGlDevice device(gl.getApi(), presenter, log);
-    gl.clear();
-    device.clearColor();
-    device.clearDepth();
-    device.clearDepthBox({.left = 0, .top = 0, .right = 4, .bottom = 4});
-    EXPECT_TRUE(gl.getCalls().empty());
+// 2D over the scene is not smoothed with it.
+TEST(CGlDeviceFrame, SpritesSmoothTheSceneUnderThemOnce) {
+    SFixture f;
+    f.drawTriangle();
+    ASSERT_TRUE(f.device.endScene());
+    EXPECT_CALL(f.presenter, getAntialias()).WillRepeatedly(Return(EAntialias::Fxaa));
+    EXPECT_CALL(f.presenter, presentScene(::testing::_, kWidth, kHeight));
+    f.gl.clear();
+    f.device.beginSprites();
+    EXPECT_EQ(f.gl.count("DrawArrays"), 1U);
+    f.device.present();
+    EXPECT_EQ(f.gl.count("DrawArrays"), 1U);
 }
 
 } // namespace

@@ -4,6 +4,7 @@
 #include "tests/mocks/engine/memoryscreen.h"
 #include "tests/mocks/engine/mockrawinput.h"
 #include "tests/mocks/engine/podfixture.h"
+#include "tests/mocks/platform/memorysprites.h"
 #include "tests/mocks/platform/mockosfont.h"
 #include "tests/mocks/platform/mockosfontfactory.h"
 
@@ -20,8 +21,10 @@
 namespace nocturne::engine {
 namespace {
 
+using ::testing::ElementsAre;
 using ::testing::NiceMock;
 using ::testing::Return;
+using ::testing::SizeIs;
 
 TEST(CWinFont, DerivesFromCFont) {
     static_assert(std::is_base_of_v<CFont, CWinFont>);
@@ -110,6 +113,59 @@ TEST_F(CWinFontTest, MeasuresWithTheOsFontAndAddsBothOffsetsToTheHeight) {
     EXPECT_EQ(font->getStringWidth("ab"), 11);
     EXPECT_EQ(font->getStringHeight("ab"), 12);
     EXPECT_EQ(font->getLineSpacing(), 0);
+}
+
+// Palette entry 5 is (5, 10, 15), and the image has the glyphs opaque and the rest clear.
+TEST_F(CWinFontTest, WhereTheRendererDrawsAStringIsASpriteKeptByItsTextAndColours) {
+    platform::CMemorySprites sprites;
+    screen_.sprites = &sprites;
+    const std::unique_ptr<CWinFont> font = makeFont(1, 0);
+    EXPECT_CALL(*os_font_, renderText).Times(3);
+    font->drawText("ab", 2, 1, 5, -1);
+    font->drawText("ab", 3, 1, 5, -1);
+    ASSERT_THAT(sprites.kept, SizeIs(1));
+    EXPECT_TRUE(sprites.kept[0].small);
+    // Two rows of glyphs and the offset's row, which nothing of the font reaches.
+    EXPECT_EQ(sprites.kept[0].size, (common::SExtent{.width = 2, .height = 3}));
+    EXPECT_THAT(sprites.kept[0].pixels,
+                ElementsAre(0xff050a0fU, 0U, 0xff050a0fU, 0xff050a0fU, 0U, 0U));
+    ASSERT_THAT(sprites.drawn, SizeIs(2));
+    EXPECT_EQ(sprites.drawn[1].sprite,
+              (platform::SSprite{.x = 3.0F, .y = 2.0F, .width = 2.0F, .height = 3.0F}));
+    font->drawText("ab", 2, 1, 6, -1);
+    font->drawText("cd", 2, 1, 6, -1);
+    EXPECT_THAT(sprites.kept, SizeIs(3));
+    EXPECT_EQ(picture(0, 8, 1), "########\n");
+}
+
+TEST_F(CWinFontTest, AStringsBackgroundIsPartOfItsSprite) {
+    platform::CMemorySprites sprites;
+    screen_.sprites = &sprites;
+    const std::unique_ptr<CWinFont> font = makeFont(1, 0);
+    font->drawText("ab", 0, 0, 5, 1);
+    ASSERT_THAT(sprites.kept, SizeIs(1));
+    // The shadow, a pixel down and right, shows in the row under the string's own cell.
+    EXPECT_EQ(sprites.kept[0].pixels[5], 0xff010203U);
+    font->drawText("ab", 0, 0, 5, -1);
+    ASSERT_THAT(sprites.kept, SizeIs(2));
+    EXPECT_EQ(sprites.kept[1].pixels[5], 0U);
+}
+
+TEST_F(CWinFontTest, ASpriteOffTheScreenOrOfNothingIsNotDrawn) {
+    platform::CMemorySprites sprites;
+    screen_.sprites = &sprites;
+    const std::unique_ptr<CWinFont> font = makeFont(1, 0);
+    font->drawText("ab", 7, 0, 5, -1);
+    ASSERT_THAT(sprites.drawn, SizeIs(1));
+    EXPECT_EQ(sprites.drawn[0].sprite.width, 1.0F);
+    font->drawText("ab", 8, 0, 5, -1);
+    ON_CALL(*os_font_, measureText).WillByDefault(Return(common::SExtent{.width = 0, .height = 2}));
+    font->drawText("", 0, 0, 5, -1);
+    ON_CALL(*os_font_, measureText)
+        .WillByDefault(Return(common::SExtent{.width = 2, .height = -1}));
+    font->drawText("x", 0, 0, 5, -1);
+    EXPECT_THAT(sprites.drawn, SizeIs(1));
+    EXPECT_THAT(sprites.kept, SizeIs(1));
 }
 
 TEST_F(CWinFontTest, WithoutAnOsFontTextIsEightACharacterAndSixteenTall) {

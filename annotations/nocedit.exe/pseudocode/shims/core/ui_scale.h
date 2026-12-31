@@ -69,6 +69,12 @@ void nocturne_ui_blit_alpha(struct CAlphaBitmap *bitmap, int x, int y, int alpha
 void nocturne_ui_blit_alpha_rect(struct CAlphaBitmap *bitmap, int dest_x, int dest_y, int left_x,
                                  int top_y, int right_x, int bottom_y, int alpha, int scale);
 
+// One glyph of CBitFont::drawCharacter, no shadow, as a sprite where the
+// renderer has the frame (core/screen_sprites.h). Returns 0 where it has not,
+// with the CPU image ready for the engine to draw on.
+int nocturne_ui_stamp_character(struct CBitFont *font, int character_code, int x, int y,
+                                int color_mode);
+
 // CBitFont::drawText scaled the same way, newlines included. Returns the width
 // drawn, as the engine's does. 16 and 32bpp both scale; at 8bpp the text is
 // drawn unscaled (the engine never selects that depth here).

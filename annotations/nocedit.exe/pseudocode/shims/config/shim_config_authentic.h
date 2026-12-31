@@ -2301,8 +2301,9 @@
 //      binding the key bindings page has (the automap's among them), the main
 //      menu's keys, and the developer's in developer mode, at the largest HUD
 //      scale it fits. F4 saves the frame on screen as a PNG in screenshots\,
-//      F7 shows or hides the frame rate overlay and keeps that in nocturne.ini
-//      ([Debug] perfStats, off to begin with), F8 turns logging on or off and
+//      F7 shows or hides the frame rate overlay, in the menus as in the game but
+//      not over a movie, and keeps that in nocturne.ini ([Debug] perfStats, off
+//      to begin with), F8 turns logging on or off and
 //      keeps that too ([Debug] logging, on to begin with), and Alt+M is a
 //      developer key. Ctrl+E says when edit mode goes on or off; Ctrl+H gives
 //      each light back as it was; the 2D drawn during the 3D pass waits for the
@@ -2764,17 +2765,28 @@
 //          Sound Options uses, below the logo. The settings that are neither
 //          display nor device move from Graphics and Control Options to a
 //          Gameplay page, so each page fits. Options ends on Credits.
-//        - The front end's width (core/menu_screen). It runs at the picked
-//          resolution's aspect at 480 lines, with acceleration, rather than at
-//          640x480: the 640-wide layout centred, the clouds across the full
-//          width, and the moon and its bats across it too - drawn there by the
-//          software rasteriser, or by the renderer projected wider into a 640
-//          viewport an overlay pass stretches across the screen. The 640x480
+//        - The front end's size and who draws it (core/front_end_layout,
+//          core/menu_screen, core/screen_sprites). With acceleration it runs
+//          at the picked resolution rather than at 640x480, the layout scaled
+//          to it and centred, and the renderer draws all of it: the moon and
+//          its bats at their 4:3 size against the layout, with more sky at
+//          the sides, and the clouds, pictures and text as sprites
+//          (renderer/sprites). Without, it is 640x480 and drawn on the CPU as
+//          shipped. The developer tools always are. The 640x480
 //          pictures it shows - loading, stats, promo, monitor calibration -
 //          are centred with what they place over them, as are the gamepad
 //          calibration prompts; the credits picture keeps to the left, and its
 //          text column, over the picture's black right side, runs on to the
 //          screen's right edge.
+//        - The mission's 2D (core/screen_frame, core/screen_shapes). With
+//          acceleration the HUD, subtitles, map, console, iris fade, windows
+//          and what is under them stay on the renderer, where the shipped game
+//          reads each frame back to draw them. The goggles' view and a movie
+//          being recorded still do.
+//        - The loading picture (core/loading_screen). It stays until the mission
+//          fades in; the shipped game's mode set blanks it and leaves the moon
+//          alone on black while the lights are built. A loading screen is up
+//          for at least three seconds, where a quick load flashed it by.
 //        - Main menu (game/main_menu). PLAY opens Start, Load and, with
 //          autosave, Continue; MULTIPLAYER is listed with netplay; attract
 //          movies play at the end of the menu music. Where the platform ends

@@ -1,6 +1,8 @@
 #pragma once
 
+#include "common/video/presentation.h"
 #include "engine/fwd.h"
+#include "platform/fwd.h"
 
 #include <array>
 #include <cstddef>
@@ -119,6 +121,8 @@ private:
         // 256 RGB triples.
         std::array<std::uint8_t, 768> palette{};
         std::array<std::uint32_t, 256> display{};
+        // The pixels and palette as one number, which its glyphs' sprites are kept by.
+        std::uint64_t content_key = 0;
     };
 
     // A glyph's rectangle on the screen once clipped, and its sheet pixels.
@@ -182,6 +186,21 @@ private:
     [[nodiscard]] static int getWinFontTextWidth(CFont &font, std::string_view text);
     float drawCharacterScaled(std::size_t char_code, float x, float y, int color_mode,
                               int color_value, float scale);
+    // Of a character that has a glyph.
+    [[nodiscard]] SGlyphSource getGlyphSource(std::size_t char_code) const;
+    // A glyph's size in screen pixels, a part of one counting whole.
+    [[nodiscard]] common::SExtent getScaledSize(std::size_t char_code, float scale) const;
+    // The sheet pixels under one of those screen pixels.
+    [[nodiscard]] SSheetArea getPixelArea(std::size_t char_code, int x, int y, float scale) const;
+    // A glyph drawn by the hardware renderer with its corner at a screen pixel: made at scale,
+    // then enlarged a whole number of times. False where the rows are to be drawn on instead.
+    bool drawGlyphSprite(std::size_t char_code, const common::SPoint &corner, float scale,
+                         int magnified, int color_mode);
+    [[nodiscard]] platform::SSpriteImage findGlyphImage(platform::ISpriteRenderer &sprites,
+                                                        std::size_t char_code, float scale,
+                                                        bool sheet_colors) const;
+    // White, to be coloured as it is drawn, or in the sheet's colours.
+    [[nodiscard]] std::uint32_t getSpritePixel(const SCoverage &coverage, bool sheet_colors) const;
     [[nodiscard]] SCoverage measureCoverage(const SGlyphSource &glyph,
                                             const SSheetArea &area) const;
     void addCoverage(SCoverage &coverage, const SSheet &sheet, std::uint8_t index,

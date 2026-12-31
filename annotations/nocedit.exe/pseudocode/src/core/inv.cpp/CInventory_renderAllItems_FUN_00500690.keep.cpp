@@ -65,6 +65,9 @@ void __cdecl core_inv_cpp_CInventory_renderAllItems_FUN_00500690(CInventory *thi
     core_inv_cpp_loadAssets_FUN_004fd220();
   }
   iVar2 = g_UseExternalRenderer;
+#if !NOCTURNE_AUTHENTIC_MENU
+  if (nocturne_screen_on_target() == 0)
+#endif
   g_UseExternalRenderer = 0;
   local_44 = g_SmallEditorFont;
   if ((g_WindowHeight < 0x180) && (this_ptr->render_mode_flag == 0)) {

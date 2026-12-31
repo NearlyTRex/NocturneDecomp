@@ -69,6 +69,11 @@ public:
     MOCK_METHOD(void, endReflectionPass, (), (override));
     MOCK_METHOD(bool, beginOverlay, (const SOverlayPlacement &placement), (override));
     MOCK_METHOD(void, endOverlay, (), (override));
+    MOCK_METHOD(ISpriteRenderer *, getSprites, (), (override));
+    MOCK_METHOD(void, settleFrame, (), (override));
+    MOCK_METHOD(bool, holdArea, (int place, const common::SViewport &area), (override));
+    MOCK_METHOD(bool, returnArea, (int place), (override));
+    MOCK_METHOD(void, dropArea, (int place), (override));
 };
 
 } // namespace nocturne::platform

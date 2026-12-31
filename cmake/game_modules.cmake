@@ -35,6 +35,7 @@ foreach(_module IN LISTS NOCTURNE_MODULES)
             if(_src MATCHES "Scanline(16|32)_FUN_"
                OR _src MATCHES "/src/core/dstrendr\\.cpp/"
                OR _src MATCHES "/src/engine/3d\\.c/"
+               OR _src MATCHES "/src/engine/drender\\.cpp/renderTriangle(Textured|Simple)_"
                OR _src MATCHES "/src/core/door\\.cpp/CDoor_render"
                OR _src MATCHES "/src/core/flame\\.cpp/CFlame_(render|updateGlobe)"
                OR _src MATCHES "/src/core/dpart\\.cpp/(CDemonPart_renderFaces|setup|findEdgeByYStart)"

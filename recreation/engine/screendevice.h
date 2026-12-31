@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/video/framebuffer.h"
+#include "platform/fwd.h"
 
 #include <cstdint>
 #include <span>
@@ -65,6 +66,11 @@ public:
     // One per possible row; the current mode's are first, and the hardware renderer may
     // repoint them.
     [[nodiscard]] virtual std::span<void *> getScreenRows() = 0;
+    // What 2D is drawn with while the hardware renderer holds the newest of a 32-bit frame, so
+    // that none of it passes through the rows; otherwise null, with the rows holding the frame
+    // so far. What draws only on the rows calls settleFrame first, for the same.
+    [[nodiscard]] virtual platform::ISpriteRenderer *getSprites() = 0;
+    virtual void settleFrame() = 0;
     [[nodiscard]] virtual std::span<std::uint32_t *> getZBufferRows() = 0;
     [[nodiscard]] virtual std::span<std::uint16_t, 256> getColorTable16() = 0;
     [[nodiscard]] virtual std::span<const std::uint32_t, 256> getColorTable32() const = 0;

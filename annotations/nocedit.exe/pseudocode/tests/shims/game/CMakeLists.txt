@@ -173,6 +173,7 @@ nocturne_test_suite(shims_game_front
         shims/core/file_search.cpp
     SUPPORT
         front_support.cpp
+        ../core/screen_sprites_support.cpp
 )
 
 # F4, F7 and F8, and the quick help listing every key, against the keys, the

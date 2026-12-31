@@ -4,11 +4,13 @@
 #include "common/video/framebuffer.h"
 #include "platform/fwd.h"
 #include "platform/gl/glapi.h"
+#include "platform/gl/glheldareas.h"
 #include "platform/gl/glmasterdepth.h"
 #include "platform/gl/glpipeline.h"
 #include "platform/gl/glquad.h"
 #include "platform/gl/glscenefilter.h"
 #include "platform/gl/glscenetarget.h"
+#include "platform/gl/glsprites.h"
 #include "platform/gl/gltexturecache.h"
 #include "platform/renderer.h"
 
@@ -74,10 +76,28 @@ public:
     [[nodiscard]] bool unlockHoldBuffer();
 
     // Lands what is queued and sets the scene's depth aside behind a cleared buffer; the draws
-    // that follow are placed by the placement. Ending lands them and puts the depth back.
+    // that follow are placed by the placement. Ending lands them and puts the depth back. The
+    // frame image goes up first where it is the newest, and outside a scene the pass is one.
     [[nodiscard]] bool beginOverlay(const SOverlayPlacement &placement);
     void endOverlay();
     [[nodiscard]] const std::optional<SOverlayPlacement> &getOverlay() const;
+
+    // Whether the target, and not the frame image, holds the newest of the frame, with nothing
+    // locked and no scene open: 2D can then go straight there as sprites.
+    [[nodiscard]] bool isFrameOnTarget() const;
+    // Brings the frame image up to such a target, for the engine to draw on.
+    void settleFrame();
+    // An area of such a frame kept in a numbered place, and put back over whatever is there, which
+    // makes the target the newest; into a locked image as well.
+    [[nodiscard]] bool holdArea(int place, const common::SViewport &area);
+    [[nodiscard]] bool returnArea(int place);
+    void dropArea(int place);
+    [[nodiscard]] CGlSprites &getSprites();
+    // Lands what is queued and takes the frame as having its 2D over it, for a sprite's state.
+    void beginSprites();
+    // After anything drew or bound with GL itself: neither the pipeline nor the texture binding
+    // is what the caches say.
+    void invalidate();
 
     // Colour only; the engine often keeps depth across a colour clear.
     void clearColor();
@@ -94,9 +114,8 @@ private:
     // before the frame's 2D, as a screen below the hold buffer's size draws its 3D, smoothed
     // but not reframed, and a frame only once.
     void filterScene();
-    // After the device itself drew with GL: neither the pipeline nor the texture binding is
-    // what the caches say.
-    void invalidate();
+    // Drops the overlay, and the scene it opened.
+    void closeOverlay();
     void pointEngineAt(std::span<void *const> rows);
     [[nodiscard]] bool hasMode() const;
 
@@ -108,6 +127,7 @@ private:
     CGlTextureCache textures_;
     CGlSceneTarget scene_;
     CGlMasterDepth depth_;
+    CGlHeldAreas held_areas_;
     CGlSceneFilter filter_;
     common::CPolygonBatch batch_;
     common::EPixelLayout layout_ = common::EPixelLayout::Bgra8888;
@@ -133,7 +153,11 @@ private:
     bool frame_has_2d_ = false;
     bool frame_filtered_ = false;
     std::optional<SOverlayPlacement> overlay_;
+    bool overlay_opened_scene_ = false;
+    // The engine's rows are the hold buffer's, which its 2D then goes into.
+    bool hold_locked_ = false;
     int reflection_depth_ = 0;
+    CGlSprites sprites_;
 };
 
 } // namespace nocturne::platform::gl

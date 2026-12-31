@@ -105,6 +105,10 @@
 // the zraster.c rasterisers. Gated there on NOCTURNE_AUTHENTIC_CLIPPED_FACING.
 #include "renderer/polygon_facing.h"
 
+// The software rasteriser's opaque textured row (nocturne_span_fill32), reached
+// from renderMMXPerspectiveScanline32. The same pixels, so ungated.
+#include "renderer/span_fill.h"
+
 // The draws between these carry a reflection direction rather than a position in
 // an image, which only the pass emitting them knows. Reached from
 // CDemonSet::renderEnvMapTriangles and gated there on
@@ -143,6 +147,13 @@ void nocturne_trigl_envmap_pass_end(void);
 // HUD scaling (nocturne_ui_*) — declared here so the HUD TUs reach it through
 // nocturne.h.
 #include "core/ui_scale.h"
+
+// The engine's 2D drawn by the renderer (nocturne_screen_*) — declared here so
+// the routines that draw it, and the swap that shows it, reach it through
+// nocturne.h.
+#include "core/screen_frame.h"
+#include "core/screen_shapes.h"
+#include "core/screen_sprites.h"
 
 // The shims' settings in nocturne.ini (nocturne_ini_*) — declared here so the
 // inivar TU reaches nocturne_ini_create through nocturne.h. Inert under
@@ -254,7 +265,8 @@ void nocturne_trigl_envmap_pass_end(void);
 #include "game/cheats.h"
 
 // F7's frame-rate readout (nocturne_perf_overlay_*), drawn from
-// CGame::processFrame after the HUD. Inert under NOCTURNE_AUTHENTIC_HOTKEYS.
+// CGame::processFrame after the HUD, and from swapBuffers on the screens that
+// does not draw. Inert under NOCTURNE_AUTHENTIC_HOTKEYS.
 #include "debug/perf_overlay.h"
 
 // The script and light debug views in a window of their own
@@ -460,7 +472,9 @@ void nocturne_trigl_envmap_pass_end(void);
 
 // The loading pictures and the promo at the front end's layout
 // (nocturne_level_loader_show, nocturne_promo_screen), reached from the tops of
-// CLevelLoader::show's and showPromoScreen's keeps. Gated there on
+// CLevelLoader::show's and showPromoScreen's keeps, and the picture's return
+// after CGame::runGameSession's mode set (nocturne_level_loader_resume) and its
+// least time up once all is loaded (nocturne_level_loader_hold). Gated there on
 // NOCTURNE_AUTHENTIC_MENU.
 #include "core/loading_screen.h"
 

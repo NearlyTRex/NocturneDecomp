@@ -176,6 +176,9 @@ void __edi_esi_ebx engine_special_cpp_renderMMXPerspectiveScanline32_FUN_005b403
       cur_alpha = 0;
       g_VertexAlphaDelta = 0;
     }
+    if (nocturne_span_fill_row32(screen_ptr,pixel_count,color_current,color_delta) != 0) {
+      return;
+    }
     while (1) {
       if ((g_RenderStateFlags.dword & RENDER_DEPTH_TEST) == 0 || cur_w >= ((int *)g_CurrentZBufferPtr)[edi / 4]) {
         uint pix;
@@ -195,7 +198,7 @@ void __edi_esi_ebx engine_special_cpp_renderMMXPerspectiveScanline32_FUN_005b403
         int c;
         for (c = 0; c < 4; c++) {
           int pb    = (int)((pix >> (c * 8)) & 0xff);
-          int cw    = (int)(short)((color_current >> (c * 16)) & 0xffff);
+          int cw    = (int)((color_current >> (c * 16)) & 0xffff); // PSRLW: unsigned
           int prod  = ((pb << 4) * (cw >> 3)) >> 16;
           uchar sat = (prod > 0xff) ? 0xff : (prod < 0 ? 0 : (uchar)prod);
           lit_pix |= ((uint)sat << (c * 8));
@@ -277,7 +280,7 @@ void __edi_esi_ebx engine_special_cpp_renderMMXPerspectiveScanline32_FUN_005b403
             int c;
             for (c = 0; c < 4; c++) {
               int pb   = (int)((pix >> (c * 8)) & 0xff);
-              int cw   = (int)(short)((color_current >> (c * 16)) & 0xffff);
+              int cw   = (int)((color_current >> (c * 16)) & 0xffff); // PSRLW: unsigned
               int prod = ((pb << 4) * (cw >> 3)) >> 16;
               uchar sat = (prod > 0xff) ? 0xff : (prod < 0 ? 0 : (uchar)prod);
               out_pix |= ((uint)sat << (c * 8));
@@ -295,7 +298,7 @@ void __edi_esi_ebx engine_special_cpp_renderMMXPerspectiveScanline32_FUN_005b403
             ulonglong mm0_words = 0;
             for (c = 0; c < 4; c++) {
               int pb   = (int)((pix >> (c * 8)) & 0xff);
-              int cw   = (int)(short)((color_current >> (c * 16)) & 0xffff);
+              int cw   = (int)((color_current >> (c * 16)) & 0xffff); // PSRLW: unsigned
               int prod = ((pb << 4) * (cw >> 3)) >> 16;
               uchar sat = (prod > 0xff) ? 0xff : (prod < 0 ? 0 : (uchar)prod);
               mm0_words |= ((ulonglong)sat << (c * 16));
@@ -378,7 +381,7 @@ void __edi_esi_ebx engine_special_cpp_renderMMXPerspectiveScanline32_FUN_005b403
         int c;
         for (c = 0; c < 4; c++) {
           int pb   = (int)((pix >> (c * 8)) & 0xff);
-          int cw   = (int)(short)((color_current >> (c * 16)) & 0xffff);
+          int cw   = (int)((color_current >> (c * 16)) & 0xffff); // PSRLW: unsigned
           int prod = ((pb << 4) * (cw >> 3)) >> 16;
           uchar sat = (prod > 0xff) ? 0xff : (prod < 0 ? 0 : (uchar)prod);
           mm0_words |= ((ulonglong)sat << (c * 16));

@@ -10,6 +10,7 @@
 
 #include "core/front_end_layout.h"
 #include "core/menu_page.h"
+#include "core/screen_sprites.h"
 #include "game/reverb_setting.h"
 #include "nocturne.h"
 
@@ -351,12 +352,14 @@ void draw_spectrum() {
             band = next;
         }
     }
+    nocturne_screen_scene_begin();
     for (int frame = 0; frame < kFrames; frame++) {
         for (const Bar &bar : drawn) {
             if (bar.frame == frame)
                 draw_bar(bar, bottom);
         }
     }
+    nocturne_screen_scene_end();
 }
 
 // --- the page ---------------------------------------------------------------------------

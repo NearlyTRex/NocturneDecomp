@@ -95,6 +95,7 @@ protected:
                      .figure_scene = {},
                      .tiled_scroll = {},
                      .loading = {},
+                     .loading_min_seconds = {},
                      .moon_indicator = {},
                      .progress_bar_indicator = {},
                      .icon_indicator = {},

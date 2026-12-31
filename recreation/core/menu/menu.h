@@ -115,8 +115,6 @@ public:
     [[nodiscard]] bool getMenuInputHappened() const;
     // Whether the last choice was left rather than right on an item with a colon.
     [[nodiscard]] bool getMenuLeftRightPressed() const;
-    // Whether Options is up over a mission's pause, where the mission owns the screen's mode.
-    [[nodiscard]] bool getInMission() const;
     // The packages' menus; without them, fatal.
     [[nodiscard]] const engine::SMenuLayout &getMenuLayout() const;
     // The game has the puzzle and combat difficulty, BW1's alone.
@@ -205,7 +203,6 @@ private:
     CMoon moon_;
     bool menu_input_happened_ = false;
     bool menu_left_right_pressed_ = false;
-    bool in_mission_ = false;
     // Which flame frame the bars show, in 16.16.
     int audio_visualization_counter_ = 0;
     // The menus' spectrum frames, made as the bars are first drawn.

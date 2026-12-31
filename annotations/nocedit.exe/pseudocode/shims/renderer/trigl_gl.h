@@ -94,6 +94,17 @@ void nocturne_trigl_gl_bind_texture(unsigned texture);
 // Drop every cached texture, e.g. when the engine changes video mode.
 void nocturne_trigl_gl_release_textures(void);
 
+// --- images ------------------------------------------------------------------
+// Pictures of any size, for renderer/sprites.h, which keeps track of them. The
+// pixels are 0xAARRGGBB; null leaves them unset, for the parts to fill. Returns
+// 0 if there is no image to be had. The epoch moves whenever they are all
+// dropped, which releasing the textures above does.
+unsigned nocturne_trigl_gl_image(int width, int height, const unsigned *pixels);
+void nocturne_trigl_gl_image_part(unsigned image, int left, int top, int width, int height,
+                                  const unsigned *pixels);
+void nocturne_trigl_gl_free_image(unsigned image);
+unsigned nocturne_trigl_gl_image_epoch(void);
+
 // Paints a quantity instead of the fragment, so a live frame can be asked what
 // the shader is reading rather than having it inferred from how the result
 // looks. Settable from a debugger, and resolved from NOCTURNE_TRIGL_DEBUG on
@@ -188,6 +199,14 @@ void nocturne_trigl_gl_release_depth(void);
 // returning — a copy.
 int nocturne_trigl_gl_hold_depth(int width, int height);
 int nocturne_trigl_gl_return_depth(int width, int height);
+
+// The same of a rectangle of the scene's colour, measured from the target's
+// bottom left as GL does, in one of several places kept apart. A place is freed
+// by releasing it.
+#define NOCTURNE_TRIGL_HELD_COLORS 6
+int nocturne_trigl_gl_hold_color(int place, int left, int bottom, int width, int height);
+int nocturne_trigl_gl_return_color(int place);
+void nocturne_trigl_gl_release_color(int place);
 
 // --- drawing -----------------------------------------------------------------
 // Submit an accumulated batch. Does nothing for an empty one; the caller resets

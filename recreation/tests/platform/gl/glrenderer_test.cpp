@@ -250,6 +250,37 @@ TEST(CGlRenderer, ARestoredDepthBoxIncludesItsRightAndBottomEdges) {
     EXPECT_EQ(f.renderer.masterZBuffer(99), 0);
 }
 
+// 2D goes through the sprites only while the target has the newest of the frame.
+TEST(CGlRenderer, TheSpritesAreHandedOutWhileTheFrameIsTheRenderers) {
+    SRendererFixture f;
+    EXPECT_EQ(f.renderer.getSprites(), nullptr);
+    f.renderer.settleFrame();
+    EXPECT_TRUE(f.gl.getCalls().empty());
+    f.open();
+    EXPECT_EQ(f.renderer.getSprites(), nullptr);
+    ASSERT_EQ(f.renderer.clear(), 1);
+    EXPECT_NE(f.renderer.getSprites(), nullptr);
+    f.gl.read_pixels.assign(std::size_t{640} * 480 * 2, std::byte{});
+    f.renderer.settleFrame();
+    EXPECT_EQ(f.renderer.getSprites(), nullptr);
+}
+
+TEST(CGlRenderer, AnAreaOfItsFrameIsHeldAndReturnedUntilDropped) {
+    SRendererFixture f;
+    constexpr common::SViewport kArea{.x = 10, .y = 20, .width = 30, .height = 40};
+    EXPECT_FALSE(f.renderer.holdArea(0, kArea));
+    EXPECT_FALSE(f.renderer.returnArea(0));
+    f.renderer.dropArea(0);
+    EXPECT_TRUE(f.gl.getCalls().empty());
+    f.open();
+    EXPECT_FALSE(f.renderer.holdArea(0, kArea));
+    ASSERT_EQ(f.renderer.clear(), 1);
+    EXPECT_TRUE(f.renderer.holdArea(0, kArea));
+    EXPECT_TRUE(f.renderer.returnArea(0));
+    f.renderer.dropArea(0);
+    EXPECT_FALSE(f.renderer.returnArea(0));
+}
+
 TEST(CGlRenderer, FogColourIsHeldAcrossInit) {
     SRendererFixture f;
     EXPECT_EQ(f.renderer.setFogColor(255, 0, 51), 1);

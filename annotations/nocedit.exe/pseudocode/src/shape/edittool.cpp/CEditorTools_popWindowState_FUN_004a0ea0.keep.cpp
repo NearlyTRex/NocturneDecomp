@@ -19,6 +19,9 @@ void __cdecl shape_edittool_cpp_CEditorTools_popWindowState_FUN_004a0ea0(CEditor
   }
   iVar1 = g_WindowStackCount + -1;
   g_WindowStackCount = iVar1;
+#if !NOCTURNE_AUTHENTIC_MENU
+  nocturne_screen_window_drop(iVar1);
+#endif
   if (g_WindowStack[iVar1].screen_backup_buffer != (void *)0x0) {
     shape_memdbg_cpp_debugFree_FUN_0050f460
               (g_WindowStack[iVar1].screen_backup_buffer,"..\\shape\\edittool.cpp",2145);

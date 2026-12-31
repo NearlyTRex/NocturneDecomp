@@ -22,8 +22,15 @@ void __cdecl wincore_wddvmem_cpp_swapBuffers_FUN_005eda20(void)
     }
 #endif
 
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+    nocturne_perf_overlay_before_present();
+#endif
+
     if (g_UseExternalRenderer != 0) {
-        engine_special_cpp_presentToExternalRenderer_FUN_005b7c30(0);
+        engine_special_cpp_presentToExternalRenderer_FUN_005b7c30(nocturne_screen_finish());
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+        nocturne_perf_overlay_take_off();
+#endif
         g_FlipPending = 0;
         wincore_winrun_cpp_processWindowMessages_FUN_005f35e0();
         return;
@@ -99,6 +106,9 @@ flip:
     }
 
 done:
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+    nocturne_perf_overlay_take_off();
+#endif
     g_FlipPending = 0;
     wincore_winrun_cpp_processWindowMessages_FUN_005f35e0();
     return;

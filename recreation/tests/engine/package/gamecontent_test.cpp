@@ -73,7 +73,9 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
                                 .two_column = {}};
     base.menu = getShippedGameContent().menu;
     common::required(base.menu).left = 1;
+    base.loading_min_seconds = 3.0;
     SGameContent mod;
+    mod.loading_min_seconds = 0.0;
     mod.title = "Mod";
     mod.copyright = SCopyright{.bitmap_font = "Mod", .os_font = "(c) Mod"};
     mod.front_end.loading_indicator = "progress_bar";
@@ -83,6 +85,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     EXPECT_EQ(merged.title, "Mod");
     EXPECT_EQ(merged.front_end.title_backdrop, "sky_scene");
     EXPECT_EQ(merged.front_end.loading_indicator, "progress_bar");
+    EXPECT_EQ(merged.loading_min_seconds, 0.0);
     EXPECT_EQ(merged.copyright, mod.copyright);
     EXPECT_EQ(merged.death_banner, base.death_banner);
     EXPECT_EQ(merged.iris, base.iris);

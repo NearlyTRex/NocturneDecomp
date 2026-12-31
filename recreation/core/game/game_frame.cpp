@@ -96,8 +96,9 @@ constexpr int kTmFirstYear = 1900;
 // As the enhanced game has it, F4's screenshot is a PNG of the frame on screen for any player,
 // and the quick help is showCustomizableKeys' layout of every key (the decomp's
 // NOCTURNE_AUTHENTIC_HOTKEYS); the death banner is placed in the HUD's frame by the package and
-// scaled (the decomp's NOCTURNE_AUTHENTIC_HUD); and text is drawn opaque (the decomp's
-// NOCTURNE_AUTHENTIC_TEXT_RENDER_ALPHA).
+// scaled (the decomp's NOCTURNE_AUTHENTIC_HUD); text is drawn opaque (the decomp's
+// NOCTURNE_AUTHENTIC_TEXT_RENDER_ALPHA); and the hardware renderer draws the 2D itself (the
+// decomp's NOCTURNE_AUTHENTIC_MENU).
 // dropped: drawTextXY, which only called drawText; renderSoundDebug draws with C2d::drawText
 // deferred: 2D drawn during the scene, by the motion debug's names and the director view's
 //   thumbnails, kept until the frame is locked, with those debug views (the decomp's
@@ -117,7 +118,8 @@ constexpr int kTmFirstYear = 1900;
 // The actors are drawn into the spotlights' maps for the next frame's scene.
 // deferred: the static lights left undrawn while the goggles are on, with the goggles
 // deferred: the frame not drawn while the cheat turns drawing off, with processCheatCodes
-// deferred: the goggles' view, with CDemonSet::renderGogglesView
+// deferred: the goggles' view, its frame locked as it is painted on the rows, with
+//   CDemonSet::renderGogglesView
 // deferred: BW1-3's field notes or puzzle drawn in the scene's place, or monster vision's view,
 //   with CFieldNotes, CPuzzle and CDemonSet::renderMonsterVisionView
 // deferred: BW2's blood timer's seconds centred above the scene, with CEventList's timers
@@ -265,10 +267,12 @@ void CGame::slewLocalHero(const SGameSessionOwners &session) {
 // Text is drawn opaque whatever alpha the scene left (the decomp's TEXT_RENDER_ALPHA). A
 // screenshot is the frame being drawn as the window shows it, saved the frame after, so whether
 // it was saved isn't in it. The original saved the CPU's buffer, which held none of the hardware
-// renderer's scene, and only for its developers.
+// renderer's scene, and only for its developers. A frame the hardware renderer can draw the 2D on
+// stays with it (the decomp's NOCTURNE_AUTHENTIC_MENU); any other is locked, as the original's
+// always was.
 void CGame::renderFrame(const SGameSessionOwners &session) {
     engine::CSpecial &special = owners_.special;
-    static_cast<void>(special.lockFrame());
+    const bool locked = owners_.screen.getSprites() == nullptr && special.lockFrame() != 0;
     saveCapturedScreenshot(session);
     if (takeAction(EGameAction::Screenshot)) {
         owners_.display.captureNextFrame();
@@ -301,7 +305,9 @@ void CGame::renderFrame(const SGameSessionOwners &session) {
     if (is_paused) {
         session.editor_tools.drawMousePointer(false);
     }
-    static_cast<void>(special.unlockFrame());
+    if (locked) {
+        static_cast<void>(special.unlockFrame());
+    }
 }
 
 // nocedit 0x004d7e50

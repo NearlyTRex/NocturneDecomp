@@ -25,7 +25,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 |---|---|---|---|---|---|---|---|---|---|
 | 0 | Math value types | 3 | 13 | 791 | 13 | 0 | 100.0% | 4 | 4 |
 | 1 | File system: `dosio`, pods | 5 | 44 | 2518 | 44 | 0 | 100.0% | 11 | 5 |
-| 2 | `doNothing`, `readMessageFile`, `getLocalizedString`, `initializeTrigTables`, `initTextureCache`, `initGraphicsSystem` | 8 | 30 | 2804 | 30 | 0 | 100.0% | 19 | 5 |
+| 2 | `doNothing`, `readMessageFile`, `getLocalizedString`, `initializeTrigTables`, `initTextureCache`, `initGraphicsSystem` | 8 | 30 | 2804 | 29 | 1 | 96.6% | 19 | 5 |
 | 3 | Sound system: `sndmain`, `CSound` lifetime, `readIniData` | 7 | 124 | 8365 | 121 | 3 | 97.5% | 76 | 41 |
 | 4 | `initFonts`, `CEditorTools::showWarning` | 11 | 46 | 4804 | 45 | 1 | 97.8% | 16 | 5 |
 | 5 | `showCalibrationTest`, `playMovie`, `CAlphaBitmap::ctor`, `CAlphaBitmap::dtor`, `CSound::findAllSoundFiles`, `CDemonMission::reset`, `CDemonFilter::init`, `CMouse::load`, `CNetGame::init` | 14 | 50 | 4789 | 32 | 3 | 64.0% | 27 | 10 |
@@ -56,7 +56,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 62 | 32 | 20.6% | 162 | 36 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 93 | 17 | 83.7% | 68 | 46 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 5 | 0 | 41.6% | 3 | 3 |
-| | **All** | | **4407** | **397152** | **1892** | **388** | **42.9%** | **2019** | **725** |
+| | **All** | | **4407** | **397152** | **1891** | **389** | **42.9%** | **2019** | **725** |
 
 ## Step 0: Math value types
 
@@ -210,7 +210,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `processWindowMessages` 0x005f35e0 (51)
     - BW: [ ] bw1 0x005b2cf0 = bw3 0x00580f70 (logic-change)
 
-### `wincore/wddvmem.cpp` (8 functions, 1035 instructions, 8 done, 0 partial)
+### `wincore/wddvmem.cpp` (8 functions, 1035 instructions, 7 done, 1 partial)
 - free functions
   - [x] `initializeGraphicsSystem` 0x005ecc10 (112)
     - BW: [x] bw1 0x005ac040 = bw2 0x00588790 = bw3 0x005798f0 (logic-change)
@@ -220,7 +220,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `openScreenDevice` 0x005ed580 (60)
     - BW: [ ] bw1 0x005acb10 = bw3 0x0057a3c0 (logic-change)
   - [x] `closeScreenDevice` 0x005ed630 (60)
-  - [x] `swapBuffers` 0x005eda20 (174)
+  - [~] `swapBuffers` 0x005eda20 (174)
+    - deferred: the frame rate readout on every screen the game's own frame doesn't draw, with F7's overlay and its key (NOCTURNE_AUTHENTIC_HOTKEYS)
     - BW: [ ] bw1 0x005acff0 = bw3 0x0057a8a0 (logic-change); [x] bw2 0x00589560 (logic-change)
   - [x] `setScreenResolution` 0x005ecef0 (280)
     - BW: [ ] bw1 0x005ac300 = bw3 0x00579bb0 (logic-change); [x] bw2 0x00588a50 (logic-change)
@@ -3469,7 +3470,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: retail's force feedback stepped after the sound, with CForceFeedback::processEvent
     - deferred: the static lights left undrawn while the goggles are on, with the goggles
     - deferred: the frame not drawn while the cheat turns drawing off, with processCheatCodes
-    - deferred: the goggles' view, with CDemonSet::renderGogglesView
+    - deferred: the goggles' view, its frame locked as it is painted on the rows, with CDemonSet::renderGogglesView
     - deferred: BW1-3's field notes or puzzle drawn in the scene's place, or monster vision's view, with CFieldNotes, CPuzzle and CDemonSet::renderMonsterVisionView
     - deferred: BW2's blood timer's seconds centred above the scene, with CEventList's timers
     - deferred: the inventory held to the screen's 4:3 while a modal dialog is up (the decomp's NOCTURNE_AUTHENTIC_NETPLAY, by NOCTURNE_AUTHENTIC_HUD_SCALE's screen clip), with the network dialogs
@@ -3591,6 +3592,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the frame left unpresented while a sim frame is pending, with CNetGame's sim frames
     - deferred: BW1's and BW3's screen cleared before each of a camera's first three frames, with the screen clear count's reset
     - deferred: the frames counted, with processCheatCodes' frame rate
+    - deferred: F7's frame rate overlay taken off each frame once it is shown, with the overlay and its key (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
     - deferred: BW3's end timer counted down on the screen, closing it as a death does and ending on the Game Over menu, with its script command
     - deferred: a dead or unplaced client watching the host's hero, and the host's death menu (the decomp's NETPLAY), with CNetGame::initializeNetworkToJoin
     - deferred: the session ending when a network mission is pending (the decomp's NETPLAY), with CNetGame's sessions
@@ -11522,10 +11524,12 @@ second binary.
   - [~] `core/game/game_frame.cpp`
   - [~] `core/game/game_hotkeys.cpp`
   - [~] `core/game/game_keyshelp.cpp`
+  - [~] `core/game/game_session.cpp`
   - [~] `core/inivar/inivar.cpp`
   - [~] `core/set/demonset_render.cpp`
   - [x] `core/setutil/3dslight.cpp`
   - [~] `engine/2d/2d_text.cpp`
+  - [~] `wincore/wddvmem/wddvmem.cpp`
 - [~] `NOCTURNE_AUTHENTIC_GOGGLE_LOOK` (addition): the goggle view looks up and down with empty hands, for every hero, and is held level as the Stranger's is
   - [~] `core/game/game_input.cpp`
   - [~] `core/game/game_process.cpp`
@@ -11554,6 +11558,7 @@ second binary.
 - [~] `NOCTURNE_AUTHENTIC_HUD_SCALE` (addition): the HUD scales with the framebuffer
   - [~] `core/game/game_frame.cpp`
   - [x] `core/script/script_subtitles.cpp`
+  - [x] `engine/font/bitfont_draw.cpp`
   - [x] `shape/edittool/edbutton.cpp`
   - [x] `shape/edittool/edcontrols.cpp`
   - [x] `shape/edittool/editortools.cpp`
@@ -11577,13 +11582,16 @@ second binary.
   - [x] `core/dfont/dfont.cpp`
   - [x] `core/game/game_act.cpp`
   - [x] `core/game/game_credits.cpp`
+  - [x] `core/game/game_frame.cpp`
   - [~] `core/game/game_input.cpp`
   - [x] `core/game/game_iris.cpp`
   - [x] `core/game/game_load.cpp`
   - [x] `core/game/game_save.cpp`
   - [x] `core/game/game_session.cpp`
   - [x] `core/inivar/inivar.cpp`
+  - [x] `core/inv/inventory_render.cpp`
   - [x] `core/level/levelloader.cpp`
+  - [x] `core/level/levelloader_render.cpp`
   - [x] `core/main/main.cpp`
   - [x] `core/menu/menu.cpp`
   - [x] `core/menu/menu_bindings.cpp`
@@ -11594,6 +11602,13 @@ second binary.
   - [x] `core/mission/demonmission_start.cpp`
   - [x] `core/moon/moon_render.cpp`
   - [~] `core/set/demonset_render.cpp`
+  - [x] `engine/2d/2d_draw.cpp`
+  - [x] `engine/2d/2d_text.cpp`
+  - [x] `engine/alphabit/alphabitmap_draw.cpp`
+  - [x] `engine/font/bitfont_draw.cpp`
+  - [x] `engine/winfont/winfont.cpp`
+  - [x] `shape/edittool/editortools.cpp`
+  - [x] `wincore/wddvmem/wddvmem.cpp`
 - [x] `NOCTURNE_AUTHENTIC_CONSOLE` (addition): the console fills the window and keeps scrollback
   - [x] `engine/console/console.cpp`
   - [x] `main.cpp`

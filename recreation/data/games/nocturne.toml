@@ -1114,6 +1114,10 @@ pictures = [
     { aspect = "16:9", picture = "load4", moon = { x = 379, y = 68, tint = [0x6b00, 0x9a00, 0xff00] } },
 ]
 
+# A quick load's screen stays up this long rather than flashing by
+[stories.loading_indicator]
+min_seconds = 3.0
+
 # The moon turning in its light with a glow before it: in a picture's window, in the top-right
 # corner, or over the whole screen above a black status box
 [stories.loading_indicator.moon]

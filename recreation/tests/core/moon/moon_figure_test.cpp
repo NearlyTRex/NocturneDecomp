@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -92,8 +93,31 @@ TEST_F(CMoonFigureTest, TheFiguresStandBeforeTheFixedCamera) {
                                  .z = static_cast<int>(-7.03622 * 256)}));
 }
 
-// The front end draws in software. On a wide screen the backdrop is centred, and the figures
-// stand on it as on a 4:3 screen: the whole of it is the 4:3 picture moved right.
+// 640 wide is not 640x480: a shorter screen's backdrop is smaller, and the figures stand on it.
+TEST_F(CMoonFigureTest, InSoftwareTheFiguresStayOnAShorterScreensBackdrop) {
+    constexpr int kShortHeight = 400;
+    constexpr int kLeft = (kWidth - (kWidth * kShortHeight / kHeight)) / 2;
+    common::required(content_.figure_scene).camera_rotation = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+    common::required(content_.figure_scene).camera_origin = {0, 0, -72};
+    ON_CALL(screen_, getWindowHeight()).WillByDefault(Return(kShortHeight));
+    two_d_.setupViewportAndClipping(0, 0, kWidth - 1, kShortHeight - 1);
+    moon_.init();
+    moon_.render();
+    const std::vector<std::uint32_t> with_figures = pixels_;
+    common::required(content_.figure_scene).models.clear();
+    moon_.free();
+    moon_.init();
+    std::ranges::fill(pixels_, 0U);
+    moon_.render();
+    EXPECT_NE(pixels_, with_figures);
+    for (int y = 0; y < kShortHeight; ++y) {
+        const std::size_t row = static_cast<std::size_t>(y) * kWideWidth;
+        ASSERT_THAT(std::span(with_figures).subspan(row, kLeft), ::testing::Each(0U)) << y;
+    }
+}
+
+// In software, on a wide screen the backdrop is centred, and the figures stand on it as on a 4:3
+// screen: the whole of it is the 4:3 picture moved right.
 TEST_F(CMoonFigureTest, OnAWideScreenTheFiguresStayOnTheCentredBackdrop) {
     // The camera square on to the figures, which stand before it as the sky's moon does.
     common::required(content_.figure_scene).camera_rotation = {1, 0, 0, 0, 1, 0, 0, 0, 1};
@@ -270,8 +294,8 @@ TEST_F(CMoonFigureTest, ATimerRoundingPastTheLastFrameShowsTheFirst) {
     EXPECT_EQ(pixel(10, 10), at_zero);
 }
 
-// Through the hardware renderer, off 640x480, the figures go in its pass over the picture; a pass
-// it can't begin leaves them on the screen as they are.
+// Through the hardware renderer the figures go in its pass over the picture; a pass it can't begin
+// leaves them on the screen as they are.
 TEST_F(CMoonFigureTest, WithTheRendererTheFiguresGoInItsPass) {
     startRenderer();
     givenWideScreen();
@@ -285,12 +309,12 @@ TEST_F(CMoonFigureTest, WithTheRendererTheFiguresGoInItsPass) {
     moon_.render();
 }
 
-// 640 wide is not 640x480: a shorter screen takes the pass too.
-TEST_F(CMoonFigureTest, AShorterScreenOf640ColumnsTakesThePass) {
+// The pass is the scene the renderer draws in, so the layout's own size takes it too.
+TEST_F(CMoonFigureTest, At640x480TheRendererStillTakesThePass) {
     startRenderer();
-    ON_CALL(screen_, getWindowHeight()).WillByDefault(Return(400));
     moon_.init();
-    EXPECT_CALL(renderer_, beginOverlay(_)).WillOnce(Return(false));
+    EXPECT_CALL(renderer_, beginOverlay(platform::SOverlayPlacement{})).WillOnce(Return(true));
+    EXPECT_CALL(renderer_, endOverlay());
     moon_.render();
 }
 

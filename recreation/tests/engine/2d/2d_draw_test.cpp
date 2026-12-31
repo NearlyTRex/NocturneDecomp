@@ -265,6 +265,8 @@ TEST_F(C2dStateTest, LinesAtADepthWithNoColourTableAreFatal) {
                 ThrowsMessage<common::CFatalError>(StrEq("hLine - invalid bitsPerPixel")));
     EXPECT_THAT([this] { two_d_.drawVLine(0, 0, 3); },
                 ThrowsMessage<common::CFatalError>(StrEq("vLine - invalid bitsPerPixel")));
+    EXPECT_THAT([this] { two_d_.fillRectColor(0, 0, 3, 3, 1); },
+                ThrowsMessage<common::CFatalError>(StrEq("hLine - invalid bitsPerPixel")));
 }
 
 TEST_F(C2dStateTest, APixelAtADepthWithNoColourTableIsLeftOut) {

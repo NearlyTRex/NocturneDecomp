@@ -9,14 +9,17 @@
 #include "core/ui_scale.h"
 #include "nocturne.h"
 #include "nocturne_test.h"
+#include "screen_sprites_support.h"
 #include "ui_support.h"
 
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace {
 
 using ui_support::stand;
+screen_sprites_support::Stand &screens = screen_sprites_support::stand;
 
 // A bit font drawing through `os_font`, its lines 10 and 2 apart.
 std::unique_ptr<CBitFont> os_font_user(CWinFont *os_font) {
@@ -126,6 +129,70 @@ NOCTURNE_TEST(text_is_drawn_and_measured_through_the_scaled_font) {
     CHECK_EQ(pitch, 20);
     CHECK(font->win_font_helper == &medium);
     g_MediumWinFont = nullptr;
+}
+
+// Where the renderer has the frame each line is drawn once, below the screen,
+// into its font's bitmap, and stamped from there at the font's offset. The
+// magenta round the letters is clear. Its lines are as far apart as before.
+NOCTURNE_TEST(a_line_is_stamped_where_the_renderer_has_the_frame) {
+    ui_support::screen(64, 64, 32);
+    stand.reset();
+    screens.reset();
+    screens.on_target = 1;
+    CWinFont medium = {};
+    medium.cached_string_height = 14;
+    medium.y_offset1 = 3;
+    g_MediumWinFont = &medium;
+    std::unique_ptr<CBitFont> font = os_font_user(&medium);
+    char text[] = "ab\ncde";
+
+    CHECK_EQ(nocturne_ui_draw_text_f(font.get(), text, 10, 20, 7, 0, 2.0f), 3 * 28);
+    CHECK(stand.os_bitmaps == (std::vector<std::string>{"ab 0 64", "cde 0 64"}));
+    CHECK(stand.os_drawn.empty());
+    CHECK_EQ(screens.stamps.size(), (size_t)2);
+    CHECK_EQ(screens.stamps[0].x, 10);
+    CHECK_EQ(screens.stamps[0].y, 20 + 4); // the offset initFonts gives it, 2, doubled
+    CHECK_EQ(screens.stamps[1].y, 44 + 4);
+    CHECK(screens.stamps[0].pixels == (std::vector<unsigned>{0, 0xff123456u}));
+    CHECK_EQ(screens.stamps[0].colour, 0xffffffffu);
+
+    // Again, from what is kept; in another colour, or at its own size, drawn.
+    nocturne_ui_draw_text_f(font.get(), text, 10, 20, 7, 0, 2.0f);
+    CHECK_EQ(stand.os_bitmaps.size(), (size_t)2);
+    nocturne_ui_draw_text_f(font.get(), text, 10, 20, 8, 0, 2.0f);
+    CHECK_EQ(stand.os_bitmaps.size(), (size_t)4);
+    nocturne_ui_draw_text_f(font.get(), text, 10, 20, 7, 0, 1.0f);
+    CHECK_EQ(stand.os_bitmaps.size(), (size_t)6);
+    CHECK_EQ(screens.stamps.back().y, 20 + 12 + 3);
+    g_MediumWinFont = nullptr;
+}
+
+// A line of nothing stamps nothing; one the renderer cannot hold is the
+// engine's to draw.
+NOCTURNE_TEST(a_line_there_is_no_stamping_is_drawn) {
+    ui_support::screen(64, 64, 32);
+    stand.reset();
+    screens.reset();
+    screens.on_target = 1;
+    CWinFont medium = {};
+    medium.cached_string_height = 14;
+    std::unique_ptr<CBitFont> font = os_font_user(&medium);
+    char text[] = "ab";
+    stand.os_bitmap_width = 0;
+    nocturne_ui_draw_text_f(font.get(), text, 10, 20, 7, 0, 1.0f);
+    CHECK_EQ(stand.os_bitmaps.size(), (size_t)1);
+    medium.cached_string_height = 0;
+    stand.os_bitmap_width = 2;
+    nocturne_ui_draw_text_f(font.get(), text, 10, 20, 7, 0, 1.0f);
+    CHECK(screens.stamps.empty());
+    CHECK(stand.os_drawn.empty());
+
+    medium.cached_string_height = 14;
+    screens.holds_images = 0;
+    nocturne_ui_draw_text_f(font.get(), text, 10, 20, 7, 0, 1.0f);
+    CHECK_EQ(screens.settles, 1);
+    CHECK(stand.os_drawn == std::vector<std::string>{"ab 10 20 14"});
+    screens.reset();
 }
 
 NOCTURNE_TEST_MAIN()

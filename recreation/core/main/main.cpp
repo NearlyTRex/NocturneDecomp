@@ -6,6 +6,7 @@
 #include "core/game/game.h"
 #include "core/game/saveslots.h"
 #include "core/inivar/inivar.h"
+#include "core/loadingscreen.h"
 #include "core/menu/attractmovies.h"
 #include "core/menu/menu.h"
 #include "core/mission/demonmission.h"
@@ -28,8 +29,6 @@
 #include "support/newmsg/newmsg.h"
 #include "support/newmsg/newmsg_functions.h"
 
-#include <algorithm>
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -48,8 +47,6 @@ constexpr int kPlayerFilterSize = 0x100;
 constexpr std::string_view kLoadingLabel = "loading";
 // The original measured the text's height by this character's.
 constexpr int kLoadingHeightChar = 'X';
-// A held loading screen handles the window's messages this often: a 60th of a second.
-constexpr double kHoldStepSeconds = 1.0 / 60.0;
 
 const engine::SStartup &getStartup(const SGameSystemOwners &owners) {
     return requireStartup(owners.content);
@@ -109,24 +106,6 @@ void showLoadingScreen(const SGameSystemOwners &owners) {
     owners.screen.swapBuffers();
 }
 
-// The loading screen shown at the clock's shown stays up until min_seconds have passed since, the
-// window's messages handled a frame at a time meanwhile; closing the window ends it.
-void holdLoadingScreen(const SGameSystemOwners &owners, std::uint64_t shown, double min_seconds) {
-    if (min_seconds <= 0.0) {
-        return;
-    }
-    const auto frequency = static_cast<double>(owners.clock.getCounterFrequency());
-    while (!owners.raw_input.getInputDisabled()) {
-        const double left =
-            min_seconds - (static_cast<double>(owners.clock.getCounter() - shown) / frequency);
-        if (left <= 0.0) {
-            return;
-        }
-        owners.raw_input.processWindowMessages();
-        owners.clock.sleep(std::chrono::duration<double>(std::min(left, kHoldStepSeconds)));
-    }
-}
-
 // Unpacking a large archive takes a while, so the fangs are up first, drawn from the packages
 // already unpacked; without them among those, the screen is left black. The words wait: the
 // palette and fonts they need are read from the packages once all are unpacked. A refused mode
@@ -170,9 +149,10 @@ void initFilters(const SGameSystemOwners &owners) {
 // enhanced game runs on is short of; and set a Matrox driver's registry value.
 // The save folder and each save's mission are read beside the sound files (the decomp's
 // save_slots.h nocturne_save_slots_prewarm, NOCTURNE_AUTHENTIC_SAVE_SLOTS), so the save list opens
-// with nothing left to read. The front end starts in its own mode and the loading picture is
-// placed in its layout (the decomp's NOCTURNE_AUTHENTIC_MENU), and the opening movie's having
-// played is noted for the attract movies (the decomp's NOCTURNE_AUTHENTIC_ATTRACT_MOVIES).
+// with nothing left to read. The front end starts in its own mode, drawn by the hardware renderer
+// where it is on, and the loading picture is placed in its layout (the decomp's
+// NOCTURNE_AUTHENTIC_MENU), and the opening movie's having played is noted for the attract movies
+// (the decomp's NOCTURNE_AUTHENTIC_ATTRACT_MOVIES).
 // dropped: initTextureCache, 3d.c's forwarder to the texture cache's, which CTexture's is
 // dropped: calibrateCPUSpeed, the Win32 timer's calibration, which the platform clock's counter
 //   and frequency replace
@@ -218,6 +198,7 @@ void initializeGameSystems(const SGameSystemOwners &owners) {
     owners.ini_owners.fonts.initFonts();
     owners.ini_owners.fonts.setOsFontScale(getScreenLayout(owners).scale);
     showFirstRunCalibration(owners);
+    owners.two_d.resetGraphicsSystem();
     const engine::SStartup &startup = getStartup(owners);
     owners.attract_movies.setOpeningPlayed(
         owners.play_movie(startup.movie_directory, startup.movie));
@@ -229,7 +210,7 @@ void initializeGameSystems(const SGameSystemOwners &owners) {
     initFilters(owners);
     owners.mouse.load();
     owners.net_game.init();
-    holdLoadingScreen(owners, shown, startup.min_seconds);
+    holdLoadingScreen(owners.clock, owners.raw_input, shown, startup.min_seconds);
 }
 
 // A jump to showMainGameMenu in the original; showMainGameMenu is the enhanced game's main menu

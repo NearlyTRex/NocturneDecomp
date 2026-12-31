@@ -44,6 +44,8 @@ public:
     [[nodiscard]] int getBitsPerPixel() const override;
     void setBitsPerPixel(int bits_per_pixel) override;
     [[nodiscard]] std::span<void *> getScreenRows() override;
+    [[nodiscard]] platform::ISpriteRenderer *getSprites() override;
+    void settleFrame() override;
     [[nodiscard]] std::span<std::uint32_t *> getZBufferRows() override;
     [[nodiscard]] std::span<std::uint16_t, 256> getColorTable16() override;
     [[nodiscard]] std::span<const std::uint32_t, 256> getColorTable32() const override;

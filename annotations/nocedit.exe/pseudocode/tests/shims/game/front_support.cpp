@@ -870,10 +870,6 @@ CDemonRenderer *g_CDemonRendererPtr2 = nullptr;
 void __cdecl engine_drender_cpp_CDemonRenderer_pushViewport_FUN_0048c890(CDemonRenderer *, int, int,
                                                                          int, int) {}
 void __cdecl engine_drender_cpp_CDemonRenderer_popViewport_FUN_0048c8c0(CDemonRenderer *) {}
-extern "C" int nocturne_trigl_device_begin_overlay(float, float, float, float) {
-    return 0;
-}
-extern "C" void nocturne_trigl_device_end_overlay(void) {}
 
 // --- the Control page's -----------------------------------------------------------
 
@@ -979,13 +975,25 @@ int nocturne_front_end_set_mode(void) {
     front_support::log("frontEndSetMode");
     if (stand.front_end_takes != 0)
         nocturne_front_end_mode(&g_WindowWidth, &g_WindowHeight);
+    stand.front_end_asked = 1;
     return stand.front_end_takes;
 }
-void __cdecl engine_2d_c_resetGraphicsSystem_FUN_00402a70(void) {
-    front_support::log("resetGraphics");
+int nocturne_front_end_mode_held(void) {
+    int width = 0;
+    int height = 0;
+    nocturne_front_end_mode(&width, &height);
+    if (stand.front_end_asked < 0)
+        return width == g_WindowWidth && height == g_WindowHeight;
+    return stand.front_end_asked;
+}
+void nocturne_front_end_software(void) {
+    front_support::log("frontEndSoftware");
+    stand.front_end_asked = 0;
+}
+void nocturne_front_end_tools(int open) {
+    front_support::log("frontEndTools " + std::to_string(open));
 }
 void nocturne_layout_display(struct CAlphaBitmap *, int, int, int) {}
-void __cdecl engine_2d_c_reinitializeGraphicsSystem_FUN_00402a80(void) {}
 CAlphaBitmap *__cdecl engine_alphabit_cpp_CAlphaBitmap_ctor_FUN_00410520(CAlphaBitmap *bitmap) {
     return bitmap;
 }

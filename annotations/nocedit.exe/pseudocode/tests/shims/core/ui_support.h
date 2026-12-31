@@ -34,21 +34,23 @@ struct Stand {
     int palettes = 0;                   // CAlphaBitmap::initPalette
     int wraps = 0;                      // CBitFont::wrapText, and the width it was given
     int wrap_width = 0;
-    int char_height = 10;          // getCharHeight; text width is 8 a character
-    int updates = 0;               // CGame::updateDT
-    int moon_frames = 0;           // CMoon::update and render, each
-    std::vector<int> wheel;        // nocturne_mouse_wheel_take, front first; 0 after
-    std::vector<int> viewports;    // pushViewport's width, or -1 for a pop, in order
-    std::vector<float> overlays;   // begin_overlay's horizontal scale; 0 for an end
-    std::vector<float> overlays_y; // and its vertical one
-    int overlay_opens = 1;         // what begin_overlay answers
-    std::set<int> pressed;         // keys read once by getAndClearKeyState
-    int upscaler = 0;              // nocturne_upscaler_get
+    int char_height = 10;   // getCharHeight; text width is 8 a character
+    int updates = 0;        // CGame::updateDT
+    int moon_frames = 0;    // CMoon::update and render, each
+    std::vector<int> wheel; // nocturne_mouse_wheel_take, front first; 0 after
+    std::set<int> pressed;  // keys read once by getAndClearKeyState
+    int upscaler = 0;       // nocturne_upscaler_get
+    // nocturne_screen_glyph's, where screen_sprites_support has the frame
+    std::vector<std::string> glyphs;
     // setScreenResolution: each mode asked for, "WxHxB"; it takes all but a
-    // width in `refused`, and screen() is then that mode.
+    // width in `refused`, and screen() is then that mode, in software.
     std::vector<std::string> modes;
     std::set<int> refused;
-    int resets = 0;                  // reinitializeGraphicsSystem
+    // The renderer: "start" is resetGraphicsSystem, which has it draw the
+    // screen from then on; with it, selectCard, and its letting go.
+    std::vector<std::string> renderer;
+    int renderer_starts = 1;         // whether it does
+    int renderer_is_ours = 1;        // whether trigl's device has the screen's mode
     int clears = 0;                  // clearScreen
     int swaps = 0;                   // swapBuffers
     std::vector<std::string> loaded; // CAlphaBitmap::load, "name WxH"
@@ -60,6 +62,10 @@ struct Stand {
     std::vector<std::string> os_fonts;
     int os_fonts_freed = 0;
     std::vector<std::string> os_drawn;
+    // CFont::drawText into the font's own bitmap, "text x y", which it leaves
+    // `os_bitmap_width` by 1: magenta, and then a pixel of 0x123456.
+    std::vector<std::string> os_bitmaps;
+    int os_bitmap_width = 2;
 
     void reset();
 };

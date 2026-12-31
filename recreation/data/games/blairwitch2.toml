@@ -721,6 +721,10 @@ pictures = [
     { aspect = "16:9", picture = "loadscreen", moon = { x = 24, y = 405, tint = [0xd700, 0xdc00, 0xe000] } },
 ]
 
+# A quick load's screen stays up this long rather than flashing by
+[stories.loading_indicator]
+min_seconds = 3.0
+
 # Across the top: a black frame 20 rows deep, a black trough a pixel in, and the bar in colour 4
 # a pixel further in; Nocturne's status line when the screen is the indicator's
 [stories.loading_indicator.progress_bar]

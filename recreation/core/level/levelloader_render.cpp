@@ -16,6 +16,7 @@
 #include "engine/special/special.h"
 #include "platform/display.h"
 #include "platform/mrglheaderprimitive.h"
+#include "platform/renderer.h"
 #include "platform/rendervertex.h"
 
 #include <algorithm>
@@ -65,7 +66,8 @@ constexpr std::size_t kFadingCorner = 1;
 
 // BW2's progress bar is drawn before the frame counts on, and its moon never is: the original
 // set the moon's camera up for nothing. BW3's icon is drawn after, with no status line. The moon
-// is lit by the quick light, the set going back to its spatial lights after.
+// is lit by the quick light, the set going back to its spatial lights after. The hardware
+// renderer draws both in a pass of its own (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // bw3 0x004e0000
 // bw2 0x004e1600
 // nocedit 0x00504160
@@ -156,8 +158,13 @@ void CLevelLoader::renderMoon() {
     set.setAmbientBaseQuick(look.ambient);
     set.setFlatColor(color_.r, color_.g, color_.b);
     set.setQuickLighting(true);
+    // Where the hardware renderer draws the screen, the pass opens the scene the moon goes in.
+    const bool overlay = owners_.special.beginOverlay({});
     renderGlow();
     moon_.prepareForRender(0, kMoonFlags, renderer, set);
+    if (overlay) {
+        owners_.special.endOverlay();
+    }
     set.setQuickLighting(false);
 }
 

@@ -1050,6 +1050,86 @@ NOCTURNE_TEST(depth_is_held_and_returned_whole) {
     end();
 }
 
+// So is a rectangle of the scene's colour, into a copy made again only when its
+// size changes; the scene is left bound.
+NOCTURNE_TEST(a_rectangle_of_colour_is_held_and_returned) {
+    gl_recorder::State &s = gl_recorder::state();
+    gl_recorder::install();
+    s.scene_fbo = 99;
+    CHECK_EQ(nocturne_trigl_gl_hold_color(0, 0, 0, 8, 8), 0); // no context
+    begin();
+    CHECK_EQ(nocturne_trigl_gl_hold_color(0, 0, 0, 8, 8), 0); // no scene target
+    CHECK_EQ(nocturne_trigl_gl_return_color(0), 0);
+    s.scene_fbo = 99;
+    CHECK_EQ(nocturne_trigl_gl_hold_color(0, 0, 0, 0, 8), 0);
+    CHECK_EQ(nocturne_trigl_gl_hold_color(0, 0, 0, 8, 0), 0);
+    CHECK_EQ(nocturne_trigl_gl_return_color(0), 0); // nothing held
+    gl.CheckFramebufferStatus = incomplete;
+    CHECK_EQ(nocturne_trigl_gl_hold_color(0, 0, 0, 8, 8), 0);
+    CHECK_EQ(s.calls.back().a, 99u);
+    gl_recorder::install();
+    s.scene_fbo = 99;
+
+    CHECK_EQ(nocturne_trigl_gl_hold_color(0, 4, 2, 8, 8), 1);
+    CHECK_EQ(nocturne_trigl_gl_return_color(0), 1);
+    CHECK_EQ(s.count("BlitFramebuffer"), 2);
+    CHECK_EQ(s.calls[(size_t)s.index_of_last("BlitFramebuffer")].a, (unsigned)GL_COLOR_BUFFER_BIT);
+    CHECK_EQ(s.calls.back().name, std::string("BindFramebuffer"));
+    CHECK_EQ(s.calls.back().a, 99u);
+    CHECK_EQ(nocturne_trigl_gl_hold_color(0, 0, 0, 8, 8), 1);
+    CHECK_EQ(s.count("GenFramebuffers"), 1);
+    CHECK_EQ(nocturne_trigl_gl_hold_color(0, 0, 0, 16, 8), 1);
+    CHECK_EQ(nocturne_trigl_gl_hold_color(0, 0, 0, 16, 4), 1);
+    CHECK_EQ(s.count("GenFramebuffers"), 3);
+
+    // Another place is another copy; one released leaves the rest.
+    CHECK_EQ(nocturne_trigl_gl_return_color(1), 0);
+    CHECK_EQ(nocturne_trigl_gl_hold_color(1, 0, 0, 16, 4), 1);
+    CHECK_EQ(s.count("GenFramebuffers"), 4);
+    nocturne_trigl_gl_release_color(0);
+    CHECK_EQ(nocturne_trigl_gl_return_color(0), 0);
+    CHECK_EQ(nocturne_trigl_gl_return_color(1), 1);
+    nocturne_trigl_gl_release_depth();
+    CHECK_EQ(nocturne_trigl_gl_return_color(1), 0);
+    end();
+}
+
+// An image goes up on the draws' unit with their own binding put back; a part
+// of it the same way. Releasing the textures drops the images and moves the
+// epoch, and one let go before then is not dropped twice.
+NOCTURNE_TEST(images_go_up_without_disturbing_the_draws) {
+    gl_recorder::State &s = gl_recorder::state();
+    gl_recorder::install();
+    const std::vector<unsigned> pixels(12, 0xffffffffu);
+    CHECK_EQ(nocturne_trigl_gl_image(4, 3, pixels.data()), 0u); // no context
+    begin();
+    CHECK_EQ(nocturne_trigl_gl_image(0, 3, pixels.data()), 0u);
+    CHECK_EQ(nocturne_trigl_gl_image(4, 0, pixels.data()), 0u);
+    nocturne_trigl_gl_bind_texture(77);
+    const unsigned image = nocturne_trigl_gl_image(4, 3, pixels.data());
+    CHECK(image != 0);
+    CHECK_EQ(s.bound_texture[0], 77u);
+    const gl_recorder::Call upload = s.calls[(size_t)s.index_of_last("TexImage2D")];
+    CHECK_EQ(upload.a, image);
+    CHECK_EQ(upload.b, 4u);
+    CHECK_EQ(upload.c, 3u);
+    nocturne_trigl_gl_image_part(image, 1, 1, 2, 2, pixels.data());
+    CHECK_EQ(s.calls[(size_t)s.index_of_last("TexSubImage2D")].a, image);
+    CHECK_EQ(s.bound_texture[0], 77u);
+
+    const unsigned other = nocturne_trigl_gl_image(4, 3, pixels.data());
+    s.calls.clear();
+    nocturne_trigl_gl_free_image(image);
+    nocturne_trigl_gl_free_image(image);
+    CHECK_EQ(s.count("DeleteTextures"), 1);
+    const unsigned epoch = nocturne_trigl_gl_image_epoch();
+    nocturne_trigl_gl_release_textures();
+    CHECK_EQ(s.count("DeleteTextures"), 2);
+    CHECK_EQ(s.calls.back().b, other);
+    CHECK(nocturne_trigl_gl_image_epoch() != epoch);
+    end();
+}
+
 // A restore copies the box back, flipped to GL's rows; an empty box is done
 // already; a slot never saved has nothing to give.
 NOCTURNE_TEST(depth_is_restored_from_a_saved_slot_in_a_box) {

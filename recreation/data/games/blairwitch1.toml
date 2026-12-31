@@ -897,6 +897,10 @@ pictures = [
     { aspect = "16:9", picture = "load1", moon = { x = 484, y = 22, tint = [0xd700, 0xdc00, 0xe000] } },
 ]
 
+# A quick load's screen stays up this long rather than flashing by
+[stories.loading_indicator]
+min_seconds = 3.0
+
 [stories.loading_indicator.moon]
 model = "moon.kfm"
 glow_texture = "MOONGLOW.RAW"

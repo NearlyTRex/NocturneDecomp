@@ -83,5 +83,18 @@ TEST(IRenderer, OverlayInterface) {
     static_assert(std::is_same_v<decltype(&IRenderer::endOverlay), void (IRenderer::*)()>);
 }
 
+TEST(IRenderer, SpriteInterface) {
+    static_assert(
+        std::is_same_v<decltype(&IRenderer::getSprites), ISpriteRenderer *(IRenderer::*)()>);
+    static_assert(std::is_same_v<decltype(&IRenderer::settleFrame), void (IRenderer::*)()>);
+}
+
+TEST(IRenderer, HeldAreaInterface) {
+    static_assert(std::is_same_v<decltype(&IRenderer::holdArea),
+                                 bool (IRenderer::*)(int, const common::SViewport &)>);
+    static_assert(std::is_same_v<decltype(&IRenderer::returnArea), bool (IRenderer::*)(int)>);
+    static_assert(std::is_same_v<decltype(&IRenderer::dropArea), void (IRenderer::*)(int)>);
+}
+
 } // namespace
 } // namespace nocturne::platform

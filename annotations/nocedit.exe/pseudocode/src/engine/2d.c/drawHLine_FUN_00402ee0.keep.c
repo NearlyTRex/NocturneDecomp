@@ -16,6 +16,11 @@ void __cdecl engine_2d_c_drawHLine_FUN_00402ee0(int x1,int y,int x2)
   ushort *puVar3;
   uint *puVar4;
   
+#if !NOCTURNE_AUTHENTIC_MENU
+  if (nocturne_screen_hline(x1,y,x2) != 0) {
+    return;
+  }
+#endif
   if ((g_ClipTop <= y) && (y <= g_ClipBottom)) {
     if (x1 < g_ClipLeft) {
       x1 = g_ClipLeft;

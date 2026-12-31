@@ -12,12 +12,22 @@
 // presenter's time in the swap on the same clock. A test sets the
 // answers it needs and reads back the rest; reset() puts both back.
 
+#include <cstddef>
+#include <set>
 #include <string>
 #include <vector>
 
 struct CBitFont;
 
 namespace debug_support {
+
+constexpr int kFrameWidth = 640;
+constexpr int kFrameHeight = 480;
+
+// What a line of text leaves in the frame: a block of this pixel at its top
+// left, so many a side.
+constexpr unsigned kTextPixel = 0xf8f8f8;
+constexpr int kTextSize = 8;
 
 struct Text {
     std::string text;
@@ -38,6 +48,27 @@ struct Stand {
     std::vector<Text> drawn;
     CBitFont *drawn_font = nullptr;
 
+    // The render alpha and the screen clips in force for the last of it, and
+    // the clips in force now.
+    int drawn_alpha = 0;
+    int drawn_clips = 0;
+    int clips = 0;
+
+    // The rectangles of the renderer's target held, as "left top width
+    // height", whether one can be, and how many were returned.
+    std::vector<std::string> held;
+    int holds = 1;
+    int returned = 0;
+
+    // The frame drawn in, a row behind each g_ScreenBufferArray entry.
+    std::vector<unsigned> frame;
+    unsigned *frame_row(int y) {
+        return &frame[(size_t)y * (size_t)kFrameWidth];
+    }
+
+    // Keys pressed and not yet taken.
+    std::set<int> pressed;
+
     // The performance counter, in ticks of a 1000Hz frequency.
     unsigned long long counter = 0;
 
@@ -54,9 +85,9 @@ struct Stand {
     int session_active = 0;
     int session_frame = 0;
 
-    void reset() {
-        *this = Stand();
-    }
+    // Puts the overlay's globals back too: a black 640x480 frame at 32 bits,
+    // drawn in software, with the small font loaded.
+    void reset();
 };
 
 extern Stand stand;

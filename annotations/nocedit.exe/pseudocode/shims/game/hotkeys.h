@@ -6,7 +6,8 @@
 //
 // Gated by NOCTURNE_AUTHENTIC_HOTKEYS, which carries the reasoning.
 //   F4  saves the frame on screen (game/screenshot.h), and says whether it did
-//   F7  shows or hides the frame rate overlay (debug/perf_overlay.h)
+//   F7  shows or hides the frame rate overlay (debug/perf_overlay.h, which
+//       takes the key itself on every other screen)
 //   F8  turns logging on or off (core/logging_setting.h), and says which
 // And in developer mode, the debug views the shipped game had only as typed
 // codes, each switching its Debug page line too (game/debug_views.h), and

@@ -13,10 +13,8 @@
 #include "engine/screendevice.h"
 #include "platform/display.h"
 
+#include <algorithm>
 #include <cmath>
-#include <cstddef>
-#include <cstdint>
-#include <span>
 
 namespace nocturne::core {
 namespace {
@@ -27,7 +25,6 @@ constexpr int kScreenFixedOne = 0x10000;
 // The iris widens by this much of the screen's height for each delta unit.
 constexpr double kIrisStepScale = 256.0;
 constexpr double kIrisStepDivisor = 31457280.0;
-constexpr int kTrueColorDepth = 32;
 constexpr int kBlack = 0;
 
 [[nodiscard]] CExtendedFloat load(float value) {
@@ -154,7 +151,8 @@ engine::SIris CGame::getIrisContent() const {
 // fade starting over (the decomp's NOCTURNE_AUTHENTIC_IRIS_FADE); a closing one still follows him.
 // At 16
 // bits the original left the disc's outside as it was. BW2's tinted the outside red instead of
-// blacking it, but nothing in BW2 begins an iris.
+// blacking it, but nothing in BW2 begins an iris. The hardware renderer draws the black where it
+// draws the frame (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // deferred: BW1-3's iris left undrawn while the field notes show, with CFieldNotes
 // deferred: BW2's screen black while its alpha fade is full, with CGame's alpha fade
 // nocedit 0x004e0aa0
@@ -180,29 +178,21 @@ void CGame::renderIrisFade(const SGameSessionOwners &session) {
 }
 
 void CGame::maskOutsideIris(int threshold) {
-    engine::IScreenDevice &screen = owners_.screen;
-    const std::span<void *> rows = screen.getScreenRows();
-    const auto width = static_cast<std::size_t>(screen.getWindowWidth());
-    const bool true_colour = screen.getBitsPerPixel() == kTrueColorDepth;
-    for (int y = 0; y < screen.getWindowHeight(); ++y) {
+    engine::C2d &two_d = owners_.two_d;
+    const int right = owners_.screen.getWindowWidth() - 1;
+    const int bottom = owners_.screen.getWindowHeight() - 1;
+    // How far the disc reaches up and down from its centre, then to each side of it in each row.
+    const auto reach = static_cast<int>(std::sqrt(static_cast<double>(threshold)));
+    const int first = std::max(iris_center_.y - reach, 0);
+    const int last = std::min(iris_center_.y + reach, bottom);
+    two_d.fillRectColor(0, 0, right, first - 1, kBlack);
+    for (int y = first; y <= last; ++y) {
         const int dy = iris_center_.y - y;
-        void *row = rows[static_cast<std::size_t>(y)];
-        const std::span<std::uint32_t> wide(static_cast<std::uint32_t *>(row),
-                                            true_colour ? width : 0);
-        const std::span<std::uint16_t> narrow(static_cast<std::uint16_t *>(row),
-                                              true_colour ? 0 : width);
-        for (std::size_t x = 0; x < width; ++x) {
-            const int dx = iris_center_.x - static_cast<int>(x);
-            if ((dy * dy) + (dx * dx) <= threshold) {
-                continue;
-            }
-            if (true_colour) {
-                wide[x] = kBlack;
-            } else {
-                narrow[x] = kBlack;
-            }
-        }
+        const auto across = static_cast<int>(std::sqrt(static_cast<double>(threshold - (dy * dy))));
+        two_d.fillRectColor(0, y, iris_center_.x - across - 1, y, kBlack);
+        two_d.fillRectColor(iris_center_.x + across + 1, y, right, y, kBlack);
     }
+    two_d.fillRectColor(0, std::max(last + 1, 0), right, bottom, kBlack);
 }
 
 } // namespace nocturne::core

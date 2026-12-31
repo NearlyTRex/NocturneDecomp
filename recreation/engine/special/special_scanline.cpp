@@ -11,20 +11,22 @@
 #include "engine/texture/currenttexture.h"
 
 #include <algorithm>
-#include <array>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
-#include <tuple>
 #include <utility>
 
 namespace nocturne::engine {
 namespace {
 
-// Four 16-bit lanes of an MMX register, lowest first: blue, green, red and the fourth byte.
-using Words = std::array<std::uint16_t, 4>;
+// Four 16-bit lanes of an MMX register, lowest first: blue, green, red and the fourth byte. The
+// compiler's own vector types, so a pixel's lanes are worked in one register.
+using Words [[gnu::vector_size(8)]] = std::uint16_t;
+using SignedWords [[gnu::vector_size(8)]] = std::int16_t;
+using Products [[gnu::vector_size(16)]] = std::int32_t;
+using Bytes [[gnu::vector_size(4)]] = std::uint8_t;
 
 // What the vertex-colour flag draws an untextured pixel in.
 constexpr std::uint32_t kSpecialColor = 0xffffff;
@@ -36,74 +38,34 @@ constexpr std::uint32_t kBlack = 0x100;
 constexpr std::uint32_t kBrightest = 0xfff;
 
 Words unpackBytes(std::uint32_t pixel) {
-    Words words{};
-    for (std::size_t lane = 0; lane < words.size(); ++lane) {
-        words[lane] = static_cast<std::uint16_t>((pixel >> (lane * 8U)) & 0xffU);
-    }
-    return words;
+    return __builtin_convertvector(std::bit_cast<Bytes>(pixel), Words);
+}
+
+// The larger or smaller of each lane and a level, as signed words.
+SignedWords holdAbove(SignedWords words, std::int16_t level) {
+    return __builtin_elementwise_max(words, SignedWords{level, level, level, level});
+}
+
+SignedWords holdBelow(SignedWords words, std::int16_t level) {
+    return __builtin_elementwise_min(words, SignedWords{level, level, level, level});
 }
 
 // PACKUSWB: each lane read as signed and held to a byte.
-std::uint32_t packBytes(const Words &words) {
-    std::uint32_t pixel = 0;
-    for (std::size_t lane = 0; lane < words.size(); ++lane) {
-        const int level = std::clamp<int>(static_cast<std::int16_t>(words[lane]), 0, kTopLevel);
-        pixel |= static_cast<std::uint32_t>(level) << (lane * 8U);
-    }
-    return pixel;
-}
-
-template <typename TOperation>
-Words eachLane(const Words &a, const Words &b, TOperation operation) {
-    Words result{};
-    for (std::size_t lane = 0; lane < result.size(); ++lane) {
-        result[lane] = static_cast<std::uint16_t>(operation(a[lane], b[lane]));
-    }
-    return result;
-}
-
-Words shiftLeft(const Words &words, unsigned shift) {
-    return eachLane(words, words, [shift](std::uint32_t a, std::uint32_t) { return a << shift; });
-}
-
-Words shiftRight(const Words &words, unsigned shift) {
-    return eachLane(words, words, [shift](std::uint32_t a, std::uint32_t) { return a >> shift; });
-}
-
-// PMULLW.
-Words multiplyLow(const Words &a, const Words &b) {
-    return eachLane(a, b, [](std::uint32_t x, std::uint32_t y) { return x * y; });
+std::uint32_t packBytes(Words words) {
+    const SignedWords held = holdBelow(holdAbove(std::bit_cast<SignedWords>(words), 0), kTopLevel);
+    return std::bit_cast<std::uint32_t>(__builtin_convertvector(held, Bytes));
 }
 
 // PMULHW: the signed product's top 16 bits.
-Words multiplyHigh(const Words &a, const Words &b) {
-    return eachLane(a, b, [](std::uint16_t x, std::uint16_t y) {
-        return static_cast<std::uint32_t>(
-            (int{static_cast<std::int16_t>(x)} * int{static_cast<std::int16_t>(y)}) >> 16);
-    });
-}
-
-// PADDUSW.
-Words addSaturating(const Words &a, const Words &b) {
-    return eachLane(a, b,
-                    [](std::uint32_t x, std::uint32_t y) { return std::min(x + y, 0xffffU); });
-}
-
-// PADDW.
-Words addWrapping(const Words &a, const Words &b) {
-    return eachLane(a, b, [](std::uint32_t x, std::uint32_t y) { return x + y; });
-}
-
-Words exclusiveOr(const Words &a, const Words &b) {
-    return eachLane(a, b, [](std::uint32_t x, std::uint32_t y) { return x ^ y; });
+Words multiplyHigh(Words a, Words b) {
+    const Products product = __builtin_convertvector(std::bit_cast<SignedWords>(a), Products) *
+                             __builtin_convertvector(std::bit_cast<SignedWords>(b), Products);
+    return __builtin_convertvector(product >> 16, Words);
 }
 
 // PADDW, then a lane that is not above zero as a signed word goes to zero.
-Words stepColor(const Words &color, const Words &delta) {
-    return eachLane(color, delta, [](std::uint32_t x, std::uint32_t y) {
-        const auto lane = static_cast<std::uint16_t>(x + y);
-        return static_cast<std::int16_t>(lane) > 0 ? lane : 0U;
-    });
+Words stepColor(Words color, Words delta) {
+    return std::bit_cast<Words>(holdAbove(std::bit_cast<SignedWords>(color + delta), 0));
 }
 
 // The alpha table's entry: the level in each colour lane, the fourth zero. The original read
@@ -115,18 +77,16 @@ Words getAlphaEntry(int level) {
 
 // A texel's colour scaled by the lighting, each lane held to a byte: PSLLW 4, then PMULHW by
 // the colour accumulator over 8, then PACKUSWB.
-std::uint32_t lightPixel(std::uint32_t pixel, const Words &color) {
-    return packBytes(multiplyHigh(shiftLeft(unpackBytes(pixel), 4), shiftRight(color, 3)));
+std::uint32_t lightPixel(std::uint32_t pixel, Words color) {
+    return packBytes(multiplyHigh(unpackBytes(pixel) << 4U, color >> 3U));
 }
 
 // The source over the destination at the alpha table level, or added to it with blend mode 1.
-std::uint32_t blendPixel(std::uint32_t source, const Words &dest, int level, int blend_mode) {
+std::uint32_t blendPixel(std::uint32_t source, Words dest, int level, int blend_mode) {
     const Words alpha = getAlphaEntry(level);
-    const Words weighted = multiplyLow(unpackBytes(source), alpha);
-    const Words under = blend_mode == 0
-                            ? multiplyLow(dest, exclusiveOr(alpha, getAlphaEntry(kTopLevel)))
-                            : shiftLeft(dest, 8);
-    return packBytes(shiftRight(addSaturating(weighted, under), 8));
+    const Words weighted = unpackBytes(source) * alpha;
+    const Words under = blend_mode == 0 ? dest * (alpha ^ getAlphaEntry(kTopLevel)) : dest << 8U;
+    return packBytes(__builtin_elementwise_add_sat(weighted, under) >> 8U);
 }
 
 // The original faulted on a zero depth or a quotient past 32 bits; this gives zero for the first
@@ -174,11 +134,16 @@ struct SScanlineInputs {
     std::uint32_t solid_color;
 };
 
+struct SColorRamp {
+    Words color{};
+    Words step{};
+};
+
 // The colour accumulator across the row and its step, by the first of vertex colour and smooth
 // shading the flags ask for; plain full colour otherwise. The lighting flag took a light level
 // only 3d.c's MRGL interpreter set; at the 0 it keeps, the level wraps past the top and is held
 // there, which is full colour too.
-std::pair<Words, Words> getColorRamp(const SRowSpan &span, const SScanlineInputs &in) {
+SColorRamp getColorRamp(const SRowSpan &span, const SScanlineInputs &in) {
     const std::uint32_t flags = in.mode.render_flags;
     const auto ramp = [&in](std::uint32_t from, std::uint32_t to) {
         return std::pair{static_cast<std::uint16_t>(from & 0xffffU),
@@ -194,7 +159,7 @@ std::pair<Words, Words> getColorRamp(const SRowSpan &span, const SScanlineInputs
             ramp(half(span.lo->green_current), half(span.hi->green_current));
         const auto [blue, blue_step] =
             ramp(half(span.lo->blue_current), half(span.hi->blue_current));
-        return {{blue, green, red, 0}, {blue_step, green_step, red_step, 0}};
+        return {.color = {blue, green, red, 0}, .step = {blue_step, green_step, red_step, 0}};
     }
     if ((flags & common::kRenderSmooth) != 0) {
         const auto level = [](int red) {
@@ -202,9 +167,9 @@ std::pair<Words, Words> getColorRamp(const SRowSpan &span, const SScanlineInputs
         };
         const auto [shade, shade_step] =
             ramp(level(span.lo->red_current), level(span.hi->red_current));
-        return {{shade, shade, shade, 0}, {shade_step, shade_step, shade_step, 0}};
+        return {.color = {shade, shade, shade, 0}, .step = {shade_step, shade_step, shade_step, 0}};
     }
-    return {shiftLeft(getAlphaEntry(kTopLevel), 7), {}};
+    return {.color = getAlphaEntry(kTopLevel) << 7U};
 }
 
 // The values stepped across the row, and what each steps by.
@@ -247,7 +212,9 @@ SRowWalk startRow(const SRowSpan &span, const SScanlineInputs &in) {
     walk.u_step = getStep(walk.u, u_end, in.reciprocal);
     walk.v_step = getStep(walk.v, v_end, in.reciprocal);
     walk.depth_step = getStep(lo.depth_current, hi.depth_current, in.reciprocal);
-    std::tie(walk.color, walk.color_step) = getColorRamp(span, in);
+    const SColorRamp ramp = getColorRamp(span, in);
+    walk.color = ramp.color;
+    walk.color_step = ramp.step;
     const bool blending = !in.texture.opacity.empty() || (flags & common::kRenderBlend) != 0;
     if (blending && (flags & common::kRenderVertexAlpha) == 0) {
         walk.alpha = in.alpha_value << 8;
@@ -304,10 +271,9 @@ std::uint32_t shadeSolid(std::size_t texel, const SRowWalk &walk, const SScanlin
         return lit;
     }
     const Words level = getAlphaEntry(walk.alpha >> 8);
-    const Words mixed =
-        addWrapping(multiplyLow(unpackBytes(lit), exclusiveOr(level, getAlphaEntry(kTopLevel))),
-                    multiplyLow(unpackBytes(in.solid_color), level));
-    return packBytes(shiftRight(mixed, 8));
+    const Words mixed = (unpackBytes(lit) * (level ^ getAlphaEntry(kTopLevel))) +
+                        (unpackBytes(in.solid_color) * level);
+    return packBytes(mixed >> 8U);
 }
 
 // The depth write flag alone fills the depth buffer and draws nothing.

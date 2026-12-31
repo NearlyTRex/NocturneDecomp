@@ -10,6 +10,7 @@
 #include "moon_render_support.h"
 #include "nocturne.h"
 #include "nocturne_test.h"
+#include "screen_sprites_support.h"
 
 #include <string>
 #include <vector>
@@ -17,6 +18,7 @@
 namespace {
 
 using moon_render_support::stand;
+screen_sprites_support::Stand &screens = screen_sprites_support::stand;
 
 CMoon s_moon = {};
 
@@ -171,6 +173,74 @@ NOCTURNE_TEST(the_clouds_keep_the_layouts_scale) {
     CHECK_EQ(moon_render_support::pixel(3, 3), 0x2u);
     CHECK_EQ(moon_render_support::pixel(4, 4), 0x101u);
     CHECK_EQ(moon_render_support::pixel(8, 8), 0x200u);
+}
+
+// Where the renderer has the frame the two layers are its texture repeated over
+// the screen and added, each at its scale and scrolled; the image, with (u, v)
+// across and down, is made once.
+NOCTURNE_TEST(the_renderer_draws_the_clouds_it_has_the_frame_for) {
+    moon_render_support::screen(1200, 500, 32, 0);
+    stand.reset();
+    screens.reset();
+    screens.on_target = 1;
+    mark_first_cloud_texel();
+    g_MoonCloudTexture.raw[1] = 0; // u 0, v 1
+    g_MoonCloudTexture.act[0] = 0x3;
+    g_MoonCloudTexture.act[1] = 0x1;
+    g_MoonCloudTexture.act[2] = 0x100;
+    g_MoonCloudScrollX = 10 << 16;
+    nocturne_moon_render(&s_moon);
+    CHECK_EQ(screens.images.size(), (size_t)1);
+    CHECK_EQ(screens.images[0].size(), (size_t)(256 * 256));
+    CHECK_EQ(screens.images[0][0], 0xff000001u);
+    CHECK_EQ(screens.images[0][1], 0xff000100u);
+    CHECK_EQ(screens.images[0][256], 0xff000003u);
+
+    // The nearer 512 a side, three across and one down; the farther 1024.
+    CHECK_EQ(screens.drawn.size(), (size_t)5);
+    CHECK_EQ(screens.drawn[0].x, -20.0f);
+    CHECK_EQ(screens.drawn[0].y, 0.0f);
+    CHECK_EQ(screens.drawn[0].width, 512.0f);
+    CHECK_EQ(screens.drawn[0].height, 512.0f);
+    CHECK_EQ(screens.drawn[0].additive, 1);
+    CHECK_EQ(screens.drawn[0].smooth, 0);
+    CHECK_EQ(screens.drawn[2].x, 1004.0f);
+    CHECK_EQ(screens.drawn[3].x, -40.0f);
+    CHECK_EQ(screens.drawn[3].width, 1024.0f);
+    CHECK_EQ(moon_render_support::pixel(0, 0), 0u);
+
+    // Down the screen as well, from what is kept.
+    g_MoonCloudScrollX = 0;
+    g_MoonCloudScrollY = 1 << 16;
+    screens.drawn.clear();
+    nocturne_moon_render(&s_moon);
+    CHECK_EQ(screens.images.size(), (size_t)1);
+    CHECK_EQ(screens.drawn.size(), (size_t)5);
+    CHECK_EQ(screens.drawn[0].y, -2.0f);
+    screens.drawn.clear();
+    g_MoonCloudScrollY = 10 << 16;
+    nocturne_moon_render(&s_moon);
+    CHECK_EQ(screens.drawn.size(), (size_t)(6 + 2));
+    CHECK_EQ(screens.drawn[3].y, 492.0f);
+
+    // An image it cannot hold leaves them to the CPU, on an image made ready.
+    screens.reset();
+    screens.on_target = 1;
+    screens.holds_images = 0;
+    nocturne_moon_render(&s_moon);
+    CHECK_EQ(screens.settles, 1);
+    CHECK(moon_render_support::pixel(0, 0) != 0);
+    screens.reset();
+}
+
+// The renderer clears a depth of its own, so the CPU's is left.
+NOCTURNE_TEST(the_cpus_depth_is_cleared_only_in_software) {
+    moon_render_support::screen(4, 4, 32, 0);
+    stand.reset();
+    g_UseExternalRenderer = 1;
+    nocturne_moon_render(&s_moon);
+    CHECK_EQ(index_of("clear depth"), -1);
+    g_UseExternalRenderer = 0;
 }
 
 // The clouds are 32-bit pixels; at 16 bits the screen is left as it is.

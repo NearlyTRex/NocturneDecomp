@@ -341,6 +341,9 @@ int pick_color(const int rgb[3], int fallback) {
 void black_screen(void) {
     const int w = g_WindowWidth, h = g_WindowHeight;
 
+    if (nocturne_screen_black() != 0)
+        return;
+
     // Black is 0 in all three: zero bits at 16 and 32bpp, and palette entry 0
     // at 8bpp, which every palette in the game carries as black.
     const int bytes = (g_BitsPerPixel == 0x20) ? 4 : (g_BitsPerPixel == 0x10) ? 2 : 1;

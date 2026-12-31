@@ -297,6 +297,9 @@ std::optional<CBitFont::SGlyphBox> CBitFont::placeGlyph(std::size_t char_code, i
     return box;
 }
 
+// A scaled character is drawn smoothly at the HUD's scale (the decomp's
+// NOCTURNE_AUTHENTIC_HUD_SCALE), by the hardware renderer as a sprite (its
+// NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x004ce7a0
 // bw1 0x004c2810
 // bw2 0x004a9870
@@ -318,7 +321,7 @@ int CBitFont::drawCharacter(int char_code, int x, int y, int color_mode, int col
     }
     const int top = y + (char_y_offsets_[code] * scale);
     const std::optional<SGlyphBox> box = placeGlyph(code, x, top, scale);
-    if (!box) {
+    if (!box || drawGlyphSprite(code, {.x = x, .y = top}, 1.0F, scale, color_mode)) {
         return advance;
     }
     const std::size_t bitmap = char_bitmap_index_[code];

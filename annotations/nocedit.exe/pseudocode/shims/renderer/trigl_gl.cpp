@@ -16,6 +16,7 @@
 #include "renderer/trigl_gl.h"
 #include "renderer/trigl_vertex.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <stddef.h>
 #include <stdint.h>
@@ -621,6 +622,72 @@ void release_depth_copy(MasterDepth &m) {
     m.width = m.height = 0;
 }
 
+// --- a rectangle of colour set aside -----------------------------------------
+struct HeldColor {
+    GLuint fbo = 0;
+    GLuint color = 0;
+    int left = 0;
+    int bottom = 0;
+    int width = 0;
+    int height = 0;
+};
+
+HeldColor g_held_colors[NOCTURNE_TRIGL_HELD_COLORS];
+
+void release_held_color(HeldColor &held) {
+    if (held.fbo != 0) {
+        gl.DeleteFramebuffers(1, &held.fbo);
+        gl.DeleteRenderbuffers(1, &held.color);
+    }
+    held = HeldColor();
+}
+
+// The copy at `width` by `height`, left bound. The entry points are ones gl_api
+// requires of a context.
+bool ensure_held_color(HeldColor &held, int width, int height) {
+    if (held.fbo != 0 && held.width == width && held.height == height)
+        return true;
+    release_held_color(held);
+    gl.GenRenderbuffers(1, &held.color);
+    gl.BindRenderbuffer(GL_RENDERBUFFER, held.color);
+    gl.RenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, width, height);
+    gl.BindRenderbuffer(GL_RENDERBUFFER, 0);
+    gl.GenFramebuffers(1, &held.fbo);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, held.fbo);
+    gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, held.color);
+    held.width = width;
+    held.height = height;
+    if (gl.CheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE)
+        return true;
+    DLOG("render", "trigl_gl: colour copy incomplete at %dx%d", width, height);
+    release_held_color(held);
+    return false;
+}
+
+// --- images ------------------------------------------------------------------
+std::vector<GLuint> g_images;
+unsigned g_image_epoch = 0;
+
+// Uploads into `texture` with the draws' own binding put back after, for the
+// reason nocturne_trigl_gl_texture gives.
+class UploadTo {
+public:
+    explicit UploadTo(GLuint texture) {
+        gl.ActiveTexture(GL_TEXTURE0);
+        gl.GetIntegerv(GL_TEXTURE_BINDING_2D, &previous_);
+        gl.BindTexture(GL_TEXTURE_2D, texture);
+        gl.PixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    }
+    ~UploadTo() {
+        gl.BindTexture(GL_TEXTURE_2D, (GLuint)previous_);
+    }
+    UploadTo(const UploadTo &) = delete;
+    UploadTo &operator=(const UploadTo &) = delete;
+
+private:
+    GLint previous_ = 0;
+};
+
 // --- the depth behind a stack of layers --------------------------------------
 // A copy the shader can read, which a renderbuffer is not and the target being
 // drawn to must not be. Its unit is its own: 0 is the draws'.
@@ -1053,6 +1120,46 @@ void nocturne_trigl_gl_release_textures(void) {
     memset(g_textures, 0, sizeof(g_textures));
     g_texture_count = 0;
     g_texture_clock = 0;
+    for (GLuint image : g_images)
+        gl.DeleteTextures(1, &image);
+    g_images.clear();
+    ++g_image_epoch;
+}
+
+unsigned nocturne_trigl_gl_image(int width, int height, const unsigned *pixels) {
+    if (!g_ready || width <= 0 || height <= 0)
+        return 0;
+    GLuint image = 0;
+    gl.GenTextures(1, &image);
+    if (image == 0)
+        return 0;
+    const UploadTo upload(image);
+    gl.TexImage2D(GL_TEXTURE_2D, 0, NOCTURNE_GL_INTERNAL_BGRA8, width, height, 0, GL_BGRA,
+                  GL_UNSIGNED_BYTE, pixels);
+    // One level, said to be one, or the sampler finds the image incomplete.
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    g_images.push_back(image);
+    return image;
+}
+
+void nocturne_trigl_gl_image_part(unsigned image, int left, int top, int width, int height,
+                                  const unsigned *pixels) {
+    const UploadTo upload(image);
+    gl.TexSubImage2D(GL_TEXTURE_2D, 0, left, top, width, height, GL_BGRA, GL_UNSIGNED_BYTE, pixels);
+}
+
+void nocturne_trigl_gl_free_image(unsigned image) {
+    const auto kept = std::remove(g_images.begin(), g_images.end(), (GLuint)image);
+    if (kept == g_images.end())
+        return;
+    g_images.erase(kept, g_images.end());
+    const GLuint name = image;
+    gl.DeleteTextures(1, &name);
+}
+
+unsigned nocturne_trigl_gl_image_epoch(void) {
+    return g_image_epoch;
 }
 
 int nocturne_trigl_gl_dump_texture(const char *name, int dimension, const char *path) {
@@ -1182,7 +1289,45 @@ void nocturne_trigl_gl_release_depth(void) {
     for (int i = 0; i < kMasterDepthSlots; ++i)
         release_depth_copy(g_master_depth[i]);
     release_depth_copy(g_held_depth);
+    for (HeldColor &held : g_held_colors)
+        release_held_color(held);
     release_layer_depth();
+}
+
+void nocturne_trigl_gl_release_color(int place) {
+    release_held_color(g_held_colors[place]);
+}
+
+int nocturne_trigl_gl_hold_color(int place, int left, int bottom, int width, int height) {
+    const GLuint scene = (GLuint)nocturne_gl_scene_fbo();
+    if (!g_ready || scene == 0 || width <= 0 || height <= 0)
+        return 0;
+    HeldColor &held = g_held_colors[place];
+    const bool made = ensure_held_color(held, width, height);
+    if (made) {
+        held.left = left;
+        held.bottom = bottom;
+        gl.BindFramebuffer(GL_READ_FRAMEBUFFER, scene);
+        gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, held.fbo);
+        gl.BlitFramebuffer(left, bottom, left + width, bottom + height, 0, 0, width, height,
+                           GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    }
+    gl.BindFramebuffer(GL_FRAMEBUFFER, scene);
+    return made ? 1 : 0;
+}
+
+int nocturne_trigl_gl_return_color(int place) {
+    const GLuint scene = (GLuint)nocturne_gl_scene_fbo();
+    const HeldColor &held = g_held_colors[place];
+    if (scene == 0 || held.fbo == 0)
+        return 0;
+    gl.BindFramebuffer(GL_READ_FRAMEBUFFER, held.fbo);
+    gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, scene);
+    gl.BlitFramebuffer(0, 0, held.width, held.height, held.left, held.bottom,
+                       held.left + held.width, held.bottom + held.height, GL_COLOR_BUFFER_BIT,
+                       GL_NEAREST);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, scene);
+    return 1;
 }
 
 int nocturne_trigl_gl_hold_depth(int width, int height) {
@@ -1362,6 +1507,21 @@ int nocturne_trigl_gl_hold_depth(int, int) {
     return 0;
 }
 int nocturne_trigl_gl_return_depth(int, int) {
+    return 0;
+}
+int nocturne_trigl_gl_hold_color(int, int, int, int, int) {
+    return 0;
+}
+int nocturne_trigl_gl_return_color(int) {
+    return 0;
+}
+void nocturne_trigl_gl_release_color(int) {}
+unsigned nocturne_trigl_gl_image(int, int, const unsigned *) {
+    return 0;
+}
+void nocturne_trigl_gl_image_part(unsigned, int, int, int, int, const unsigned *) {}
+void nocturne_trigl_gl_free_image(unsigned) {}
+unsigned nocturne_trigl_gl_image_epoch(void) {
     return 0;
 }
 void nocturne_trigl_gl_draw_batch(const NocturneTriglBatch *) {}

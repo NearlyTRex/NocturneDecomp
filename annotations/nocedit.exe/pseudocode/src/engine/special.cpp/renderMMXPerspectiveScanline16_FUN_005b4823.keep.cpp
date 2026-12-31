@@ -214,7 +214,7 @@ void __edi_esi_ebx engine_special_cpp_renderMMXPerspectiveScanline16_FUN_005b482
         int c;
         for (c = 0; c < 4; c++) {
           int pb    = (int)((pix >> (c * 8)) & 0xff);
-          int cw    = (int)(short)((color_current >> (c * 16)) & 0xffff);
+          int cw    = (int)((color_current >> (c * 16)) & 0xffff); // PSRLW: unsigned
           int prod  = ((pb << 4) * (cw >> 3)) >> 16;
           uchar sat = (prod > 0xff) ? 0xff : (prod < 0 ? 0 : (uchar)prod);
           lit_pix |= ((uint)sat << (c * 8));
@@ -307,7 +307,7 @@ void __edi_esi_ebx engine_special_cpp_renderMMXPerspectiveScanline16_FUN_005b482
             int c;
             for (c = 0; c < 4; c++) {
               int pb   = (int)((pix >> (c * 8)) & 0xff);
-              int cw   = (int)(short)((color_current >> (c * 16)) & 0xffff);
+              int cw   = (int)((color_current >> (c * 16)) & 0xffff); // PSRLW: unsigned
               int prod = ((pb << 4) * (cw >> 3)) >> 16;
               uchar sat = (prod > 0xff) ? 0xff : (prod < 0 ? 0 : (uchar)prod);
               out_pix |= ((uint)sat << (c * 8));
@@ -329,7 +329,7 @@ void __edi_esi_ebx engine_special_cpp_renderMMXPerspectiveScanline16_FUN_005b482
             ulonglong mm0_words = 0;
             for (c = 0; c < 4; c++) {
               int pb   = (int)((pix >> (c * 8)) & 0xff);
-              int cw   = (int)(short)((color_current >> (c * 16)) & 0xffff);
+              int cw   = (int)((color_current >> (c * 16)) & 0xffff); // PSRLW: unsigned
               int prod = ((pb << 4) * (cw >> 3)) >> 16;
               uchar sat = (prod > 0xff) ? 0xff : (prod < 0 ? 0 : (uchar)prod);
               mm0_words |= ((ulonglong)sat << (c * 16));
@@ -423,7 +423,7 @@ void __edi_esi_ebx engine_special_cpp_renderMMXPerspectiveScanline16_FUN_005b482
         int c;
         for (c = 0; c < 4; c++) {
           int pb   = (int)((pix >> (c * 8)) & 0xff);
-          int cw   = (int)(short)((color_current >> (c * 16)) & 0xffff);
+          int cw   = (int)((color_current >> (c * 16)) & 0xffff); // PSRLW: unsigned
           int prod = ((pb << 4) * (cw >> 3)) >> 16;
           uchar sat = (prod > 0xff) ? 0xff : (prod < 0 ? 0 : (uchar)prod);
           mm0_words |= ((ulonglong)sat << (c * 16));  // stored as ushort for next mul

@@ -5,6 +5,7 @@
 #include "ui_support.h"
 
 #include "core/console.h"
+#include "screen_sprites_support.h"
 
 #include <cstdio>
 #include <cstring>
@@ -203,6 +204,19 @@ CWinFont *__cdecl engine_winfont_cpp_CWinFont_dtor_FUN_005f2390(CWinFont *this_p
     return this_ptr;
 }
 
+int __cdecl engine_palette_cpp_CFont_drawText_FUN_00544ed0(CFont *font, char *text, int x, int y,
+                                                           int, int) {
+    static unsigned s_bitmap[4] = {GAME_COLOR_MAGENTA_TRANSPARENT, 0x123456, 0, 0};
+    CWinFont *drawing = (CWinFont *)font;
+    stand.os_bitmaps.push_back(std::string(text) + " " + std::to_string(x) + " " +
+                               std::to_string(y));
+    drawing->ppv_bits = s_bitmap;
+    drawing->right = 4;
+    drawing->top = 1;
+    drawing->cached_string_width = stand.os_bitmap_width;
+    return stand.os_bitmap_width;
+}
+
 int __cdecl engine_font_cpp_CBitFont_getTextHeight_FUN_004cff40(CBitFont *, char *) {
     return stand.char_height;
 }
@@ -223,21 +237,36 @@ void __cdecl core_moon_cpp_CMoon_render_FUN_00529ed0(CMoon *) {}
 
 int g_UseDirect3D = 0;
 int g_UseExternalRenderer = 1;
-CDemonRenderer *g_CDemonRendererPtr2 = nullptr;
 
-void __cdecl engine_drender_cpp_CDemonRenderer_pushViewport_FUN_0048c890(CDemonRenderer *, int, int,
-                                                                         int width, int) {
-    stand.viewports.push_back(width);
+// --- the renderer started and let go -----------------------------------------------
+
+int g_CurrentGraphicsBoard = 0;
+int g_ExternalFrameLocked = 0;
+int g_GraphicsResetFlag = 0;
+
+int __cdecl engine_special_cpp_selectCard_FUN_005b7d90(int card_index) {
+    stand.renderer.push_back("card " + std::to_string(card_index));
+    return 1;
 }
 
-void __cdecl engine_drender_cpp_CDemonRenderer_popViewport_FUN_0048c8c0(CDemonRenderer *) {
-    stand.viewports.push_back(-1);
+void __cdecl engine_2d_c_resetGraphicsSystem_FUN_00402a70(void) {
+    stand.renderer.emplace_back("start");
+    g_UseExternalRenderer = stand.renderer_starts;
+    g_ExternalFrameLocked = 1;
 }
 
-extern "C" int nocturne_trigl_device_begin_overlay(float scale_x, float scale_y, float, float) {
-    stand.overlays.push_back(scale_x);
-    stand.overlays_y.push_back(scale_y);
-    return stand.overlay_opens;
+int __cdecl engine_special_cpp_restoreVideoMode_FUN_005b75b0(void) {
+    stand.renderer.emplace_back("restore mode");
+    return 1;
+}
+
+int __cdecl wincore_wddvmem_cpp_reinitializeDirectDraw_FUN_005ec980(void) {
+    stand.renderer.emplace_back("directdraw");
+    return 1;
+}
+
+extern "C" int nocturne_trigl_device_width(void) {
+    return stand.renderer_is_ours != 0 ? g_WindowWidth : 0;
 }
 
 // --- the front end's mode and its fangs ------------------------------------------
@@ -246,6 +275,15 @@ SAlphaEntry g_AlphaTable[256] = {};
 int g_BlendMode = 0;
 uint g_Hardware32BitPalette[256] = {};
 CDemonMission *g_CDemonMissionPtr = nullptr;
+
+extern "C" int nocturne_screen_glyph(int char_code, int x, int y, int color, int scale) {
+    if (screen_sprites_support::stand.on_target == 0)
+        return 0;
+    char text[64];
+    snprintf(text, sizeof(text), "%c %d %d %d %d", char_code, x, y, color, scale);
+    stand.glyphs.emplace_back(text);
+    return 1;
+}
 
 extern "C" int nocturne_upscaler_get(void) {
     return stand.upscaler;
@@ -258,11 +296,8 @@ int __cdecl wincore_wddvmem_cpp_setScreenResolution_FUN_005ecef0(int width, int 
     if (stand.refused.count(width) != 0)
         return 0;
     ui_support::screen(width, height, bits_per_pixel);
+    g_UseExternalRenderer = 0;
     return 1;
-}
-
-void __cdecl engine_2d_c_reinitializeGraphicsSystem_FUN_00402a80(void) {
-    stand.resets++;
 }
 
 void __cdecl engine_special_cpp_clearScreen_FUN_005b3e70(void) {
@@ -298,10 +333,6 @@ CAlphaBitmap *__cdecl engine_alphabit_cpp_CAlphaBitmap_dtor_FUN_00410540(CAlphaB
                                                                          uint) {
     stand.freed++;
     return bitmap;
-}
-
-extern "C" void nocturne_trigl_device_end_overlay(void) {
-    stand.overlays.push_back(0.0f);
 }
 
 // --- the shims they call -----------------------------------------------------------

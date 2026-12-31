@@ -33,6 +33,11 @@ int __cdecl engine_2d_c_drawCharacter_FUN_00401610(int char_code,int x_pos,int y
     iVar6 = 0;
   }
   else {
+#if !NOCTURNE_AUTHENTIC_MENU
+    if (nocturne_screen_glyph(char_code,x_pos,y_pos,NOCTURNE_GLYPH_CELL,1) != 0) {
+      return uVar11 + 1;
+    }
+#endif
     iVar13 = y_pos * 4;
     puVar3 = g_FontTable[char_code + -0x20].bitmap;
     iVar1 = iVar13 + 0x2c;

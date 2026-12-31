@@ -513,6 +513,157 @@ NOCTURNE_TEST(a_present_lands_the_scene_and_forgets_the_pipeline) {
     CHECK_EQ(presenter.presents, 2);
 }
 
+// -----------------------------------------------------------------------------
+// 2D the renderer draws
+// -----------------------------------------------------------------------------
+
+// The target is ahead from the first thing drawn there, but not while the
+// engine has the image, the hold buffer or a scene in hand.
+NOCTURNE_TEST(two_d_belongs_on_the_target_while_it_is_ahead) {
+    start();
+    Opened device;
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 0);
+    nocturne_trigl_device_clear_color();
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 1);
+    nocturne_trigl_device_begin_scene();
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 0);
+    nocturne_trigl_device_end_scene();
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 1);
+    nocturne_trigl_device_lock_hold_buffer();
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 0);
+    nocturne_trigl_device_unlock_hold_buffer();
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 1);
+    nocturne_trigl_device_lock_frame();
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 0);
+    // Geometry over a locked frame leaves its 2D on the image.
+    queue_triangle();
+    nocturne_trigl_device_flush();
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 0);
+    nocturne_trigl_device_unlock_frame();
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 0);
+}
+
+// Sprites land after what was queued before them, on a scene already reframed;
+// and once they are drawn a lock reads them back.
+NOCTURNE_TEST(sprites_follow_the_scene_they_are_drawn_over) {
+    gl_recorder::State &s = start();
+    Opened device(64, 600, 16);
+    presenter.widescreen = 1;
+    nocturne_trigl_device_lock_hold_buffer();
+    nocturne_trigl_device_unlock_hold_buffer();
+    queue_triangle();
+    nocturne_trigl_device_begin_sprites();
+    CHECK_EQ(s.count("DrawElements"), 1);
+    CHECK_EQ(presenter.reframes, 1);
+    queue_triangle();
+    CHECK_EQ(nocturne_trigl_device_lock_frame(), 1);
+    CHECK_EQ(s.count("DrawElements"), 2);
+    CHECK(s.index_of_last("DrawElements") < s.index_of_last("ReadPixels"));
+    CHECK_EQ(presenter.reframes, 1);
+}
+
+// A frame whole on the target is finished there: what is queued lands and the
+// scene is reframed. One the CPU image holds is the engine's to copy.
+NOCTURNE_TEST(a_frame_on_the_target_is_finished_there) {
+    gl_recorder::State &s = start();
+    Opened device(64, 600, 16);
+    presenter.widescreen = 1;
+    CHECK_EQ(nocturne_trigl_device_finish_frame(), 0);
+    nocturne_trigl_device_lock_hold_buffer();
+    nocturne_trigl_device_unlock_hold_buffer();
+    queue_triangle();
+    CHECK_EQ(nocturne_trigl_device_finish_frame(), 1);
+    CHECK_EQ(s.count("DrawElements"), 1);
+    CHECK_EQ(presenter.reframes, 1);
+}
+
+// Settled, the image has the target's frame and is unlocked, with nothing sent
+// up; published, the target has the image's. Neither copies what already agrees.
+NOCTURNE_TEST(the_image_and_the_target_are_brought_together) {
+    gl_recorder::State &s = start();
+    nocturne_trigl_device_publish(); // no device, and nothing to send
+    CHECK_EQ(presenter.uploads, 0);
+    Opened device;
+    nocturne_trigl_device_settle();
+    CHECK_EQ(s.count("ReadPixels"), 0);
+    nocturne_trigl_device_clear_color();
+    nocturne_trigl_device_publish();
+    CHECK_EQ(presenter.uploads, 0);
+    nocturne_trigl_device_settle();
+    CHECK_EQ(s.count("ReadPixels"), 1);
+    CHECK_EQ(nocturne_trigl_device_frame_locked(), 0);
+    CHECK_EQ(presenter.uploads, 0);
+
+    nocturne_trigl_device_publish();
+    CHECK_EQ(presenter.uploads, 1);
+    CHECK_EQ(s.count("ReadPixels"), 1);
+    // A locked frame goes up when it is unlocked.
+    nocturne_trigl_device_lock_frame();
+    nocturne_trigl_device_publish();
+    CHECK_EQ(presenter.uploads, 1);
+    CHECK_EQ(nocturne_trigl_device_frame_locked(), 1);
+}
+
+// A rectangle is held before what is drawn over it and returned after.
+NOCTURNE_TEST(a_rectangle_is_held_and_returned_around_what_is_drawn) {
+    gl_recorder::State &s = start();
+    Opened device;
+    s.scene_fbo = 7;
+    CHECK_EQ(nocturne_trigl_device_hold_rect(40, 0, 24, 10), 1);
+    CHECK_EQ(s.count("BlitFramebuffer"), 1);
+    queue_triangle();
+    CHECK_EQ(nocturne_trigl_device_return_rect(), 1);
+    CHECK_EQ(s.count("DrawElements"), 1);
+    CHECK(s.index_of_last("DrawElements") < s.index_of_last("BlitFramebuffer"));
+}
+
+// A camera's scene is reframed before a rectangle of it is held, so what is
+// returned belongs to the frame as it is shown.
+NOCTURNE_TEST(a_rectangle_is_held_from_the_reframed_scene) {
+    gl_recorder::State &s = start();
+    Opened device(64, 600, 16);
+    s.scene_fbo = 7;
+    presenter.widescreen = 1;
+    nocturne_trigl_device_lock_hold_buffer();
+    nocturne_trigl_device_unlock_hold_buffer();
+    CHECK_EQ(presenter.reframes, 0);
+    CHECK_EQ(nocturne_trigl_device_hold_rect(40, 0, 24, 10), 1);
+    CHECK_EQ(presenter.reframes, 1);
+    nocturne_trigl_device_begin_sprites();
+    CHECK_EQ(presenter.reframes, 1);
+}
+
+// A whole frame is held after what is queued has landed, and put back over
+// whatever is there, which makes the target the newest; a locked image is read
+// from it again. Each place keeps its own, until it is dropped.
+NOCTURNE_TEST(a_whole_frame_is_held_and_returned) {
+    gl_recorder::State &s = start();
+    Opened device;
+    s.scene_fbo = 7;
+    CHECK_EQ(nocturne_trigl_device_return_frame(0), 0);
+    queue_triangle();
+    CHECK_EQ(nocturne_trigl_device_hold_frame(0), 1);
+    CHECK_EQ(nocturne_trigl_device_hold_frame(1), 1);
+    CHECK_EQ(s.count("DrawElements"), 1);
+    CHECK_EQ(s.count("GenFramebuffers"), 2);
+
+    nocturne_trigl_device_settle();
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 0);
+    CHECK_EQ(nocturne_trigl_device_return_frame(1), 1);
+    CHECK_EQ(nocturne_trigl_device_target_ahead(), 1);
+
+    nocturne_trigl_device_lock_frame();
+    const int reads = s.count("ReadPixels");
+    CHECK_EQ(nocturne_trigl_device_return_frame(0), 1);
+    CHECK_EQ(s.count("ReadPixels"), reads + 1);
+    CHECK_EQ(nocturne_trigl_device_frame_locked(), 1);
+    nocturne_trigl_device_unlock_frame();
+
+    nocturne_trigl_device_drop_frame(0);
+    CHECK_EQ(nocturne_trigl_device_return_frame(0), 0);
+    CHECK_EQ(nocturne_trigl_device_return_frame(1), 1);
+}
+
 // What is queued belongs to the layer before, so changing it lands that first.
 NOCTURNE_TEST(a_new_layer_lands_what_the_last_one_queued) {
     gl_recorder::State &s = start();

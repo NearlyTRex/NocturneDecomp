@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstring>
 #include <functional>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -66,7 +67,9 @@ public:
         requested_height = height;
         return !refuse_modes && (largest_width == 0 || width <= largest_width);
     }
-    void resetGraphicsSystem() override {}
+    void resetGraphicsSystem() override {
+        swaps_at_reset = swaps;
+    }
     void reinitializeGraphicsSystem() override {}
     void setupColorPalette() override {}
     void convertPaletteToDirectColor() override {}
@@ -97,6 +100,12 @@ public:
     }
     [[nodiscard]] std::span<void *> getScreenRows() override {
         return rows_;
+    }
+    [[nodiscard]] platform::ISpriteRenderer *getSprites() override {
+        return sprites;
+    }
+    void settleFrame() override {
+        ++settles;
     }
     [[nodiscard]] std::span<std::uint32_t *> getZBufferRows() override {
         return depth_rows_;
@@ -144,6 +153,11 @@ public:
     }
 
     int swaps = 0;
+    // What 2D is drawn with, as a screen the hardware renderer draws hands out; null for the rows.
+    platform::ISpriteRenderer *sprites = nullptr;
+    int settles = 0;
+    // The frames shown before the hardware renderer was last started; none while it hasn't been.
+    std::optional<int> swaps_at_reset;
     // What a test does as each frame is shown.
     std::function<void()> on_swap;
     // Every mode change is refused while set.

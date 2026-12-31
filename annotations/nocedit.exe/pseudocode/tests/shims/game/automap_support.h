@@ -39,6 +39,8 @@ struct Stand {
     int text_h = 10; // text height, at scale 1; 0 for a font with none
     std::vector<Line> lines;
     std::vector<Text> texts;
+    int on_target = 0; // whether nocturne_screen_black draws
+    int blacks = 0;
 
     // --- the world ------------------------------------------------------------
     // testLineOcclusion: blocked when this answers true; clear when unset.

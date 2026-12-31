@@ -897,6 +897,10 @@ pictures = [
     { aspect = "16:9", picture = "load_3", icon = { picture = "L_shaman", x = 75, y = 298, width = 128, height = 128 } },
 ]
 
+# A quick load's screen stays up this long rather than flashing by
+[stories.loading_indicator]
+min_seconds = 3.0
+
 # The picture's icon fading in over BW3's 12 updates of any loading screen
 [stories.loading_indicator.icon]
 alpha_start = 10000

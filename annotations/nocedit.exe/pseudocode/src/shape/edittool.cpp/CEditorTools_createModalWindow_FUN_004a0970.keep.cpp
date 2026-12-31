@@ -109,7 +109,11 @@ void __cdecl shape_edittool_cpp_CEditorTools_createModalWindow_FUN_004a0970(CEdi
   if (g_WindowHeight < bottom) {
     bottom = g_WindowHeight;
   }
+#if !NOCTURNE_AUTHENTIC_MENU
+  if (((window_flags & 1) == 0) && (nocturne_screen_window_hold(iVar2) == 0)) {
+#else
   if ((window_flags & 1) == 0) {
+#endif
     if (g_WindowStackCount == 1) {
       shape_edittool_cpp_CEditorTools_backupScreen_FUN_0049e410(this_ptr);
     }

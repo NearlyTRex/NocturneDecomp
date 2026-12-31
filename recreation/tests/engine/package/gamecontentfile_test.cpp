@@ -38,6 +38,7 @@ SGameContent fullContent() {
     SGameContent content;
     content.title = "Game 2.0_final-cut";
     content.front_end = getShippedGameContent().front_end;
+    content.loading_min_seconds = 1.5;
     content.moon_indicator = getShippedGameContent().moon_indicator;
     content.startup = getShippedGameContent().startup;
     content.sky_scene = getShippedGameContent().sky_scene;
@@ -1587,6 +1588,8 @@ INSTANTIATE_TEST_SUITE_P(
                  "stories: loading_indicator: not a [loading_indicator] table"},
         SBadCase{"[stories.loading_indicator]\nbar = 1",
                  "stories: loading_indicator: bar: not a key this file takes"},
+        SBadCase{"[stories.loading_indicator]\nmin_seconds = 61",
+                 "stories: loading_indicator: min_seconds: not from 0 to 60"},
         SBadCase{"[stories.loading_indicator.icon]\nspin = 1",
                  "stories: loading_indicator: icon: spin: not a key this file takes"},
         SBadCase{"[stories.loading_indicator.icon]\nx = 75",
