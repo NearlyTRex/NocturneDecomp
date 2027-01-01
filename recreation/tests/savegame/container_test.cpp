@@ -4,7 +4,7 @@
 #include <gtest/gtest.h>
 
 #include <cstddef>
-#include <random>
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -37,10 +37,13 @@ TEST(Lzw, TheFirstCodesAreTheOriginals) {
 TEST(Lzw, EveryByteAndAFullDictionaryComeBack) {
     // Enough that the dictionary fills and starts again more than once.
     constexpr std::size_t kLength = 200'000;
-    std::mt19937 random(1); // NOLINT(cert-msc32-c,cert-msc51-cpp)
+    // Bytes with no pattern to compress, the same on every run: a linear congruential generator's
+    // high ones.
+    std::uint32_t state = 1;
     std::string text;
     for (std::size_t index = 0; index < kLength; ++index) {
-        text.push_back(static_cast<char>(random() % 256));
+        state = (state * 1'664'525U) + 1'013'904'223U;
+        text.push_back(static_cast<char>(state >> 24U));
     }
     text.append(kLength, 'a');
     EXPECT_EQ(decompress(compress(text), std::string::npos), text);

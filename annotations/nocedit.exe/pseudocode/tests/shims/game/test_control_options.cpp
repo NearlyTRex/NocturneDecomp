@@ -66,13 +66,11 @@ NOCTURNE_TEST(each_type_lists_its_lines) {
     game->x_mouse_sensitivity = 0x10000;
     game->y_mouse_sensitivity = 0x18000;
     control({});
-    const std::vector<std::string> keyboard = {"Control : Keyboard",
-                                               "Movement : Tank",
-                                               "Moved view : Returns",
-                                               "Customize Keys",
-                                               "X-axis sensitivity :  1.00",
-                                               "Y-axis sensitivity :  1.50",
-                                               "Mouse capture : In game"};
+    const std::vector<std::string> keyboard = {
+        "Control : Keyboard",         "Movement : Tank",
+        "Moved view : Returns",       "Customize Keys",
+        "X-axis sensitivity :  1.00", "Y-axis sensitivity :  1.50",
+        "Mouse capture : In game"};
     CHECK(lines_of(kControl) == keyboard);
 
     stand.reset();

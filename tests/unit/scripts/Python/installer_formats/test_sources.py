@@ -3,7 +3,8 @@ import pytest
 
 # Local imports
 from installer_formats.errors import FormatError
-from installer_formats.sources import DiscSet, Folder, Image, open_source
+from installer_formats.iso9660 import IsoImage
+from installer_formats.sources import DiscSet, Folder, open_source
 from installer_images import build_iso
 
 
@@ -27,7 +28,7 @@ def test_an_image_is_read_through_its_file(tmp_path):
     path = tmp_path / "disc.iso"
     path.write_bytes(build_iso({"Setup.ini": b"[setup]"}).image)
     image = open_source(str(path))
-    assert isinstance(image, Image)
+    assert isinstance(image, IsoImage)
     with image.open("Setup.ini") as handle:
         assert handle.read() == b"[setup]"
 

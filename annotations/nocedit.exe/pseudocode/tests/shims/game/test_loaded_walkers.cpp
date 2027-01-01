@@ -200,7 +200,8 @@ NOCTURNE_TEST(each_walk_is_a_line) {
     CHECK_EQ(lines[0], std::string("\"Hans\",\"WayPoint1\",\"(none)\",1,3,30,-1,0"));
     CHECK_EQ(lines[1],
              std::string("\"Colonel\",\"(none)\",\"Elevator\",3,0.100000001,1.00000002e+30,2.5,0"));
-    CHECK_EQ(lines[2], std::string("\"Stranger\",\"WayPoint1\",\"(none)\",2,-1,1.00000002e+30,-1,1"));
+    CHECK_EQ(lines[2],
+             std::string("\"Stranger\",\"WayPoint1\",\"(none)\",2,-1,1.00000002e+30,-1,1"));
 }
 
 NOCTURNE_TEST(a_saved_walk_is_taken_up_again) {
@@ -237,14 +238,14 @@ NOCTURNE_TEST(a_walk_that_cannot_be_is_passed_over) {
     NamedWorld world;
     nocturne_walks_load_lines({
         "",
-        "\"Hans\",\"WayPoint1\",\"(none)\",1,3,30",         // cut short
-        "\"Hans\",\"WayPoint1\",\"(none)\",-1,3,30,-1,0",   // no such state
-        "\"Hans\",\"WayPoint1\",\"(none)\",4,3,30,-1,0",    //
-        "\"Nobody\",\"WayPoint1\",\"(none)\",1,3,30,-1,0",  // no such actor
+        "\"Hans\",\"WayPoint1\",\"(none)\",1,3,30",          // cut short
+        "\"Hans\",\"WayPoint1\",\"(none)\",-1,3,30,-1,0",    // no such state
+        "\"Hans\",\"WayPoint1\",\"(none)\",4,3,30,-1,0",     //
+        "\"Nobody\",\"WayPoint1\",\"(none)\",1,3,30,-1,0",   // no such actor
         "\"Elevator\",\"WayPoint1\",\"(none)\",1,3,30,-1,0", // not a character
-        "\"Hans\",\"Nowhere\",\"(none)\",1,3,30,-1,0",      // no such target
-        "\"Hans\",\"WayPoint1\",\"Nowhere\",1,3,30,-1,0",   // no such door
-        "\"Hans\",\"WayPoint1\",\"WayPoint1\",1,3,30,-1,0", // not a door
+        "\"Hans\",\"Nowhere\",\"(none)\",1,3,30,-1,0",       // no such target
+        "\"Hans\",\"WayPoint1\",\"Nowhere\",1,3,30,-1,0",    // no such door
+        "\"Hans\",\"WayPoint1\",\"WayPoint1\",1,3,30,-1,0",  // not a door
     });
     CHECK(nocturne_walks_save_lines(world.set.get()).empty());
 }

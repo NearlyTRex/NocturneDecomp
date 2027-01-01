@@ -1,6 +1,7 @@
 #include "savegame/recreationformat.h"
 
 #include "savegame/fields.h"
+#include "savegame/findwhere.h"
 #include "savegame/numbers.h"
 #include "savegame/save.h"
 #include "savegame/saveerror.h"
@@ -466,14 +467,13 @@ SSave readSections(CTextLines &lines) {
         if (!seen.insert(head.name).second) {
             lines.fail("the section '" + head.name + "' is there twice");
         }
-        const auto *const section =
-            std::find_if(kSections.begin(), kSections.end(),
-                         [&](const SSectionReader &each) { return each.name == head.name; });
-        if (section != kSections.end() && head.version > kSectionVersion) {
+        const SSectionReader *const section = findWhere(
+            kSections, [&](const SSectionReader &each) { return each.name == head.name; });
+        if (section != nullptr && head.version > kSectionVersion) {
             lines.fail(kTooNew);
         }
         const CLines body = lines.takeMany(head.lines);
-        if (section != kSections.end()) {
+        if (section != nullptr) {
             section->read(body, save);
         }
     }

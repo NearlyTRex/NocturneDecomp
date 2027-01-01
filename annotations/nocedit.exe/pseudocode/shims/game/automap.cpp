@@ -1630,8 +1630,8 @@ extern "C" void nocturne_automap_render(void) {
     const int pan_y = (int)std::lround(g_pan_z * scale);
 
 // +Z away from the viewer, so it is flipped: a map reads north-up.
-#define AM_PX(wx) (cx + (int)std::lround((wx)*scale) - pan_x)
-#define AM_PY(wz) (cy - (int)std::lround((wz)*scale) + pan_y)
+#define AM_PX(wx) (cx + (int)std::lround((wx) * scale) - pan_x)
+#define AM_PY(wz) (cy - (int)std::lround((wz) * scale) + pan_y)
 
     // Every material's line colour, resolved once. pick_color searches the
     // whole palette, so asking it per segment would be a 256-entry scan per

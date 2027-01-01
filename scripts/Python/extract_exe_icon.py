@@ -16,7 +16,7 @@ binaries are not in the repository (.gitignore keeps every *.exe out), so it
 cannot be committed and has to be extracted at build time against whatever the
 developer has locally. Configure with -DNOCTURNE_ICON_FROM_EXE=ON to opt in.
 
-When a source yields nothing the header comes out with a zero width and the
+When a source yields nothing the header only defines NOCTURNE_ICON_EMPTY and the
 shim simply never calls SDL_SetWindowIcon. A missing icon must never fail a
 build.
 
@@ -487,6 +487,28 @@ def resample(src, sw, sh, size):
 # Header emission
 # --------------------------------------------------------------------------
 
+def _icon_lines(size, rgba):
+    """The header's declarations: the size and pixels, or that there are none."""
+    if rgba is None:
+        return [
+            "// No icon source was available at build time. The shim checks",
+            "// this and leaves the window with the platform default icon.",
+            "#define NOCTURNE_ICON_EMPTY",
+            "",
+        ]
+    return [
+        "static const int NOCTURNE_ICON_WIDTH = %d;" % size,
+        "static const int NOCTURNE_ICON_HEIGHT = %d;" % size,
+        "",
+        "// RGBA8888, top-down, %d bytes." % len(rgba),
+        "static const unsigned char NOCTURNE_ICON_RGBA[%d] = {" % len(rgba),
+        *("    " + "".join("0x%02x," % b for b in rgba[i:i + 16])
+          for i in range(0, len(rgba), 16)),
+        "};",
+        "",
+    ]
+
+
 def emit_header(out_path, size, rgba, source, credit=None):
     command = "scripts/Python/extract_exe_icon.py " + \
         " ".join(shlex.quote(a) for a in sys.argv[1:])
@@ -501,30 +523,8 @@ def emit_header(out_path, size, rgba, source, credit=None):
         "// Regenerate: %s" % command,
         "#pragma once",
         "",
+        *_icon_lines(size, rgba),
     ]
-    if rgba is None:
-        lines += [
-            "// No icon source was available at build time. The shim checks",
-            "// this and leaves the window with the platform default icon.",
-            "#define NOCTURNE_ICON_WIDTH  0",
-            "#define NOCTURNE_ICON_HEIGHT 0",
-            "",
-        ]
-    else:
-        lines += [
-            "// Macros, for the shim's #if on the width.",
-            "// NOLINTBEGIN(modernize-macro-to-enum)",
-            "#define NOCTURNE_ICON_WIDTH  %d" % size,
-            "#define NOCTURNE_ICON_HEIGHT %d" % size,
-            "// NOLINTEND(modernize-macro-to-enum)",
-            "",
-            "// RGBA8888, top-down, %d bytes." % len(rgba),
-            "static const unsigned char NOCTURNE_ICON_RGBA[%d] = {" % len(rgba),
-        ]
-        for i in range(0, len(rgba), 16):
-            chunk = rgba[i:i + 16]
-            lines.append("    " + "".join("0x%02x," % b for b in chunk))
-        lines += ["};", ""]
 
     text = "\n".join(lines)
     # Only rewrite on a real change, so a no-op reconfigure doesn't force every

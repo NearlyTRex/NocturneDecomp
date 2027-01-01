@@ -45,9 +45,8 @@ bool focus_height(float *out_y) {
 extern "C" void nocturne_widescreen_note_scene(void) {
     float focus_y = 0.0f;
     const bool visible = focus_height(&focus_y);
-    nocturne_widescreen_track(g_WindowWidth, g_WindowHeight, g_CDemonSetPtr->selected_camera_index,
-                              visible ? 1 : 0, focus_y, g_CGamePtr->letterbox_mode != 0 ? 1 : 0,
-                              nocturne_view_look(g_CGamePtr),
-                              nocturne_view_moved_get() == NOCTURNE_VIEW_STAYS ? 1 : 0,
-                              g_CGamePtr->delta_time_float);
+    nocturne_widescreen_track(
+        g_WindowWidth, g_WindowHeight, g_CDemonSetPtr->selected_camera_index, visible ? 1 : 0,
+        focus_y, g_CGamePtr->letterbox_mode != 0 ? 1 : 0, nocturne_view_look(g_CGamePtr),
+        nocturne_view_moved_get() == NOCTURNE_VIEW_STAYS ? 1 : 0, g_CGamePtr->delta_time_float);
 }

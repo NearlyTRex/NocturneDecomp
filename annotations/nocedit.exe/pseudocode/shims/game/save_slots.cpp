@@ -48,7 +48,8 @@ bool is_save(const char *filename) {
 }
 
 // Hands each save in save\ to `visit`, as the finder holds it.
-template <typename Visit> void for_each_save(Visit visit) {
+template <typename Visit>
+void for_each_save(Visit visit) {
     CFileFinder finder;
 
     engine_dosio_cpp_CFileFinder_ctor_FUN_00481c30(&finder);

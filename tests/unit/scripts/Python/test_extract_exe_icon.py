@@ -406,7 +406,8 @@ def test_emit_header_without_pixels_declares_an_empty_icon(tmp_path, monkeypatch
     monkeypatch.chdir(tmp_path)
     assert icon.emit_header("icon.h", 128, None, "none") is True
     text = (tmp_path / "icon.h").read_text(encoding = "utf-8")
-    assert "#define NOCTURNE_ICON_WIDTH  0" in text
+    assert "#define NOCTURNE_ICON_EMPTY\n" in text
+    assert "NOCTURNE_ICON_WIDTH" not in text
     assert "Credit" not in text
 
 
@@ -425,7 +426,7 @@ def test_main_takes_the_first_source_that_yields_an_icon(tmp_path, monkeypatch, 
     log = capsys.readouterr().err
     assert "no usable icon in" in log and "broken.exe" in log
     assert "good.ico image #0 (2x2 4bpp), 2x2 -> 4x4 nearest -> " in log
-    assert "#define NOCTURNE_ICON_WIDTH  4" in out.read_text(encoding = "utf-8")
+    assert "static const int NOCTURNE_ICON_WIDTH = 4;" in out.read_text(encoding = "utf-8")
     assert run_main(monkeypatch, *args) == 0
     assert " -> " not in capsys.readouterr().err
 
@@ -440,7 +441,7 @@ def test_main_keys_the_background_when_asked(tmp_path, monkeypatch):
 def test_main_without_any_source_writes_an_empty_icon(tmp_path, monkeypatch, capsys):
     out = tmp_path / "icon.h"
     assert run_main(monkeypatch, "--out", str(out), "--exe", str(tmp_path / "absent.exe")) == 0
-    assert "#define NOCTURNE_ICON_WIDTH  0" in out.read_text(encoding = "utf-8")
+    assert "#define NOCTURNE_ICON_EMPTY\n" in out.read_text(encoding = "utf-8")
     assert "the window keeps the platform default" in capsys.readouterr().err
 
 

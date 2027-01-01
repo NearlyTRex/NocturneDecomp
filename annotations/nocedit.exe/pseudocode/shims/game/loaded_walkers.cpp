@@ -47,8 +47,8 @@ void load_walk(const char *line) {
         return;
     }
     CCharacter *walker = (CCharacter *)find_actor(walker_name, g_CCharacterClassInfo.name_hash);
-    CDemonActor *target =
-        core_mission_cpp_CDemonMission_findActorByName_FUN_00524030(g_CDemonMissionPtr, target_name);
+    CDemonActor *target = core_mission_cpp_CDemonMission_findActorByName_FUN_00524030(
+        g_CDemonMissionPtr, target_name);
     CDoor *door = (CDoor *)find_actor(door_name, g_CDoorClassInfo.name_hash);
     if ((walker == nullptr) || ((target == nullptr) && (std::strcmp(target_name, kNoActor) != 0)) ||
         ((door == nullptr) && (std::strcmp(door_name, kNoActor) != 0))) {

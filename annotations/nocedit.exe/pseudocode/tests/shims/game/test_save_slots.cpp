@@ -238,8 +238,8 @@ NOCTURNE_TEST(a_save_in_both_formats_is_one_row) {
     stand.saves = {{"SLOT01.NOC", 1, 10}, {"SLOT01.NSAV", 1, 20}, {"SLOT02.NSAV", 1, 30},
                    {"SLOT02.NOC", 1, 40}, {"SLOT03.NSAV", 1, 50}, {"SLOT03.NOC", 1, 50},
                    {"AUTO.NSAV", 1, 5},   {"SLOT04.NSAV", 1, 9},  {"SLOT04.NOC", 1, 8}};
-    const std::vector<std::string> names = {"AUTO.NSAV", "SLOT03.NSAV", "SLOT02.NOC",
-                                            "SLOT01.NSAV", "SLOT04.NSAV"};
+    const std::vector<std::string> names = {"AUTO.NSAV", "SLOT03.NSAV", "SLOT02.NOC", "SLOT01.NSAV",
+                                            "SLOT04.NSAV"};
     for (size_t i = 0; i < names.size(); i++) {
         stand.choices.push_back((int)i);
         char out[64] = "";

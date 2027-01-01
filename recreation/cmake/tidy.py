@@ -117,19 +117,26 @@ class Run:
             if output:
                 print(output, end="" if output.endswith("\n") else "\n", flush=True)
 
-    def check(self, entry: dict) -> None:
-        start = time.monotonic()
-        path = Path(entry["file"])
+    def name_of(self, path: Path) -> str:
+        """The file's path as it is reported: from whichever directory it is under."""
         roots = [self.args.source_dir, self.args.build_dir]
         if self.args.shared_dir:
             roots.append(self.args.shared_dir.parent)
-        name = next(path.relative_to(root) for root in roots if path.is_relative_to(root)).as_posix()
+        return next(path.relative_to(root) for root in roots if path.is_relative_to(root)).as_posix()
+
+    def command_for(self, path: Path) -> list[str]:
         command = [self.args.clang_tidy, f"-p={self.args.build_dir}", "-quiet"]
         # Header checks sit in the build tree and shared code beside the source directory, where
         # clang-tidy would not find the config.
         if not path.is_relative_to(self.args.source_dir):
             command.append(f"--config-file={self.config}")
-        command.append(str(path))
+        return [*command, str(path)]
+
+    def check(self, entry: dict) -> None:
+        start = time.monotonic()
+        path = Path(entry["file"])
+        name = self.name_of(path)
+        command = self.command_for(path)
 
         key = None
         if self.args.cache_dir:
@@ -171,12 +178,17 @@ class Run:
                 marker.unlink()
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
+def resolve_folders(args: argparse.Namespace) -> None:
+    """Makes the folders absolute, as the compile commands name their files."""
     args.source_dir = args.source_dir.resolve()
     args.build_dir = args.build_dir.resolve()
     if args.shared_dir:
         args.shared_dir = args.shared_dir.resolve()
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    resolve_folders(args)
     entries = json.loads((args.build_dir / "compile_commands.json").read_text())
     chosen = select(entries, args.source_dir, args.build_dir, args.shared_dir)
     if args.cache_dir:

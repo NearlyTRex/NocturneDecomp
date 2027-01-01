@@ -23,7 +23,7 @@ ICNS_TYPES = {16: b'icp4', 32: b'icp5', 64: b'icp6', 128: b'ic07',
 def read_header(path):
     with open(path, encoding='utf-8') as f:
         text = f.read()
-    sizes = dict(re.findall(r'#define NOCTURNE_ICON_(WIDTH|HEIGHT)\s+(\d+)', text))
+    sizes = dict(re.findall(r'int NOCTURNE_ICON_(WIDTH|HEIGHT) = (\d+);', text))
     if len(sizes) != 2:
         raise ValueError(f'{path}: no NOCTURNE_ICON_WIDTH and NOCTURNE_ICON_HEIGHT')
     width, height = int(sizes['WIDTH']), int(sizes['HEIGHT'])

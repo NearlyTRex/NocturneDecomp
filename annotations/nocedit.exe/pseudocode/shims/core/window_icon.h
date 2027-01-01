@@ -22,7 +22,7 @@
 //     cmake --preset <preset> -DNOCTURNE_ICON_FROM_EXE=ON
 //
 // With that on and no exe present, CMake warns and keeps the committed icon.
-// If a header ever does come out empty -- NOCTURNE_ICON_WIDTH of 0 -- the call
+// If a header ever does come out empty -- NOCTURNE_ICON_EMPTY -- the call
 // below does nothing and the window keeps the platform default. A missing icon
 // never fails a build and never blocks a run.
 

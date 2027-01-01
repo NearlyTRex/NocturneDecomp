@@ -148,13 +148,13 @@ NOCTURNE_TEST(a_save_that_wont_convert_is_left_to_the_shipped_format) {
 // What is loaded from a .nsav is the text that was saved.
 NOCTURNE_TEST(a_save_opens_as_the_shipped_text) {
     in_a_game_directory();
-    const std::string text =
-        savegame::test::nocturneText() + std::string(savegame::test::kBlocks);
+    const std::string text = savegame::test::nocturneText() + std::string(savegame::test::kBlocks);
     put(kTemporary, text);
     char name[32] = "SLOT01.NOC";
     nocturne_save_format_write(name, sizeof(name));
     fs::remove(kTemporary);
-    _FILE *file = nocturne_save_format_open(_fopen((char *)"save\\SLOT01.NSAV", (char *)"rt"), name);
+    _FILE *file =
+        nocturne_save_format_open(_fopen((char *)"save\\SLOT01.NSAV", (char *)"rt"), name);
     CHECK(file != nullptr);
     if (file != nullptr) {
         char line[64] = "";
@@ -189,8 +189,8 @@ NOCTURNE_TEST(a_save_that_cant_be_loaded_says_why) {
           nullptr);
     put("save/GOOD.NSAV", own_file("nocturne"));
     fs::create_directories(std::string(kTemporary) + "/full");
-    CHECK(nocturne_save_format_open(_fopen((char *)"save\\GOOD.NSAV", (char *)"rt"),
-                                    "GOOD.NSAV") == nullptr);
+    CHECK(nocturne_save_format_open(_fopen((char *)"save\\GOOD.NSAV", (char *)"rt"), "GOOD.NSAV") ==
+          nullptr);
     CHECK_EQ(s_errors.size(), (size_t)4);
     if (s_errors.size() == 4) {
         CHECK_EQ(s_errors[0], std::string("Can't load saved game GONE.NSAV: it isn't there"));

@@ -140,6 +140,8 @@ class _Lines:
         if self.lines and self.lines[-1] == "":
             self.lines.pop()
         self.position = 0
+        # An original game's save version, once its header is read.
+        self.version = 0
 
     def at_end(self):
         return self.position >= len(self.lines)
@@ -186,54 +188,51 @@ def parse(text):
     lines = _Lines(text)
     if text.startswith(RECREATION_START):
         return _recreation(lines)
-    sections = []
+    return _original(lines)
 
-    def section(name, reader):
-        first = lines.position + 1
-        summary = reader()
-        sections.append((name, first, lines.position, summary))
 
-    version = 0
+def _original(lines):
+    """The sections of an original game's save, as parse gives them."""
+    summary = _header(lines)
+    sections = [("header", 1, lines.position, summary)]
+    for name, oldest, newest, reader in ORIGINAL_SECTIONS:
+        if oldest <= lines.version <= newest:
+            first = lines.position + 1
+            summary = reader(lines)
+            sections.append((name, first, lines.position, summary))
+    return sections + _blocks(lines) + _unread(lines)
 
-    def header():
-        nonlocal version
-        first = lines.take("the version comment")
-        if first.lower().startswith("cinventory"):
-            raise SaveFormatError(1, "a save from before version 3")
-        version = lines.number("the save version")
-        if version < 3:
-            raise SaveFormatError(2, f"version {version} is too old to load")
-        return f"{first.strip()[3:]}: {version}"
 
-    section("header", header)
-    section("mission", lambda: _mission(lines))
-    section("heroes", lambda: _heroes(lines))
-    section("events", lambda: _events(lines))
-    section("script", lambda: _script(lines))
-    if version == 4:
-        section("gore (old)", lambda: _gore(lines))
-    if version >= 7:
-        section("fire", lambda: _fire(lines))
-    if version >= 6:
-        section("light state", lambda: _light_state(lines))
-    if version >= 8:
-        section("game stats", lambda: _stats(lines, version))
-    if version >= 9:
-        section("set state", lambda: _set_state(lines))
-    if version >= 10:
-        section("field notes", lambda: _field_notes(lines))
+def _header(lines):
+    first = lines.take("the version comment")
+    if first.lower().startswith("cinventory"):
+        raise SaveFormatError(1, "a save from before version 3")
+    lines.version = lines.number("the save version")
+    if lines.version < OLDEST_VERSION:
+        raise SaveFormatError(2, f"version {lines.version} is too old to load")
+    return f"{first.strip()[3:]}: {lines.version}"
+
+
+def _blocks(lines):
+    """The blocks after an original game's last section, as parse gives its sections."""
+    blocks = []
     if not lines.at_end() and lines.peek() == "Automap":
-        section("Automap", lambda: _automap(lines))
+        first = lines.position + 1
+        summary = _automap(lines)
+        blocks.append(("Automap", first, lines.position, summary))
     while not lines.at_end() and lines.peek().startswith(BLOCK_BEGIN):
         first = lines.position + 1
         label, summary = _framed_block(lines)
-        sections.append((label, first, lines.position, summary))
-    if not lines.at_end():
-        first = lines.position + 1
-        left = len(lines.lines) - lines.position
-        lines.position = len(lines.lines)
-        sections.append(("unread", first, lines.position, f"{left} lines no section reads"))
-    return sections
+        blocks.append((label, first, lines.position, summary))
+    return blocks
+
+
+def _unread(lines):
+    """The lines left once every section is read, as a section of their own; none when none are."""
+    if lines.at_end():
+        return []
+    left = len(lines.lines) - lines.position
+    return [("unread", lines.position + 1, len(lines.lines), f"{left} lines no section reads")]
 
 
 # The recreation's format: "section <name> <version> <lines>", that many lines, and "end" after the
@@ -271,11 +270,7 @@ def _recreation(lines):
     missing = [name for name in NEEDED_SECTIONS if name not in [entry[0] for entry in sections]]
     if missing:
         raise SaveFormatError(lines.position, f"missing sections: {', '.join(missing)}")
-    if not lines.at_end():
-        left = len(lines.lines) - lines.position
-        sections.append(("unread", lines.position + 1, len(lines.lines),
-                         f"{left} lines no section reads"))
-    return sections
+    return sections + _unread(lines)
 
 
 def _fields(lines, count):
@@ -400,10 +395,10 @@ def _light_state(lines):
     return f"{count} master lights"
 
 
-def _stats(lines, version):
+def _stats(lines):
     lines.comment("Game stats")
     fields = lines.numbers("the stats")
-    if version == BW3_VERSION:
+    if lines.version == BW3_VERSION:
         lines.take("bw3's music name")
         return f"{len(fields)} numbers and a music name"
     return f"{len(fields)} numbers"
@@ -441,6 +436,24 @@ def _field_notes(lines):
             _list(lines, "// map annotation count")
     lines.comment(FIELD_NOTES_END)
     return f"version {version}, {entries} entries, {maps} maps"
+
+
+# An original game's sections after its header, in file order, each with the oldest and newest save
+# versions that have it.
+OLDEST_VERSION = 3
+NO_NEWEST = float("inf")
+ORIGINAL_SECTIONS = (
+    ("mission", OLDEST_VERSION, NO_NEWEST, _mission),
+    ("heroes", OLDEST_VERSION, NO_NEWEST, _heroes),
+    ("events", OLDEST_VERSION, NO_NEWEST, _events),
+    ("script", OLDEST_VERSION, NO_NEWEST, _script),
+    ("gore (old)", 4, 4, _gore),
+    ("fire", 7, NO_NEWEST, _fire),
+    ("light state", 6, NO_NEWEST, _light_state),
+    ("game stats", 8, NO_NEWEST, _stats),
+    ("set state", 9, NO_NEWEST, _set_state),
+    ("field notes", 10, NO_NEWEST, _field_notes),
+)
 
 
 def _framed_block(lines):

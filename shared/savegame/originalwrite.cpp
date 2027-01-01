@@ -1,3 +1,4 @@
+#include "savegame/findwhere.h"
 #include "savegame/numbers.h"
 #include "savegame/originalformat.h"
 #include "savegame/originallayout.h"
@@ -154,10 +155,9 @@ void writeCrater(CTextWriter &out, const SCrater *crater) {
 void writeCraters(CTextWriter &out, const std::vector<SCrater> &craters) {
     out.value("Fire state", "1");
     for (std::size_t place = 0; place < kCraterCount; ++place) {
-        const auto found = std::find_if(craters.begin(), craters.end(), [&](const SCrater &each) {
-            return each.place == static_cast<std::int64_t>(place);
-        });
-        writeCrater(out, found == craters.end() ? nullptr : &*found);
+        writeCrater(out, findWhere(craters, [&](const SCrater &each) {
+                        return each.place == static_cast<std::int64_t>(place);
+                    }));
     }
 }
 
@@ -289,10 +289,8 @@ void writeCamerasBlock(CTextWriter &out, const std::vector<SCamera> &cameras) {
 } // namespace
 
 const SOriginalLayout *findOriginalLayout(std::string_view game) {
-    const auto *const found =
-        std::find_if(kLayouts.begin(), kLayouts.end(),
+    return findWhere(kLayouts,
                      [game](const SOriginalLayout &layout) { return layout.game == game; });
-    return found == kLayouts.end() ? nullptr : &*found;
 }
 
 std::string writeOriginalText(const SSave &save, const SOriginalLayout &layout) {

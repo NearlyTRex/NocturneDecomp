@@ -1,5 +1,6 @@
 #include "savegame/fields.h"
 
+#include "savegame/findwhere.h"
 #include "savegame/numbers.h"
 #include "savegame/saveerror.h"
 
@@ -30,9 +31,8 @@ std::string quoteText(std::string_view text) {
     std::string quoted = "\"";
     for (const char character : text) {
         const auto *const escape =
-            std::find_if(kEscapes.begin(), kEscapes.end(),
-                         [character](const auto &each) { return each.first == character; });
-        if (escape == kEscapes.end()) {
+            findWhere(kEscapes, [character](const auto &each) { return each.first == character; });
+        if (escape == nullptr) {
             quoted += character;
         } else {
             quoted += '\\';
@@ -106,9 +106,8 @@ CField::SValue CField::readQuoted(std::string_view &rest) const {
         ++index;
         const char written = index < rest.size() ? rest[index] : '\0';
         const auto *const escape =
-            std::find_if(kEscapes.begin(), kEscapes.end(),
-                         [written](const auto &each) { return each.second == written; });
-        if (escape == kEscapes.end()) {
+            findWhere(kEscapes, [written](const auto &each) { return each.second == written; });
+        if (escape == nullptr) {
             fail("has an escape that isn't one");
         }
         value.text += escape->first;
