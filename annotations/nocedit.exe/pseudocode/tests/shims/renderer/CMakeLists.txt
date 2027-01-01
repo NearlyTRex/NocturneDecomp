@@ -24,11 +24,13 @@ nocturne_test_suite(shims_renderer
         shims/renderer/mirror_projection.cpp
         shims/renderer/polygon_facing.cpp
         shims/renderer/shadow_filter.cpp
+        shims/renderer/span_fill.cpp
         # Where the debug log goes.
         shims/watcom/path.cpp
     SUPPORT
         beam_renderer_support.cpp
         shadow_globals_support.cpp
+        span_globals_support.cpp
         trigl_exports_support.cpp
         viewport_globals_support.cpp
 )
@@ -55,6 +57,7 @@ nocturne_test_suite(shims_renderer_gl
         shims/gl/gl_program.cpp
         shims/renderer/trigl_gl.cpp
         shims/renderer/trigl_device.cpp
+        shims/renderer/sprites.cpp
         shims/renderer/trigl_exports.cpp
         # Where the debug log goes.
         shims/watcom/path.cpp

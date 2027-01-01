@@ -234,17 +234,22 @@ int nocturne_ui_scale(void) {
     return stand.ui_scale;
 }
 
+int nocturne_screen_on_target(void) {
+    return stand.on_target;
+}
+
 int nocturne_ui_text_scale_supported(void) {
     return stand.text_scales;
 }
 
 void nocturne_ui_blit_alpha(CAlphaBitmap *bitmap, int x, int y, int alpha, int scale) {
-    stand.blits.push_back(hud_support::Blit{bitmap, x, y, alpha, scale});
+    stand.blits.push_back(hud_support::Blit{bitmap, x, y, alpha, scale, g_UseExternalRenderer});
 }
 
 void nocturne_ui_blit_alpha_rect(CAlphaBitmap *bitmap, int dest_x, int dest_y, int, int, int, int,
                                  int alpha, int scale) {
-    stand.blits.push_back(hud_support::Blit{bitmap, dest_x, dest_y, alpha, scale});
+    stand.blits.push_back(
+        hud_support::Blit{bitmap, dest_x, dest_y, alpha, scale, g_UseExternalRenderer});
 }
 
 float nocturne_ui_text_scale(int) {

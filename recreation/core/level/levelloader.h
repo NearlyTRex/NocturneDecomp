@@ -33,6 +33,9 @@ struct SLevelLoaderOwners {
     const engine::SGameContent &content;
     // Its Upscaler, which the picture is enlarged as.
     const platform::IDisplay &display;
+    // What the screen's least time up is measured by, and the window kept answering meanwhile.
+    platform::IClock &clock;
+    engine::IRawInput &raw_input;
 };
 
 // The loading screen: the moon, lit by a light that swings round it as loading goes on, behind
@@ -53,14 +56,22 @@ public:
     // the moon in its window where it has one; kRandomImage picks one when the moon would have
     // had the screen.
     void show(int total_frames, bool use_custom_viewport, int image_variant) override;
+    // Draws the picture again after a mode set has blanked the screen, placed for the new mode.
+    // An indicator in the corner of another screen's picture, now gone, stops instead.
+    void resume();
     // Without a window the step's text is centred in a black box near the bottom.
     void update(std::string_view text, bool clear_screen) override;
+    // With everything loaded, keeps a screen still showing up for the packages' least time since
+    // it was shown.
+    void hold();
     // Stops the screen drawing and frees the moon, telling the console how many updates it had.
     void cleanup();
 
 private:
     // An index into the pictures, or kNoImage when none is marked random.
     [[nodiscard]] int pickRandomPicture();
+    // The picture shown, with the indicator's place on it.
+    void drawPicture();
     enum class EIndicator : std::uint8_t { Moon, ProgressBar, Icon };
     // The packages' loading indicator; a style this build doesn't draw is fatal.
     [[nodiscard]] EIndicator getIndicator() const;
@@ -79,6 +90,10 @@ private:
     CKeyFramedModel moon_;
     platform::SMRGLTextureBasic glow_texture_;
     bool enabled_ = false;
+    // The clock's counter as the screen was shown.
+    std::uint64_t shown_ = 0;
+    // The picture shown, an index into the packages', or kNoImage.
+    int picture_ = kNoImage;
     int current_frame_ = 0;
     int total_frames_ = 0;
     bool use_custom_viewport_ = false;

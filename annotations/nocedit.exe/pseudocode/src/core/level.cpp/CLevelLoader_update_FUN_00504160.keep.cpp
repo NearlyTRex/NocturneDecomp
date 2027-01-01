@@ -35,6 +35,9 @@ void __cdecl core_level_cpp_CLevelLoader_update_FUN_00504160(CLevelLoader *this_
     if (clear_screen != 0) {
       engine_2d_c_fillRectColor_FUN_00403170(0,0,g_WindowWidth + -1,g_WindowHeight + -1,0);
     }
+#if !NOCTURNE_AUTHENTIC_MENU
+    nocturne_screen_scene_begin();
+#endif
     if (this_ptr->use_custom_viewport != 0) {
       engine_drender_cpp_CDemonRenderer_pushViewport_FUN_0048c890
                 (g_CDemonRendererPtr2,this_ptr->viewport_x,this_ptr->viewport_y,
@@ -139,6 +142,9 @@ void __cdecl core_level_cpp_CLevelLoader_update_FUN_00504160(CLevelLoader *this_
     if (this_ptr->use_custom_viewport != 0) {
       engine_drender_cpp_CDemonRenderer_popViewport_FUN_0048c8c0(g_CDemonRendererPtr2);
     }
+#if !NOCTURNE_AUTHENTIC_MENU
+    nocturne_screen_scene_end();
+#endif
     g_CDemonSetPtr->rendering_mode = 0;
     this_ptr_01 = g_ThemeFont;
     iVar7 = (g_WindowWidth * 0x240) / 0x280;

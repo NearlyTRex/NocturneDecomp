@@ -2,11 +2,11 @@
 """Write a macOS .icns from the window icon header the build already has.
 
 The app bundle's Finder and Dock icon is the same picture as the window icon
-(shims/core/window_icon_moon.h, or the header extract_exe_icon.py generates):
+(shared/icon/window_icon_moon.h, or the header extract_exe_icon.py generates):
 RGBA8888 pixels in a C array. An .icns can hold PNGs directly, so this needs no
 Mac tools and no image library, and runs on any build host.
 
-    python3 scripts/Python/make_icns.py --header shims/core/window_icon_moon.h --out Nocturne.icns
+    python3 scripts/Python/make_icns.py --header shared/icon/window_icon_moon.h --out Nocturne.icns
 """
 
 import argparse
@@ -23,7 +23,7 @@ ICNS_TYPES = {16: b'icp4', 32: b'icp5', 64: b'icp6', 128: b'ic07',
 def read_header(path):
     with open(path, encoding='utf-8') as f:
         text = f.read()
-    sizes = dict(re.findall(r'#define NOCTURNE_ICON_(WIDTH|HEIGHT)\s+(\d+)', text))
+    sizes = dict(re.findall(r'int NOCTURNE_ICON_(WIDTH|HEIGHT) = (\d+);', text))
     if len(sizes) != 2:
         raise ValueError(f'{path}: no NOCTURNE_ICON_WIDTH and NOCTURNE_ICON_HEIGHT')
     width, height = int(sizes['WIDTH']), int(sizes['HEIGHT'])

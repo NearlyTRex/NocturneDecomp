@@ -12,6 +12,7 @@
 #include "tests/mocks/engine/mockscreendevice.h"
 #include "tests/mocks/platform/mockfilesystem.h"
 #include "tests/mocks/platform/mockrenderer.h"
+#include "tests/mocks/platform/mockspriterenderer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -602,9 +603,67 @@ TEST_F(CSpecialTest, ClearAndUnlockReturnTheRenderersResult) {
     EXPECT_EQ(special_.unlockHoldBuffer(), 11);
 }
 
-// The mode's setup locked the frame, so the first present has nothing to copy.
+TEST_F(CSpecialTest, TheSpritesAreTheRenderersWhileItRuns) {
+    platform::MockSpriteRenderer sprites;
+    ON_CALL(renderer_, getSprites()).WillByDefault(Return(&sprites));
+    EXPECT_EQ(special_.getSprites(), nullptr);
+    startRenderer();
+    EXPECT_EQ(special_.getSprites(), &sprites);
+}
+
+TEST_F(CSpecialTest, AFrameTheRendererHoldsIsPresentedWithoutACopy) {
+    startRenderer();
+    platform::MockSpriteRenderer sprites;
+    EXPECT_CALL(renderer_, getSprites()).WillOnce(Return(&sprites));
+    EXPECT_CALL(screen_, openScreenDevice()).Times(0);
+    EXPECT_CALL(renderer_, toggle()).WillOnce(Return(1));
+    special_.presentToExternalRenderer();
+}
+
+// What is drawn on the rows after it is copied at the present, even in a frame locked before.
+TEST_F(CSpecialTest, SettlingAFrameTheRendererHoldsHasTheRowsCopiedAgain) {
+    startRenderer();
+    EXPECT_CALL(renderer_, settleFrame()).Times(0);
+    special_.settleFrame();
+    platform::MockSpriteRenderer sprites;
+    EXPECT_CALL(renderer_, getSprites()).WillOnce(Return(&sprites)).WillOnce(Return(nullptr));
+    EXPECT_CALL(renderer_, settleFrame());
+    special_.lockFrame();
+    special_.unlockFrame();
+    special_.settleFrame();
+    EXPECT_CALL(screen_, openScreenDevice());
+    special_.presentToExternalRenderer();
+}
+
+TEST_F(CSpecialTest, AreasAreHeldByTheRendererWhileItRuns) {
+    const common::SViewport area{.x = 1, .y = 2, .width = 3, .height = 4};
+    ON_CALL(renderer_, holdArea(_, _)).WillByDefault(Return(true));
+    ON_CALL(renderer_, returnArea(_)).WillByDefault(Return(true));
+    EXPECT_FALSE(special_.holdArea(2, area));
+    EXPECT_FALSE(special_.returnArea(2));
+    startRenderer();
+    EXPECT_CALL(renderer_, holdArea(2, area));
+    EXPECT_CALL(renderer_, returnArea(2));
+    EXPECT_CALL(renderer_, dropArea(2));
+    EXPECT_TRUE(special_.holdArea(2, area));
+    EXPECT_TRUE(special_.returnArea(2));
+    special_.dropArea(2);
+    EXPECT_CALL(renderer_, holdArea(3, area)).WillOnce(Return(false));
+    EXPECT_CALL(renderer_, returnArea(3)).WillOnce(Return(false));
+    EXPECT_FALSE(special_.holdArea(3, area));
+    EXPECT_FALSE(special_.returnArea(3));
+}
+
+TEST_F(CSpecialTest, BlendingAddsInTheAdditiveModeAlone) {
+    EXPECT_FALSE(special_.isBlendAdditive());
+    three_d_.setBlendMode(C3d::kAdditiveBlend);
+    EXPECT_TRUE(special_.isBlendAdditive());
+}
+
 TEST_F(CSpecialTest, AFrameDrawnWhileLockedIsPresentedWithoutACopy) {
     startRenderer();
+    special_.lockFrame();
+    special_.unlockFrame();
     EXPECT_CALL(screen_, openScreenDevice()).Times(0);
     EXPECT_CALL(renderer_, toggle()).WillOnce(Return(1));
     special_.presentToExternalRenderer();

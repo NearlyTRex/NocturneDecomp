@@ -82,6 +82,11 @@ public:
     void endReflectionPass() override;
     [[nodiscard]] bool beginOverlay(const SOverlayPlacement &placement) override;
     void endOverlay() override;
+    [[nodiscard]] ISpriteRenderer *getSprites() override;
+    void settleFrame() override;
+    [[nodiscard]] bool holdArea(int place, const common::SViewport &area) override;
+    [[nodiscard]] bool returnArea(int place) override;
+    void dropArea(int place) override;
 
 private:
     // The pipeline state and texture the batch is being drawn with, and the pipeline's epoch

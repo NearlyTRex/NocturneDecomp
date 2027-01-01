@@ -69,6 +69,7 @@ void appendRow(std::vector<std::uint8_t> &rgb, IScreenDevice &screen, const C2d 
 std::vector<std::uint8_t> readScreenRgb(IScreenDevice &screen, const C2d &two_d) {
     const int width = screen.getWindowWidth();
     std::vector<std::uint8_t> rgb;
+    screen.settleFrame();
     const std::span<void *> rows = screen.getScreenRows();
     for (int y = 0; y < screen.getWindowHeight(); ++y) {
         appendRow(rgb, screen, two_d, rows[static_cast<std::size_t>(y)],

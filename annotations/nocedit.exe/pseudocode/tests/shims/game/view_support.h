@@ -29,6 +29,7 @@ struct Track {
     float focus_y;
     int cinematic;
     float look;
+    int stays;
     float seconds;
 };
 

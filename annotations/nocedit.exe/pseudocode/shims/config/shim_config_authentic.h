@@ -99,7 +99,8 @@
 // | `NOCTURNE_AUTHENTIC_GOGGLES_OFF_FRAME` | 0 | defect | a cutscene that switches the goggles off does not flash the untextured room |
 // | `NOCTURNE_AUTHENTIC_GOGGLES_CAMERA_HOLD` | 0 | defect | a script's timed camera hold runs out while the goggles are on |
 // | `NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD` | 0 | defect | the HQ projector keeps its briefing slides after a save load |
-// | `NOCTURNE_AUTHENTIC_LOAD_WALK` | 0 | defect | an NPC saved mid-walk stands when the save loads instead of walking on for ever |
+// | `NOCTURNE_AUTHENTIC_LOAD_WALK` | 0 | defect | a character saved mid-walk walks on to where it was sent, or stands, instead of walking for ever |
+// | `NOCTURNE_AUTHENTIC_LINE_STEP` | 0 | defect | a nearly level line has no stray dot at its end, and a clipped one keeps its steps |
 // | `NOCTURNE_AUTHENTIC_HELPER_DEATH` | 0 | defect | a companion's death holds the hero still and ends on Game Over |
 // | `NOCTURNE_AUTHENTIC_PAUSE_SOUND` | 0 | defect | pausing holds every sound where it is, dialogue and music included |
 // | `NOCTURNE_AUTHENTIC_LIGHT_OUTLINE` | 0 | defect | a light whose edge passes the camera leaves no dark patch on the ground |
@@ -116,6 +117,8 @@
 // | `NOCTURNE_AUTHENTIC_HERO_LOOK_AIM` | 0 | addition | Scat's aim follows look input under auto-aim until a target takes it |
 // | `NOCTURNE_AUTHENTIC_SAVE_SLOTS` | 0 | addition | saves are picked from a slot list, not typed |
 // | `NOCTURNE_AUTHENTIC_AUTOSAVE` | 0 | addition | AUTO.NOC is written at a cutscene end and a mission start |
+// | `NOCTURNE_AUTHENTIC_SET_STATE` | 0 | addition | a save keeps each camera's light and group, and a later set state loads |
+// | `NOCTURNE_AUTHENTIC_SAVE_FORMAT` | 0 | addition | saves are .nsav, the recreation's format, and export to .noc |
 // | `NOCTURNE_AUTHENTIC_GAMEPAD` | 0 | addition | SDL's game-controller layer instead of joyGetPos |
 // | `NOCTURNE_AUTHENTIC_WINDOW_MESSAGES` | 0 | addition | the window proc sees a mouse wheel |
 // | `NOCTURNE_AUTHENTIC_TEXT_PROMPTS` | 0 | addition | a text prompt brings up the platform's own keyboard |
@@ -2040,12 +2043,38 @@
 //   WayPointCToElevator2 running when the cutscene ends.
 //
 //   1: shipped behaviour - the NPC walks on.
-//   0: after a load, an NPC with no walk under way whose motion is in the WALK
-//      or RUN state is told to stand. See shims/game/loaded_walkers.h.
+//   0: a save keeps the walks scripts have characters on, in a block after its
+//      last section (shims/game/save_blocks.h), and a load takes them up
+//      again. An NPC then left with no walk under way whose motion is in the
+//      WALK or RUN state, as in a save without the block, is told to stand.
 //
 //   Override with -DNOCTURNE_AUTHENTIC_LOAD_WALK=1.
 #ifndef NOCTURNE_AUTHENTIC_LOAD_WALK
 #define NOCTURNE_AUTHENTIC_LOAD_WALK 0
+#endif
+
+// NOCTURNE_AUTHENTIC_LINE_STEP
+//   Where a 2D line steps from one row or column to the next.
+//
+//   drawLine (004011b0) starts its error at twice the short side less the long
+//   one, as Bresenham's does, but then steps it by the sides themselves rather
+//   than by twice them. Its steps so come too late: a line one pixel off level
+//   is flat up to its last pixel, which is left alone a row away. On the
+//   automap it is a dot at the end of a wall that comes and goes as the map is
+//   panned.
+//
+//   clipAndDrawLine (00402ca0) moves an end past the bounds onto their side and
+//   has the shorter line drawn, whose steps fall elsewhere: a wall sliding past
+//   the map's edge wavers along all of its length.
+//
+//   1: the shipped steps.
+//   0: the error is stepped by twice the sides, so the steps are spread evenly
+//      along the line, and one that is cut keeps the whole line's
+//      (shims/core/screen_shapes.h).
+//
+//   Override with -DNOCTURNE_AUTHENTIC_LINE_STEP=1.
+#ifndef NOCTURNE_AUTHENTIC_LINE_STEP
+#define NOCTURNE_AUTHENTIC_LINE_STEP 0
 #endif
 
 // NOCTURNE_AUTHENTIC_HELPER_DEATH
@@ -2264,11 +2293,8 @@
 //      the whole thing work on a gamepad without a second set of controls.
 //      Past a share of the level explored the fog lifts and the rest is shown.
 //
-//   What has been explored is saved, as a block appended after the save's last
-//   section. Older builds never reach it — CGame::loadGame parses sequentially
-//   against counts it already holds, its final section is one fixed-length
-//   line, and its version gate is a minimum with no upper bound — so no save
-//   version changes and saves stay loadable both ways.
+//   What has been explored is saved, as a block after the save's last section,
+//   which the shipped games never reach (shims/game/save_blocks.h).
 //
 //   See research/19-automap/ for the extraction rules, which are less obvious
 //   than they look, and automap.h for the API.
@@ -2301,8 +2327,9 @@
 //      binding the key bindings page has (the automap's among them), the main
 //      menu's keys, and the developer's in developer mode, at the largest HUD
 //      scale it fits. F4 saves the frame on screen as a PNG in screenshots\,
-//      F7 shows or hides the frame rate overlay and keeps that in nocturne.ini
-//      ([Debug] perfStats, off to begin with), F8 turns logging on or off and
+//      F7 shows or hides the frame rate overlay, in the menus as in the game but
+//      not over a movie, and keeps that in nocturne.ini ([Debug] perfStats, off
+//      to begin with), F8 turns logging on or off and
 //      keeps that too ([Debug] logging, on to begin with), and Alt+M is a
 //      developer key. Ctrl+E says when edit mode goes on or off; Ctrl+H gives
 //      each light back as it was; the 2D drawn during the 3D pass waits for the
@@ -2599,6 +2626,46 @@
 #define NOCTURNE_AUTHENTIC_AUTOSAVE 0
 #endif
 
+// NOCTURNE_AUTHENTIC_SET_STATE
+//   Which versions of a save's set state CDemonSet::loadStateInfo (00571230)
+//   reads.
+//
+//   nocedit and retail Nocturne write and read version 1, which cameras are
+//   enabled. Blair Witch 1 and 3 write version 3, which adds each camera's
+//   ambient light and group, which a script may change and version 1 loses. The
+//   recreation has written version 3 for Nocturne too.
+//
+//   1: shipped behaviour — any version but 1 ends the game with "Set saveState
+//      info is invalid version 3".
+//   0: versions 1 to 3 are read (shims/game/set_state.h). Version 1 is still
+//      what is written, so retail loads a save in its own format; the light and
+//      groups go in a block after the last section (shims/game/save_blocks.h).
+//
+//   Override with -DNOCTURNE_AUTHENTIC_SET_STATE=1.
+#ifndef NOCTURNE_AUTHENTIC_SET_STATE
+#define NOCTURNE_AUTHENTIC_SET_STATE 0
+#endif
+
+// NOCTURNE_AUTHENTIC_SAVE_FORMAT
+//   What a save is written as.
+//
+//   The shipped format has one version number for the whole file, which each
+//   game moved its own way, and a place only at the end for anything new.
+//   1: shipped behaviour — save\*.noc, which retail Nocturne loads.
+//   0: save\*.nsav, the recreation's format, whose sections are each labelled
+//      and versioned (shims/game/save_format.h). A .noc still loads and is left
+//      as it is: saving over its row writes the .nsav beside it, and the lists
+//      show the newer of the two. Retail can't read a .nsav; --export-save
+//      writes one out as a .noc.
+//
+//   Nothing to do at NOCTURNE_AUTHENTIC_SAVE=0, whose plain text is the shipped
+//   format's.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_SAVE_FORMAT=1.
+#ifndef NOCTURNE_AUTHENTIC_SAVE_FORMAT
+#define NOCTURNE_AUTHENTIC_SAVE_FORMAT 0
+#endif
+
 // NOCTURNE_AUTHENTIC_GAMEPAD
 //   Which controller the game can be played with.
 //
@@ -2764,17 +2831,28 @@
 //          Sound Options uses, below the logo. The settings that are neither
 //          display nor device move from Graphics and Control Options to a
 //          Gameplay page, so each page fits. Options ends on Credits.
-//        - The front end's width (core/menu_screen). It runs at the picked
-//          resolution's aspect at 480 lines, with acceleration, rather than at
-//          640x480: the 640-wide layout centred, the clouds across the full
-//          width, and the moon and its bats across it too - drawn there by the
-//          software rasteriser, or by the renderer projected wider into a 640
-//          viewport an overlay pass stretches across the screen. The 640x480
+//        - The front end's size and who draws it (core/front_end_layout,
+//          core/menu_screen, core/screen_sprites). With acceleration it runs
+//          at the picked resolution rather than at 640x480, the layout scaled
+//          to it and centred, and the renderer draws all of it: the moon and
+//          its bats at their 4:3 size against the layout, with more sky at
+//          the sides, and the clouds, pictures and text as sprites
+//          (renderer/sprites). Without, it is 640x480 and drawn on the CPU as
+//          shipped. The developer tools always are. The 640x480
 //          pictures it shows - loading, stats, promo, monitor calibration -
 //          are centred with what they place over them, as are the gamepad
 //          calibration prompts; the credits picture keeps to the left, and its
 //          text column, over the picture's black right side, runs on to the
 //          screen's right edge.
+//        - The mission's 2D (core/screen_frame, core/screen_shapes). With
+//          acceleration the HUD, subtitles, map, console, iris fade, windows
+//          and what is under them stay on the renderer, where the shipped game
+//          reads each frame back to draw them. The goggles' view and a movie
+//          being recorded still do.
+//        - The loading picture (core/loading_screen). It stays until the mission
+//          fades in; the shipped game's mode set blanks it and leaves the moon
+//          alone on black while the lights are built. A loading screen is up
+//          for at least three seconds, where a quick load flashed it by.
 //        - Main menu (game/main_menu). PLAY opens Start, Load and, with
 //          autosave, Continue; MULTIPLAYER is listed with netplay; attract
 //          movies play at the end of the menu music. Where the platform ends
@@ -2809,10 +2887,14 @@
 //        - Control Options (game/control_options). Movement picks tank
 //          controls or movement relative to the camera (game/movement.h,
 //          applied in CGame::playerControls as the controls SPlayerInput
-//          already carries). Mouse capture, unless
+//          already carries). Under either, a pan-and-scan shot can be moved up
+//          and down by two bindings, View up and View down, or by the
+//          gamepad's right stick, which otherwise aims; Moved view picks
+//          whether it returns once let go or stays until the camera changes
+//          (game/view_look.h). Mouse capture, unless
 //          NOCTURNE_AUTHENTIC_MOUSE_CAPTURE is set, holds the pointer in the
-//          focused window: Off, In game or Always (win32/mouse_capture.h). The gamepad's tuning lines,
-//          with Calibrate after them.
+//          focused window: Off, In game or Always (win32/mouse_capture.h). The
+//          gamepad's stick and tuning lines, with Calibrate after them.
 //          A change of control type applies that type's defaults, any binding
 //          can be moved onto a key, and Restore defaults goes back to Control
 //          Options. The shipped screen did none of the three, so a type whose
@@ -2821,7 +2903,8 @@
 //        - The chosen line's shimmer takes the cosmetic random stream.
 //      Settings persist in system\nocturne.ini: [Graphics] windowMode,
 //      widescreen, upscaler, fsrSharpness, frameLimit and osFont, [Control]
-//      movement and mouseCapture, and [Sound] MovieVolume.
+//      movement, stickUpDown, movedView, keyViewUp, keyViewDown and
+//      mouseCapture, and [Sound] MovieVolume.
 //
 //   THE PAGES CARRY EVERY ADDITION. MENU_FONT, CHEAT_MENU, AUTOSAVE,
 //   ATTRACT_MOVIES, NETPLAY, GAMEPAD, RNG and AUTOMAP also reach play outside

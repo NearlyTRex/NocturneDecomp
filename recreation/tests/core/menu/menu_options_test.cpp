@@ -150,22 +150,26 @@ TEST_F(COptionsScreenTest, DisplayOpensItsPage) {
     EXPECT_EQ(frames_, 7);
 }
 
-// From the main menu a new resolution is the front end's mode at once; over a mission's pause
-// the mission keeps its own until the next one loads.
-TEST_F(COptionsScreenTest, ANewResolutionChangesTheModeOnlyOutsideAMission) {
-    special_.setUseDirect3D(true);
-    EXPECT_CALL(screen_, setScreenResolution(800, 600, ::testing::_)).WillOnce(Return(true));
-    pressEachFrame({kDown, kDown, kReturn, kDown, kReturn, kEscape, kEscape});
-    menu_.showOptionsScreen(0);
-    ::testing::Mock::VerifyAndClearExpectations(&screen_);
-
-    game_.game_pixx = 640;
-    game_.game_pixy = 480;
-    frames_ = 0;
-    EXPECT_CALL(screen_, setScreenResolution(::testing::_, ::testing::_, ::testing::_)).Times(0);
-    pressEachFrame({kDown, kDown, kReturn, kDown, kReturn, kEscape, kEscape});
-    menu_.showOptionsScreen(1);
-    EXPECT_EQ(game_.game_pixx, 800);
+// The picture has to change with it where the window doesn't, as in a borderless one.
+TEST_F(COptionsScreenTest, ANewResolutionChangesTheModeAtOnceFromTheMainMenuAndFromAMission) {
+    for (const int from_mission : {0, 1}) {
+        SCOPED_TRACE(from_mission);
+        startRenderer();
+        game_.game_pixx = 640;
+        game_.game_pixy = 480;
+        frames_ = 0;
+        int changed_on = 0;
+        EXPECT_CALL(screen_, setScreenResolution(800, 600, ::testing::_))
+            .WillRepeatedly([&](int /*width*/, int /*height*/, int /*bits_per_pixel*/) {
+                changed_on = changed_on == 0 ? frames_ : changed_on;
+                return false;
+            });
+        pressEachFrame({kDown, kDown, kReturn, kDown, kReturn, kEscape, kEscape});
+        menu_.showOptionsScreen(from_mission);
+        // The frame after the press that picks it, with Options still up.
+        EXPECT_EQ(changed_on, 6);
+        ::testing::Mock::VerifyAndClearExpectations(&screen_);
+    }
 }
 
 TEST_F(COptionsScreenTest, TheCheatsQuitUntilTheyArePorted) {

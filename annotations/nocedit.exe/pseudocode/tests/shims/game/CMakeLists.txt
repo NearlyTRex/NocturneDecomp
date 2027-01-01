@@ -118,13 +118,15 @@ nocturne_test_suite(shims_game_behaviour_authentic_damage
 )
 
 # The warps, the story list and the save slots, which share the pick list and
-# the chapter table: the engine's lists, file finder, decoder and dialogs are
+# the chapter table: the engine's lists, file finder and dialogs are
 # menus_support.cpp's, the settings go through a stand-in for the engine's CIni,
 # and the Watcom runtime brings _stricmp, _localtime and _strftime.
 set(_menus_subjects
     shims/game/warps.cpp
     shims/game/chapter_select.cpp
     shims/game/save_slots.cpp
+    shims/game/save_format.cpp
+    shims/core/version.cpp
     shims/core/ini_setting.cpp
     shims/watcom/crt.cpp
     shims/watcom/path.cpp
@@ -135,6 +137,7 @@ nocturne_test_suite(shims_game_menus
     TESTS test_warps.cpp test_chapter_select.cpp test_save_slots.cpp
     SUBJECTS ${_menus_subjects}
     SUPPORT ${_menus_support}
+    LIBRARIES nocturne_savegame
 )
 
 nocturne_test_suite(shims_game_menus_authentic
@@ -144,6 +147,7 @@ nocturne_test_suite(shims_game_menus_authentic
     DEFINITIONS
         NOCTURNE_AUTHENTIC_CHEAT_MENU=1 NOCTURNE_AUTHENTIC_SAVE_SLOTS=1
         NOCTURNE_AUTHENTIC_AUTOSAVE=1 NOCTURNE_AUTHENTIC_MENU_FONT=1
+    LIBRARIES nocturne_savegame
 )
 
 nocturne_test_suite(shims_game_menus_authentic_single_player
@@ -151,6 +155,7 @@ nocturne_test_suite(shims_game_menus_authentic_single_player
     SUBJECTS ${_menus_subjects}
     SUPPORT ${_menus_support}
     DEFINITIONS NOCTURNE_AUTHENTIC_MENU=1
+    LIBRARIES nocturne_savegame
 )
 
 # The front end's pages and the loop that runs them, the key bindings and the
@@ -173,6 +178,7 @@ nocturne_test_suite(shims_game_front
         shims/core/file_search.cpp
     SUPPORT
         front_support.cpp
+        ../core/screen_sprites_support.cpp
 )
 
 # F4, F7 and F8, and the quick help listing every key, against the keys, the
@@ -206,14 +212,15 @@ nocturne_test_suite(shims_game_screenshot
         screenshot_support.cpp
 )
 
-# Camera movement and the widescreen crop's look at the focus, against the
-# camera, the projection, the stick, the map and the crop view_support.cpp
-# stands in for. The movement scheme goes through a stand-in for the engine's
-# CIni.
+# Camera movement, the player's look and the widescreen crop's at the focus,
+# against the camera, the projection, the stick, the map and the crop
+# view_support.cpp stands in for. The settings go through a stand-in for the
+# engine's CIni.
 nocturne_test_suite(shims_game_view
-    TESTS test_movement.cpp test_widescreen_focus.cpp
+    TESTS test_movement.cpp test_view_look.cpp test_widescreen_focus.cpp
     SUBJECTS
         shims/game/movement.cpp
+        shims/game/view_look.cpp
         shims/game/widescreen_focus.cpp
         shims/core/ini_setting.cpp
         shims/watcom/path.cpp
@@ -246,8 +253,8 @@ nocturne_test_suite(shims_game_box_push
         shims/game/box_push.cpp
 )
 
-# NPCs a save caught mid-walk, and whether a scripted walk is under way: the
-# engine's class tests are class_support.cpp's.
+# Scripted walks across a save, and NPCs it caught mid-walk: the engine's class
+# tests are class_support.cpp's.
 nocturne_test_suite(shims_game_loaded_walkers
     TESTS test_loaded_walkers.cpp
     SUBJECTS
@@ -261,6 +268,50 @@ nocturne_test_suite(shims_game_loaded_walkers_authentic
         shims/game/loaded_walkers.cpp
     SUPPORT class_support.cpp
     DEFINITIONS NOCTURNE_AUTHENTIC_LOAD_WALK=1
+)
+
+# What the additions keep in a save, and its set state's later versions, through
+# the Watcom runtime's files; its rand() reports to a counter.
+nocturne_test_suite(shims_game_save_blocks
+    TESTS test_save_blocks.cpp
+    SUBJECTS
+        shims/game/save_blocks.cpp
+        shims/game/set_state.cpp
+        shims/watcom/crt.cpp
+        shims/watcom/path.cpp
+        shims/core/file_search.cpp
+    SUPPORT ../watcom/rng_audit_support.cpp
+)
+
+nocturne_test_suite(shims_game_set_state_authentic
+    TESTS test_set_state_authentic.cpp
+    SUBJECTS
+        shims/game/set_state.cpp
+    DEFINITIONS NOCTURNE_AUTHENTIC_SET_STATE=1
+)
+
+# Saves in the recreation's format and out of it again, as real files through the
+# Watcom runtime and the shared library; the error box is the test's own.
+set(_save_format_subjects
+    shims/game/save_format.cpp
+    shims/core/version.cpp
+    shims/watcom/crt.cpp
+    shims/watcom/path.cpp
+    shims/core/file_search.cpp)
+
+nocturne_test_suite(shims_game_save_format
+    TESTS test_save_format.cpp
+    SUBJECTS ${_save_format_subjects}
+    SUPPORT ../watcom/rng_audit_support.cpp
+    LIBRARIES nocturne_savegame
+)
+
+nocturne_test_suite(shims_game_save_format_authentic
+    TESTS test_save_format_authentic.cpp
+    SUBJECTS ${_save_format_subjects}
+    SUPPORT ../watcom/rng_audit_support.cpp
+    DEFINITIONS NOCTURNE_AUTHENTIC_SAVE_FORMAT=1
+    LIBRARIES nocturne_savegame
 )
 
 # Cloth that comes to rest against the body.
@@ -369,19 +420,14 @@ nocturne_test_suite(shims_game_authentic
 )
 
 # The map, against a level and actors automap_support.cpp builds and the engine
-# calls it stands in for. It saves through the Watcom runtime's files, whose
-# rand() reports to a counter rather than the netplay funnel.
+# calls it stands in for.
 nocturne_test_suite(shims_game_automap
     TESTS test_automap.cpp
     SUBJECTS
         shims/game/automap.cpp
-        shims/watcom/crt.cpp
-        shims/watcom/path.cpp
-        shims/core/file_search.cpp
     SUPPORT
         automap_support.cpp
         class_support.cpp
-        ../watcom/rng_audit_support.cpp
 )
 
 # Without it: the shipped game has no map.

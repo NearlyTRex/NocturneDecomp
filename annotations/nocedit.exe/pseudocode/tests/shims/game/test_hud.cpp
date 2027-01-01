@@ -136,7 +136,7 @@ NOCTURNE_TEST(the_panels_need_something_to_show) {
 // --- the inventory's text -------------------------------------------------------
 
 // The count sits in the weapon panel's corner, 24 in, and the round's icon 54
-// in; the renderer is set aside while the 2D is drawn and given back.
+// in; the renderer is set aside while the 2D is drawn on the CPU and given back.
 NOCTURNE_TEST(the_ammo_sits_in_the_weapon_panels_corner) {
     fresh();
     select_weapon(&hud_support::tommy_type, 0.25f);
@@ -151,6 +151,12 @@ NOCTURNE_TEST(the_ammo_sits_in_the_weapon_panels_corner) {
     CHECK_EQ(stand.blits[0].x, 1280 - 54);
     CHECK_EQ(stand.blits[0].y, 720 - 54);
     CHECK_EQ(stand.blits[0].alpha, (int)std::lround(0.25f * 65535.0f));
+    CHECK_EQ(stand.blits[0].accelerated, 0);
+    CHECK_EQ(g_UseExternalRenderer, 1);
+
+    stand.on_target = 1;
+    nocturne_hud_inventory(inv());
+    CHECK_EQ(stand.blits.back().accelerated, 1);
     CHECK_EQ(g_UseExternalRenderer, 1);
 }
 

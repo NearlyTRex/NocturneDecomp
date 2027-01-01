@@ -92,6 +92,10 @@
 // NOCTURNE_AUTHENTIC_MENU=1.
 #include "game/movement.h"
 
+// The player moving a pan-and-scan shot up and down (nocturne_view_*), set from
+// the Control Options page. Inert under NOCTURNE_AUTHENTIC_MENU=1.
+#include "game/view_look.h"
+
 // The filtered shadow tests (nocturne_shadow_*), reached from the dcamera TU's
 // lighting. Gated there on NOCTURNE_AUTHENTIC_SHADOW_FILTER.
 #include "renderer/shadow_filter.h"
@@ -104,6 +108,10 @@
 // Which way a clipped polygon faces (nocturne_polygon_faces_viewer), reached from
 // the zraster.c rasterisers. Gated there on NOCTURNE_AUTHENTIC_CLIPPED_FACING.
 #include "renderer/polygon_facing.h"
+
+// The software rasteriser's opaque textured row (nocturne_span_fill32), reached
+// from renderMMXPerspectiveScanline32. The same pixels, so ungated.
+#include "renderer/span_fill.h"
 
 // The draws between these carry a reflection direction rather than a position in
 // an image, which only the pass emitting them knows. Reached from
@@ -143,6 +151,13 @@ void nocturne_trigl_envmap_pass_end(void);
 // HUD scaling (nocturne_ui_*) — declared here so the HUD TUs reach it through
 // nocturne.h.
 #include "core/ui_scale.h"
+
+// The engine's 2D drawn by the renderer (nocturne_screen_*) — declared here so
+// the routines that draw it, and the swap that shows it, reach it through
+// nocturne.h.
+#include "core/screen_frame.h"
+#include "core/screen_shapes.h"
+#include "core/screen_sprites.h"
 
 // The shims' settings in nocturne.ini (nocturne_ini_*) — declared here so the
 // inivar TU reaches nocturne_ini_create through nocturne.h. Inert under
@@ -239,9 +254,21 @@ void nocturne_trigl_envmap_pass_end(void);
 // Gated by NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD.
 #include "game/light_filter_load.h"
 
-// Standing NPCs a save caught mid-walk (nocturne_stand_loaded_walkers), reached
-// from game.cpp's loadGame. Gated by NOCTURNE_AUTHENTIC_LOAD_WALK.
-#include "game/loaded_walkers.h"
+// What the automap, scripted walks and cameras keep in a save
+// (nocturne_save_blocks_*), reached from game.cpp's saveGame and loadGame. Gated
+// there by NOCTURNE_AUTHENTIC_AUTOMAP, NOCTURNE_AUTHENTIC_LOAD_WALK and
+// NOCTURNE_AUTHENTIC_SET_STATE.
+#include "game/save_blocks.h"
+
+// A save's camera state in the versions the Blair Witch games write
+// (nocturne_set_state_*), reached from set.cpp's loadStateInfo. Gated there by
+// NOCTURNE_AUTHENTIC_SET_STATE.
+#include "game/set_state.h"
+
+// Saves in the recreation's format (nocturne_save_format_*), reached from
+// game.cpp's saveGame, loadGame, promptLoadGame and processHotkeys. Gated by
+// NOCTURNE_AUTHENTIC_SAVE_FORMAT.
+#include "game/save_format.h"
 
 // A helper's death ending on Game Over with the hero held still
 // (nocturne_helper_death_*), reached from script.cpp's step, game.cpp's
@@ -254,7 +281,8 @@ void nocturne_trigl_envmap_pass_end(void);
 #include "game/cheats.h"
 
 // F7's frame-rate readout (nocturne_perf_overlay_*), drawn from
-// CGame::processFrame after the HUD. Inert under NOCTURNE_AUTHENTIC_HOTKEYS.
+// CGame::processFrame after the HUD, and from swapBuffers on the screens that
+// does not draw. Inert under NOCTURNE_AUTHENTIC_HOTKEYS.
 #include "debug/perf_overlay.h"
 
 // The script and light debug views in a window of their own
@@ -274,8 +302,8 @@ void nocturne_trigl_envmap_pass_end(void);
 
 // The automap (nocturne_automap_*), reached from the game TU for its per-frame
 // update and draw, from the set TU to rebuild when a level's geometry lands,
-// from the menu TU for its key binding, and from the save/load keeps for the
-// explored state. Every entry point is inert under NOCTURNE_AUTHENTIC_AUTOMAP.
+// and from the menu TU for its key binding. Every entry point is inert under
+// NOCTURNE_AUTHENTIC_AUTOMAP.
 #include "game/automap.h"
 
 // The forward-step scale for scripted walks (nocturne_walk_turn_scale), reached
@@ -460,7 +488,9 @@ void nocturne_trigl_envmap_pass_end(void);
 
 // The loading pictures and the promo at the front end's layout
 // (nocturne_level_loader_show, nocturne_promo_screen), reached from the tops of
-// CLevelLoader::show's and showPromoScreen's keeps. Gated there on
+// CLevelLoader::show's and showPromoScreen's keeps, and the picture's return
+// after CGame::runGameSession's mode set (nocturne_level_loader_resume) and its
+// least time up once all is loaded (nocturne_level_loader_hold). Gated there on
 // NOCTURNE_AUTHENTIC_MENU.
 #include "core/loading_screen.h"
 

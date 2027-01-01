@@ -2,11 +2,11 @@
 //
 // Source: moon.jpg, background keyed at luma 24 (262741 px cleared), 1024x1024 -> 128x128 area
 // Credit: SPD-HUBBLE-STScI-1999-14d, NASA/STScI, public domain
-// Regenerate: scripts/Python/extract_exe_icon.py --out annotations/nocedit.exe/pseudocode/shims/core/window_icon_moon.h --fallback moon.jpg --key-background 24 --size 128 --credit 'SPD-HUBBLE-STScI-1999-14d, NASA/STScI, public domain'
+// Regenerate: scripts/Python/extract_exe_icon.py --out shared/icon/window_icon_moon.h --fallback moon.jpg --key-background 24 --size 128 --credit 'SPD-HUBBLE-STScI-1999-14d, NASA/STScI, public domain'
 #pragma once
 
-#define NOCTURNE_ICON_WIDTH 128
-#define NOCTURNE_ICON_HEIGHT 128
+static const int NOCTURNE_ICON_WIDTH = 128;
+static const int NOCTURNE_ICON_HEIGHT = 128;
 
 // RGBA8888, top-down, 65536 bytes.
 static const unsigned char NOCTURNE_ICON_RGBA[65536] = {

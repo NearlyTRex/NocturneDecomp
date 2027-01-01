@@ -28,12 +28,14 @@ foreach(_exclude IN LISTS NOCTURNE_PLATFORM_SHIM_EXCLUDE)
 endforeach()
 list(APPEND _shim_sources ${NOCTURNE_PLATFORM_SOURCES})
 set_source_files_properties(${_shim_sources} PROPERTIES LANGUAGE CXX)
-# The pixel conversion, upload and draw paths every frame goes through, and the
-# reverb every sample does, at -O2 beside the game's own hot renderer files
-# (game_modules.cmake), with the same -fno-strict-aliasing. The rest stays at
-# the build's own level.
+# The pixel conversion, upload and draw paths every frame goes through, the
+# front end's backdrop, pictures and text, which software draws at the picked
+# resolution, and the reverb every sample does, at -O2 beside the game's own hot
+# renderer files (game_modules.cmake), with the same -fno-strict-aliasing. The
+# rest stays at the build's own level.
+set(_hot_shims "(gl|renderer)/[^/]+|core/(front_end_layout|moon_render|screen_shapes|screen_sprites|ui_scale)|directx/reverb")
 foreach(_src IN LISTS _shim_sources)
-    if(_src MATCHES "/shims/((gl|renderer)/[^/]+|directx/reverb)\\.cpp$")
+    if(_src MATCHES "/shims/(${_hot_shims})\\.cpp$")
         set_source_files_properties("${_src}" PROPERTIES
             COMPILE_OPTIONS "-O2;-fno-strict-aliasing")
     endif()
@@ -66,7 +68,7 @@ target_compile_options(nocturne_shims PRIVATE
     ${NOCTURNE_COVERAGE_FLAGS}
     ${SDL2_CFLAGS_OTHER} ${SDL2TTF_CFLAGS_OTHER} ${FFMPEG_CFLAGS_OTHER})
 target_compile_features(nocturne_shims PRIVATE cxx_std_17)
-target_link_libraries(nocturne_shims PRIVATE nocturne_xxhash)
+target_link_libraries(nocturne_shims PRIVATE nocturne_xxhash nocturne_savegame)
 if(NOCTURNE_GLES)
     target_compile_definitions(nocturne_shims PRIVATE NOCTURNE_GLES=1)
 endif()

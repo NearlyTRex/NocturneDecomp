@@ -70,7 +70,7 @@ set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/win32/mci_video.cp
     PROPERTIES COMPILE_DEFINITIONS "${_ffmpeg_faults}")
 
 # With the rest of win32/ and directx/ beside them, for shim_init, which wires
-# up every module at once.
+# up every module at once, with what each platform file asks of it turned on.
 nocturne_test_suite(shims_win32_sdl
     TESTS ${_win32_sdl_tests}
     SUBJECTS
@@ -102,6 +102,7 @@ nocturne_test_suite(shims_win32_sdl
     LIBRARIES ${SDL2_LIBRARIES} ${SDL2TTF_LIBRARIES} nocturne_test_ffmpeg
         ${_win32_platform_libraries}
     DEFINITIONS ${_test_font_define}
+        NOCTURNE_PLATFORM_X11_NO_PING=1 NOCTURNE_PLATFORM_DPI_SCALING=1
 )
 
 # The mouse capture, its SDL calls renamed in this directory's build of it, for

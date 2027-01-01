@@ -99,8 +99,11 @@ These start fresh on a load:
 | light state | read, and applied as the next session starts | the set's lights |
 | stats | read | written |
 | set state | versions 1–3 | version 3 |
-| field notes | not yet | not yet |
-| `Automap` | not yet | not yet |
+| field notes | passed over | not yet |
+| `Automap`, `Walks` and `Cameras` | read | the first two; the set state has the cameras' |
+
+That is the engine's own text. The file it goes in, and comes from, is the recreation's format or
+an original game's ([docs/formats/save.md](../../docs/formats/save.md)).
 
 Every defect in the table above is fixed:
 - A save too old ends the load, or with no name asks again.

@@ -3,6 +3,7 @@
 #include "core/actor/notported.h"
 #include "core/game/controlmode.h"
 #include "core/game/game.h"
+#include "core/game/viewlook.h"
 #include "core/inivar/inivar.h"
 #include "core/menu/menu.h"
 #include "engine/gamepadinput.h"
@@ -26,11 +27,13 @@ namespace {
 
 enum class EControlLine : std::uint8_t {
     Type,
+    MovedView,
     Keys,
     XSensitivity,
     YSensitivity,
     InvertY,
     MouseCapture,
+    StickUpDown,
     PadDeadzone,
     PadTurnRate,
     PadLookRate,
@@ -79,6 +82,10 @@ void CControlOptionsPage::build(std::vector<SMenuLine> &lines) {
     const CGame &game = owners_.game;
     addLine(lines, EControlLine::Type,
             std::string(owners_.messages.getLocalizedString(game.getControlMode().label)));
+    // Every type: the view has bindings as well as the pad's stick.
+    addLine(lines, EControlLine::MovedView,
+            label(game.moved_view == EMovedView::Stays ? "controls_moved_view_stays"
+                                                       : "controls_moved_view_returns"));
     addLine(lines, EControlLine::Keys, label("controls_keys"));
     addLine(lines, EControlLine::XSensitivity,
             getSensitivityText("controls_x_sensitivity", game.x_mouse_sensitivity));
@@ -95,6 +102,9 @@ void CControlOptionsPage::build(std::vector<SMenuLine> &lines) {
                 static_cast<std::size_t>(owners_.ini_owners.window.getMouseCapture()))));
     if (game.game_control == EControlMode::CONTROL_MODE_GAMEPAD) {
         const engine::SGamepadTuning &tuning = owners_.gamepad.tuning;
+        addLine(lines, EControlLine::StickUpDown,
+                label(game.stick_up_down == EStickUpDown::MovesView ? "controls_stick_moves_view"
+                                                                    : "controls_stick_aims"));
         addLine(lines, EControlLine::PadDeadzone,
                 std::format("{}{}%", label("controls_pad_deadzone"), tuning.deadzone));
         addLine(lines, EControlLine::PadTurnRate,
@@ -115,6 +125,16 @@ EMenuOutcome CControlOptionsPage::choose(int id, EMenuStep step) {
     switch (static_cast<EControlLine>(id)) {
     case EControlLine::Type:
         stepControlType(step);
+        break;
+    // Two choices each, so either way is the other.
+    case EControlLine::MovedView:
+        game.moved_view =
+            game.moved_view == EMovedView::Stays ? EMovedView::Returns : EMovedView::Stays;
+        break;
+    case EControlLine::StickUpDown:
+        game.stick_up_down = game.stick_up_down == EStickUpDown::MovesView
+                                 ? EStickUpDown::Aims
+                                 : EStickUpDown::MovesView;
         break;
     case EControlLine::Keys:
         getMenu().configureCustomKeyBindings();

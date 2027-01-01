@@ -275,6 +275,33 @@ TEST_F(CGraphicOptionsPageTest, AccelerationLoadsAndKillsTheRenderer) {
     EXPECT_EQ(text(page, kCard), "No 3D Hardware detected");
 }
 
+// The rows are the renderer's image until the mode is set again, which goes with the renderer.
+TEST_F(CGraphicOptionsPageTest, TurningAccelerationOffTakesTheRowsBackFirst) {
+    loadRenderer();
+    CGraphicOptionsPage page(menu_, menu_owners_);
+    {
+        const ::testing::InSequence in_order;
+        EXPECT_CALL(screen_, reinitializeGraphicsSystem).WillOnce([this] {
+            EXPECT_TRUE(special_.getUseDirect3D());
+        });
+        EXPECT_CALL(renderer_, kill());
+    }
+    EXPECT_EQ(page.choose(kAcceleration, EMenuStep::On), EMenuOutcome::Stay);
+}
+
+// The front end is the renderer's to draw at once, at the size it already has.
+TEST_F(CGraphicOptionsPageTest, AccelerationTurnedOnStartsTheRendererForTheFrontEnd) {
+    CGraphicOptionsPage page(menu_, menu_owners_);
+    static_cast<void>(texts(page));
+    EXPECT_CALL(screen_, resetGraphicsSystem).Times(0);
+    EXPECT_EQ(page.endFrame(), EMenuOutcome::Stay);
+    ::testing::Mock::VerifyAndClearExpectations(&screen_);
+    EXPECT_EQ(page.choose(kAcceleration, EMenuStep::On), EMenuOutcome::Stay);
+    EXPECT_CALL(screen_, setScreenResolution(_, _, _)).WillOnce(Return(true));
+    EXPECT_CALL(screen_, resetGraphicsSystem);
+    EXPECT_EQ(page.endFrame(), EMenuOutcome::Stay);
+}
+
 TEST_F(CGraphicOptionsPageTest, ARendererThatWontStartLeavesAccelerationOff) {
     CGraphicOptionsPage page(menu_, menu_owners_);
     EXPECT_CALL(renderer_, init(_)).WillOnce(Return(0));

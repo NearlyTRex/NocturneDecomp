@@ -112,6 +112,18 @@ TEST_F(CAudioSpectrumTest, WhileNothingPlaysThereAreNoBarsButTheFramesTurn) {
     expectFramesFromCounter(6);
 }
 
+// The renderer draws in a scene, which its pass opens.
+TEST_F(CAudioSpectrumTest, TheBarsAreDrawnInTheRenderersPass) {
+    playMusic();
+    game_.updateDT();
+    EXPECT_CALL(renderer_, beginOverlay(platform::SOverlayPlacement{})).WillOnce([this] {
+        EXPECT_TRUE(bars_.empty());
+        return true;
+    });
+    EXPECT_CALL(renderer_, endOverlay()).WillOnce([this] { EXPECT_FALSE(bars_.empty()); });
+    menu_.drawAudioSpectrum();
+}
+
 // A game whose sound page has no spectrum draws no bars, whatever plays.
 TEST_F(CAudioSpectrumTest, WithoutASpectrumThereAreNoBars) {
     std::optional<engine::SMenuLayout> &menu = game_parts_.getContent().menu;

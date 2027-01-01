@@ -9,8 +9,8 @@
 
 #include "automap_support.h"
 #include "game/automap.h"
+#include "game/save_block_lines.h"
 #include "nocturne_test.h"
-#include "system/crt.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -445,6 +445,32 @@ NOCTURNE_TEST(the_view_pans_and_recentres) {
     CHECK(player_y() >= middle);
 }
 
+// However far a frame pans, every line moves by the same whole pixels.
+NOCTURNE_TEST(the_map_slides_as_one_picture) {
+    start();
+    open_map();
+    frame();
+    std::vector<Line> before = stand.lines;
+    CHECK(before.size() > 1);
+    stand.axes[0] = 0.13f;
+    stand.axes[1] = -0.07f;
+    for (int i = 0; i < 20; i++) {
+        nocturne_automap_update();
+        frame();
+        CHECK_EQ(stand.lines.size(), before.size());
+        const int across = stand.lines[0].x1 - before[0].x1;
+        const int down = stand.lines[0].y1 - before[0].y1;
+        for (size_t l = 0; l < before.size() && l < stand.lines.size(); l++) {
+            CHECK_EQ(stand.lines[l].x1 - before[l].x1, across);
+            CHECK_EQ(stand.lines[l].x2 - before[l].x2, across);
+            CHECK_EQ(stand.lines[l].y1 - before[l].y1, down);
+            CHECK_EQ(stand.lines[l].y2 - before[l].y2, down);
+        }
+        before = stand.lines;
+    }
+    stand.axes[0] = stand.axes[1] = 0.0f;
+}
+
 // However long it is held, the view stays within a margin of the level.
 NOCTURNE_TEST(panning_stops_at_the_edges_of_the_level) {
     start();
@@ -756,6 +782,16 @@ NOCTURNE_TEST(the_scene_is_painted_out) {
         CHECK_EQ((int)row[640 * bytes - 1], 0);
         CHECK_EQ_AT((int)row[640 * bytes], (bpp == 0x20) ? 0 : 0xff, "past the row");
     }
+}
+
+// By the renderer where it has the frame, leaving the CPU image be.
+NOCTURNE_TEST(the_scene_is_painted_out_by_the_renderer) {
+    start();
+    stand.on_target = 1;
+    open_map();
+    frame();
+    CHECK_EQ(stand.blacks, 1);
+    CHECK_EQ((int)((const unsigned char *)g_ScreenBufferArray[0])[0], 0xff);
 }
 
 // At 16bpp the colours are found in the 16-bit table; at 8bpp they are the
@@ -1126,39 +1162,6 @@ NOCTURNE_TEST(teammates_are_drawn_once) {
 // Saves
 // -----------------------------------------------------------------------------
 
-namespace {
-
-const char *kSave = "automap_test_save.txt";
-
-void write_file(const char *text) {
-    FILE *f = std::fopen(kSave, "w");
-    std::fputs(text, f);
-    std::fclose(f);
-}
-
-std::string read_file() {
-    FILE *f = std::fopen(kSave, "r");
-    std::string text;
-    char buffer[256];
-    while (std::fgets(buffer, sizeof(buffer), f) != nullptr)
-        text += buffer;
-    std::fclose(f);
-    return text;
-}
-
-void save() {
-    _FILE *f = _fopen(kSave, "w");
-    nocturne_automap_save(f);
-    _fclose(f);
-}
-
-void load() {
-    _FILE *f = _fopen(kSave, "r");
-    nocturne_automap_load(f);
-    _fclose(f);
-}
-} // namespace
-
 // What has been explored goes into the save and comes back on the same level.
 NOCTURNE_TEST(what_is_explored_survives_a_save) {
     start();
@@ -1166,10 +1169,13 @@ NOCTURNE_TEST(what_is_explored_survives_a_save) {
                   sizeof(g_CDemonSetInstance.geometry_filename), "CASTLE.GEO");
     stand.blocked = [](const CVector3f &, const CVector3f &to) { return to.z > 9.0f; };
     nocturne_automap_update();
-    save();
+    const NocturneBlockLines saved = nocturne_automap_save_lines();
     // The player's own cube, the first, is explored: the unexplored run the
     // reader starts with is empty.
-    CHECK_EQ(read_file().rfind("Automap\nCASTLE.GEO\n4,2,4,0\n0 ", 0), (size_t)0);
+    CHECK_EQ(saved.size(), (size_t)3);
+    CHECK_EQ(saved[0], std::string("CASTLE.GEO"));
+    CHECK_EQ(saved[1], std::string("4,2,4,0"));
+    CHECK_EQ(saved[2].rfind("0 ", 0), (size_t)0);
 
     // Read with the save's level already up, as CGame::loadGame reads it once
     // CDemonMission::startMission has loaded the set: it is as it was saved,
@@ -1177,7 +1183,7 @@ NOCTURNE_TEST(what_is_explored_survives_a_save) {
     start();
     std::snprintf(g_CDemonSetInstance.geometry_filename,
                   sizeof(g_CDemonSetInstance.geometry_filename), "CASTLE.GEO");
-    load();
+    nocturne_automap_load_lines(saved);
     CHECK_EQ(nocturne_automap_explored_percent(), 33);
     frame();
     open_map();
@@ -1190,7 +1196,7 @@ NOCTURNE_TEST(what_is_explored_survives_a_save) {
                   sizeof(g_CDemonSetInstance.geometry_filename), "CASTLE.GEO");
     nocturne_automap_update();
     CHECK_EQ(nocturne_automap_explored_percent(), 100);
-    load();
+    nocturne_automap_load_lines(saved);
     CHECK_EQ(nocturne_automap_explored_percent(), 33);
 }
 
@@ -1198,86 +1204,68 @@ NOCTURNE_TEST(what_is_explored_survives_a_save) {
 // runs past the end of the grid are cut at it.
 NOCTURNE_TEST(a_long_pattern_is_written_in_lines) {
     start();
-    std::string text = "Automap\n.GEO\n4,2,4,1\n";
+    std::string runs;
     for (int i = 0; i < 40; i++)
-        text += "1 ";
-    text += "100\n";
-    write_file(text.c_str());
+        runs += "1 ";
     std::snprintf(g_CDemonSetInstance.geometry_filename,
                   sizeof(g_CDemonSetInstance.geometry_filename), ".GEO");
-    load();
+    nocturne_automap_load_lines({".GEO", "4,2,4,1", runs, "100"});
     CHECK_EQ(nocturne_automap_explored_percent(), 100);
-    save();
-    const std::string back = read_file();
-    // The three header lines, then the 32 runs the grid's cells make.
-    CHECK_EQ(std::count(back.begin(), back.end(), '\n'), (long)5);
+    const NocturneBlockLines back = nocturne_automap_save_lines();
+    // The two header lines, then the 32 runs the grid's cells make.
+    CHECK_EQ(back.size(), (size_t)4);
+    CHECK_EQ(std::count(back[2].begin(), back[2].end(), ' '), (long)19);
+    CHECK_EQ(std::count(back[3].begin(), back[3].end(), ' '), (long)11);
+    nocturne_automap_load_lines(back);
+    CHECK(nocturne_automap_save_lines() == back);
 
     // An explored run longer than the grid fills it and stops.
     start();
-    write_file("Automap\n.GEO\n4,2,4,0\n0 100\n");
     std::snprintf(g_CDemonSetInstance.geometry_filename,
                   sizeof(g_CDemonSetInstance.geometry_filename), ".GEO");
-    load();
+    nocturne_automap_load_lines({".GEO", "4,2,4,0", "0 100"});
     CHECK_EQ(nocturne_automap_explored_percent(), 100);
 
-    // Runs that stop short of the grid leave the rest unexplored: here only the
-    // first five cubes, which hold one of the three walled ones.
-    start();
-    write_file("Automap\n.GEO\n4,2,4,0\n0 5\n");
-    std::snprintf(g_CDemonSetInstance.geometry_filename,
-                  sizeof(g_CDemonSetInstance.geometry_filename), ".GEO");
-    load();
-    CHECK_EQ(nocturne_automap_explored_percent(), 33);
+    // Runs that stop short of the grid, or at one that can't be, leave the rest
+    // unexplored: here only the first five cubes, which hold one of the three
+    // walled ones.
+    for (const char *short_of_it : {"0 5", "0 5 -1 40"}) {
+        start();
+        std::snprintf(g_CDemonSetInstance.geometry_filename,
+                      sizeof(g_CDemonSetInstance.geometry_filename), ".GEO");
+        nocturne_automap_load_lines({".GEO", "4,2,4,0", short_of_it});
+        CHECK_AT(nocturne_automap_explored_percent() == 33, short_of_it);
+    }
 }
 
 // A save from another level, of another size, or with no block or a broken one
 // leaves the level unexplored.
 NOCTURNE_TEST(a_save_that_does_not_fit_leaves_the_level_unexplored) {
-    const char *saves[] = {
-        "Automap\nOTHER.GEO\n4,2,4,1\n0 32\n",
-        "Automap\n.GEO\n5,2,4,1\n0 32\n",
-        "Automap\n.GEO\n4,3,4,1\n0 32\n",
-        "Automap\n.GEO\n4,2,5,1\n0 32\n",
-        "Automap\n.GEO\n4,2\n",
-        "Automap\n",
-        "Notes\n",
-        "",
+    const NocturneBlockLines saves[] = {
+        {"OTHER.GEO", "4,2,4,1", "0 32"},
+        {".GEO", "5,2,4,1", "0 32"},
+        {".GEO", "4,3,4,1", "0 32"},
+        {".GEO", "4,2,5,1", "0 32"},
+        {".GEO", "4,2"},
+        {".GEO"},
+        {},
     };
-    for (const char *s : saves) {
+    for (const NocturneBlockLines &lines : saves) {
         start();
         std::snprintf(g_CDemonSetInstance.geometry_filename,
                       sizeof(g_CDemonSetInstance.geometry_filename), ".GEO");
         nocturne_automap_update();
-        CHECK_AT(nocturne_automap_explored_percent() == 100, s);
-        write_file(s);
-        load();
-        CHECK_AT(nocturne_automap_explored_percent() == 0, s);
+        CHECK_EQ(nocturne_automap_explored_percent(), 100);
+        nocturne_automap_load_lines(lines);
+        CHECK_EQ(nocturne_automap_explored_percent(), 0);
     }
 
-    // No file is no block, and a level with no grid has nothing to apply to.
-    start();
-    nocturne_automap_update();
-    nocturne_automap_load(nullptr);
-    CHECK_EQ(nocturne_automap_explored_percent(), 0);
-    write_file("Automap\n.GEO\n0,0,0,1\n0 32\n");
+    // A level with no grid has nothing to apply to, and nothing to save.
     Level empty(0, 0, 0, 10.0f);
     empty.install();
-    load();
+    nocturne_automap_load_lines({".GEO", "0,0,0,1", "0 32"});
     CHECK_EQ(nocturne_automap_explored_percent(), 0);
-}
-
-// Nothing is written with no file, or no level.
-NOCTURNE_TEST(nothing_is_saved_without_a_level) {
-    start();
-    nocturne_automap_save(nullptr);
-    Level empty(0, 0, 0, 10.0f);
-    empty.install();
-    write_file("untouched");
-    _FILE *f = _fopen(kSave, "a");
-    nocturne_automap_save(f);
-    _fclose(f);
-    CHECK_EQ(read_file(), std::string("untouched"));
-    std::remove(kSave);
+    CHECK(nocturne_automap_save_lines().empty());
 }
 
 NOCTURNE_TEST_MAIN()

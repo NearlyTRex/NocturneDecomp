@@ -1,6 +1,7 @@
 #include "engine/alphabit/alphabitmap.h"
 
 #include "common/error/error.h"
+#include "common/image/contentkey.h"
 #include "common/math/bits.h"
 #include "engine/dosio/dosio.h"
 #include "engine/screendevice.h"
@@ -61,6 +62,7 @@ void CAlphaBitmap::free() {
     act_.fill(0);
     width_ = 0;
     height_ = 0;
+    content_key_.reset();
 }
 
 std::span<const std::uint8_t> CAlphaBitmap::getRaw() const {
@@ -114,6 +116,18 @@ void CAlphaBitmap::scale(int scaleFactorX, int scaleFactorY) {
     opa_.resize(dest);
     width_ = width;
     height_ = height;
+    content_key_.reset();
+}
+
+std::uint64_t CAlphaBitmap::getContentKey() {
+    if (!content_key_) {
+        const std::array size{width_, height_};
+        std::uint64_t key = common::getContentKey(std::span(size));
+        key = common::getContentKey(std::span(act_), key);
+        key = common::getContentKey(std::span(opa_), key);
+        content_key_ = common::getContentKey(std::span(raw_), key);
+    }
+    return *content_key_;
 }
 
 // Missing entries are black.

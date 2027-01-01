@@ -26,6 +26,11 @@ void __cdecl core_game_cpp_CGame_renderIrisFade_FUN_004e0aa0(CGame *this_ptr)
 #endif
       if (g_BitsPerPixel == 0x20) {
         fVar1 = g_IrisFadeRadius * g_IrisFadeRadius;
+#if !NOCTURNE_AUTHENTIC_MENU
+        if (nocturne_screen_iris(g_IrisFadeCenterX,g_IrisFadeCenterY,(int)ROUND(ROUND(fVar1))) != 0) {
+          return;
+        }
+#endif
         for (iVar5 = 0; iVar5 < g_WindowHeight; iVar5 = iVar5 + 1) {
           puVar3 = (uint *)g_ScreenBufferArray[iVar5];
           for (iVar2 = 0; iVar2 < g_WindowWidth; iVar2 = iVar2 + 1) {

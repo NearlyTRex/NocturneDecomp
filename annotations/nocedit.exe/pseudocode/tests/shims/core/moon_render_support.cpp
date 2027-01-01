@@ -13,6 +13,7 @@ namespace {
 std::vector<unsigned> s_pixels;
 int s_width = 0;
 std::vector<char> s_clouds(256 * 256, 0);
+uint s_cloud_palette[256] = {};
 CDemonSet s_set;
 
 } // namespace
@@ -27,6 +28,7 @@ void Stand::reset() {
     g_CDemonSetPtr = &s_set;
     s_clouds.assign(s_clouds.size(), 0);
     g_MoonCloudTexture.raw = s_clouds.data();
+    g_MoonCloudTexture.act = s_cloud_palette;
     g_MoonCloudScrollX = 0;
     g_MoonCloudScrollY = 0;
     g_MoonBatsEnabled = 0;
@@ -58,6 +60,7 @@ using moon_render_support::stand;
 int g_WindowWidth = 640;
 int g_WindowHeight = 480;
 int g_BitsPerPixel = 32;
+int g_UseExternalRenderer = 0;
 void *g_ScreenBufferArray[GAME_SCREEN_MAX_HEIGHT] = {};
 uint g_Hardware32BitPalette[256] = {};
 CDemonSet *g_CDemonSetPtr = nullptr;

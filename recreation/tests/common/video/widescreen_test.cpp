@@ -53,6 +53,24 @@ TEST(GetSceneReframe, PanAndScanFillsTheWidthWithTheMiddleOfTheShot) {
                              .destination = {.x = 0, .y = 0, .width = 1600, .height = 900}}));
 }
 
+// Two and a quarter target rows to a scene row at 1080 lines; the crop stays in the shot.
+TEST(GetSceneReframe, PanAndScanStartsAtTheCropsTop) {
+    const auto first_row = [](float crop_top) {
+        const std::optional<SSceneReframe> reframe =
+            getSceneReframe(EWidescreen::PanAndScan, {.width = 1920, .height = 1080}, crop_top);
+        return reframe ? reframe->source.y : -1;
+    };
+    EXPECT_EQ(first_row(0.0F), 0);
+    EXPECT_EQ(first_row(20.0F), 45);
+    EXPECT_EQ(first_row(-5.0F), 0);
+    EXPECT_EQ(first_row(200.0F), 270);
+}
+
+TEST(GetSceneRowsShown, IsWhatTheWidthLeavesRoomFor) {
+    EXPECT_FLOAT_EQ(getSceneRowsShown({.width = 1920, .height = 1080}), 360.0F);
+    EXPECT_FLOAT_EQ(getSceneRowsShown({.width = 1280, .height = 800}), 400.0F);
+}
+
 // At 480 lines the scene and the screen are one space, whatever the mode.
 TEST(GetScenePointOnScreen, IsThePointItselfAtFourHundredEightyLines) {
     EXPECT_EQ(getScenePointOnScreen(EWidescreen::Pillarbox, {.width = 848, .height = 480},
@@ -87,6 +105,9 @@ TEST(GetScenePointOnScreen, PanAndScanMovesItUpByTheCrop) {
     EXPECT_EQ(getScenePointOnScreen(EWidescreen::PanAndScan, {.width = 1920, .height = 1080},
                                     {.x = 640, .y = 420}),
               (SPoint{.x = 1920, .y = 1080}));
+    EXPECT_EQ(getScenePointOnScreen(EWidescreen::PanAndScan, {.width = 1920, .height = 1080},
+                                    {.x = 0, .y = 120}, 120.0F),
+              (SPoint{.x = 0, .y = 0}));
 }
 
 } // namespace

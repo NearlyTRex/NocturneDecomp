@@ -19,6 +19,12 @@ void __cdecl engine_alphabit_cpp_CAlphaBitmap_render_FUN_00410b00(CAlphaBitmap *
   int local_18;
   int local_14;
   
+#if !NOCTURNE_AUTHENTIC_MENU
+  if (nocturne_screen_picture_part(this_ptr,left_x,top_y,(right_x - left_x) + 1,
+                                   (bottom_y - top_y) + 1,dest_x,dest_y,1,global_alpha) != 0) {
+    return;
+  }
+#endif
   pixelCount = (right_x - left_x) + 1;
   engine_alphabit_cpp_CAlphaBitmap_initPalette_FUN_00410cf0(this_ptr);
   iVar1 = (bottom_y - top_y) + 1;

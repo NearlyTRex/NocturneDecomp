@@ -5,8 +5,8 @@
 #include "core/menu_screen.h"
 
 #include "core/front_end_layout.h"
+#include "core/screen_sprites.h"
 #include "nocturne.h"
-#include "renderer/trigl_device.h"
 
 #ifndef NOCTURNE_PLATFORM_NO_QUIT
 #define NOCTURNE_PLATFORM_NO_QUIT 0
@@ -57,60 +57,27 @@ namespace {
 // The layout every front-end screen is drawn for.
 const int kLayoutWidth = NOCTURNE_LAYOUT_WIDTH;
 const int kLayoutHeight = NOCTURNE_LAYOUT_HEIGHT;
-// The depth the front end runs at.
-const int kFrontEndBits = 0x20;
 // The fangs: half transparent, the layout's size.
 const int kFangsAlpha = 0x8000;
-
-// Whether nocturne_menu_scene_begin opened a pass to close.
-bool s_scene_widened = false;
 
 } // namespace
 
 #if !NOCTURNE_AUTHENTIC_MENU
 
 extern "C" float nocturne_menu_scene_begin(float field_of_view) {
-    s_scene_widened = false;
-    // The software rasteriser draws at the screen's own size already and
-    // knows nothing of the overlay: squeezed into 640x480 it would stop at its
-    // edges. The front end hands the video mode back (restoreVideoMode) while
-    // the device stays open from the game, so whether the device exists says
-    // nothing about who is drawing.
-    if ((g_WindowWidth == kLayoutWidth && g_WindowHeight == kLayoutHeight) || g_WindowHeight <= 0 ||
-        g_UseExternalRenderer == 0)
-        return field_of_view;
-    const float scale_x = (float)g_WindowWidth / (float)kLayoutWidth;
-    const float scale_y = (float)g_WindowHeight / (float)kLayoutHeight;
-    const float widen = scale_x / scale_y;
-    engine_drender_cpp_CDemonRenderer_pushViewport_FUN_0048c890(g_CDemonRendererPtr2, 0, 0,
-                                                                kLayoutWidth, kLayoutHeight);
-    if (nocturne_trigl_device_begin_overlay(scale_x, scale_y, 0.0f, 0.0f) == 0) {
-        // Without the renderer's pass the 640 columns could not be widened, so
-        // the scene keeps the screen's own viewport, stretched.
-        engine_drender_cpp_CDemonRenderer_popViewport_FUN_0048c8c0(g_CDemonRendererPtr2);
-        return field_of_view;
-    }
-    s_scene_widened = true;
-    return field_of_view * widen;
+    nocturne_screen_scene_begin();
+    const float layout_width = (float)kLayoutWidth * nocturne_layout().scale;
+    return field_of_view * layout_width / (float)g_WindowWidth;
 }
 
 extern "C" void nocturne_menu_scene_end(void) {
-    if (!s_scene_widened)
-        return;
-    s_scene_widened = false;
-    nocturne_trigl_device_end_overlay();
-    engine_drender_cpp_CDemonRenderer_popViewport_FUN_0048c8c0(g_CDemonRendererPtr2);
+    nocturne_screen_scene_end();
 }
 
-extern "C" void nocturne_front_end_fangs(struct CGame *game) {
+extern "C" void nocturne_front_end_fangs(struct CGame *) {
     CAlphaBitmap fangs;
-    int width = 0;
-    int height = 0;
 
-    engine_2d_c_reinitializeGraphicsSystem_FUN_00402a80();
-    nocturne_front_end_mode(&width, &height);
-    if (g_WindowWidth != width || g_WindowHeight != height || game->game_bpp != kFrontEndBits)
-        nocturne_front_end_set_mode();
+    nocturne_front_end_set_mode();
     if (g_CDemonMissionPtr->is_in_editor == 0) {
 #if NOCTURNE_AUTHENTIC_MENU_FONT
         g_EditorFont = g_ThemeFont;
@@ -130,10 +97,8 @@ extern "C" void nocturne_front_end_fangs(struct CGame *game) {
 #else
 
 extern "C" float nocturne_menu_scene_begin(float field_of_view) {
-    (void)s_scene_widened;
     (void)kLayoutWidth;
     (void)kLayoutHeight;
-    (void)kFrontEndBits;
     (void)kFangsAlpha;
     return field_of_view;
 }

@@ -58,6 +58,10 @@ TEST(IDisplay, PublicInterface) {
                                  void (IDisplay::*)(common::EWidescreen)>);
     static_assert(std::is_same_v<decltype(&IDisplay::getWidescreen),
                                  common::EWidescreen (IDisplay::*)() const>);
+    static_assert(std::is_same_v<decltype(&IDisplay::setSceneCropTop),
+                                 void (IDisplay::*)(std::optional<float>)>);
+    static_assert(std::is_same_v<decltype(&IDisplay::getSceneCropTop),
+                                 std::optional<float> (IDisplay::*)() const>);
     static_assert(std::is_same_v<decltype(&IDisplay::captureNextFrame), void (IDisplay::*)()>);
     static_assert(std::is_same_v<decltype(&IDisplay::takeCapturedFrame),
                                  std::optional<SWindowPicture> (IDisplay::*)()>);

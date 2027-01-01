@@ -8,7 +8,7 @@
 #define SDL_MAIN_HANDLED
 
 #include "core/window_icon.h"
-#include "core/window_icon_moon.h"
+#include "icon/window_icon_moon.h"
 #include "nocturne_test.h"
 #include "sdl_support.h"
 

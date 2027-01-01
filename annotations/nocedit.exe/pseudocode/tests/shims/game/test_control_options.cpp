@@ -24,25 +24,28 @@ using front_support::Press;
 using front_support::stand;
 
 // Where each line sits: the mouse's invert follows the sensitivities, Mouse
-// capture comes next on every type, then the gamepad's tuning lines, and the
-// gamepad's Calibrate comes last.
+// capture comes next on every type, then what the gamepad's stick does and its
+// tuning lines, and the gamepad's Calibrate comes last.
 enum {
     TYPE,
     MOVEMENT,
+    MOVED_VIEW,
     KEYS,
     X_SENS,
     Y_SENS,
     INVERT_Y,
     CAPTURE = INVERT_Y,           // without the mouse's invert
     MOUSE_CAPTURE = INVERT_Y + 1, // after it
-    PAD_FIRST = CAPTURE + 1,
+    STICK = CAPTURE + 1,
+    PAD_FIRST = STICK + 1,
     CALIBRATE = PAD_FIRST + 4
 };
 
 const char kControl[] = "Control Options";
 
-// A binding list's rows: Restore defaults, the shipped 27, then the map's.
-const size_t kRows = 1 + 27 + 1;
+// A binding list's rows: Restore defaults, the shipped 27, the map's, then the
+// view's two.
+const size_t kRows = 1 + 27 + 1 + 2;
 
 Press pick(int line, bool left = false) {
     Press press;
@@ -63,12 +66,11 @@ NOCTURNE_TEST(each_type_lists_its_lines) {
     game->x_mouse_sensitivity = 0x10000;
     game->y_mouse_sensitivity = 0x18000;
     control({});
-    const std::vector<std::string> keyboard = {"Control : Keyboard",
-                                               "Movement : Tank",
-                                               "Customize Keys",
-                                               "X-axis sensitivity :  1.00",
-                                               "Y-axis sensitivity :  1.50",
-                                               "Mouse capture : In game"};
+    const std::vector<std::string> keyboard = {
+        "Control : Keyboard",         "Movement : Tank",
+        "Moved view : Returns",       "Customize Keys",
+        "X-axis sensitivity :  1.00", "Y-axis sensitivity :  1.50",
+        "Mouse capture : In game"};
     CHECK(lines_of(kControl) == keyboard);
 
     stand.reset();
@@ -76,7 +78,7 @@ NOCTURNE_TEST(each_type_lists_its_lines) {
     game->invert_mouse_y_axis = 1;
     control({});
     const std::vector<std::string> mouse = lines_of(kControl);
-    CHECK_EQ(mouse.size(), (size_t)7);
+    CHECK_EQ(mouse.size(), (size_t)8);
     CHECK_EQ(mouse[0], std::string("Control : Keyboard/Mouse"));
     CHECK_EQ(mouse[INVERT_Y], std::string("Invert Y Axis : ON"));
     CHECK_EQ(mouse[MOUSE_CAPTURE], std::string("Mouse capture : In game"));
@@ -86,9 +88,10 @@ NOCTURNE_TEST(each_type_lists_its_lines) {
     game->x_center = 1;
     control({});
     const std::vector<std::string> pad = lines_of(kControl);
-    CHECK_EQ(pad.size(), (size_t)11);
+    CHECK_EQ(pad.size(), (size_t)13);
     CHECK_EQ(pad[0], std::string("Control : Gamepad"));
     CHECK_EQ(pad[CAPTURE], std::string("Mouse capture : In game"));
+    CHECK_EQ(pad[STICK], std::string("Stick up/down : Aim"));
     CHECK_EQ(pad[PAD_FIRST], std::string("Stick deadzone : 0%"));
     CHECK_EQ(pad[PAD_FIRST + 1], std::string("Stick turn speed : 10"));
     CHECK_EQ(pad[PAD_FIRST + 2], std::string("Stick look speed : 20"));
@@ -127,6 +130,21 @@ NOCTURNE_TEST(the_movement_line_steps_the_scheme) {
     CHECK(stand.in_order({"movementCycle 1", "movementCycle -1"}));
 }
 
+// What the stick does and what the moved view does step either way, and read
+// as they are set.
+NOCTURNE_TEST(the_view_lines_step_their_settings) {
+    stand.reset();
+    game->game_control = CONTROL_MODE_GAMEPAD;
+    game->x_center = 1;
+    stand.view_stick = NOCTURNE_STICK_MOVES_VIEW;
+    stand.view_moved = NOCTURNE_VIEW_STAYS;
+    control({pick(STICK), pick(STICK, true), pick(MOVED_VIEW), pick(MOVED_VIEW, true)});
+    CHECK(stand.in_order(
+        {"viewStickCycle 1", "viewStickCycle -1", "viewMovedCycle 1", "viewMovedCycle -1"}));
+    CHECK_EQ(lines_of(kControl)[STICK], std::string("Stick up/down : Move view"));
+    CHECK_EQ(lines_of(kControl)[MOVED_VIEW], std::string("Moved view : Stays"));
+}
+
 // The capture line steps the setting either way, and reads it as Off, In game
 // or Always.
 NOCTURNE_TEST(the_capture_line_steps_the_setting) {
@@ -150,7 +168,7 @@ NOCTURNE_TEST(a_new_type_brings_its_defaults) {
     stand.reset();
     control({pick(TYPE)});
     CHECK_EQ((int)game->game_control, (int)CONTROL_MODE_MOUSE);
-    CHECK(stand.in_order({"reseed", "restoreDefaults"}));
+    CHECK(stand.in_order({"reseed", "restoreDefaults", "viewKeysRestore"}));
 
     stand.reset();
     control({pick(TYPE, true)});
@@ -219,6 +237,8 @@ NOCTURNE_TEST(the_bindings_list) {
     game->key_walk = 17;
     game->always_run = 1;
     stand.automap_key = 50;
+    stand.view_keys[0] = 60;
+    stand.view_keys[1] = 61;
     nocturne_key_bindings_menu();
     CHECK_EQ(stand.rows.size(), kRows);
     CHECK_EQ(stand.rows[0], std::string("Restore defaults"));
@@ -226,6 +246,8 @@ NOCTURNE_TEST(the_bindings_list) {
     CHECK_EQ(stand.rows[3], std::string("Walk\tkey0"));
     CHECK_EQ(stand.rows[27], std::string("Next ammo\tkey0"));
     CHECK_EQ(stand.rows[28], std::string("Map\tkey50"));
+    CHECK_EQ(stand.rows[29], std::string("View up\tkey60"));
+    CHECK_EQ(stand.rows[30], std::string("View down\tkey61"));
     CHECK_EQ(stand.list_selected, 1);
     CHECK_EQ(stand.list_initial, 0);
     CHECK(stand.in_order({"clearScreen", "swap", "list", "listGone"}));
@@ -242,7 +264,7 @@ NOCTURNE_TEST(restore_defaults_goes_back) {
     stand.list_choices = {0};
     nocturne_key_bindings_menu();
     CHECK_EQ(stand.count("list"), 1);
-    CHECK(stand.in_order({"listGone", "restoreDefaults"}));
+    CHECK(stand.in_order({"listGone", "restoreDefaults", "viewKeysRestore"}));
 }
 
 // Leaving checks every binding; one that does not suit the type puts the
@@ -294,8 +316,8 @@ NOCTURNE_TEST(a_binding_takes_the_next_code) {
     CHECK_EQ(stand.count("list"), 2);
     CHECK(stand.in_order({"suppressNav 1", "status OK - you can release the key now...",
                           "status Press new key or button for Run", "inputMask 1",
-                          "status OK - you can release the key now...", "inputMask 0",
-                          "suppressNav 0"}));
+                          "status OK - you can release the key now...", "viewKeysSave",
+                          "inputMask 0", "suppressNav 0"}));
 }
 
 // Escape held while the keys are let go backs out, the binding unchanged.

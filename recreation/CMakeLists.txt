@@ -157,7 +157,8 @@ FetchContent_MakeAvailable(miniaudio)
 target_compile_definitions(miniaudio PUBLIC MA_NO_DEVICE_IO)
 
 # Package manifests and the known-release catalogue are TOML; the package layer hashes PODs
-# with xxHash's XXH3-128. Both are header-only and stay private to engine/package.
+# with xxHash's XXH3-128. Both are header-only; toml++ stays private to engine/package, and xxHash
+# to it and common/image, which keys pictures with it.
 FetchContent_Declare(tomlplusplus
     GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git
     GIT_TAG        v3.4.0
@@ -175,6 +176,13 @@ add_library(nocturne_xxhash INTERFACE)
 target_include_directories(nocturne_xxhash SYSTEM INTERFACE "${xxhash_SOURCE_DIR}")
 target_compile_definitions(nocturne_xxhash INTERFACE XXH_INLINE_ALL)
 include(cmake/libarchive.cmake)
+
+# The saved game library, which the decompilation builds too. It keeps its own C++17, with the
+# tree's warnings and coverage.
+set(NOCTURNE_SHARED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../shared")
+cmake_path(NORMAL_PATH NOCTURNE_SHARED_DIR)
+add_subdirectory("${NOCTURNE_SHARED_DIR}/savegame" shared/savegame)
+target_link_libraries(nocturne_savegame PRIVATE nocturne_recreation_options)
 
 # Files compiled in as one char array named _name, each after a newline from the one before.
 # Unlike a string literal it has no length limit and keeps its bytes whatever their codepage.
@@ -275,7 +283,8 @@ list(APPEND _sources "${CMAKE_CURRENT_BINARY_DIR}/generated/support/newmsg/newms
 
 if(_sources)
     add_library(nocturne_recreation STATIC ${_sources})
-    target_link_libraries(nocturne_recreation PUBLIC nocturne_recreation_options miniaudio)
+    target_link_libraries(nocturne_recreation
+        PUBLIC nocturne_recreation_options miniaudio nocturne_savegame)
     # zlib, which libarchive builds, also compresses the screenshots' PNGs.
     target_link_libraries(nocturne_recreation
         PRIVATE tomlplusplus::tomlplusplus nocturne_xxhash nocturne_libarchive ZLIB::ZLIB)
@@ -458,6 +467,15 @@ foreach(_module IN LISTS NOCTURNE_RECREATION_MODULES)
     list(APPEND NOCTURNE_RECREATION_TEST_BINARIES $<TARGET_FILE:${_target}>)
 endforeach()
 
+# The saved game library's, which need none of the tree.
+file(GLOB _savegame_tests CONFIGURE_DEPENDS "tests/savegame/*_test.cpp")
+add_executable(recreation_savegame_tests ${_savegame_tests})
+target_link_libraries(recreation_savegame_tests
+    PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,nocturne_savegame>" nocturne_recreation_options
+            GTest::gtest_main)
+gtest_discover_tests(recreation_savegame_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 20)
+list(APPEND NOCTURNE_RECREATION_TEST_BINARIES $<TARGET_FILE:recreation_savegame_tests>)
+
 if(NOCTURNE_RECREATION_COVERAGE)
     find_program(LLVM_PROFDATA NAMES llvm-profdata-${NOCTURNE_LLVM_MAJOR} llvm-profdata
                  HINTS "${NOCTURNE_LLVM_BIN}" REQUIRED)
@@ -491,6 +509,7 @@ if(CLANG_TIDY AND Python3_FOUND)
         COMMAND ${NOCTURNE_RECREATION_EXCLUSIVE} ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/tidy.py
                 --clang-tidy ${CLANG_TIDY}
                 --source-dir ${CMAKE_CURRENT_SOURCE_DIR}
+                --shared-dir ${NOCTURNE_SHARED_DIR}
                 --build-dir ${CMAKE_CURRENT_BINARY_DIR}
                 ${_tidy_cache}
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -502,7 +521,8 @@ find_program(CLANG_FORMAT NAMES clang-format-${NOCTURNE_LLVM_MAJOR} clang-format
              HINTS "${NOCTURNE_LLVM_BIN}")
 if(CLANG_FORMAT)
     file(GLOB_RECURSE _format_files CONFIGURE_DEPENDS
-         "${CMAKE_CURRENT_SOURCE_DIR}/*.h" "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+         "${CMAKE_CURRENT_SOURCE_DIR}/*.h" "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
+         "${NOCTURNE_SHARED_DIR}/*.h" "${NOCTURNE_SHARED_DIR}/*.cpp")
     add_custom_target(format
         COMMAND ${CLANG_FORMAT} -i --style=file ${_format_files}
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}

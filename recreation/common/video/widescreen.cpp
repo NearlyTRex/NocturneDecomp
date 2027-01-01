@@ -1,5 +1,6 @@
 #include "common/video/widescreen.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace nocturne::common {
@@ -20,7 +21,13 @@ bool getScreenWide(SExtent screen) {
     return screen.width * kAspectHeight > screen.height * kAspectWidth;
 }
 
-std::optional<SSceneReframe> getSceneReframe(EWidescreen mode, SExtent screen) {
+float getSceneRowsShown(SExtent screen) {
+    return static_cast<float>(kSceneSpace.width) * static_cast<float>(screen.height) /
+           static_cast<float>(screen.width);
+}
+
+std::optional<SSceneReframe> getSceneReframe(EWidescreen mode, SExtent screen,
+                                             std::optional<float> crop_top) {
     if (mode == EWidescreen::Stretch || screen.height <= kSceneSpace.height ||
         !getScreenWide(screen)) {
         return std::nullopt;
@@ -34,10 +41,10 @@ std::optional<SSceneReframe> getSceneReframe(EWidescreen mode, SExtent screen) {
                                              .width = column,
                                              .height = screen.height}};
     }
-    // The scene rows the screen's width leaves room for, then those in target rows.
-    const float rows = static_cast<float>(kSceneSpace.width) * static_cast<float>(screen.height) /
-                       static_cast<float>(screen.width);
-    const float top = (static_cast<float>(kSceneSpace.height) - rows) * 0.5F;
+    // In scene rows, then in target rows.
+    const float rows = getSceneRowsShown(screen);
+    const float travel = static_cast<float>(kSceneSpace.height) - rows;
+    const float top = std::clamp(crop_top.value_or(travel * 0.5F), 0.0F, travel);
     const float scale = static_cast<float>(screen.height) / static_cast<float>(kSceneSpace.height);
     return SSceneReframe{.source = {.x = 0,
                                     .y = static_cast<int>(std::lround(top * scale)),
@@ -46,13 +53,14 @@ std::optional<SSceneReframe> getSceneReframe(EWidescreen mode, SExtent screen) {
                          .destination = whole};
 }
 
-SPoint getScenePointOnScreen(EWidescreen mode, SExtent screen, SPoint scene) {
+SPoint getScenePointOnScreen(EWidescreen mode, SExtent screen, SPoint scene,
+                             std::optional<float> crop_top) {
     if (screen.height <= kSceneSpace.height) {
         return scene;
     }
     const SPoint stretched{.x = (scene.x * screen.width) / kSceneSpace.width,
                            .y = (scene.y * screen.height) / kSceneSpace.height};
-    const std::optional<SSceneReframe> reframe = getSceneReframe(mode, screen);
+    const std::optional<SSceneReframe> reframe = getSceneReframe(mode, screen, crop_top);
     if (!reframe) {
         return stretched;
     }

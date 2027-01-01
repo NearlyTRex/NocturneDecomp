@@ -24,10 +24,18 @@
 namespace nocturne::engine {
 namespace {
 
+bool isPod(std::string_view name) {
+    return common::equalsIgnoringAsciiCase(common::pathExtension(name), ".pod");
+}
+
+bool isManifest(const platform::SFileInfo &file) {
+    return common::equalsIgnoringAsciiCase(file.name, kManifestName);
+}
+
+// Everything in the folder, by name ignoring case.
 std::vector<platform::SFileInfo> listByName(platform::IFileSystem &file_system,
-                                            std::string_view folder, std::string_view pattern) {
-    std::vector<platform::SFileInfo> files =
-        file_system.findFiles(common::joinPath(folder, pattern));
+                                            std::string_view folder) {
+    std::vector<platform::SFileInfo> files = file_system.findFiles(common::joinPath(folder, "*"));
     // Names the same but for case go in byte order, so the order doesn't depend on the listing's.
     std::ranges::sort(files, [](const platform::SFileInfo &a, const platform::SFileInfo &b) {
         const int order = common::compareIgnoringAsciiCase(a.name, b.name);
@@ -36,11 +44,11 @@ std::vector<platform::SFileInfo> listByName(platform::IFileSystem &file_system,
     return files;
 }
 
-// The folder's own PODs, by name ignoring case.
-std::vector<std::string> findPods(platform::IFileSystem &file_system, std::string_view folder) {
+// The PODs in a folder's listing, in its order.
+std::vector<std::string> findPods(std::span<const platform::SFileInfo> files) {
     std::vector<std::string> pods;
-    for (const platform::SFileInfo &file : listByName(file_system, folder, "*.pod")) {
-        if (!file.is_directory) {
+    for (const platform::SFileInfo &file : files) {
+        if (!file.is_directory && isPod(file.name)) {
             pods.push_back(file.name);
         }
     }
@@ -152,10 +160,6 @@ struct SFolder {
     }
 };
 
-bool isPod(std::string_view name) {
-    return common::equalsIgnoringAsciiCase(common::pathExtension(name), ".pod");
-}
-
 class CDiscovery {
 public:
     CDiscovery(platform::IFileSystem &file_system, std::span<const SRelease> releases,
@@ -204,27 +208,30 @@ private:
     // packages.
     void searchFolder(const std::string &folder, const std::string &inner,
                       const std::string &archive) {
-        std::optional<std::expected<SPackage, std::string>> read =
-            readPackage(file_system_, folder, found_.notes);
+        // Listed once, and no manifest opened but one that is listed, since looking for a missing
+        // file lists the folder again: an install may hold a great many folders.
+        const std::vector<platform::SFileInfo> entries = listByName(file_system_, folder);
+        std::optional<std::expected<SPackage, std::string>> read;
+        if (std::ranges::any_of(entries, isManifest)) {
+            read = readPackage(file_system_, folder, found_.notes);
+        }
         folders_.push_back({.path = folder,
                             .inner = inner,
                             .archive = archive,
-                            .pods = findPods(file_system_, folder),
+                            .pods = findPods(entries),
                             .has_manifest = read && *read,
                             .has_broken_manifest = read && !*read});
         if (read) {
             addManifestPackage(std::move(*read));
         }
-        for (const platform::SFileInfo &entry : listByName(file_system_, folder, "*")) {
+        for (const platform::SFileInfo &entry : entries) {
             if (entry.is_hidden || entry.name.starts_with('.')) {
                 continue;
             }
             const std::string path = common::joinPath(folder, entry.name);
             if (entry.is_directory) {
                 searchFolder(path, common::joinPath(inner, entry.name), archive);
-            } else if (!isPod(entry.name) &&
-                       !common::equalsIgnoringAsciiCase(entry.name, kManifestName) &&
-                       isArchive(file_system_, path)) {
+            } else if (!isPod(entry.name) && !isManifest(entry) && isArchive(file_system_, path)) {
                 archives_.push_back(path);
             }
         }

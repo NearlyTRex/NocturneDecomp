@@ -311,6 +311,8 @@ void CGame::resetKeyState() {
 // The pad's sticks drive the hero as well as its bindings (the decomp's gamepad.h
 // nocturne_gamepad_apply_analog, NOCTURNE_AUTHENTIC_GAMEPAD), unless the automap's screen has the
 // controls (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP).
+// deferred: the right stick left to the goggles' look while they are on, though it is set to move
+//   the view, with CDemonSet::renderGogglesView
 // nocedit 0x004dc230
 void CGame::processJoystickControls(const SGameSessionOwners &session, SPlayerInput &input) {
     resetKeyState();
@@ -336,8 +338,10 @@ void CGame::applyGamepadSticks(SPlayerInput &input) const {
     }
     if (axes.look_y != 0.0F) {
         const float look = tuning.invert_look ? -axes.look_y : axes.look_y;
-        input.look_up_down_speed =
-            look * percentOf(tuning.look_rate) * unitSensitivity(y_mouse_sensitivity);
+        // Nor do the Point bindings a pad has on the stick aim while it moves the view.
+        input.look_up_down_speed = isStickMovingView() ? 0.0F
+                                                       : look * percentOf(tuning.look_rate) *
+                                                             unitSensitivity(y_mouse_sensitivity);
     }
     // The heroes have only a walk and a run, so how far the stick is pushed picks one, and the
     // run binding held picks the other.

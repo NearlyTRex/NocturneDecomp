@@ -184,6 +184,12 @@ extern "C" const char *nocturne_movement_name(int mode) {
 }
 
 extern "C" void nocturne_movement_apply(CGame *game, SPlayerInput *input) {
+    // While the right stick's vertical has the view it does not aim, under
+    // either scheme (game/view_look.h). Point up and down keep their bindings.
+    float look_x = 0.0f, look_y = 0.0f;
+    nocturne_gamepad_axes(nullptr, nullptr, &look_x, &look_y, nullptr, nullptr);
+    if (look_y != 0.0f && nocturne_view_stick_has_view(game))
+        input->look_up_down_speed = 0.0f;
     if (nocturne_movement_get() != NOCTURNE_MOVEMENT_CAMERA) {
         hand_back(game, input);
         return;
@@ -199,17 +205,9 @@ extern "C" void nocturne_movement_apply(CGame *game, SPlayerInput *input) {
         hand_back(game, input);
         return;
     }
-    // The right stick does not steer the hero: its vertical looks with the view
-    // (game/widescreen_focus.h), and its horizontal does nothing. Point up and
-    // down keep their bindings.
-    if (game->game_control == CONTROL_MODE_GAMEPAD) {
-        float look_x = 0.0f, look_y = 0.0f;
-        nocturne_gamepad_axes(nullptr, nullptr, &look_x, &look_y, nullptr, nullptr);
-        if (look_y != 0.0f)
-            input->look_up_down_speed = 0.0f;
-        if (look_x != 0.0f)
-            input->turn_speed = 0.0f;
-    }
+    // The right stick does not turn the hero.
+    if (game->game_control == CONTROL_MODE_GAMEPAD && look_x != 0.0f)
+        input->turn_speed = 0.0f;
     CHero *hero = g_HeroActors[g_LocalHeroIndex];
     if (hero == nullptr || held(game->key_strafe) ||
         (*(((hero->base).base.vtable._uc)->_uc).getDeathState)(&hero->base) != DEATH_STATE_ALIVE) {

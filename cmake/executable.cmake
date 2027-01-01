@@ -18,7 +18,7 @@ target_link_options(nocturne PRIVATE ${NOCTURNE_SANITIZE_FLAGS} ${NOCTURNE_COVER
 foreach(_lib IN LISTS _module_libs)
     target_link_libraries(nocturne PRIVATE ${_lib})
 endforeach()
-target_link_libraries(nocturne PRIVATE nocturne_shims
+target_link_libraries(nocturne PRIVATE nocturne_shims nocturne_savegame
     ${SDL2_LIBRARIES} ${SDL2TTF_LIBRARIES} ${FFMPEG_LIBRARIES}
     ${NOCTURNE_PLATFORM_LIBRARIES} ${NOCTURNE_ICONV_LIBRARIES})
 if(COMMAND nocturne_platform_finalize)

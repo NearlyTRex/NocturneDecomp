@@ -8,8 +8,10 @@
 
 #include "core/front_end_layout.h"
 #include "core/menu_screen.h"
+#include "core/screen_sprites.h"
 #include "nocturne.h"
 
+#include <cmath>
 #include <vector>
 
 #if !NOCTURNE_AUTHENTIC_MENU
@@ -31,6 +33,9 @@ const int kAnimationFrames = 30;
 const int kAnimationAlpha = 48000;
 const int kTrueColourBits = 0x20;
 const uint kTexelMask = 0xff;
+const uint kCloudSide = 0x100;
+const size_t kCloudColours = 64;
+const uint kOpaque = 0xff000000;
 
 // The cloud texture is 256 by 256, read at (u, v) as u * 0x100 + v. A layout
 // pixel's u and v at one layer's scale, which halves it per step, scrolled and
@@ -51,6 +56,11 @@ uint add_saturating(uint a, uint b) {
     const uint either_high = (a ^ b) & kHigh;
     const uint overflow = (a & b & kHigh) | (either_high & low);
     return (low ^ either_high) | ((overflow >> 7) * 0xff);
+}
+
+void add_row(uint *row, const uint *added, int width) {
+    for (int x = 0; x < width; x++)
+        row[x] = add_saturating(row[x], added[x]);
 }
 
 void render_moon(CMoon *moon, float field_of_view) {
@@ -125,6 +135,41 @@ void render_bats() {
     }
 }
 
+// The cloud texture as the layers colour it, for the renderer; false where it
+// cannot be had.
+bool cloud_image(NocturneSpriteImage *image) {
+    const size_t texels = (size_t)kCloudSide * kCloudSide;
+    const uchar *raw = (const uchar *)g_MoonCloudTexture.raw;
+    uint64_t key = nocturne_screen_key(raw, texels, 0);
+    key = nocturne_screen_key(g_MoonCloudTexture.act, kCloudColours * sizeof(uint), key);
+    if (nocturne_sprite_find(key, image) != 0)
+        return true;
+    std::vector<uint> pixels(texels);
+    for (uint v = 0; v < kCloudSide; v++) {
+        for (uint u = 0; u < kCloudSide; u++)
+            pixels[v * kCloudSide + u] =
+                g_MoonCloudTexture.act[raw[u * kCloudSide + v] >> 2] | kOpaque;
+    }
+    return nocturne_sprite_keep(key, kCloudSide, kCloudSide, pixels.data(), image) != 0;
+}
+
+// One layer, the texture repeated over the screen, `texel` screen pixels to
+// each of its own.
+void stamp_cloud_layer(const NocturneSpriteImage &clouds, float texel, int scroll_x, int scroll_y) {
+    const float side = (float)kCloudSide * texel;
+    const float left = -(float)((uint)scroll_x & kTexelMask) * texel;
+    const float top = -(float)((uint)scroll_y & kTexelMask) * texel;
+    const int across = (int)std::ceil(((float)g_WindowWidth - left) / side);
+    const int down = (int)std::ceil(((float)g_WindowHeight - top) / side);
+    for (int i = 0; i < across * down; i++) {
+        const int column = i % across;
+        const int row = i / across;
+        const NocturneSprite sprite = {
+            left + (float)column * side, top + (float)row * side, side, side, 0xffffffffu, 1, 0};
+        nocturne_sprite_draw(&sprite, &clouds);
+    }
+}
+
 // Two layers of the cloud texture added over the frame, the nearer at twice
 // the scale of the farther, over the whole screen, each screen pixel taking
 // the layout pixel under it.
@@ -135,6 +180,13 @@ void render_clouds(const NocturneLayout &layout) {
     const uchar *texels = (const uchar *)g_MoonCloudTexture.raw;
     const int scroll_x = g_MoonCloudScrollX >> 0x10;
     const int scroll_y = g_MoonCloudScrollY >> 0x10;
+    NocturneSpriteImage image;
+    if (nocturne_screen_on_target() != 0 && cloud_image(&image)) {
+        stamp_cloud_layer(image, layout.scale * 2.0f, scroll_x, scroll_y);
+        stamp_cloud_layer(image, layout.scale * 4.0f, scroll_x, scroll_y);
+        return;
+    }
+    nocturne_screen_settle();
     // A column's texel rows in each layer, the same on every screen row.
     std::vector<uint> near_u((size_t)g_WindowWidth);
     std::vector<uint> far_u((size_t)g_WindowWidth);
@@ -143,16 +195,23 @@ void render_clouds(const NocturneLayout &layout) {
         near_u[(size_t)x] = texel_row(layout_x, 1, scroll_x);
         far_u[(size_t)x] = texel_row(layout_x, 2, scroll_x);
     }
+    // The two layers' sum along a row, worked out only where the texels under it
+    // change, every two layout rows. Held at 0xff a byte, it adds to the frame
+    // as the layers do one after the other.
+    std::vector<uint> clouds((size_t)g_WindowWidth);
+    uint summed_row = ~0u;
     for (int y = 0; y < g_WindowHeight; y++) {
-        uint *row = (uint *)g_ScreenBufferArray[y];
         const uint layout_y = (uint)((float)y / layout.scale);
-        const uchar *near_texels = texels + texel_column(layout_y, 1, scroll_y);
-        const uchar *far_texels = texels + texel_column(layout_y, 2, scroll_y);
-        for (int x = 0; x < g_WindowWidth; x++) {
-            const uint near_layer = g_Hardware32BitPalette[near_texels[near_u[(size_t)x]] >> 2];
-            const uint far_layer = g_Hardware32BitPalette[far_texels[far_u[(size_t)x]] >> 2];
-            row[x] = add_saturating(add_saturating(row[x], near_layer), far_layer);
+        if (layout_y >> 1 != summed_row) {
+            summed_row = layout_y >> 1;
+            const uchar *near_texels = texels + texel_column(layout_y, 1, scroll_y);
+            const uchar *far_texels = texels + texel_column(layout_y, 2, scroll_y);
+            for (size_t x = 0; x < clouds.size(); x++) {
+                clouds[x] = add_saturating(g_Hardware32BitPalette[near_texels[near_u[x]] >> 2],
+                                           g_Hardware32BitPalette[far_texels[far_u[x]] >> 2]);
+            }
         }
+        add_row((uint *)g_ScreenBufferArray[y], clouds.data(), g_WindowWidth);
     }
 }
 
@@ -169,7 +228,9 @@ extern "C" void nocturne_moon_render(struct CMoon *moon) {
 #endif
     sound_sndmain_cpp_processAudio_FUN_005abe20();
     engine_special_cpp_clearScreen_FUN_005b3e70();
-    engine_special_cpp_clearZBufferNative_FUN_005b3ed4();
+    // The renderer clears its own depth as the scene begins.
+    if (g_UseExternalRenderer == 0)
+        engine_special_cpp_clearZBufferNative_FUN_005b3ed4();
     render_moon(moon, nocturne_menu_scene_begin(kFieldOfView));
     render_bats();
     g_CDemonSetPtr->rendering_mode = 0;

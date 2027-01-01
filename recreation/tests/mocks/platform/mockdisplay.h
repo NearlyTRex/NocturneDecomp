@@ -37,6 +37,8 @@ public:
     MOCK_METHOD(EAntialias, getAntialias, (), (const, override));
     MOCK_METHOD(void, setWidescreen, (common::EWidescreen widescreen), (override));
     MOCK_METHOD(common::EWidescreen, getWidescreen, (), (const, override));
+    MOCK_METHOD(void, setSceneCropTop, (std::optional<float> row), (override));
+    MOCK_METHOD(std::optional<float>, getSceneCropTop, (), (const, override));
     MOCK_METHOD(void, captureNextFrame, (), (override));
     MOCK_METHOD(std::optional<SWindowPicture>, takeCapturedFrame, (), (override));
 };

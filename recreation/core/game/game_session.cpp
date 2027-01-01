@@ -116,8 +116,8 @@ void CGame::setGameRes(const SGameSessionOwners &session) {
 // editor tools take the menu's font, the player's Large or Small pick (the decomp's
 // NOCTURNE_AUTHENTIC_MENU_FONT), as the main menu does, where the original gave them the theme
 // font outside the editor, and BW3 another of its own. The picture is the startup's, at its
-// return alpha: Nocturne's fangs, BW2's test_logo. The front end draws in software, so the
-// hardware renderer is turned off first, whether or not the mode changes.
+// return alpha: Nocturne's fangs, BW2's test_logo. The hardware renderer draws the front end where
+// it is on, so it is started again for the front end's mode.
 // nocedit 0x004daed0
 // nocturne 0x0049d960
 // bw1 0x004cf530
@@ -132,6 +132,7 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
         game_bpp != kFrontEndBits) {
         static_cast<void>(setFrontEndMode(screen, mode));
     }
+    owners_.two_d.resetGraphicsSystem();
     session.editor_tools.setEditorFont(owners_.fonts.getMenuFont());
     const engine::SStartup &startup = requireStartup(owners_.content);
     showStartupPicture({.dosio = owners_.dosio,
@@ -222,6 +223,8 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: BW1's and BW3's screen cleared before each of a camera's first three frames, with
 //   the screen clear count's reset
 // deferred: the frames counted, with processCheatCodes' frame rate
+// F7's performance stats are taken off each frame once it is shown by swapBuffers (the decomp's
+// NOCTURNE_AUTHENTIC_HOTKEYS).
 // deferred: BW3's end timer counted down on the screen, closing it as a death does and ending on
 //   the Game Over menu, with its script command
 // deferred: a dead or unplaced client watching the host's hero, and the host's death menu (the
@@ -240,6 +243,9 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   CForceFeedback::processEvent
 // deferred: BW1-3's puzzle pictures and BW1's and BW3's cursor bitmaps freed, with CPuzzle and the
 //   point-and-click cursor
+// The loading picture is drawn again in the game's mode, where the original left the moon alone on
+// the blanked screen until the mission faded in, and a quick load's screen is held up for its
+// least time (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // The session ends back in the front end's mode over its startup picture, with the set's lights
 // and the inventory's pictures freed; the original also cleared its one pick list.
 // BW1's developer Ctrl+P was read and dropped each frame.
@@ -264,6 +270,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     editor_tools_enabled = false;
     show_customizable_keys = false;
     setGameRes(session);
+    session.level_loader.resume();
     developer_mode = session.environment.getVariable(kDeveloperVariable).has_value() ||
                      session.environment.getVariable(kSpookHouseVariable).has_value();
     session.flashlight.init();
@@ -284,6 +291,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
         iris_fade_ = EIrisFade::Idle;
     }
     loadAssets(session);
+    session.level_loader.hold();
     static_cast<void>(session.net_game.syncPlayers(kSyncLoaded));
     static_cast<void>(session.net_game.syncPlayers(kSyncStarting));
     saveClockTime();
@@ -514,6 +522,7 @@ void CGame::showPauseOptions(const SGameSessionOwners &session) {
     session.editor_tools.setEditorFont(owners_.screen.getWindowHeight() > kSmallestMenuFontHeight
                                            ? owners_.fonts.getMenuFont()
                                            : owners_.fonts.getSmallEditorFont());
+    trackView(session);
     session.set.renderScene();
     session.set.renderStaticLights();
 }

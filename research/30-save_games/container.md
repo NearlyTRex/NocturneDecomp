@@ -145,4 +145,6 @@ The decompilation's save list and autosave (`SAVE_SLOTS`, `AUTOSAVE`) add these 
 - `AUTO.NOC`, written when a cutscene ends, and when a mission is reached other than by
   loading. Never in a network game.
 
-The recreation keeps both names. They are names only; the file inside is an ordinary save.
+The recreation keeps both. In the recreation's format, which both write (the decompilation's
+`SAVE_FORMAT`), each name ends `.NSAV` in place of `.NOC`, and the quick save is
+`quicksavedgame.nsav`.

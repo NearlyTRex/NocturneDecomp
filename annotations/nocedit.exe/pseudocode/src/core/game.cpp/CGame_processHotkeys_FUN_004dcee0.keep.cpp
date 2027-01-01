@@ -179,7 +179,7 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004dcee0(CGame *this_ptr)
     if ((this_ptr->subtitle_system_enabled == 0) &&
        (iVar4 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_F9), iVar4 != 0)) {
       file_ptr = engine_dosio_cpp_getFile_FUN_00481a50
-                           ("save","quicksavedgame.noc","rb");
+                           ("save",nocturne_save_format_newest("quicksavedgame.noc"),"rb");
       if (file_ptr == (_FILE *)0x0) {
         fVar8 = 2.0;
         pcVar6 = support_newmsg_cpp_getLocalizedString_FUN_005441f0
@@ -194,7 +194,7 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004dcee0(CGame *this_ptr)
                           (g_CEditorToolsPtr,pcVar6);
         if (iVar4 != 0) {
           this_ptr->need_chapter_reload = 1;
-          strcpy(this_ptr->chapter_reload_filename,"quicksavedgame.noc");
+          strcpy(this_ptr->chapter_reload_filename,nocturne_save_format_newest("quicksavedgame.noc"));
         }
       }
     }

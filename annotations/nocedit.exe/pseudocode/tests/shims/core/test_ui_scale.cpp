@@ -9,6 +9,7 @@
 #include "core/ui_scale.h"
 #include "nocturne.h"
 #include "nocturne_test.h"
+#include "screen_sprites_support.h"
 #include "ui_support.h"
 
 #include <cstring>
@@ -16,7 +17,9 @@
 
 namespace {
 
+using ui_support::pixel32;
 using ui_support::stand;
+screen_sprites_support::Stand &screens = screen_sprites_support::stand;
 
 // A 2 x 2 alpha bitmap, raw indices 1..4.
 struct Bitmap {
@@ -134,6 +137,28 @@ NOCTURNE_TEST(an_alpha_bitmap_is_drawn_a_square_a_pixel) {
     g_ScreenBufferArray[21] = nullptr;
     nocturne_ui_blit_alpha(&bitmap.bmp, 10, 20, 200, 2);
     CHECK_EQ(stand.rows16.size(), (size_t)3);
+}
+
+// Where the renderer has the frame it is a part of its picture, scaled.
+NOCTURNE_TEST(an_alpha_bitmap_is_the_renderers_where_it_has_the_frame) {
+    ui_support::screen(64, 64, 32);
+    stand.reset();
+    screens.reset();
+    screens.on_target = 1;
+    Bitmap bitmap;
+    nocturne_ui_blit_alpha_rect(&bitmap.bmp, 10, 20, 1, 0, 1, 1, 200, 3);
+    CHECK_EQ(screens.parts.size(), (size_t)1);
+    const screen_sprites_support::Part part = screens.parts[0];
+    CHECK_EQ(part.left, 1);
+    CHECK_EQ(part.top, 0);
+    CHECK_EQ(part.width, 1);
+    CHECK_EQ(part.height, 2);
+    CHECK_EQ(part.x, 10);
+    CHECK_EQ(part.y, 20);
+    CHECK_EQ(part.scale, 3);
+    CHECK_EQ(part.alpha, 200);
+    CHECK(stand.rows32.empty());
+    screens.reset();
 }
 
 // Clipped at the window's edges; wholly outside it, or empty, not drawn.
@@ -573,6 +598,92 @@ NOCTURNE_TEST(an_os_font_measures_at_its_own_size) {
     CHECK_EQ(nocturne_ui_char_height_f(font.get(), 'X', 1.5f), 10);
     font.get()->win_font_enabled = 0;
     CHECK_EQ(nocturne_ui_text_width_f(nullptr, text, 1.5f), 36);
+}
+
+// Where the renderer has the frame a glyph is an image, made once for each
+// scale and white for a colour of the text's own, which the stamp gives it.
+// A keyed glyph is as opaque as its pixels cover, whatever the alpha.
+NOCTURNE_TEST(a_glyph_is_stamped_where_the_renderer_has_the_frame) {
+    ui_support::screen(64, 64, 32);
+    stand.reset();
+    screens.reset();
+    screens.on_target = 1;
+    g_CurrentAlphaValue = 0x40;
+    g_ColorTable32[7] = 0xff00aa55;
+    Font font;
+    draw(font, "A", 10, 20, 7, -1, 2);
+    draw(font, "AA", 10, 20, 7, -1, 2);
+    CHECK_EQ(screens.images.size(), (size_t)1);
+    CHECK_EQ(screens.stamps.size(), (size_t)3);
+    const screen_sprites_support::Stamp &first = screens.stamps[0];
+    CHECK_EQ(first.x, 10);
+    CHECK_EQ(first.y, 20);
+    CHECK_EQ(first.colour, 0xff00aa55u);
+    CHECK_EQ(first.width, 4);
+    CHECK_EQ(first.pixels.size(), (size_t)16);
+    CHECK_EQ(first.pixels[0], 0xffffffffu);
+    CHECK_EQ(first.pixels[2], 0u); // the clear texel at its top right
+    CHECK_EQ(first.pixels[15], 0xffffffffu);
+    CHECK_EQ(pixel32(10, 20), 0u);
+
+    // Its palette's colours are its own image, stamped as they are.
+    draw(font, "A", 10, 20, -1, -1, 2);
+    CHECK_EQ(screens.images.size(), (size_t)2);
+    CHECK_EQ(screens.stamps.back().pixels[0], 0xff111111u);
+    CHECK_EQ(screens.stamps.back().colour, 0xffffffffu);
+
+    // At a fraction the same, another image.
+    char a[] = "A";
+    nocturne_ui_draw_text_f(font.get(), a, 10, 20, 7, -1, 1.5f);
+    CHECK_EQ(screens.images.size(), (size_t)3);
+    CHECK_EQ(screens.stamps.back().width, 3);
+    CHECK_EQ(screens.stamps.back().pixels[0], 0xffffffffu);
+    g_CurrentAlphaValue = 256;
+}
+
+// A blended glyph is as opaque as its palette's grey, and takes the alpha set.
+NOCTURNE_TEST(a_blended_glyph_is_stamped_at_the_alpha_set) {
+    ui_support::screen(64, 64, 32);
+    stand.reset();
+    screens.reset();
+    screens.on_target = 1;
+    g_CurrentAlphaValue = 0x40;
+    g_ColorTable32[7] = 0x00ffffff;
+    Font font;
+    font->is_initialized = 1;
+    font->palettes_display[0][1] = 0x808080;
+    draw(font, "A", 0, 0, 7, -1, 2);
+    CHECK_EQ(screens.stamps[0].colour, 0x40ffffffu);
+    CHECK_EQ(screens.stamps[0].pixels[0] >> 24, 0x80u);
+    CHECK_EQ(screens.stamps[0].pixels[2], 0u);
+    g_CurrentAlphaValue = 256;
+}
+
+// The engine's own glyphs, at its size and with its offset; one there is
+// nothing of, or that the renderer cannot hold, or with the frame the CPU's, is
+// the engine's to draw.
+NOCTURNE_TEST(the_engines_glyph_is_stamped_at_its_offset) {
+    ui_support::screen(64, 64, 32);
+    screens.reset();
+    screens.on_target = 1;
+    Font font;
+    font->char_y_offsets['A'] = 3;
+    CHECK_EQ(nocturne_ui_stamp_character(font.get(), 'A', 5, 6, 7), 1);
+    CHECK_EQ(screens.stamps[0].x, 5);
+    CHECK_EQ(screens.stamps[0].y, 9);
+    CHECK_EQ(screens.stamps[0].width, 2);
+    CHECK_EQ(nocturne_ui_stamp_character(font.get(), 'B', 5, 6, 7), 0);
+    font->char_widths['C'] = 0;
+    CHECK_EQ(nocturne_ui_stamp_character(font.get(), 'C', 5, 6, 7), 0);
+
+    screens.reset();
+    screens.on_target = 1;
+    screens.holds_images = 0;
+    CHECK_EQ(nocturne_ui_stamp_character(font.get(), 'A', 5, 6, 7), 0);
+    CHECK_EQ(screens.settles, 1);
+    CHECK_EQ(nocturne_ui_stamp_character(font.get(), 'A', 5, 6, 7), 0);
+    CHECK(screens.stamps.empty());
+    screens.reset();
 }
 
 // A pushed clip can only narrow; popping puts back what was there; the stack

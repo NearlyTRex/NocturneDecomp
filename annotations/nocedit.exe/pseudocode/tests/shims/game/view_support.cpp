@@ -90,6 +90,10 @@ CVector3i *__stack2_esi core_dcamera_cpp_CDemonCamera_worldToScreenWithFrustumCu
     return output_ptr;
 }
 
+char *__cdecl support_newmsg_cpp_getLocalizedString_FUN_005441f0(char *key) {
+    return key;
+}
+
 extern "C" {
 
 void nocturne_gamepad_axes(float *move_x, float *move_y, float *look_x, float *look_y, float *,
@@ -109,9 +113,9 @@ int nocturne_automap_owns_controls(void) {
 }
 
 void nocturne_widescreen_track(int width, int height, int camera, int focus_visible, float focus_y,
-                               int cinematic, float look, float seconds) {
+                               int cinematic, float look, int stays, float seconds) {
     stand.tracked.push_back(view_support::Track{width, height, camera, focus_visible, focus_y,
-                                                cinematic, look, seconds});
+                                                cinematic, look, stays, seconds});
 }
 
 } // extern "C"

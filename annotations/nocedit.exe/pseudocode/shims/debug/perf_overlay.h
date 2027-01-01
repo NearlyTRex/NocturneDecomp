@@ -28,9 +28,20 @@ void nocturne_perf_overlay_load(void);
 // Shows or hides the overlay and saves it. Returns 1 when it is now shown.
 int nocturne_perf_overlay_toggle(void);
 
-// Called once per rendered game frame, after the HUD. Costs one test while
-// the overlay is hidden.
+// Called once per rendered game frame, after the HUD, a cutscene's black bars
+// and the iris fade, which would cover it. Costs one test while the overlay is
+// hidden.
 void nocturne_perf_overlay_render(void);
+
+// Before swapBuffers copies the frame to the screen, for every screen the game
+// does not draw through CGame::processFrame: the menus, loading screens and
+// dialogs. Takes F7 and draws the readout, unless the frame has it already.
+void nocturne_perf_overlay_before_present(void);
+
+// Puts back what is under the readout, where the frame has it: once a frame is
+// shown, since a screen may show the same picture again, and before a window
+// keeps the screen as its backdrop.
+void nocturne_perf_overlay_take_off(void);
 
 #ifdef __cplusplus
 }

@@ -120,9 +120,8 @@ TEST_F(CDemonSetLoadTest, EveryCameraIsEnabledInGroupZeroAtTheLeastAmbient) {
     EXPECT_THAT(set_.getCameras()[0].getPVSList(), ::testing::ElementsAre(4, 5));
 }
 
-// Saved, each camera's enabling, then its ambient light, then its group, as BW1 and BW3 saved
-// them.
-TEST_F(CDemonSetLoadTest, ASavedSetStateIsEachCamerasEnablingAmbientAndGroup) {
+// Each camera's enabling, then its ambient light, then its group, as BW1 and BW3 saved them.
+TEST_F(CDemonSetLoadTest, ASavedSetStateHoldsAllOfEachCamera) {
     load({.cameras = "2\n" + cameraText("first") + cameraText("second"), .pvs = "0\n0\n"});
     set_.getCameras()[0].setEnabled(false);
     set_.getCameras()[1].setAmbientValue(0.5F);

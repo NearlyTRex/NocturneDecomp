@@ -228,7 +228,8 @@ NOCTURNE_TEST(the_hotkeys_between_frames) {
     stand.presses = {idle(), idle(), pick(QUIT)};
     nocturne_main_menu();
     CHECK(stand.in_order({"setMuted 1", "soundConfigure"}));
-    CHECK(stand.in_order({"soundReset", "fileManager", "soundConfigure"}));
+    CHECK(stand.in_order(
+        {"soundReset", "frontEndTools 1", "fileManager", "frontEndTools 0", "soundConfigure"}));
 
     stand.reset();
     stand.held = {DIK_LCONTROL};

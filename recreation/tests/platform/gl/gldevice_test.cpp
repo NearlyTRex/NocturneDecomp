@@ -237,6 +237,7 @@ TEST(CGlDevice, PresentEndsTheSceneThenHandsOverTheTarget) {
     ASSERT_TRUE(f.device.setMode(800, 600, 32, f.scanlines));
     ASSERT_TRUE(f.device.beginScene());
     addTriangle(f.device);
+    EXPECT_CALL(f.presenter, getAntialias()).WillOnce(::testing::Return(EAntialias::Off));
     EXPECT_CALL(f.presenter, presentScene(kSceneColor, 800, 600)).WillOnce([&f] {
         EXPECT_EQ(f.gl.count("DrawElements"), 1U);
     });

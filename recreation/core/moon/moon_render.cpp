@@ -1,3 +1,4 @@
+#include "common/image/contentkey.h"
 #include "common/math/fixed.h"
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3i.h"
@@ -13,6 +14,7 @@
 #include "engine/special/special.h"
 #include "platform/display.h"
 #include "platform/renderer.h"
+#include "platform/spriterenderer.h"
 
 #include <algorithm>
 #include <array>
@@ -22,6 +24,7 @@
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -35,6 +38,12 @@ constexpr float kBatYawOffset = std::bit_cast<float>(0x3fc90fdbU);
 constexpr int kTrueColorDepth = 32;
 constexpr std::uint32_t kTexelMask = 0xff;
 constexpr std::uint32_t kCloudRowShift = 8;
+constexpr int kCloudSide = 256;
+constexpr std::uint32_t kOpaque = 0xff000000;
+// Layout pixels to a texel in each layer.
+constexpr std::array<float, 2> kCloudLayerScales = {2.0F, 4.0F};
+// Keeps the tile's key off the texture's own.
+constexpr std::string_view kCloudTileTag = "cloud tile";
 
 common::CVector3i toVector(const std::array<int, 3> &light) {
     return {.x = light[0], .y = light[1], .z = light[2]};
@@ -64,10 +73,11 @@ std::uint8_t cloudTexel(std::span<const std::uint8_t> texels, std::uint32_t x, s
 
 // The original also processed the sound queue here, which the audio device pulls on its own
 // thread, and left the set lit for the bats; the lighting it found is put back (the decomp's
-// NOCTURNE_AUTHENTIC_MENU_LIGHTING). The sky is drawn at the front end's layout: the 3D widened
-// by beginWideScene, the clouds over the whole screen at the layout's scale and the logo placed
-// by displayInLayout (the decomp's NOCTURNE_AUTHENTIC_MENU). renderBats leaves a bat past its
-// course's last frame undrawn (the decomp's NOCTURNE_AUTHENTIC_MENU_BAT_WRAP).
+// NOCTURNE_AUTHENTIC_MENU_LIGHTING). The sky is drawn at the front end's layout: the 3D as
+// large against it as at 4:3, with more sky at the sides of a wider screen, the clouds over the
+// whole screen at the layout's scale and the logo placed by displayInLayout (the decomp's
+// NOCTURNE_AUTHENTIC_MENU). renderBats leaves a bat past its course's last frame undrawn (the
+// decomp's NOCTURNE_AUTHENTIC_MENU_BAT_WRAP).
 // dropped: processAudio, the audio device pulls the sound queue on its own thread
 // The moon and bats are lit by the quick light, the set going back to its spatial lights after.
 // nocedit 0x00529ed0
@@ -86,15 +96,14 @@ void CMoon::render() {
     const common::CVector3i light_direction = set.getLightDirection();
     const int ambient = set.getAmbientBaseQuick();
     const CColor3i flat_color = set.getFlatColor();
-    owners_.special.clearScreen();
-    owners_.special.clearZBufferNative();
-    const std::optional<float> widened = beginWideScene();
+    clearFrame();
+    const bool overlay = owners_.special.beginOverlay({});
     set.setQuickLighting(true);
-    renderMoon(static_cast<float>(sky.projection) * widened.value_or(1.0F));
+    renderMoon(getSkyProjection());
     renderBats();
     set.setQuickLighting(false);
-    if (widened) {
-        endWideScene();
+    if (overlay) {
+        owners_.special.endOverlay();
     }
     renderClouds();
     owners_.three_d.setBlendMode(1);
@@ -114,39 +123,32 @@ void CMoon::render() {
     set.setFlatColor(flat_color.r, flat_color.g, flat_color.b);
 }
 
-// The renderer stretches a 640x480 viewport over the whole screen, drawing at the screen's own
-// pixels, so the view widens by how much wider than 4:3 the screen is and the sky keeps its
-// proportions; the rotation matrix already corrects the vertical. Software runs at 640x480.
-std::optional<float> CMoon::beginWideScene() {
+// The hardware renderer's passes have depth of their own, so only software's is cleared.
+void CMoon::clearFrame() {
+    owners_.special.clearScreen();
+    if (!owners_.special.getUseExternalRenderer()) {
+        owners_.special.clearZBufferNative();
+    }
+}
+
+// The projection is a lens, a larger one drawing larger, and spans the screen's width.
+float CMoon::getSkyProjection() const {
     const int width = owners_.screen.getWindowWidth();
-    const int height = owners_.screen.getWindowHeight();
-    if ((width == kFrontEndLayoutWidth && height == kFrontEndHeight) || height <= 0 ||
-        !owners_.special.getUseExternalRenderer()) {
-        return std::nullopt;
-    }
-    const float scale_x = static_cast<float>(width) / static_cast<float>(kFrontEndLayoutWidth);
-    const float scale_y = static_cast<float>(height) / static_cast<float>(kFrontEndHeight);
-    const float widen = scale_x / scale_y;
-    owners_.renderer.pushViewport(0, 0, kFrontEndLayoutWidth, kFrontEndHeight);
-    if (!owners_.special.beginOverlay(
-            {.scale_x = scale_x, .scale_y = scale_y, .offset_x = 0.0F, .offset_y = 0.0F})) {
-        owners_.renderer.popViewport();
-        return std::nullopt;
-    }
-    return widen;
+    const float layout_width = static_cast<float>(kFrontEndLayoutWidth) *
+                               getFrontEndLayout(width, owners_.screen.getWindowHeight()).scale;
+    return static_cast<float>(getSky().projection) * layout_width / static_cast<float>(width);
 }
 
 // The models stand on the backdrop, so the 3D is scaled and centred with the layout rather than
-// widened. The front end draws in software, where the screen's own viewport would centre the
-// figures on the screen and project them as wide as it is; the layout's place and size keep them
-// on the backdrop, as the hardware renderer's pass does.
+// widened. In software the screen's own viewport would centre the figures on the screen and
+// project them as wide as it is; the layout's place and size keep them on the backdrop, as the
+// hardware renderer's pass does.
 CMoon::ELayoutScene CMoon::beginLayoutScene(const SPictureArea &picture) {
-    const int width = owners_.screen.getWindowWidth();
-    const int height = owners_.screen.getWindowHeight();
-    if (width == kFrontEndLayoutWidth && height == kFrontEndHeight) {
-        return ELayoutScene::Screen;
-    }
     if (!owners_.special.getUseExternalRenderer()) {
+        if (owners_.screen.getWindowWidth() == kFrontEndLayoutWidth &&
+            owners_.screen.getWindowHeight() == kFrontEndHeight) {
+            return ELayoutScene::Screen;
+        }
         // The viewport's right and bottom are its last pixels. A stretched picture's view keeps
         // the layout's projection, so it stretches with the picture.
         owners_.renderer.pushViewport(picture.left, picture.top,
@@ -170,7 +172,8 @@ CMoon::ELayoutScene CMoon::beginLayoutScene(const SPictureArea &picture) {
 
 void CMoon::endLayoutScene(ELayoutScene placed) {
     if (placed == ELayoutScene::Overlay) {
-        endWideScene();
+        owners_.special.endOverlay();
+        owners_.renderer.popViewport();
     } else if (placed == ELayoutScene::Viewport) {
         owners_.renderer.popViewport();
     }
@@ -189,8 +192,7 @@ void CMoon::renderFigure() {
     const common::CVector3i light_direction = set.getLightDirection();
     const int ambient = set.getAmbientBaseQuick();
     const CColor3i flat_color = set.getFlatColor();
-    owners_.special.clearScreen();
-    owners_.special.clearZBufferNative();
+    clearFrame();
     const SPictureArea picture = getPictureArea(owners_.screen.getWindowWidth(),
                                                 owners_.screen.getWindowHeight(), figure.fit);
     const platform::EUpscaler upscaler = owners_.display.getUpscaler();
@@ -287,11 +289,6 @@ void CMoon::renderTiled() {
                      kFullAlpha, upscaler);
 }
 
-void CMoon::endWideScene() {
-    owners_.special.endOverlay();
-    owners_.renderer.popViewport();
-}
-
 void CMoon::renderMoon(float projection_scale) {
     const engine::SSkyScene &sky = getSky();
     engine::CDemonRenderer &renderer = owners_.renderer;
@@ -356,6 +353,10 @@ void CMoon::renderClouds() {
     if (screen.getBitsPerPixel() != kTrueColorDepth) {
         return;
     }
+    if (platform::ISpriteRenderer *const sprites = screen.getSprites()) {
+        renderCloudSprites(*sprites);
+        return;
+    }
     const std::span<const std::uint8_t> texels = cloud_texture_.getRaw();
     const std::span<const std::uint32_t, 256> palette = screen.getHardwarePalette32();
     const std::span<void *> rows = screen.getScreenRows();
@@ -369,18 +370,74 @@ void CMoon::renderClouds() {
     for (std::uint32_t x = 0; x < width; ++x) {
         layout_x[x] = static_cast<std::uint32_t>(static_cast<float>(x) / scale);
     }
+    // The layers' sum along a row, worked out only where the texels under it change, every two
+    // layout rows; saturated, it adds to the frame as the layers do one after the other.
+    std::vector<std::uint32_t> clouds(width);
+    std::optional<std::uint32_t> summed_row;
     for (std::uint32_t y = 0; y < height; ++y) {
-        const std::span<std::uint32_t> row(static_cast<std::uint32_t *>(rows[y]), width);
         const auto layout_y = static_cast<std::uint32_t>(static_cast<float>(y) / scale);
-        for (std::uint32_t x = 0; x < width; ++x) {
-            // A texel's top six bits pick one of the palette's first 64 colours.
-            const std::uint32_t near =
-                palette[cloudTexel(texels, layout_x[x], layout_y, 1, scroll_x, scroll_y) >> 2U];
-            const std::uint32_t far =
-                palette[cloudTexel(texels, layout_x[x], layout_y, 2, scroll_x, scroll_y) >> 2U];
-            row[x] = addSaturating(addSaturating(row[x], near), far);
+        if (summed_row != layout_y >> 1U) {
+            summed_row = layout_y >> 1U;
+            for (std::uint32_t x = 0; x < width; ++x) {
+                // A texel's top six bits pick one of the palette's first 64 colours.
+                const std::uint32_t near =
+                    palette[cloudTexel(texels, layout_x[x], layout_y, 1, scroll_x, scroll_y) >> 2U];
+                const std::uint32_t far =
+                    palette[cloudTexel(texels, layout_x[x], layout_y, 2, scroll_x, scroll_y) >> 2U];
+                clouds[x] = addSaturating(near, far);
+            }
+        }
+        std::ranges::transform(std::span(static_cast<std::uint32_t *>(rows[y]), width), clouds,
+                               static_cast<std::uint32_t *>(rows[y]), addSaturating);
+    }
+}
+
+// Each layer as its tile repeated over the screen, moved by the scroll.
+void CMoon::renderCloudSprites(platform::ISpriteRenderer &sprites) {
+    const platform::SSpriteImage tile = findCloudTile(sprites);
+    const auto width = static_cast<float>(owners_.screen.getWindowWidth());
+    const auto height = static_cast<float>(owners_.screen.getWindowHeight());
+    const float scale =
+        getFrontEndLayout(owners_.screen.getWindowWidth(), owners_.screen.getWindowHeight()).scale;
+    const auto scroll_x =
+        static_cast<float>(static_cast<std::uint32_t>(cloud_scroll_x_ >> 16) & kTexelMask);
+    const auto scroll_y =
+        static_cast<float>(static_cast<std::uint32_t>(cloud_scroll_y_ >> 16) & kTexelMask);
+    for (const float layer_scale : kCloudLayerScales) {
+        const float texel = scale * layer_scale;
+        const float side = texel * static_cast<float>(kCloudSide);
+        const auto columns = static_cast<int>(std::ceil((width + (scroll_x * texel)) / side));
+        const auto rows = static_cast<int>(std::ceil((height + (scroll_y * texel)) / side));
+        for (int row = 0; row < rows; ++row) {
+            for (int column = 0; column < columns; ++column) {
+                sprites.drawSprite({.x = (static_cast<float>(column) * side) - (scroll_x * texel),
+                                    .y = (static_cast<float>(row) * side) - (scroll_y * texel),
+                                    .width = side,
+                                    .height = side,
+                                    .blend = platform::ESpriteBlend::Add},
+                                   tile);
+            }
         }
     }
+}
+
+// The texture lies on its side: a texel's place across the screen picks its row.
+platform::SSpriteImage CMoon::findCloudTile(platform::ISpriteRenderer &sprites) {
+    const std::uint64_t key = common::getContentKey(std::as_bytes(std::span(kCloudTileTag)),
+                                                    cloud_texture_.getContentKey());
+    if (const std::optional<platform::SSpriteImage> kept = sprites.findImage(key)) {
+        return *kept;
+    }
+    const std::span<const std::uint8_t> texels = cloud_texture_.getRaw();
+    const std::span<const std::uint32_t, 256> palette = owners_.screen.getHardwarePalette32();
+    std::vector<std::uint32_t> pixels;
+    pixels.reserve(texels.size());
+    for (std::uint32_t y = 0; std::cmp_less(y, kCloudSide); ++y) {
+        for (std::uint32_t x = 0; std::cmp_less(x, kCloudSide); ++x) {
+            pixels.push_back(palette[cloudTexel(texels, x, y, 0, 0, 0) >> 2U] | kOpaque);
+        }
+    }
+    return sprites.keepImage(key, {.width = kCloudSide, .height = kCloudSide}, pixels);
 }
 
 } // namespace nocturne::core

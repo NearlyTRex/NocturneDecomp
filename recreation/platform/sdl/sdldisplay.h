@@ -61,6 +61,8 @@ public:
     [[nodiscard]] EAntialias getAntialias() const override;
     void setWidescreen(common::EWidescreen widescreen) override;
     [[nodiscard]] common::EWidescreen getWidescreen() const override;
+    void setSceneCropTop(std::optional<float> row) override;
+    [[nodiscard]] std::optional<float> getSceneCropTop() const override;
     void captureNextFrame() override;
     [[nodiscard]] std::optional<SWindowPicture> takeCapturedFrame() override;
     void presentScene(GLuint texture, int width, int height) override;
@@ -110,6 +112,7 @@ private:
     int upscaler_sharpness_ = kUpscalerSharpnessDefault;
     EAntialias antialias_ = EAntialias::Off;
     common::EWidescreen widescreen_ = common::EWidescreen::PanAndScan;
+    std::optional<float> scene_crop_top_;
     bool capture_asked_ = false;
     std::optional<SWindowPicture> captured_;
 };

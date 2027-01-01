@@ -14,6 +14,7 @@
 #include "core/gore/gore.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/inv/inventoryassets.h"
+#include "core/level/levelloader.h"
 #include "core/location.h"
 #include "core/netgame/netgame.h"
 #include "core/script/script.h"
@@ -29,6 +30,7 @@
 #include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
 #include "tests/mocks/core/missionfixture.h"
+#include "tests/mocks/core/moonfiles.h"
 #include "tests/mocks/core/overlayscreen.h"
 #include "tests/mocks/core/testhero.h"
 #include "tests/mocks/platform/mockrenderer.h"
@@ -39,6 +41,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -125,6 +128,16 @@ protected:
         const int ended = game_.runGameSession(session_);
         --frames_;
         return ended;
+    }
+
+    // Whether the console has the line.
+    [[nodiscard]] bool isReported(std::string_view line) const {
+        for (int row = 0; row < engine::CConsole::kMaxRows; ++row) {
+            if (console_.getRow(row) == line) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // The script given, started again.
@@ -252,12 +265,18 @@ TEST_F(CGameSessionTest, TheSessionEndsInTheFrontEnd) {
     }
 }
 
-// A screen already in the front end's mode still goes back to software before the picture shows.
-TEST_F(CGameSessionTest, TheHardwareRendererIsTurnedOffBeforeTheFrontEndsPicture) {
+// The mission starts the renderer in its own mode, and the front end again in the front end's,
+// before its picture shows.
+TEST_F(CGameSessionTest, TheHardwareRendererIsStartedAgainBeforeTheFrontEndsPicture) {
     int shown_before = 0;
-    EXPECT_CALL(game_screen_, reinitializeGraphicsSystem()).WillOnce([this, &shown_before] {
-        shown_before = frames_;
-    });
+    {
+        const ::testing::InSequence in_order;
+        EXPECT_CALL(game_screen_, resetGraphicsSystem());
+        EXPECT_CALL(game_screen_, reinitializeGraphicsSystem());
+        EXPECT_CALL(game_screen_, resetGraphicsSystem()).WillOnce([this, &shown_before] {
+            shown_before = frames_;
+        });
+    }
     play();
     EXPECT_EQ(shown_before, frames_);
 }
@@ -453,11 +472,36 @@ TEST_F(CGameSessionTest, TheNetworkClockIsBroughtUpToDateAsPlayBegins) {
 
 TEST_F(CGameSessionTest, TheLoadingScreenIsPutAwayAndReportsItsUpdates) {
     play();
-    bool reported = false;
-    for (int row = 0; row < engine::CConsole::kMaxRows; ++row) {
-        reported = reported || console_.getRow(row) == "gLevelIndicator: Used 0 calls";
-    }
-    EXPECT_TRUE(reported);
+    EXPECT_TRUE(isReported("gLevelIndicator: Used 0 calls"));
+}
+
+// The mode set blanks the screen, so a moon in the corner of what was there takes no more steps.
+TEST_F(CGameSessionTest, TheLoadingScreenIsResumedBeforeTheSceneIsSetUp) {
+    givenMoonModel(
+        [this](const std::string &path, const std::string &bytes) { givenFile(path, bytes); },
+        "moon.kfm", 1);
+    givenFile("art\\MOONGLOW.RAW", std::string(std::size_t{32} * 32, '\x01'));
+    level_loader_.show(4, true, CLevelLoader::kNoImage);
+    EXPECT_CALL(set_parts_.loading_screen, update(_, _))
+        .WillOnce([this](std::string_view text, bool clear_screen) {
+            level_loader_.update(text, clear_screen);
+        });
+    play();
+    EXPECT_TRUE(isReported("gLevelIndicator: Used 0 calls"));
+}
+
+// The shipped game's least time, waited out before the first frame.
+TEST_F(CGameSessionTest, AQuickLoadsScreenIsHeldBeforePlay) {
+    givenMoonModel(
+        [this](const std::string &path, const std::string &bytes) { givenFile(path, bytes); },
+        "moon.kfm", 1);
+    givenFile("art\\MOONGLOW.RAW", std::string(std::size_t{32} * 32, '\x01'));
+    level_loader_.show(4, false, CLevelLoader::kNoImage);
+    EXPECT_CALL(clock_, sleep(_)).Times(3).WillRepeatedly([this](std::chrono::duration<double>) {
+        EXPECT_EQ(frames_, 0);
+        ++clock_seconds_;
+    });
+    play();
 }
 
 // A paused frame is drawn without processing the game, and presented like any other.

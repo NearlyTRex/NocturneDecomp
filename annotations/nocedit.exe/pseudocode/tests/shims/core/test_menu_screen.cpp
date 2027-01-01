@@ -8,11 +8,16 @@
 #include "core/menu_screen.h"
 #include "nocturne.h"
 #include "nocturne_test.h"
+#include "screen_sprites_support.h"
 #include "ui_support.h"
+
+#include <string>
+#include <vector>
 
 namespace {
 
 using ui_support::stand;
+screen_sprites_support::Stand &screens = screen_sprites_support::stand;
 
 } // namespace
 
@@ -40,7 +45,7 @@ NOCTURNE_TEST(the_fangs_take_the_front_ends_mode) {
     stand.reset();
     g_EditorFont = nullptr;
     nocturne_front_end_fangs(&game);
-    CHECK_EQ(stand.resets, 1);
+    CHECK(stand.renderer == std::vector<std::string>{"start"});
     CHECK_EQ(stand.modes.size(), (size_t)1);
     CHECK_EQ(stand.modes[0], std::string("1280x960x32"));
     CHECK(g_EditorFont == nocturne_menu_font());
@@ -50,90 +55,49 @@ NOCTURNE_TEST(the_fangs_take_the_front_ends_mode) {
     CHECK_EQ(stand.swaps, 1);
     CHECK_EQ(stand.freed, 1);
 
-    // Already in the mode, at the depth: no mode is set. The editor keeps its
-    // own font.
+    // Already in the mode it is set all the same, since a mission may have left
+    // the renderer as it likes. The editor keeps its own font.
     stand.reset();
     mission.is_in_editor = 1;
     g_EditorFont = g_SmallEditorFont;
     nocturne_front_end_fangs(&game);
-    CHECK(stand.modes.empty());
+    CHECK_EQ(stand.modes.size(), (size_t)1);
     CHECK(g_EditorFont == g_SmallEditorFont);
-
-    // A game left at another depth, or a screen of another width, sets it.
-    stand.reset();
-    game.game_bpp = 16;
-    nocturne_front_end_fangs(&game);
-    CHECK_EQ(stand.modes.size(), (size_t)1);
-    game.game_bpp = 32;
-    ui_support::screen(1280, 1024, 32);
-    stand.reset();
-    nocturne_front_end_fangs(&game);
-    CHECK_EQ(stand.modes.size(), (size_t)1);
-    ui_support::screen(1024, 960, 32);
-    stand.reset();
-    nocturne_front_end_fangs(&game);
-    CHECK_EQ(stand.modes.size(), (size_t)1);
     mission.is_in_editor = 0;
     g_UseDirect3D = 0;
 }
 
-// On a wider screen the moon is projected into a 640 viewport, wider by the
-// screen's ratio, inside an overlay that stretches it back; closing puts both
-// back. On a 640 screen, where no overlay opens, or with the software
-// rasteriser drawing, nothing is left to close.
-NOCTURNE_TEST(the_moon_is_widened_on_a_wide_screen) {
+// A lens spans the screen's width, so the moon is as large against the layout
+// as at 4:3 when the lens is shortened by the layout's share of that width.
+NOCTURNE_TEST(the_moon_keeps_its_size_against_the_layout) {
+    g_UseExternalRenderer = 1;
     stand.reset();
+    screens.reset();
     ui_support::screen(640, 480, 32);
     CHECK_EQ(nocturne_menu_scene_begin(112.0f), 112.0f);
     nocturne_menu_scene_end();
-    CHECK(stand.viewports.empty());
+    CHECK(screens.scenes == (std::vector<int>{1, -1}));
 
-    ui_support::screen(960, 480, 32);
-    CHECK_EQ(nocturne_menu_scene_begin(112.0f), 168.0f);
-    CHECK_EQ((int)stand.viewports.size(), 1);
-    CHECK_EQ(stand.viewports[0], 640);
-    CHECK_EQ(stand.overlays[0], 1.5f);
-    CHECK_EQ(stand.overlays_y[0], 1.0f);
+    // Larger at the same shape, the lens is the same.
+    ui_support::screen(1280, 960, 32);
+    CHECK_EQ(nocturne_menu_scene_begin(112.0f), 112.0f);
     nocturne_menu_scene_end();
-    CHECK_EQ(stand.overlays[1], 0.0f);
-    CHECK_EQ(stand.viewports[1], -1);
-
-    // Taller too: stretched both ways, and widened only by how much wider
-    // than 4:3 it is.
-    stand.reset();
+    // 16:9, where the layout is three quarters of the width.
     ui_support::screen(1920, 1080, 32);
-    CHECK_EQ(nocturne_menu_scene_begin(112.0f), 112.0f * (3.0f / 2.25f));
-    CHECK_EQ(stand.overlays[0], 3.0f);
-    CHECK_EQ(stand.overlays_y[0], 2.25f);
+    CHECK_EQ(nocturne_menu_scene_begin(112.0f), 84.0f);
     nocturne_menu_scene_end();
-    // Only taller, it is stretched down and narrowed to match.
-    stand.reset();
-    ui_support::screen(640, 960, 32);
-    CHECK_EQ(nocturne_menu_scene_begin(112.0f), 56.0f);
-    nocturne_menu_scene_end();
-    // A screen of no height has nothing to widen.
-    stand.reset();
-    ui_support::screen(640, 0, 32);
+    // Taller than 4:3 the layout is the whole width.
+    ui_support::screen(1280, 1024, 32);
     CHECK_EQ(nocturne_menu_scene_begin(112.0f), 112.0f);
-    CHECK(stand.overlays.empty());
-    ui_support::screen(960, 480, 32);
-
-    stand.reset();
-    stand.overlay_opens = 0;
-    CHECK_EQ(nocturne_menu_scene_begin(112.0f), 112.0f);
-    CHECK_EQ((int)stand.viewports.size(), 2); // pushed and popped
     nocturne_menu_scene_end();
-    CHECK_EQ((int)stand.viewports.size(), 2);
 
-    // The front end hands the mode back, and the software rasteriser draws at
-    // the screen's width; nothing is pushed or opened.
-    stand.reset();
+    // The same view in software, which needs no scene.
+    screens.reset();
     g_UseExternalRenderer = 0;
-    CHECK_EQ(nocturne_menu_scene_begin(112.0f), 112.0f);
-    CHECK(stand.viewports.empty());
-    CHECK(stand.overlays.empty());
+    ui_support::screen(1920, 1080, 32);
+    CHECK_EQ(nocturne_menu_scene_begin(112.0f), 84.0f);
+    CHECK(screens.scenes.empty());
     nocturne_menu_scene_end();
-    CHECK(stand.viewports.empty());
     g_UseExternalRenderer = 1;
 }
 

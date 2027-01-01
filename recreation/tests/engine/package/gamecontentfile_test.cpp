@@ -38,6 +38,7 @@ SGameContent fullContent() {
     SGameContent content;
     content.title = "Game 2.0_final-cut";
     content.front_end = getShippedGameContent().front_end;
+    content.loading_min_seconds = 1.5;
     content.moon_indicator = getShippedGameContent().moon_indicator;
     content.startup = getShippedGameContent().startup;
     content.sky_scene = getShippedGameContent().sky_scene;
@@ -78,6 +79,7 @@ SGameContent fullContent() {
     content.script = SScriptRun{.steps_per_frame = 1551};
     content.death = SDeath{.fades = false};
     content.next_mission = SNextMission{.continue_wait = EContinueWait::Release};
+    content.save_format = SSaveFormat{.game = "blairwitch2"};
     content.finished_act = SFinishedAct{
         .act_stats = "kills.only", .to_be_continued_seconds = 2.5, .stats_after_credits = true};
     content.automap = SAutomap{.reveal_radius = 30.5,
@@ -648,6 +650,14 @@ INSTANTIATE_TEST_SUITE_P(
                  "features: next_mission: stats: not a key this file takes"},
         SBadCase{"[features.next_mission]\ncontinue = 'click'",
                  "features: next_mission: continue: not one of key, release, none"},
+        SBadCase{"[features.save]\nversion = 9",
+                 "features: save: version: not a key this file takes"},
+        SBadCase{"[features.save]", "features: save: game: not one of nocturne, blairwitch1, "
+                                    "blairwitch2, blairwitch3"},
+        SBadCase{"[features.save]\ngame = 'mine'",
+                 "features: save: game: not one of nocturne, blairwitch1, blairwitch2, "
+                 "blairwitch3"},
+        SBadCase{"[features.save]\ngame = 4", "features: save: game: not a string"},
         SBadCase{"[features.automap]\nzoom = 1",
                  "features: automap: zoom: not a key this file takes"},
         SBadCase{"[features.automap]", "features: automap: reveal_radius: missing"},
@@ -1587,6 +1597,8 @@ INSTANTIATE_TEST_SUITE_P(
                  "stories: loading_indicator: not a [loading_indicator] table"},
         SBadCase{"[stories.loading_indicator]\nbar = 1",
                  "stories: loading_indicator: bar: not a key this file takes"},
+        SBadCase{"[stories.loading_indicator]\nmin_seconds = 61",
+                 "stories: loading_indicator: min_seconds: not from 0 to 60"},
         SBadCase{"[stories.loading_indicator.icon]\nspin = 1",
                  "stories: loading_indicator: icon: spin: not a key this file takes"},
         SBadCase{"[stories.loading_indicator.icon]\nx = 75",
@@ -1675,6 +1687,14 @@ TEST(GameContentFile, OnlyNocturneHasTheAutomap) {
                                              ? std::optional<SAutomapLook>(SAutomapLook{})
                                              : std::nullopt)
             << game.id;
+    }
+}
+
+TEST(GameContentFile, EachGamesSavesAreItsOwn) {
+    for (const SEmbeddedGame &game : getEmbeddedGames()) {
+        const std::expected<SGameContent, std::string> content = parseGameContent(game.text);
+        ASSERT_TRUE(content.has_value()) << content.error();
+        EXPECT_EQ(content->save_format, SSaveFormat{.game = std::string(game.id)}) << game.id;
     }
 }
 
@@ -1834,9 +1854,10 @@ TEST(GameContentFile, BlairWitchTwosFrontEndReads) {
     ASSERT_EQ(content->stories.size(), 1U);
     EXPECT_EQ(content->stories.front().chapters.front().mission, "awakening.msn");
     ASSERT_TRUE(content->controls.has_value());
-    // BW2's 24 rows, Drop item or weapon its own last.
-    ASSERT_EQ(content->controls->bindings.size(), 24U);
-    EXPECT_EQ(content->controls->bindings.back().action, "drop");
+    // BW2's 24 rows, Drop item or weapon its own last, and the enhanced game's two after them.
+    ASSERT_EQ(content->controls->bindings.size(), 26U);
+    EXPECT_EQ(content->controls->bindings[23].action, "drop");
+    EXPECT_EQ(content->controls->bindings.back().action, "view_down");
 }
 
 TEST(GameContentFile, BlairWitchThreesFrontEndReads) {

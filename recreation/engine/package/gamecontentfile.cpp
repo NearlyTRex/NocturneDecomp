@@ -6,6 +6,7 @@
 #include "engine/package/packagedata.h"
 #include "engine/package/tomlfields.h"
 #include "engine/screendevice.h"
+#include "savegame/originalformat.h"
 
 #include <algorithm>
 #include <array>
@@ -37,7 +38,7 @@ constexpr int kMaxPictureY = 479;
 constexpr int kMaxArtSide = 4096;
 constexpr int kMaxAspectSide = 100;
 // The longest a loading screen can be held, a minute.
-constexpr double kMaxStartupSeconds = 60.0;
+constexpr double kMaxLoadingSeconds = 60.0;
 constexpr int kMaxTint = 0xff00;
 constexpr int kMaxColour = 0xff;
 constexpr int kMaxAlpha = 0xffff;
@@ -1327,6 +1328,23 @@ TomlResult<SNextMission> readNextMission(const toml::table &table) {
         return std::unexpected(wait.error());
     }
     return SNextMission{.continue_wait = *wait};
+}
+
+TomlResult<SSaveFormat> readSaveFormat(const toml::table &table) {
+    constexpr std::string_view kWhere = "save: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"game"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    const TomlResult<std::optional<std::string>> game = readString(table, kWhere, "game");
+    if (!game) {
+        return std::unexpected(game.error());
+    }
+    SSaveFormat format{.game = game->value_or("")};
+    if (savegame::findOriginalLayout(format.game) == nullptr) {
+        return std::unexpected(std::format(
+            "{}game: not one of nocturne, blairwitch1, blairwitch2, blairwitch3", kWhere));
+    }
+    return format;
 }
 
 TomlResult<std::optional<double>> readOptionalReal(const toml::table &table, std::string_view where,
@@ -2861,18 +2879,18 @@ TomlResult<void> readStartupVersion(const toml::table &table, std::string_view w
          {.key = "label_y", .field = &version.label_y, .low = 0, .high = version.height - 1}});
 }
 
-// From 0 to kMaxStartupSeconds; 0 when left out.
-TomlResult<double> readStartupSeconds(const toml::table &table, std::string_view where) {
-    const TomlResult<std::optional<double>> seconds = readOptionalReal(table, where, "min_seconds");
+// A loading screen's min_seconds, from 0 to kMaxLoadingSeconds, or none when left out.
+TomlResult<std::optional<double>> readMinSeconds(const toml::table &table, std::string_view where) {
+    TomlResult<std::optional<double>> seconds = readOptionalReal(table, where, "min_seconds");
     if (!seconds) {
-        return std::unexpected(seconds.error());
+        return seconds;
     }
     const double value = seconds->value_or(0.0);
-    if (value < 0.0 || value > kMaxStartupSeconds) {
+    if (value < 0.0 || value > kMaxLoadingSeconds) {
         return std::unexpected(
-            std::format("{}min_seconds: not from 0 to {}", where, kMaxStartupSeconds));
+            std::format("{}min_seconds: not from 0 to {}", where, kMaxLoadingSeconds));
     }
-    return value;
+    return seconds;
 }
 
 TomlResult<SStartup> readStartup(const toml::table &table) {
@@ -2916,11 +2934,11 @@ TomlResult<SStartup> readStartup(const toml::table &table) {
         return std::unexpected(fit.error());
     }
     startup.fit = *fit;
-    const TomlResult<double> min_seconds = readStartupSeconds(table, kWhere);
+    const TomlResult<std::optional<double>> min_seconds = readMinSeconds(table, kWhere);
     if (!min_seconds) {
         return std::unexpected(min_seconds.error());
     }
-    startup.min_seconds = *min_seconds;
+    startup.min_seconds = min_seconds->value_or(0.0);
     return startup;
 }
 
@@ -3072,14 +3090,20 @@ TomlResult<SMoonIndicator> readMoonIndicator(const toml::table &table) {
     return moon;
 }
 
-// [stories.loading_indicator] holds a table for each style's values; the style named is
-// checked for its own when a level loads.
+// [stories.loading_indicator] holds the least time it shows for and a table for each style's
+// values; the style named is checked for its own when a level loads.
 TomlResult<void> readLoadingIndicator(const toml::table &table, SGameContent &content) {
     constexpr std::string_view kWhere = "loading_indicator: ";
-    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"moon", "progress_bar", "icon"});
+    if (TomlResult<void> keys =
+            rejectUnknownKeys(table, kWhere, {"min_seconds", "moon", "progress_bar", "icon"});
         !keys) {
         return std::unexpected(keys.error());
     }
+    const TomlResult<std::optional<double>> min_seconds = readMinSeconds(table, kWhere);
+    if (!min_seconds) {
+        return std::unexpected(min_seconds.error());
+    }
+    content.loading_min_seconds = *min_seconds;
     const TomlResult<const toml::table *> icon = readTable(table, kWhere, "icon");
     if (!icon) {
         return std::unexpected(icon.error());
@@ -4451,9 +4475,14 @@ std::string formatStartup(const SStartup &startup) {
     return text;
 }
 
-// The moon, progress bar and icon indicators, those the game has.
+// The least time one shows for, and the moon, progress bar and icon indicators, those the game
+// has.
 std::string formatLoadingIndicators(const SGameContent &content) {
     std::string text;
+    if (content.loading_min_seconds) {
+        text += std::format("\n[stories.loading_indicator]\nmin_seconds = {}\n",
+                            *content.loading_min_seconds);
+    }
     if (const std::optional<SMoonIndicator> &moon = content.moon_indicator) {
         text += std::format(
             "\n[stories.loading_indicator.moon]\nmodel = {}\nglow_texture = {}\nwindow_size = {}\n"
@@ -4864,7 +4893,7 @@ TomlResult<void> readHudSection(const toml::table &table, SGameContent &content)
 
 // [features]: how the game's own features behave.
 TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &content) {
-    return readSteps<13>({
+    return readSteps<14>({
         [&] { return readInto<SBattery>(table, "battery", readBattery, content.battery); },
         [&] {
             return readInto<SFlashlight>(table, "flashlight", readFlashlight, content.flashlight);
@@ -4878,6 +4907,7 @@ TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &con
             return readInto<SNextMission>(table, "next_mission", readNextMission,
                                           content.next_mission);
         },
+        [&] { return readInto<SSaveFormat>(table, "save", readSaveFormat, content.save_format); },
         [&] {
             return readInto<SFinishedAct>(table, "finished_act", readFinishedAct,
                                           content.finished_act);
@@ -5156,6 +5186,9 @@ std::string formatFeatures(const SGameContent &content) {
     if (const std::optional<SNextMission> &next = content.next_mission) {
         text += std::format("\n[features.next_mission]\ncontinue = {}\n",
                             quoteToml(getKeywordName(next->continue_wait, kContinueWaits)));
+    }
+    if (const std::optional<SSaveFormat> &format = content.save_format) {
+        text += std::format("\n[features.save]\ngame = {}\n", quoteToml(format->game));
     }
     if (const std::optional<SFinishedAct> &finished = content.finished_act) {
         text += formatFinishedAct(*finished);

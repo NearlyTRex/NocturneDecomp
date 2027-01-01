@@ -1,6 +1,7 @@
 #include "common/error/fatalerror.h"
 #include "core/dfont/dfont.h"
 #include "core/game/game.h"
+#include "core/game/viewlook.h"
 #include "core/inivar/inivar.h"
 #include "engine/2d/2d.h"
 #include "engine/3d/3d.h"
@@ -429,6 +430,26 @@ TEST_F(CInivarTest, TheControlModesDefaultsComeFirstThenTheFilesBindings) {
     EXPECT_EQ(game_.automap, 0);
 }
 
+// The stick's choice has no line until the player picks, so the decomp, which shares the file,
+// keeps its own default.
+TEST_F(CInivarTest, TheViewsSettingsAreReadAndWritten) {
+    read();
+    EXPECT_EQ(game_.stick_up_down, std::nullopt);
+    EXPECT_EQ(game_.moved_view, EMovedView::Returns);
+    writeIniData(ini_, owners_);
+    EXPECT_THAT(text_, ::testing::Not(HasSubstr("stickUpDown")));
+    EXPECT_THAT(text_, HasSubstr("movedView=0\r\n"));
+    text_ = "[Control]\r\nstickUpDown=1\r\nmovedView=1\r\nkeyViewUp=30\r\n";
+    read();
+    EXPECT_EQ(game_.stick_up_down, EStickUpDown::MovesView);
+    EXPECT_EQ(game_.moved_view, EMovedView::Stays);
+    EXPECT_EQ(game_.controls.formatBindings(EGameAction::ViewUp), "30");
+    game_.stick_up_down = EStickUpDown::Aims;
+    writeIniData(ini_, owners_);
+    EXPECT_THAT(text_, HasSubstr("stickUpDown=0\r\n"));
+    EXPECT_THAT(text_, HasSubstr("movedView=1\r\n"));
+}
+
 // Without their lines the game autosaves and shows the automap.
 TEST_F(CInivarTest, TheAutosaveAndTheAutomapAreOnWithoutTheirLines) {
     read();
@@ -445,10 +466,11 @@ TEST_F(CInivarTest, ValuesOutsideTheirSettingsAreIgnored) {
 }
 
 TEST_F(CInivarTest, ReadsTheDebugSection) {
-    text_ = "[Debug]\r\nlogConsoleFlag=1\r\nheadOfHorrorCheat=1\r\n";
+    text_ = "[Debug]\r\nlogConsoleFlag=1\r\nheadOfHorrorCheat=1\r\nperfStats=1\r\n";
     read();
     EXPECT_EQ(console_.file_logging_enabled, 1);
     EXPECT_EQ(game_.head_of_horror_cheat, 1);
+    EXPECT_EQ(game_.perf_stats, 1);
 }
 
 TEST_F(CInivarTest, ReadsThePodChecks) {
@@ -527,6 +549,7 @@ TEST_F(CInivarTest, WritesEverySettingBackToItsSection) {
     EXPECT_THAT(text_, HasSubstr("autosave=1\r\n"));
     EXPECT_THAT(text_, HasSubstr("automap=1\r\n"));
     EXPECT_THAT(text_, HasSubstr("logConsoleFlag=1\r\n"));
+    EXPECT_THAT(text_, HasSubstr("perfStats=0\r\n"));
 }
 
 TEST_F(CInivarTest, ACensoredGameLeavesItsCensoredSettingsUnwritten) {

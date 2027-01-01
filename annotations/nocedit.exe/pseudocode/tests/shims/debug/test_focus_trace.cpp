@@ -55,6 +55,7 @@ NOCTURNE_TEST(a_focus_gain_logs_the_calls_and_draws_after_it) {
     setenv("NOCTURNE_FOCUS_TRACE", trace_dir().string().c_str(), 1);
 #endif
     stand.reset();
+    g_CGamePtr = nullptr; // before there is a game
     nocturne_focus_trace_arm();
     CHECK_EQ(g_nocturne_focus_trace_active, 1);
 

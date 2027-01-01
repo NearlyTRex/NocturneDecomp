@@ -23,19 +23,18 @@ class Folder:
         return os.path.getsize(self.entries[path])
 
 
-class Image(IsoImage):
-    def __init__(self, path):
-        # The image stays open for as long as its files are read
-        self.handle = open(path, "rb")
-        try:
-            super().__init__(self.handle)
-        except Exception:
-            self.handle.close()
-            raise
+def _open_image(path):
+    """A disc image, its file left open for as long as the image is read."""
+    handle = open(path, "rb")
+    try:
+        return IsoImage(handle)
+    except Exception:
+        handle.close()
+        raise
 
 
 def open_source(path):
-    return Folder(path) if os.path.isdir(path) else Image(path)
+    return Folder(path) if os.path.isdir(path) else _open_image(path)
 
 
 class DiscSet:

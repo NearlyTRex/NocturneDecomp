@@ -2,6 +2,7 @@
 
 #include "common/input/scancode.h"
 #include "common/text/windows1252.h"
+#include "platform/sdl/windowicon.h"
 
 #include <SDL3/SDL.h>
 #include <stdexcept>
@@ -136,6 +137,7 @@ CSdlWindow::CSdlWindow(std::string_view title, int width, int height, IClock &cl
     if (!window_ || !SDL_StartTextInput(window_.get())) {
         throw std::runtime_error(SDL_GetError());
     }
+    applyWindowIcon(window_.get());
     // mainWindowProc answered WM_SETCURSOR with no cursor over the window; the game draws its own
     // pointer where it wants one.
     if (!SDL_HideCursor()) {

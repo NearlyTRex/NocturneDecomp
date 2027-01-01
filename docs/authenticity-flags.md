@@ -81,7 +81,7 @@ flag.
 
 ## What is gated
 
-96 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
+99 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
 honest reason its default is what it is.
 
 **`host` — the shipped behaviour depends on Win32 + DirectDraw and cannot be reproduced**
@@ -154,7 +154,8 @@ shipped", but it is not a bug in the retail game.
 | `GOGGLES_OFF_FRAME` | a cutscene that switches the goggles off draws its first frame instead of presenting the untextured background bake |
 | `GOGGLES_CAMERA_HOLD` | a script's timed camera hold (a scare cut such as CASTLE1's ghoul spook) runs out while the goggles are on, instead of cutting the view away when they next come off |
 | `LIGHT_FILTER_LOAD` | the HQ projector keeps the briefing slides its script added when a save is loaded, instead of showing one image throughout |
-| `LOAD_WALK` | an NPC saved part way through a scripted walk stands when the save loads, instead of walking forward for ever (the Colonel after HQ-ACT1's intro) |
+| `LOAD_WALK` | a character saved part way through a scripted walk walks on to where it was sent when the save loads, or stands if the save doesn't say, instead of walking forward for ever (the Colonel after HQ-ACT1's intro) |
+| `LINE_STEP` | a nearly level 2D line steps evenly along its length, instead of leaving a stray dot at its end that comes and goes as the automap is panned, and one cut at the map's edge keeps its steps instead of wavering as it slides |
 | `HELPER_DEATH` | when a companion the mission needs dies, the hero is held still through the death sequence and the game ends on the Game Over menu instead of dropping to the main menu |
 | `PAUSE_SOUND` | the pause menu holds every sound where it is, so Return, Save or a visit to Options carries on mid-line and mid-song, even across a switch of mixing, rate or device, instead of killing them all and restarting only the ambience and the music from the top |
 | `LIGHT_OUTLINE` | a beam or lamp whose edge passes within a foot of the camera leaves no sharp-cornered dark patch on the ground |
@@ -188,6 +189,8 @@ shipped", but it is not a bug in the retail game.
 | `HERO_LOOK_AIM` | Scat's aim follows look input under auto-aim until a target takes it, as the Stranger's does |
 | `SAVE_SLOTS` | saves are picked from a slot list instead of typed |
 | `AUTOSAVE` | `AUTO.NOC` is written when a cutscene ends and when a mission starts, and the single-player submenu offers Continue |
+| `SET_STATE` | a save keeps each camera's ambient light and group, as the recreation's do, and one whose set state is version 2 or 3 loads instead of ending the game with "Set saveState info is invalid version 3" |
+| `SAVE_FORMAT` | saves are written as `.nsav`, the recreation's format, and either game loads the other's; a `.noc` still loads and is never written over. Retail can't read a `.nsav`: `--export-save <path>` writes it out as a `.noc` |
 | `GAMEPAD` | SDL's game-controller layer instead of 1999's joyGetPos |
 | `WINDOW_MESSAGES` | the window proc sees a mouse wheel |
 | `TEXT_PROMPTS` | a text prompt brings up the platform's own keyboard, where it has one |
@@ -197,7 +200,7 @@ shipped", but it is not a bug in the retail game.
 | `HUD` | the in-game HUD is shim code laid out in boxes inside the scene's picture: the inventory panels drawn over the finished scene with their text on them at any size, the pickup help under the top letterbox, the death banner clear of the message line and the Game Over dialog, and letterbox bars that keep their proportion on a wider screen |
 | `STATUS_BAR_WIDTH` | another player's or a companion's status bar is as long as its maximum health, 100 being the shipped width |
 | `PUSH_SOUND` | a pushed box scrapes on every shove of a long push, not only the first |
-| `MENU` | the front end's screens are shim pages carrying every menu addition: titles below the logo, a Gameplay page beside Graphic Options, PLAY and MULTIPLAYER, window mode, the resolution table applied at once with 16:9 modes and a 4:3 mode at each of their heights up to 3840x2160, widescreen pillarbox or pan-and-scan, a choice of upscaling filters (FSR, Lanczos, GSR, NIS, xBR), FXAA anti-aliasing, a frame limit, system text, Movie Vol, Reverb, the gamepad's tuning, tank or camera movement, bindings that follow the control type, and the build's version in the corner |
+| `MENU` | the front end's screens are shim pages carrying every menu addition: titles below the logo, a Gameplay page beside Graphic Options, PLAY and MULTIPLAYER, window mode, the resolution table applied at once with 16:9 modes and a 4:3 mode at each of their heights up to 3840x2160, widescreen pillarbox or pan-and-scan, a choice of upscaling filters (FSR, Lanczos, GSR, NIS, xBR), FXAA anti-aliasing, a frame limit, system text, Movie Vol, Reverb, the gamepad's tuning, tank or camera movement, moving a pan-and-scan shot up and down, bindings that follow the control type, and the build's version in the corner |
 | `CONSOLE` | the console fills the window and keeps scrollback |
 | `DEBUG_WINDOW` | the script and light debug views open in a resizable window of their own, and the game's camera keeps the whole screen |
 | `ATTRACT_MOVIES` | the menu cycles NOC1..NOC4 after its splash music |

@@ -25,9 +25,9 @@
 // They are taken when a direction is first held and kept while it is held
 // unchanged, so a camera cut mid-stride does not turn the hero round.
 //
-// On a pad the right stick does not steer the hero: its vertical looks with
-// the view (game/widescreen_focus.h) and its horizontal does nothing. Point up
-// and down keep their bindings.
+// On a pad the right stick does not turn the hero. Its vertical moves the view
+// unless the player has it aim (game/view_look.h); Point up and down keep
+// their bindings.
 //
 // Held Strafe on gives the shipped controls back for as long as it is held, and
 // the goggles for as long as they are on, so the hero can aim and look

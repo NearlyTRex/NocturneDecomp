@@ -9,9 +9,12 @@
 #include "core/console.h"
 #include "nocturne.h"
 #include "nocturne_test.h"
+#include "screen_sprites_support.h"
 #include "ui_support.h"
 
 #include <cstring>
+#include <string>
+#include <vector>
 
 namespace {
 
@@ -141,6 +144,23 @@ NOCTURNE_TEST(the_keys_and_the_wheel_scroll_the_window) {
     g_CKeysPtr = nullptr;
     nocturne_console_process_input(100, 20);
     CHECK_EQ(nocturne_console_view_top(100, 30), 71);
+}
+
+// One the renderer draws leaves the framebuffer be.
+NOCTURNE_TEST(a_glyph_is_the_renderers_where_it_has_the_frame) {
+    ui_support::screen(64, 64, 32);
+    stand.reset();
+    screen_sprites_support::stand.reset();
+    screen_sprites_support::stand.on_target = 1;
+    SFontGlyph &a = g_FontTable['A' - 0x20];
+    a.width = 1;
+    a.bitmap[0] = 1;
+    g_ColorTable32[5] = 0x00ff00;
+    nocturne_console_draw_char('A', 4, 6, 5, 2);
+    nocturne_console_draw_char('A', 63, 0, 5, 2); // does not fit
+    CHECK(stand.glyphs == std::vector<std::string>{"A 4 6 5 2"});
+    CHECK_EQ(ui_support::pixel32(4, 6), 0u);
+    screen_sprites_support::stand.reset();
 }
 
 // A glyph is drawn at the scale asked, in the framebuffer's depth, where it

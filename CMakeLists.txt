@@ -62,6 +62,7 @@ include("${CMAKE_SOURCE_DIR}/cmake/version_header.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/sources.cmake")
 
 include("${CMAKE_SOURCE_DIR}/cmake/compile_flags.cmake")
+include("${CMAKE_SOURCE_DIR}/cmake/savegame.cmake")
 
 if(NOCTURNE_BUILD_CHECK)
     include("${CMAKE_SOURCE_DIR}/cmake/check_target.cmake")

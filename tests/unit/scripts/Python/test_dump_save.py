@@ -77,6 +77,7 @@ def test_a_full_dictionary_starts_again():
 @pytest.mark.parametrize("data, text", [
     (b"EFD\0" + compress(b"a\r\nb\r\n"), "a\nb\n"),
     (b"LZW\0" + compress(b"a\r\n"), "a\n"),
+    (b"NSAV" + compress(b"a\n"), "a\n"),
     (b"plain\r\n", "plain\n"),
     (b"EF", "EF"),
 ])
@@ -252,7 +253,17 @@ def test_the_recreations_framed_blocks_follow_the_last_section():
     sections = dump_save.parse(text)
     assert names(sections)[-2:] == ["Automap", "Notes"]
     assert sections[-2][3] == "grid 2x1x2, 1 runs over 4 cubes, complete 1"
-    assert sections[-1][3] == "2 lines, a block no game here reads"
+    assert sections[-1][3] == "2 lines, a block this doesn't read"
+
+
+def test_walks_and_cameras_are_a_line_each():
+    text = save(tail=["//-- BEGIN Walks 2", '"Hans","Way 1","(none)",1,3,30,-1,0',
+                      '"Colonel","(none)","Door",2,-1,1e+30,2.5,1', "//-- END Walks",
+                      "//-- BEGIN Cameras 3", "0.25,0", "1,3", "1e-05,-1", "//-- END Cameras"])
+    sections = dump_save.parse(text)
+    assert names(sections)[-2:] == ["Walks", "Cameras"]
+    assert sections[-2][3] == "2 walks"
+    assert sections[-1][3] == "3 cameras"
 
 
 @pytest.mark.parametrize("tail, message", [
@@ -260,6 +271,9 @@ def test_the_recreations_framed_blocks_follow_the_last_section():
     (["//-- BEGIN Notes 1", "a", "//-- END Other"], "expected '//-- END Notes'"),
     (["//-- BEGIN Automap 4", "town.geo", "2,1,2,1", "4", "//-- END Automap"],
      "Automap has 3 lines, its BEGIN line says 4"),
+    (["//-- BEGIN Walks 1", '"Hans","Way"', "//-- END Walks"], "not one of the walks"),
+    (["//-- BEGIN Cameras 1", "bright", "//-- END Cameras"], "not one of the cameras"),
+    (["//-- BEGIN Cameras 2", "1,1"], "Cameras has 1 lines, its BEGIN line says 2"),
 ])
 def test_a_damaged_block_is_a_departure(tail, message):
     with pytest.raises(dump_save.SaveFormatError, match=message):
@@ -269,6 +283,47 @@ def test_a_damaged_block_is_a_departure(tail, message):
 def test_automap_runs_must_cover_the_grid():
     with pytest.raises(dump_save.SaveFormatError, match="the runs cover 3 cubes of 4"):
         dump_save.parse(save(automap=["2,1,2,0", "1 2"]))
+
+
+def recreation_save(extra=(), tail=()):
+    """A save in the recreation's format; extra goes before its end, tail after it."""
+    block = mission()
+    lines = ["nsav 1", "section save 1 2", 'game = "nocturne"', 'writer = "a \\"test\\", 1"',
+             f"section mission 1 {len(block)}", *block, "section heroes 1 2", "local = 0",
+             'hero = "A"', "section events 1 3", 'event = "one"', 'event = "two"',
+             'timer = 2.5, "three"', "section script 1 0", *extra, "end", *tail]
+    return "\n".join(lines) + "\n"
+
+
+def test_a_recreation_save_is_its_named_sections():
+    sections = dump_save.parse(recreation_save(["section weather 2 1", "rain = 1e-05,true"]))
+    assert names(sections) == ["header", "save", "mission", "heroes", "events", "script", "weather"]
+    assert sections[0][3] == "the recreation's format, version 1"
+    assert sections[2][3].startswith("version 1, 'town', version 7, 1 actors")
+    assert sections[4][3] == "version 1, event x2, timer"
+    assert sections[5][3] == "version 1, empty"
+    assert sections[6][3] == "version 2, rain"
+
+
+def test_lines_after_a_recreation_saves_end_are_unread():
+    assert dump_save.parse(recreation_save(tail=["stray"]))[-1][3] == "1 lines no section reads"
+
+
+@pytest.mark.parametrize("old, new, message", [
+    ("nsav 1", "nsav 2", "format version '2' is not one this reads"),
+    ("nsav 1", "nsav x", "format version 'x' is not one this reads"),
+    ("section heroes", "heroes", "expected a section, found 'heroes 1 2'"),
+    ("section heroes", "section save", "the section 'save' is there twice"),
+    ("section script 1 0\n", "", "missing sections: script"),
+    ("\nend\n", "\n", "the text ends where a section or 'end' should be"),
+    ('hero = "A"', 'hero = "A', "not a field: 'hero = \"A'"),
+    ('hero = "A"', 'hero = "\\A"', "not a field"),
+    ("section mission 1 ", "section mission 1 1", "lines, its section says 1"),
+])
+def test_a_damaged_recreation_save_is_a_departure(old, new, message):
+    with pytest.raises(dump_save.SaveFormatError) as departure:
+        dump_save.parse(recreation_save().replace(old, new, 1))
+    assert message in str(departure.value)
 
 
 @pytest.fixture(name="files")

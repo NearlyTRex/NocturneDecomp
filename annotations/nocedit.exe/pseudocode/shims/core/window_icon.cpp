@@ -11,18 +11,18 @@
 #include <SDL.h>
 #include <cstring>
 
-// Either header defines NOCTURNE_ICON_WIDTH / _HEIGHT, plus NOCTURNE_ICON_RGBA
-// when the width is non-zero. The committed one is the default; the generated
+// Either header declares NOCTURNE_ICON_WIDTH, _HEIGHT and _RGBA, or defines
+// NOCTURNE_ICON_EMPTY when it has no icon. The committed one is the default; the generated
 // one appears in the build tree only under -DNOCTURNE_ICON_FROM_EXE=ON, and
 // CMake selects it by defining that macro here too.
 #ifdef NOCTURNE_ICON_FROM_EXE
 #include "nocturne_icon.h"
 #else
-#include "core/window_icon_moon.h"
+#include "icon/window_icon_moon.h"
 #endif
 
 extern "C" void nocturne_apply_window_icon(SDL_Window *window) {
-#if NOCTURNE_ICON_WIDTH > 0
+#ifndef NOCTURNE_ICON_EMPTY
     if (!window)
         return;
 

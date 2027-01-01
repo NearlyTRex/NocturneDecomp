@@ -38,12 +38,69 @@ bool CGlDevice::isFrameLocked() const {
     return frame_locked_;
 }
 
+bool CGlDevice::isFrameOnTarget() const {
+    return target_ahead_ && !frame_locked_ && !hold_locked_ && !in_scene_;
+}
+
+void CGlDevice::settleFrame() {
+    if (!isFrameOnTarget()) {
+        return;
+    }
+    static_cast<void>(lockFrame());
+    // Unlocked without an upload: the image is what the target holds.
+    frame_locked_ = false;
+}
+
+bool CGlDevice::holdArea(int place, const common::SViewport &area) {
+    if (!isFrameOnTarget()) {
+        return false;
+    }
+    flush();
+    filterScene();
+    return held_areas_.hold(place, scene_.getFramebuffer(), area, height_);
+}
+
+bool CGlDevice::returnArea(int place) {
+    if (!held_areas_.has(place)) {
+        return false;
+    }
+    flush();
+    // The rest of the image goes up first where it is the newest.
+    if (!target_ahead_) {
+        scene_.upload(image_, layout_, width_, height_, pitch_);
+        invalidate();
+    }
+    held_areas_.giveBack(place, scene_.getFramebuffer(), height_);
+    frame_has_2d_ = true;
+    target_ahead_ = !frame_locked_;
+    if (frame_locked_) {
+        scene_.readBack(image_, layout_, pitch_);
+    }
+    return true;
+}
+
+void CGlDevice::dropArea(int place) {
+    held_areas_.drop(place);
+}
+
+CGlSprites &CGlDevice::getSprites() {
+    return sprites_;
+}
+
+void CGlDevice::beginSprites() {
+    flush();
+    filterScene();
+    frame_has_2d_ = true;
+    invalidate();
+}
+
 bool CGlDevice::lockHoldBuffer() {
     if (!hasMode()) {
         return false;
     }
     finishScene();
     pointEngineAt(hold_rows_);
+    hold_locked_ = true;
     return true;
 }
 
@@ -52,6 +109,7 @@ bool CGlDevice::unlockHoldBuffer() {
         return false;
     }
     pointEngineAt(rows_);
+    hold_locked_ = false;
     // Stretched over the whole target, as the engine's own blit from the hold buffer was.
     scene_.upload(hold_, layout_, kHoldWidth, kHoldHeight,
                   kHoldWidth * common::getBytesPerPixel(layout_));
@@ -67,10 +125,16 @@ bool CGlDevice::beginOverlay(const SOverlayPlacement &placement) {
         return false;
     }
     flush();
+    // A locked image goes up when it is unlocked.
+    if (!target_ahead_ && !frame_locked_ && !in_scene_) {
+        scene_.upload(image_, layout_, width_, height_, pitch_);
+        invalidate();
+    }
     filterScene();
     static_cast<void>(depth_.hold(scene_.getFramebuffer(), width_, height_));
     clearDepth();
     overlay_ = placement;
+    overlay_opened_scene_ = beginScene();
     return true;
 }
 
@@ -80,7 +144,14 @@ void CGlDevice::endOverlay() {
     }
     flush();
     static_cast<void>(depth_.giveBack(scene_.getFramebuffer(), width_, height_));
+    closeOverlay();
+}
+
+void CGlDevice::closeOverlay() {
     overlay_.reset();
+    if (std::exchange(overlay_opened_scene_, false)) {
+        in_scene_ = false;
+    }
 }
 
 const std::optional<SOverlayPlacement> &CGlDevice::getOverlay() const {
@@ -119,6 +190,7 @@ void CGlDevice::clearColor() {
     scene_.bind();
     gl_.ClearColor(0.0F, 0.0F, 0.0F, 1.0F);
     gl_.Clear(GL_COLOR_BUFFER_BIT);
+    frame_has_2d_ = false;
     // While locked the image is the frame, and unlocking would upload it over the clear.
     if (frame_locked_) {
         std::ranges::fill(image_, std::byte{0});

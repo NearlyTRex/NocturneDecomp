@@ -49,16 +49,12 @@ int nocturne_menu_start_y(int rows);
 // logo, lifted as that is only when the list would otherwise run off.
 int nocturne_menu_titled_y(int lines);
 
-// The moon's 3D on a front end larger than 640x480. CMoon::render projects it
-// into a 640x480 viewport, and an overlay pass (renderer/trigl_device.h)
-// stretches that over the whole screen; the projection is widened by how much
-// wider than 4:3 the screen is, so the sky and its bats fill it at their own
-// proportions rather than stretched. CDemonRenderer's rotation matrix already
-// corrects the vertical for the window's width over the viewport's
-// (buildRotationMatrix), so widening the field of view by the same ratio is all
-// it takes. Returns the field of view to project at: `field_of_view` itself at
-// 640x480, or when the software rasteriser is drawing (it draws at the
-// screen's own size already), where nothing is done.
+// The moon's 3D, in a scene of its own where the renderer draws it
+// (nocturne_screen_scene_begin). Returns the field of view to project at. The
+// engine's is a lens, a larger one drawing larger, and spans the screen's
+// width (setupCameraAndProjection), so on a wide screen it is shortened to
+// span the layout's: the moon and its bats are the size they are at 4:3
+// against the layout, with more sky at the sides.
 float nocturne_menu_scene_begin(float field_of_view);
 void nocturne_menu_scene_end(void);
 

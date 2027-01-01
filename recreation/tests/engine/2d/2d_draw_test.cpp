@@ -89,14 +89,25 @@ TEST_P(C2dDrawTest, APixelIsBoundedByTheScreenNotTheClip) {
                           ".......#\n");
 }
 
-// The original's error steps by the run rather than twice it, so the first rise comes early.
 TEST_P(C2dDrawTest, AShallowLineStepsAcross) {
     two_d_.setActiveRenderColor(9);
     two_d_.drawLine(0, 0, 7, 2);
-    EXPECT_EQ(picture(9), "###.....\n"
-                          "...####.\n"
-                          ".......#\n"
+    EXPECT_EQ(picture(9), "##......\n"
+                          "..####..\n"
+                          "......##\n"
                           "........\n"
+                          "........\n"
+                          "........\n");
+}
+
+// The original left the step to the last pixel, a dot on its own at the line's end.
+TEST_P(C2dDrawTest, ALineAlmostLevelStepsHalfway) {
+    two_d_.setActiveRenderColor(9);
+    two_d_.drawLine(0, 2, 7, 3);
+    EXPECT_EQ(picture(9), "........\n"
+                          "........\n"
+                          "####....\n"
+                          "....####\n"
                           "........\n"
                           "........\n");
 }
@@ -107,8 +118,8 @@ TEST_P(C2dDrawTest, ASteepLineIsDrawnFromItsUpperEndDown) {
     EXPECT_EQ(picture(9), ".#......\n"
                           ".#......\n"
                           ".#......\n"
-                          ".#......\n"
-                          ".#......\n"
+                          "..#.....\n"
+                          "..#.....\n"
                           "..#.....\n");
 }
 
@@ -135,8 +146,31 @@ TEST_P(C2dDrawTest, ALineThroughTheClipIsCutAtItsSides) {
                           "........\n");
 }
 
-// Cut at the left, the line's other end is still past the top.
-TEST_P(C2dDrawTest, ALineCutAcrossACornerIsCutTwice) {
+// The step is where the whole line has it, and not half way along the part that shows.
+TEST_P(C2dDrawTest, ALineCutShortKeepsItsSteps) {
+    two_d_.setActiveRenderColor(9);
+    two_d_.clipLineGlobal(-10, 2, 7, 3);
+    two_d_.clipLineGlobal(2, 1, 19, 2);
+    EXPECT_EQ(picture(9), "........\n"
+                          "..#####.\n"
+                          "........\n"
+                          ".######.\n"
+                          "........\n"
+                          "........\n");
+}
+
+TEST_P(C2dDrawTest, ALineEndingInTheClipIsDrawnToItsEnd) {
+    two_d_.setActiveRenderColor(9);
+    two_d_.clipLineGlobal(4, -3, 4, 2);
+    EXPECT_EQ(picture(9), "........\n"
+                          "....#...\n"
+                          "....#...\n"
+                          "........\n"
+                          "........\n"
+                          "........\n");
+}
+
+TEST_P(C2dDrawTest, ALineAcrossACornerIsCutAtBothSides) {
     two_d_.setActiveRenderColor(9);
     two_d_.clipAndDrawLine(0, 3, 3, 0, two_d_.getClipRect());
     EXPECT_EQ(picture(9), "........\n"
@@ -158,7 +192,7 @@ TEST_P(C2dDrawTest, ALineInsideTheBoundsIsDrawnWhole) {
                           "........\n");
 }
 
-// The first only shares a side with the bounds once its left end is moved onto it.
+// The first passes their corner, its ends past a side each.
 TEST_P(C2dDrawTest, ALinePastTheBoundsDrawsNothing) {
     two_d_.setActiveRenderColor(9);
     two_d_.clipLineGlobal(0, 1, 1, 0);
@@ -265,6 +299,8 @@ TEST_F(C2dStateTest, LinesAtADepthWithNoColourTableAreFatal) {
                 ThrowsMessage<common::CFatalError>(StrEq("hLine - invalid bitsPerPixel")));
     EXPECT_THAT([this] { two_d_.drawVLine(0, 0, 3); },
                 ThrowsMessage<common::CFatalError>(StrEq("vLine - invalid bitsPerPixel")));
+    EXPECT_THAT([this] { two_d_.fillRectColor(0, 0, 3, 3, 1); },
+                ThrowsMessage<common::CFatalError>(StrEq("hLine - invalid bitsPerPixel")));
 }
 
 TEST_F(C2dStateTest, APixelAtADepthWithNoColourTableIsLeftOut) {

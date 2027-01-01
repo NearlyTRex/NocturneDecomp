@@ -33,12 +33,16 @@ struct SSceneReframe {
 
 // Wider than 4:3.
 [[nodiscard]] bool getScreenWide(SExtent screen);
+// The scene rows a screen wider than 4:3 has room for at its full width.
+[[nodiscard]] float getSceneRowsShown(SExtent screen);
 // Nothing at 480 lines or fewer, where the scene and the screen are one space, at 4:3 or
-// narrower, or for Stretch, which is the renderer's own fill. Until a scene reports its focus
-// the pan-and-scan crop sits at the middle of the shot.
-[[nodiscard]] std::optional<SSceneReframe> getSceneReframe(EWidescreen mode, SExtent screen);
+// narrower, or for Stretch, which is the renderer's own fill. crop_top is the pan-and-scan crop's
+// first scene row (CPanAndScan), held to the shot; without one it is the middle of the shot.
+[[nodiscard]] std::optional<SSceneReframe>
+getSceneReframe(EWidescreen mode, SExtent screen, std::optional<float> crop_top = std::nullopt);
 // Where the screen shows a point of the camera's space: as it is at 480 lines or fewer, else
 // stretched over the screen as the renderer stretches it, then moved as the reframe moves it.
-[[nodiscard]] SPoint getScenePointOnScreen(EWidescreen mode, SExtent screen, SPoint scene);
+[[nodiscard]] SPoint getScenePointOnScreen(EWidescreen mode, SExtent screen, SPoint scene,
+                                           std::optional<float> crop_top = std::nullopt);
 
 } // namespace nocturne::common

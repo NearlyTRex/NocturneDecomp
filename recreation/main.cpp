@@ -20,6 +20,8 @@
 #include "core/game/automap.h"
 #include "core/game/chapterselectmode.h"
 #include "core/game/game.h"
+#include "core/game/perfoverlay.h"
+#include "core/game/saveexport.h"
 #include "core/game/saveslots.h"
 #include "core/gore/gore.h"
 #include "core/ground/ground.h"
@@ -141,6 +143,7 @@ public:
           gamepad_(gamepad) {
         sound_.setMusicHandler(
             [this](float seconds) { attract_movies_.setMusicDuration(seconds); });
+        screen_.setFrameOverlay(perf_overlay_);
     }
 
     void initializeGameSystems() {
@@ -266,6 +269,15 @@ private:
                                      .gamepad = gamepad_,
                                      .messages = messages_,
                                      .pod = pod_};
+    core::CPerfOverlay perf_overlay_{
+        {.game = game_,
+         .fonts = fonts_,
+         .screen = screen_,
+         .special = special_,
+         .two_d = two_d_,
+         .three_d = three_d_,
+         .clock = clock_,
+         .save_settings = [this] { core::writeIniData(ini_, ini_owners_); }}};
     engine::CTexture texture_{{.dosio = dosio_,
                                .two_d = two_d_,
                                .screen = screen_,
@@ -458,7 +470,9 @@ private:
                                       .crt_random = crt_random_,
                                       .console = console_,
                                       .content = pod_.getGameContent(),
-                                      .display = display_}};
+                                      .display = display_,
+                                      .clock = clock_,
+                                      .raw_input = winrun_}};
     core::CDemonMission mission_{{.dosio = dosio_,
                                   .messages = messages_,
                                   .game = game_,
@@ -566,12 +580,17 @@ int run(std::span<const std::string_view> args) {
     if (const std::optional<std::string> where = nocturne::platform::describePathRoots(roots)) {
         std::println(stderr, "nocturne: {}", *where);
     }
+    nocturne::platform::CLayeredFileSystem file_system(host, roots.getFolders());
+    // An export needs none of the game's files.
+    if (const std::optional<core::SExportRun> exported = core::runExportOption(args, file_system)) {
+        std::println(stderr, "nocturne: {}", exported->message);
+        return exported->succeeded ? 0 : 1;
+    }
     // Without it the game would stop deep in its start-up with nothing on screen to say why.
     if (!nocturne::platform::hasGameData(host, roots)) {
         sdl::reportMissingGameData(roots, nocturne::platform::describeMissingGameData(host, roots));
         return 1;
     }
-    nocturne::platform::CLayeredFileSystem file_system(host, roots.getFolders());
     sdl::CSdlClock clock;
     sdl::CSdlWindow window(wincore::CWinRun::kApplicationTitle, kWidth, kHeight, clock);
     sdl::CSdlGamepad gamepad;

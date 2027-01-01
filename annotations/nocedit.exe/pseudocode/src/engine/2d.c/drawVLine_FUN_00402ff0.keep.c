@@ -13,6 +13,11 @@ void __cdecl engine_2d_c_drawVLine_FUN_00402ff0(int x,int y1,int y2)
   ushort uVar3;
   uint uVar4;
 
+#if !NOCTURNE_AUTHENTIC_MENU
+  if (nocturne_screen_vline(x,y1,y2) != 0) {
+    return;
+  }
+#endif
   if ((g_ClipLeft <= x) && (x <= g_ClipRight)) {
     if (y1 < g_ClipTop) {
       y1 = g_ClipTop;

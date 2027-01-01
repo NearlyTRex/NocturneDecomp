@@ -66,6 +66,7 @@ void Stand::reset() {
     g_JoyYPos = 0;
     g_JoyButtons = 0;
     g_UseOSFonts = 0;
+    g_InputDisabled = 0;
     g_GlobalDeltaTimeInt = 0;
     g_CDemonCameraInstance.framebuffer_width = 640;
     screen(640, 480);
@@ -100,6 +101,8 @@ using screens_support::stand;
 
 int g_WindowWidth = 640;
 int g_WindowHeight = 480;
+int g_UseExternalRenderer = 0;
+int g_InputDisabled = 0;
 CBitFont s_theme_font = {};
 CBitFont s_medium_font = {};
 CBitFont s_small_font = {};
@@ -181,6 +184,10 @@ void __cdecl wincore_wddvmem_cpp_swapBuffers_FUN_005eda20(void) {
 int __cdecl wincore_winrun_cpp_getTime_FUN_005f2dc0(void) {
     s_time += stand.time_step;
     return s_time;
+}
+
+void __cdecl wincore_winrun_cpp_processWindowMessages_FUN_005f35e0(void) {
+    stand.calls.push_back("messages");
 }
 
 int __cdecl wincore_winrun_cpp_getNextKeypress_FUN_005f2e90(void) {

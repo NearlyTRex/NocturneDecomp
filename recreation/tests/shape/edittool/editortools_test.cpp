@@ -1,4 +1,5 @@
 #include "common/error/fatalerror.h"
+#include "common/video/presentation.h"
 #include "engine/2d/2d.h"
 #include "engine/3d/3d.h"
 #include "engine/font/bitfont.h"
@@ -20,6 +21,7 @@
 #include "tests/mocks/platform/mockclock.h"
 #include "tests/mocks/platform/mockheap.h"
 #include "tests/mocks/platform/mockrenderer.h"
+#include "tests/mocks/platform/mockspriterenderer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -511,6 +513,50 @@ TEST_F(CEditorToolsTest, UnderTheHardwareRendererTheFrameIsPulledIntoTheScreenFi
     screen_.fill(0);
     editor_tools_.restoreWindowAndCleanup();
     EXPECT_EQ(screen_.pixel(30, 30), 0xabcdefU);
+}
+
+// Locked and unlocked instead, the frame would count as presented, and the window drawn on it as
+// nothing new.
+TEST_F(CEditorToolsTest, AFrameTheRendererHoldsAloneIsSettledForTheWindow) {
+    ON_CALL(renderer_, init(_)).WillByDefault(Return(1));
+    ON_CALL(renderer_, setVideoMode2(_, _, _, _)).WillByDefault(Return(1));
+    ON_CALL(renderer_, lockFrame()).WillByDefault(Return(1));
+    special_.setUseDirect3D(true);
+    ASSERT_EQ(special_.setResolutionAndColorTable(kScreenWidth, kScreenHeight, 32), 1);
+    platform::MockSpriteRenderer sprites;
+    ON_CALL(renderer_, getSprites()).WillByDefault(Return(&sprites));
+    EXPECT_CALL(renderer_, lockFrame).Times(0);
+    editor_tools_.createModalWindow(10, 20, 50, 40, "", 0);
+    EXPECT_GT(screen_.settles, 0);
+    screen_.settles = 0;
+    editor_tools_.restoreWindowAndCleanup();
+    EXPECT_GT(screen_.settles, 0);
+}
+
+// Each window's area, a pixel's margin round it, in a place of its own until it closes; one opened
+// to keep nothing has none.
+TEST_F(CEditorToolsTest, TheRendererHoldsWhatIsUnderAWindowWhereItCan) {
+    ON_CALL(renderer_, init(_)).WillByDefault(Return(1));
+    ON_CALL(renderer_, setVideoMode2(_, _, _, _)).WillByDefault(Return(1));
+    ON_CALL(renderer_, lockFrame()).WillByDefault(Return(1));
+    special_.setUseDirect3D(true);
+    ASSERT_EQ(special_.setResolutionAndColorTable(kScreenWidth, kScreenHeight, 32), 1);
+    screen_.settles = 0;
+    const ::testing::InSequence order;
+    EXPECT_CALL(renderer_,
+                holdArea(0, common::SViewport{.x = 9, .y = 19, .width = 42, .height = 22}))
+        .WillOnce(Return(true));
+    EXPECT_CALL(renderer_, holdArea(1, _)).WillOnce(Return(true));
+    EXPECT_CALL(renderer_, returnArea(1)).WillOnce(Return(true));
+    EXPECT_CALL(renderer_, dropArea(1));
+    EXPECT_CALL(renderer_, dropArea(0));
+    editor_tools_.createModalWindow(10, 20, 50, 40, "", 0);
+    editor_tools_.createModalWindow(20, 25, 40, 35, "", 0);
+    editor_tools_.createModalWindow(20, 25, 40, 35, "", CEditorTools::kNoBackup);
+    editor_tools_.restoreWindowAndCleanup();
+    editor_tools_.restoreWindowAndCleanup();
+    editor_tools_.popWindowState();
+    EXPECT_EQ(screen_.settles, 0);
 }
 
 } // namespace

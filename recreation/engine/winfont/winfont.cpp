@@ -1,14 +1,20 @@
 #include "engine/winfont/winfont.h"
 
+#include "common/image/contentkey.h"
 #include "common/math/bits.h"
 #include "engine/2d/2d.h"
 #include "engine/font/font.h"
 #include "engine/screendevice.h"
 #include "platform/osfont.h"
 #include "platform/osfontfactory.h"
+#include "platform/spriterenderer.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
+#include <iterator>
+#include <optional>
+#include <span>
 
 namespace nocturne::engine {
 namespace {
@@ -22,6 +28,8 @@ constexpr std::uint32_t kKey32 = 0xff00ff;
 constexpr int kNoFontCharWidth = 8;
 constexpr int kNoFontHeight = 16;
 constexpr std::uint32_t kFiveBits = 0x1f;
+constexpr std::uint32_t kOpaque = 0xff000000;
+constexpr int kNoBackground = -1;
 
 // Where (x, y) is in an image stride pixels wide.
 std::size_t pixelIndex(int x, int y, int stride) {
@@ -61,8 +69,10 @@ CWinFont::CWinFont(platform::IOsFontFactory &factory, IScreenDevice &screen, con
                    const CFontColors &colors, std::string_view font_name, int font_height,
                    int y_offset1, int y_offset2)
     : screen_(screen), two_d_(two_d), colors_(colors),
-      font_(factory.createOsFont(font_name, font_height)), y_offset1_(y_offset1),
-      y_offset2_(y_offset2) {}
+      font_(factory.createOsFont(font_name, font_height)),
+      font_key_(
+          common::getContentKey(std::span(font_name), static_cast<std::uint32_t>(font_height))),
+      y_offset1_(y_offset1), y_offset2_(y_offset2) {}
 
 // The destructor reset, which released the GDI objects the members own here.
 // nocedit 0x005f2390
@@ -149,27 +159,91 @@ std::uint32_t CWinFont::getDefaultColorRef() const {
 // is a shadow a pixel down and right, which the string's own cell then covers but for its
 // last row and column. A negative foreground is the default text colour as 0xRRGGBB, a 16-bit
 // screen pixel widened first, taken as a COLORREF as the original did, so red and blue trade
-// places.
+// places. The hardware renderer draws the image as a sprite (the decomp's
+// NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x005f2440
 void CWinFont::setColorAndDrawText(std::string_view text_string, int x, int y, int foreground_color,
                                    int background_color) {
+    if (drawTextSprite(text_string, x, y, foreground_color, background_color)) {
+        return;
+    }
     if (foreground_color != cached_foreground_color_ ||
         background_color != cached_background_color_ || text_string != text_cache_) {
         cached_foreground_color_ = foreground_color;
         cached_background_color_ = background_color;
-        const std::uint32_t foreground =
-            foreground_color < 0 ? getDefaultColorRef() : getColorRef(foreground_color);
-        text_cache_ = text_string;
-        cached_string_width_ = getStringWidth(text_string);
-        cached_string_height_ = getStringHeight(text_string);
-        if (background_color != -1) {
-            textOut(1, 1, text_string, getColorRef(background_color));
-        }
-        textOut(0, 0, text_string, foreground);
+        drawTextImage(text_string);
     }
     const int width = std::min({right_, screen_.getWindowWidth() - x, cached_string_width_});
     const int height = std::min({top_, screen_.getWindowHeight() - y, cached_string_height_});
     copyToScreen(x, y, width, height);
+}
+
+void CWinFont::drawTextImage(std::string_view text_string) {
+    text_cache_ = text_string;
+    cached_string_width_ = getStringWidth(text_string);
+    cached_string_height_ = getStringHeight(text_string);
+    if (cached_background_color_ != kNoBackground) {
+        textOut(1, 1, text_string, getColorRef(cached_background_color_));
+    }
+    textOut(0, 0, text_string, getForegroundRef(cached_foreground_color_));
+}
+
+std::uint32_t CWinFont::getForegroundRef(int color) const {
+    return color < 0 ? getDefaultColorRef() : getColorRef(color);
+}
+
+bool CWinFont::drawTextSprite(std::string_view text_string, int x, int y, int foreground_color,
+                              int background_color) {
+    platform::ISpriteRenderer *const sprites = screen_.getSprites();
+    if (sprites == nullptr) {
+        return false;
+    }
+    const std::array colors{getForegroundRef(foreground_color),
+                            background_color == kNoBackground ? kOpaque
+                                                              : getColorRef(background_color)};
+    const std::uint64_t key = common::getContentKey(
+        std::span(text_string), common::getContentKey(std::span(colors), font_key_));
+    std::optional<platform::SSpriteImage> image = sprites->findImage(key);
+    if (!image) {
+        cached_foreground_color_ = foreground_color;
+        cached_background_color_ = background_color;
+        // Nothing of the string before is left past this one's cell, to be kept with it.
+        std::ranges::fill(text_image_, getKeyColor());
+        drawTextImage(text_string);
+        const common::SExtent size{.width = std::min(right_, cached_string_width_),
+                                   .height = std::min(top_, cached_string_height_)};
+        if (size.width <= 0 || size.height <= 0) {
+            return true;
+        }
+        image = sprites->keepSmallImage(key, size, makeSpritePixels(size));
+    }
+    platform::SSprite sprite{.x = static_cast<float>(x),
+                             .y = static_cast<float>(y + y_offset1_),
+                             .width = image->width,
+                             .height = image->height};
+    if (platform::cropSprite(sprite, *image,
+                             {.x = 0,
+                              .y = 0,
+                              .width = screen_.getWindowWidth(),
+                              .height = screen_.getWindowHeight()})) {
+        sprites->drawSprite(sprite, *image);
+    }
+    return true;
+}
+
+// Key is clear and the rest opaque.
+std::vector<std::uint32_t> CWinFont::makeSpritePixels(const common::SExtent &size) const {
+    std::vector<std::uint32_t> pixels;
+    pixels.reserve(static_cast<std::size_t>(size.width) * static_cast<std::size_t>(size.height));
+    for (int row = 0; row < size.height; ++row) {
+        const std::span<const std::uint32_t> line =
+            std::span(text_image_)
+                .subspan(pixelIndex(0, row, right_), static_cast<std::size_t>(size.width));
+        std::ranges::transform(line, std::back_inserter(pixels), [this](std::uint32_t pixel) {
+            return pixel == getKeyColor() ? 0 : pixel | kOpaque;
+        });
+    }
+    return pixels;
 }
 
 // Everything but key is copied, down by the first offset; a 16-bit image is repacked for the

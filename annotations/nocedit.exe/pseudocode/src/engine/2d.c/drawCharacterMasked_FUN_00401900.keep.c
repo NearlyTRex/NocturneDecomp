@@ -27,6 +27,9 @@ int __cdecl engine_2d_c_drawCharacterMasked_FUN_00401900(int char_code,int x_pos
     iVar3 = 0;
   }
   else {
+#if !NOCTURNE_AUTHENTIC_MENU
+    nocturne_screen_settle();
+#endif
     iVar8 = y_pos * 4;
     puVar1 = g_FontTable[char_code + -0x20].bitmap;
     iVar1 = iVar8 + 0x2c;

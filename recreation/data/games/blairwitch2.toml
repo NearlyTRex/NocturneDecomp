@@ -270,6 +270,10 @@ fades = false
 [features.next_mission]
 continue = "release"
 
+# Saves are BW2's, and export to its .noc
+[features.save]
+game = "blairwitch2"
+
 # The credits come straight on, BW2's "To be continued..." having run for no time, and the game's
 # stats after them; an act a script finishes shows them too
 [features.finished_act]
@@ -396,6 +400,8 @@ item_desc = [0x19]  # DIK_P
 next_ammo = [0x29]  # DIK_GRAVE
 map = []
 drop = [0x12]  # DIK_E
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
 [[controls.mode]]
 id = "keyboard_mouse"
@@ -431,6 +437,8 @@ item_desc = [0x19]  # DIK_P
 next_ammo = [0x29]  # DIK_GRAVE
 map = []
 drop = [0x12]  # DIK_E
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
 # The enhanced game's pad, as Nocturne's; BW2's own joystick buttons are codes no pad sends
 [[controls.mode]]
@@ -468,8 +476,10 @@ next_ammo = [0x16b]  # PAD_DPAD_UP
 map = [0x164]  # PAD_BACK
 # BW2 kept its keyboard key for this in every mode
 drop = [0x12]  # DIK_E
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
-# BW2's rows, in its order
+# BW2's rows, in its order, and the enhanced game's after them
 [[controls.binding]]
 action = "walk"
 label = "Forward"
@@ -568,6 +578,14 @@ label = "Next ammo"
 action = "drop"
 label = "Drop item or weapon"
 help = "Drop Item or Weapon"
+
+[[controls.binding]]
+action = "view_up"
+label = "View up"
+
+[[controls.binding]]
+action = "view_down"
+label = "View down"
 
 # ==================================================================================================
 # looks: the iris, the bitmap fonts, the pick lists and the dialogs
@@ -720,6 +738,10 @@ pictures = [
     { aspect = "4:3", picture = "loadscreen", moon = { x = 24, y = 405, tint = [0xd700, 0xdc00, 0xe000] } },
     { aspect = "16:9", picture = "loadscreen", moon = { x = 24, y = 405, tint = [0xd700, 0xdc00, 0xe000] } },
 ]
+
+# A quick load's screen stays up this long rather than flashing by
+[stories.loading_indicator]
+min_seconds = 3.0
 
 # Across the top: a black frame 20 rows deep, a black trough a pixel in, and the bar in colour 4
 # a pixel further in; Nocturne's status line when the screen is the indicator's
@@ -877,6 +899,8 @@ sound_device = "Device : "
 sound_select_device = "Select sound device"
 
 controls_title = "Control Options"
+controls_moved_view_returns = "Moved view : Returns"
+controls_moved_view_stays = "Moved view : Stays"
 controls_keys = "Customize Keys"
 controls_x_sensitivity = "X-axis sensitivity : "
 controls_y_sensitivity = "Y-axis sensitivity : "
@@ -887,6 +911,8 @@ controls_invert_y_off = "Invert Y Axis : OFF"
 controls_mouse_capture_off = "Mouse capture : Off"
 controls_mouse_capture_in_game = "Mouse capture : In game"
 controls_mouse_capture_always = "Mouse capture : Always"
+controls_stick_aims = "Stick up/down : Aim"
+controls_stick_moves_view = "Stick up/down : Move view"
 controls_pad_deadzone = "Stick deadzone : "
 controls_pad_turn_speed = "Stick turn speed : "
 controls_pad_look_speed = "Stick look speed : "
@@ -922,6 +948,7 @@ hotkey_script_view = "Script view"
 hotkey_debug_display = "Debug display"
 hotkey_console = "Console"
 hotkey_screenshot = "Screenshot"
+hotkey_perf_stats = "Performance stats"
 hotkey_set_lights = "Set lights on/off"
 hotkey_ambient_up = "Ambient light up"
 hotkey_ambient_down = "Ambient light down"

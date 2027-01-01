@@ -223,7 +223,9 @@ void CMenu::editActionBindings(EGameAction action, std::string_view label) {
             return;
         }
         cursor = choice;
+        owners_.game.is_binding_key = true;
         const std::optional<SKeyChord> captured = captureChord(label);
+        owners_.game.is_binding_key = false;
         if (!captured) {
             continue;
         }

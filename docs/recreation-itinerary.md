@@ -37,8 +37,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 11 | `CScript::loadScript` | 63 | 579 | 67400 | 344 | 86 | 59.4% | 268 | 143 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 22 | 4 | 84.6% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 18 | 3 | 66.6% | 7 | 2 |
-| 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 34 | 10 | 66.6% | 19 | 15 |
-| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 72 | 34 | 38.0% | 69 | 29 |
+| 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 35 | 9 | 68.6% | 19 | 15 |
+| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 71 | 35 | 37.5% | 69 | 29 |
 | 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 15 | 5 | 60.0% | 14 | 4 |
 | 17 | `CGame::finishAct`, `CDemonMission::run`, `CGame::loadGame`, `CGame::showChapterSelect`, `showDeveloperToolsMenu` | 12 | 26 | 3707 | 12 | 3 | 46.1% | 13 | 5 |
 | 18 | `enterMainGameMenu`, `finalizeGameSystems` | 11 | 13 | 539 | 3 | 0 | 23.0% | 5 | 0 |
@@ -283,7 +283,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 ### `core/inivar.cpp` (2 functions, 1067 instructions, 0 done, 2 partial)
 - free functions
   - [~] `readIniData` 0x004fbd90 (546)
-    - deferred: F8's logging and F7's frame rate overlay settings read from [Debug], with the logging switch and the overlay (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
+    - deferred: F8's logging setting read from [Debug], with the logging switch (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
     - deferred: BW1's and BW2's puzzleDifficultyMode and combatDifficultyMode read into the game's difficulties, with each game's own ini file
     - deferred: an ini that isn't there written from the settings its game's installer copied, not empty (Nocturne's makes heroNumber the Stranger where CGame's default is Gabriella, whom HQ-ACT1 can't seat), with a manifest key for them read before this
     - BW: [ ] bw1 0x004f4f50 (logic-change); [ ] bw2 0x004d8d60 (logic-change); [ ] bw3 0x004d8e70 (logic-change)
@@ -2951,18 +2951,17 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x0057cc00 = bw3 0x0055fd30 (logic-change); [x] bw2 0x0055a1d0 (logic-change)
   - [x] `shutdown` 0x005b2f70 (24)
 
-### `core/game.cpp` (3 functions, 1222 instructions, 0 done, 3 partial)
+### `core/game.cpp` (3 functions, 1222 instructions, 1 done, 2 partial)
 - class `CGame`
   - [~] `saveGame` 0x004e0cd0 (441)
     - deferred: a setting to write the save as plain, uncompressed text, to read and compare while debugging (the decomp's NOCTURNE_AUTHENTIC_SAVE at 0), with a developer save-format setting
-    - deferred: BW1-3's field notes at version 10, and BW3's .SAV at version 12 with its longer stats, with a manifest key for the save's layout
+    - deferred: BW1-3's field notes and BW3's longer stats, which the format has room for, with CFieldNotes and BW3's stats
     - BW: [x] bw1 0x004d6420 (logic-change); [x] bw2 0x004bb9b0 (logic-change); [x] bw3 0x004bda10 (logic-change)
-  - [~] `promptLoadGame` 0x004e36f0 (86)
-    - deferred: BW3's .sav saves, with a manifest key for the save's layout
+  - [x] `promptLoadGame` 0x004e36f0 (86)
   - [~] `processHotkeys` 0x004dcee0 (695)
     - deferred: the light view in a debug window of its own, the shadow maps in a grid, closing it turning the view off (the decomp's debug_window, NOCTURNE_AUTHENTIC_DEBUG_WINDOW), with CDemonSet::renderLightDebugView and a second platform window
     - deferred: nothing while a modal dialog is up, with the pause menu's network dialogs
-    - deferred: F7's frame rate overlay and F8's logging, kept in nocturne.ini, and a developer key for each Debug page view (Alt+M motion, Ctrl+V director, Ctrl+P geometry, Ctrl+L collision, Ctrl+N event, Ctrl+U memory, Ctrl+O sound) switching its line too, with the debug views and the Debug page (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
+    - deferred: F8's logging, kept in nocturne.ini, and a developer key for each Debug page view (Alt+M motion, Ctrl+V director, Ctrl+P geometry, Ctrl+L collision, Ctrl+N event, Ctrl+U memory, Ctrl+O sound) switching its line too, with the debug views and the Debug page (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
     - deferred: the agreed skip polled (the decomp's net_skip.h nocturne_net_skip_poll, NOCTURNE_AUTHENTIC_NETPLAY), with the host's and the client's skip votes
     - deferred: the script's change of focus forgotten as edit mode ends, with the teleport CDemonMission::process takes from setTeleportTarget
     - deferred: the sound shut down as the game pauses and started again as it resumes, with CSound::shutdown and CSound::init
@@ -3353,7 +3352,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `renderScene` 0x0056c1a0 (620)
     - deferred: the shown camera's view set up again once a mirror has marked it, with markMirrorCameraDirty's caller CGlass::shatter and restoreCameraView
     - deferred: the coronas in each mirror, and a queued globe a mirror's reflection drew drawn there alone, with renderGlobeCoronas' forced draw
-    - deferred: the pan-and-scan crop told where the script's focus actor is in the shot, the camera, the letterbox and the player's look (the decomp's widescreen_focus.h), with the crop's focus tracking (the decomp's NOCTURNE_AUTHENTIC_MENU)
     - deferred: 2D drawn during the scene kept from the scene's start to its end, for the motion debug's names and the director view's thumbnails, with those debug views (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
     - deferred: every "in each mirror" pass here, each mirror glass's view set up and the shown camera's put back after it, with setupMirrorRendering and restoreCameraAfterMirror; no mirror reflection is drawn anywhere yet
     - deferred: the weather's particles after the fire's effects, with CWeather::renderParticles
@@ -3409,7 +3407,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - free functions
   - [x] `getTextureCacheStats` 0x005dd970 (7)
 
-### `core/game.cpp` (18 functions, 8127 instructions, 5 done, 8 partial)
+### `core/game.cpp` (18 functions, 8127 instructions, 4 done, 9 partial)
 - class `CGame`
   - [x] `updateStatusDisplays` 0x004d85a0 (117)
   - [ ] `processFudge` 0x004d8750 (111)
@@ -3419,7 +3417,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the infrared key turning the goggles on or off, refused to a dead hero and to an unplaced client (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), the look reset (the decomp's NOCTURNE_AUTHENTIC_GOGGLE_LOOK) and the camera chosen again, with CDemonSet::renderGogglesView
     - unverified: the strafe, turn and look steps, not run against nocedit's own code
     - BW: [ ] bw1 0x004d0ee0 (logic-change); [ ] bw2 0x004b76c0 (logic-change); [ ] bw3 0x004b9960 (logic-change)
-  - [x] `processJoystickControls` 0x004dc230 (16)
+  - [~] `processJoystickControls` 0x004dc230 (16)
+    - deferred: the right stick left to the goggles' look while they are on, though it is set to move the view, with CDemonSet::renderGogglesView
   - [~] `processMouseControls` 0x004dccc0 (149)
     - unverified: the mouse's turn and look products, not run against nocedit's own code
   - [~] `playerControls` 0x004dbd80 (73)
@@ -3433,7 +3432,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: a hero's bar as long as its health can go, max_hit_points / 100 of the width and clear of the screen's right edge (the decomp's status_bar.h, NOCTURNE_AUTHENTIC_STATUS_BAR_WIDTH), with CCharacter::processCharacter and processDamage, which record it
     - BW: [x] bw1 0x004cc2b0 (operand-change); [x] bw2 0x004b32c0 (operand-change); [ ] bw3 0x004b47d0 (logic-change)
   - [~] `showCustomizableKeys` 0x004d89d0 (1621)
-    - deferred: F7's frame rate overlay row, with the overlay and its key (NOCTURNE_AUTHENTIC_HOTKEYS)
     - deferred: F8's logging row, with the logging switch and its key (NOCTURNE_AUTHENTIC_HOTKEYS)
     - deferred: F10's cheat code row, with the cheat code entry (NOCTURNE_AUTHENTIC_HOTKEYS)
     - deferred: the main menu's section, Ctrl+F's file manager and Ctrl+H's and Ctrl+J's network games, with the front end's shortcuts (NOCTURNE_AUTHENTIC_HOTKEYS)
@@ -3469,7 +3467,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: retail's force feedback stepped after the sound, with CForceFeedback::processEvent
     - deferred: the static lights left undrawn while the goggles are on, with the goggles
     - deferred: the frame not drawn while the cheat turns drawing off, with processCheatCodes
-    - deferred: the goggles' view, with CDemonSet::renderGogglesView
+    - deferred: the goggles' view, its frame locked as it is painted on the rows, with CDemonSet::renderGogglesView
     - deferred: BW1-3's field notes or puzzle drawn in the scene's place, or monster vision's view, with CFieldNotes, CPuzzle and CDemonSet::renderMonsterVisionView
     - deferred: BW2's blood timer's seconds centred above the scene, with CEventList's timers
     - deferred: the inventory held to the screen's 4:3 while a modal dialog is up (the decomp's NOCTURNE_AUTHENTIC_NETPLAY, by NOCTURNE_AUTHENTIC_HUD_SCALE's screen clip), with the network dialogs
@@ -3658,8 +3656,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004d8a90 = bw3 0x004bfee0 (logic-change); [x] bw2 0x004bdfb0 (logic-change)
   - [~] `loadGame` 0x004e12b0 (645)
     - deferred: the light filters the script added before its first wait put back (the decomp's NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD), with the shim's nocturne_light_filter_load_replay
-    - deferred: BW1-3's field notes cleared before and after, and read at version 10, with CFieldNotes
-    - deferred: BW3's .sav saves, their longer stats and the JustLoadedGame event raised before the mission runs, with a manifest key for the save's layout
+    - deferred: BW1-3's field notes cleared before and after, and read, with CFieldNotes
+    - deferred: BW3's longer stats, and its JustLoadedGame event raised before the mission runs, with a manifest key for it
     - BW: [x] bw1 0x004d6990 (logic-change); [x] bw2 0x004bbf70 (logic-change); [x] bw3 0x004bdfb0 (logic-change)
   - [x] `showChapterSelect` 0x004e1cb0 (845)
     - BW: [ ] bw1 0x004d7250 (logic-change); [x] bw2 0x004bc840 (logic-change); [ ] bw3 0x004be8d0 (logic-change)
@@ -11365,7 +11363,7 @@ second binary.
 
 | Flags | Carried | Pending | Not carried | Not started |
 |---|---|---|---|---|
-| 87 | 42 | 29 | 0 | 16 |
+| 90 | 45 | 29 | 0 | 16 |
 
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_CULL` (defect): actors appear in mirrors
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_PROJECTION` (defect): accelerated geometry lines up with the backdrop
@@ -11483,9 +11481,12 @@ second binary.
   - [~] `core/game/game_session.cpp`
 - [~] `NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD` (defect): the HQ projector keeps its briefing slides after a save load
   - [~] `core/game/game_load.cpp`
-- [x] `NOCTURNE_AUTHENTIC_LOAD_WALK` (defect): an NPC saved mid-walk stands when the save loads instead of walking on for ever
+- [x] `NOCTURNE_AUTHENTIC_LOAD_WALK` (defect): a character saved mid-walk walks on to where it was sent, or stands, instead of walking for ever
   - [x] `core/game/game_load.cpp`
+  - [x] `core/game/game_save.cpp`
   - [x] `core/npc/npc.cpp`
+- [x] `NOCTURNE_AUTHENTIC_LINE_STEP` (defect): a nearly level line has no stray dot at its end, and a clipped one keeps its steps
+  - [x] `engine/2d/2d_draw.cpp`
 - [~] `NOCTURNE_AUTHENTIC_HELPER_DEATH` (defect): a companion's death holds the hero still and ends on Game Over
   - [~] `core/game/game_input.cpp`
   - [~] `core/game/game_session.cpp`
@@ -11522,10 +11523,13 @@ second binary.
   - [~] `core/game/game_frame.cpp`
   - [~] `core/game/game_hotkeys.cpp`
   - [~] `core/game/game_keyshelp.cpp`
+  - [x] `core/game/game_session.cpp`
+  - [x] `core/game/perfoverlay.h`
   - [~] `core/inivar/inivar.cpp`
   - [~] `core/set/demonset_render.cpp`
   - [x] `core/setutil/3dslight.cpp`
   - [~] `engine/2d/2d_text.cpp`
+  - [x] `wincore/wddvmem/wddvmem.cpp`
 - [~] `NOCTURNE_AUTHENTIC_GOGGLE_LOOK` (addition): the goggle view looks up and down with empty hands, for every hero, and is held level as the Stranger's is
   - [~] `core/game/game_input.cpp`
   - [~] `core/game/game_process.cpp`
@@ -11539,6 +11543,15 @@ second binary.
   - [x] `core/main/main.cpp`
 - [x] `NOCTURNE_AUTHENTIC_AUTOSAVE` (addition): AUTO.NOC is written at a cutscene end and a mission start
   - [x] `core/game/game_session.cpp`
+- [x] `NOCTURNE_AUTHENTIC_SET_STATE` (addition): a save keeps each camera's light and group, and a later set state loads
+  - [x] `core/game/game_load.cpp`
+  - [x] `core/game/game_save.cpp`
+  - [x] `core/set/demonset_save.cpp`
+- [x] `NOCTURNE_AUTHENTIC_SAVE_FORMAT` (addition): saves are .nsav, the recreation's format, and export to .noc
+  - [x] `core/game/game_hotkeys.cpp`
+  - [x] `core/game/game_load.cpp`
+  - [x] `core/game/game_save.cpp`
+  - [x] `core/game/savefile.h`
 - [x] `NOCTURNE_AUTHENTIC_GAMEPAD` (addition): SDL's game-controller layer instead of joyGetPos
   - [x] `core/game/game_controls.cpp`
   - [x] `core/game/game_input.cpp`
@@ -11554,6 +11567,7 @@ second binary.
 - [~] `NOCTURNE_AUTHENTIC_HUD_SCALE` (addition): the HUD scales with the framebuffer
   - [~] `core/game/game_frame.cpp`
   - [x] `core/script/script_subtitles.cpp`
+  - [x] `engine/font/bitfont_draw.cpp`
   - [x] `shape/edittool/edbutton.cpp`
   - [x] `shape/edittool/edcontrols.cpp`
   - [x] `shape/edittool/editortools.cpp`
@@ -11577,13 +11591,17 @@ second binary.
   - [x] `core/dfont/dfont.cpp`
   - [x] `core/game/game_act.cpp`
   - [x] `core/game/game_credits.cpp`
+  - [x] `core/game/game_frame.cpp`
   - [~] `core/game/game_input.cpp`
   - [x] `core/game/game_iris.cpp`
   - [x] `core/game/game_load.cpp`
   - [x] `core/game/game_save.cpp`
   - [x] `core/game/game_session.cpp`
+  - [x] `core/game/game_view.cpp`
   - [x] `core/inivar/inivar.cpp`
+  - [x] `core/inv/inventory_render.cpp`
   - [x] `core/level/levelloader.cpp`
+  - [x] `core/level/levelloader_render.cpp`
   - [x] `core/main/main.cpp`
   - [x] `core/menu/menu.cpp`
   - [x] `core/menu/menu_bindings.cpp`
@@ -11593,7 +11611,14 @@ second binary.
   - [x] `core/menu/menu_sound.cpp`
   - [x] `core/mission/demonmission_start.cpp`
   - [x] `core/moon/moon_render.cpp`
-  - [~] `core/set/demonset_render.cpp`
+  - [x] `core/set/demonset_render.cpp`
+  - [x] `engine/2d/2d_draw.cpp`
+  - [x] `engine/2d/2d_text.cpp`
+  - [x] `engine/alphabit/alphabitmap_draw.cpp`
+  - [x] `engine/font/bitfont_draw.cpp`
+  - [x] `engine/winfont/winfont.cpp`
+  - [x] `shape/edittool/editortools.cpp`
+  - [x] `wincore/wddvmem/wddvmem.cpp`
 - [x] `NOCTURNE_AUTHENTIC_CONSOLE` (addition): the console fills the window and keeps scrollback
   - [x] `engine/console/console.cpp`
   - [x] `main.cpp`

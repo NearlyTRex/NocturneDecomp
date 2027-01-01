@@ -5,8 +5,9 @@
 // =============================================================================
 //
 // A save keeps each character's motion and frame but not where a script sent
-// it. The fix side of NOCTURNE_AUTHENTIC_LOAD_WALK, called from
-// CGame::loadGame once the mission and script are restored.
+// it. The fix side of NOCTURNE_AUTHENTIC_LOAD_WALK: the walks are kept in a
+// block of the save's (save_blocks.h), and a save without one stands its
+// walkers.
 
 struct CDemonSet;
 

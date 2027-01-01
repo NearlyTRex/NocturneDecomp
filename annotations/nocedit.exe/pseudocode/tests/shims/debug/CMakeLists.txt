@@ -17,6 +17,7 @@ nocturne_test_suite(shims_debug
         shims/core/file_search.cpp
     SUPPORT
         debug_support.cpp
+        ../core/screen_sprites_support.cpp
     LIBRARIES ${SDL2_LIBRARIES}
 )
 

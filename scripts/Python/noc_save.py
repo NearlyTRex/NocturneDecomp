@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Decompress a .NOC save to the text the game parses, or compress text back.
+"""Decompress a .NOC, .SAV or .NSAV save to its text, or compress text back.
 
 A save is "EFD" and a NUL, then the game's plain-text save run through its own
 LZW (support/codec.cpp, CLZWCompress / CLZWDecompress at 0x8000 entries from 8
 bits). CGame::saveGame writes the text, compresses it into the .NOC, and
 CGame::loadGame reverses that into save\\$$SAVE$$.TMP before parsing; this does
 the same steps outside the game, byte for byte, so a save can be read, edited
-and put back.
+and put back. The recreation's .NSAV is compressed the same way behind "NSAV";
+text that starts "nsav " is put back as one.
 
     python3 scripts/Python/noc_save.py decompress save/SLOT01.NOC -o slot01.txt
     python3 scripts/Python/noc_save.py compress slot01.txt -o save/SLOT01.NOC
@@ -27,6 +28,9 @@ import argparse
 import sys
 
 MAGIC = b'EFD\0'
+# The recreation's format: its magic, and what its text starts with.
+RECREATION_MAGIC = b'NSAV'
+RECREATION_START = b'nsav '
 DICTIONARY_SIZE = 0x8000
 CHAR_BITS = 8
 
@@ -158,7 +162,7 @@ def read_code(reader, entries, bits):
 
 
 def compress(text):
-    """CLZWCompress, behind the magic: the .NOC for `text`."""
+    """CLZWCompress, behind the magic of the format `text` is in."""
     d = Dictionary()
     writer = BitWriter()
     current = prev = -1
@@ -176,13 +180,14 @@ def compress(text):
         current = prev_char = char
     if current >= 0:
         write_code(writer, current, len(d), d.bits)
-    return MAGIC + writer.flush()
+    magic = RECREATION_MAGIC if text.startswith(RECREATION_START) else MAGIC
+    return magic + writer.flush()
 
 
 def decompress(data):
-    """CLZWDecompress: the text a .NOC holds."""
-    if data[:len(MAGIC)] != MAGIC:
-        raise ValueError('not a compressed save: it does not start with EFD')
+    """CLZWDecompress: the text a save holds."""
+    if data[:len(MAGIC)] not in (MAGIC, RECREATION_MAGIC):
+        raise ValueError('not a compressed save: it does not start with EFD or NSAV')
     d = Dictionary()
     reader = BitReader(data[len(MAGIC):])
     out = bytearray()

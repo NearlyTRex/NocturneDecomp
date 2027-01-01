@@ -37,6 +37,9 @@ void __cdecl core_game_cpp_CGame_saveGame_FUN_004e0cd0(CGame *this_ptr,char *sav
   _remove("save\\$$SAVE$$.TMP");
   splitpath
             (g_CurrentSaveFile,(char *)0x0,(char *)0x0,(char *)0x0,local_24c);
+#if !NOCTURNE_AUTHENTIC_SAVE_FORMAT
+  nocturne_save_format_known_extension(local_24c);
+#endif
   iVar3 = _stricmp(local_24c,"noc");
   if ((iVar3 == 0) ||
      (iVar3 = _stricmp(local_24c,".noc"), iVar3 == 0)) {
@@ -125,11 +128,16 @@ LAB_have_filename:
              (double)this_ptr->total_game_time,this_ptr->damageable_enemy_count,
              this_ptr->total_kill_count);
   core_set_cpp_CDemonSet_saveStateInfo_FUN_005711b0(g_CDemonSetPtr,file);
-#if !NOCTURNE_AUTHENTIC_AUTOMAP
-  nocturne_automap_save(file);
+#if !NOCTURNE_AUTHENTIC_AUTOMAP || !NOCTURNE_AUTHENTIC_LOAD_WALK || !NOCTURNE_AUTHENTIC_SET_STATE
+  nocturne_save_blocks_save(file,g_CDemonSetPtr);
 #endif
   shape_memdbg_cpp_closeFile_FUN_0050f9b0(file,"..\\core\\game.cpp",3408);
   g_IncludeCommentsWhenWriting = 0;
+#if !NOCTURNE_AUTHENTIC_SAVE_FORMAT
+  if ((local_14 != 0) && (nocturne_save_format_write(local_558,sizeof(local_558)) != 0)) {
+    local_14 = 0;
+  }
+#endif
   if (local_14 != 0) {
     local_18 = engine_dosio_cpp_getFileSize_FUN_00481880
                          (&s_EmptyChar_0062ca5b,"save\\$$SAVE$$.TMP");

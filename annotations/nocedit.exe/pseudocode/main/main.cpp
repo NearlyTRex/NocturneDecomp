@@ -10,7 +10,8 @@
 // Responsibilities:
 //   0. On Windows, catch an unhandled fault and leave a crash report
 //      (core/crash_report.h) rather than vanishing.
-//   1. Choose the data and user directories (core/path_roots.h), stop with a
+//   1. Choose the data and user directories (core/path_roots.h), export a save
+//      and stop if --export-save asks for one (game/save_format.h), stop with a
 //      message if the game's files are not there, then initialize the
 //      cross-platform Win32 shim function pointers.
 //   2. Synthesize the HINSTANCE/cmdline arguments the decompiled winMain
@@ -68,6 +69,10 @@ int main(int argc, char** argv)
 
     nocturne_install_crash_handler(nocturne_version_line());
     nocturne_init_path_roots(argc, argv);
+    const int exported = nocturne_save_format_export_option(argc, argv);
+    if (exported >= 0) {
+        return exported;
+    }
     if (nocturne_check_game_data() == 0) {
         return 1;
     }

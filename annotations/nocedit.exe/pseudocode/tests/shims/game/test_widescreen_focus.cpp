@@ -9,6 +9,7 @@
 // told so.
 
 #include "game/movement.h"
+#include "game/view_look.h"
 #include "game/widescreen_focus.h"
 #include "nocturne_test.h"
 #include "view_support.h"
@@ -90,9 +91,10 @@ NOCTURNE_TEST(without_a_focus_in_shot_there_is_none_to_follow) {
     CHECK_EQ((int)stand.tracked.size(), 3);
 }
 
-// Under camera movement on a pad the right stick looks, pushed away for up;
-// with tank movement, or off the pad, there is no look.
-NOCTURNE_TEST(the_right_stick_looks_under_camera_movement) {
+// The player's look goes to the crop, and whether it stays once let go: left
+// alone, the right stick looks under camera movement on a pad and not under
+// tank movement or off the pad.
+NOCTURNE_TEST(the_players_look_goes_to_the_crop) {
     std::error_code ec;
     const std::filesystem::path dir =
         std::filesystem::temp_directory_path(ec) / "nocturne_widescreen_focus_test";
@@ -107,9 +109,12 @@ NOCTURNE_TEST(the_right_stick_looks_under_camera_movement) {
     nocturne_movement_cycle(1);
     nocturne_widescreen_note_scene();
     CHECK_EQ(last().look, 0.75f);
+    CHECK_EQ(last().stays, 0);
     game->game_control = CONTROL_MODE_KEYBOARD;
+    nocturne_view_moved_cycle(1);
     nocturne_widescreen_note_scene();
     CHECK_EQ(last().look, 0.0f);
+    CHECK_EQ(last().stays, 1);
 }
 
 NOCTURNE_TEST_MAIN()

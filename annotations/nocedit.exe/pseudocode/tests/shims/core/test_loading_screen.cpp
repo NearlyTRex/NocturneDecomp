@@ -3,7 +3,8 @@
 // =============================================================================
 //
 // Where each picture and its moon's window go at 640x480 and on a larger
-// layout, which picture a random pick takes, and the promo's text and timing.
+// layout, which picture a random pick takes, how long a loading screen stays
+// up, and the promo's text and timing.
 
 #include "core/loading_screen.h"
 #include "nocturne.h"
@@ -116,6 +117,70 @@ NOCTURNE_TEST(a_random_pick_is_one_of_the_first_three) {
     stand.random = 0x80000001u;
     nocturne_level_loader_show(&s_loader, 30, 0, -1);
     CHECK_EQ(count("load"), 0);
+}
+
+// After a mode set the same picture is drawn again, its window placed for the
+// new screen, and the loading goes on from where it was.
+NOCTURNE_TEST(a_picture_comes_back_after_a_mode_set) {
+    fresh();
+    stand.random = 5;
+    nocturne_level_loader_show(&s_loader, 30, 0, -1);
+    s_loader.current_frame = 8;
+    stand.calls.clear();
+    stand.random = 0;
+    wide();
+    nocturne_level_loader_resume(&s_loader);
+    CHECK_EQ(first("load"), std::string("load load3 640x480"));
+    CHECK_EQ(first("display"), std::string("display 0 0 ffff"));
+    CHECK_EQ(count("dtor"), 1);
+    CHECK_EQ(s_loader.enabled, 1);
+    CHECK_EQ(s_loader.current_frame, 8);
+    CHECK_EQ(s_loader.viewport_x, 240 + 358); // 0x9f at 2.25, rounded
+    CHECK_EQ(s_loader.viewport_width, 203);
+}
+
+// The corner's moon was on another screen's picture, so it stops; one with the
+// screen to itself goes on; and none is started where none is showing.
+NOCTURNE_TEST(a_moon_without_a_picture_after_a_mode_set) {
+    fresh();
+    nocturne_level_loader_show(&s_loader, 10, 1, -1);
+    nocturne_level_loader_resume(&s_loader);
+    CHECK_EQ(s_loader.enabled, 0);
+    nocturne_level_loader_show(&s_loader, 10, 0, 4);
+    nocturne_level_loader_resume(&s_loader);
+    CHECK_EQ(s_loader.enabled, 1);
+    CHECK_EQ(count("load"), 0);
+    nocturne_level_loader_show(&s_loader, 10, 0, 0);
+    s_loader.enabled = 0;
+    stand.calls.clear();
+    nocturne_level_loader_resume(&s_loader);
+    CHECK(stand.calls.empty());
+}
+
+// A loading screen is held until three seconds after it was shown, the window's
+// messages handled and nothing presented; one up that long already is not held.
+NOCTURNE_TEST(a_loading_screen_stays_up_for_three_seconds) {
+    fresh();
+    stand.time_step = 65536 * 18; // a second at each look
+    nocturne_level_loader_show(&s_loader, 30, 0, 0);
+    nocturne_level_loader_hold(&s_loader);
+    CHECK_EQ(count("messages"), 2);
+    CHECK_EQ(stand.swaps, 0);
+    nocturne_level_loader_hold(&s_loader);
+    CHECK_EQ(count("messages"), 2);
+}
+
+// One no longer showing is not held, and closing the window lets one go.
+NOCTURNE_TEST(a_stopped_loading_screen_or_a_closed_window_is_not_held) {
+    fresh();
+    nocturne_level_loader_show(&s_loader, 30, 0, 0);
+    g_InputDisabled = 1;
+    nocturne_level_loader_hold(&s_loader);
+    CHECK_EQ(count("messages"), 0);
+    g_InputDisabled = 0;
+    s_loader.enabled = 0;
+    nocturne_level_loader_hold(&s_loader);
+    CHECK_EQ(count("messages"), 0);
 }
 
 // The promo: a loading picture, its date and address centred in rows of its

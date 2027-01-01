@@ -204,7 +204,8 @@ void CEditorTools::createCenteredModal(int min_width, int min_height, std::strin
 
 // The editor's saves the whole screen for its first window and an extra line of height for a
 // short title. The title wraps in sheet pixels, so it fits once scaled, and is measured at the
-// HUD scale (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
+// HUD scale (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE). The hardware renderer keeps what is under
+// the window where it draws the frame (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x004a0970
 void CEditorTools::createModalWindow(int left, int top, int right, int bottom,
                                      std::string_view text_content, std::uint32_t window_flags) {
@@ -241,7 +242,11 @@ void CEditorTools::createModalWindow(int left, int top, int right, int bottom,
     top = std::max(top, 0);
     bottom = std::min(bottom, window_height);
     window.screen_backup_buffer.clear();
-    if ((window_flags & kNoBackup) == 0) {
+    window.screen_held =
+        (window_flags & kNoBackup) == 0 &&
+        special_.holdArea(static_cast<int>(window_stack_count_) - 1,
+                          {.x = left, .y = top, .width = right - left, .height = bottom - top});
+    if ((window_flags & kNoBackup) == 0 && !window.screen_held) {
         if (special_.getUseExternalRenderer()) {
             pullExternalFrame();
         }
@@ -266,8 +271,13 @@ void CEditorTools::createModalWindow(int left, int top, int right, int bottom,
 }
 
 // Under the hardware renderer the rows don't hold the frame on the screen, so the frame is
-// copied into them first and the window saves what is really there.
+// copied into them first and the window saves what is really there. A frame the renderer holds
+// alone is only settled, so what is drawn over it is still presented.
 void CEditorTools::pullExternalFrame() {
+    if (special_.getSprites() != nullptr) {
+        screen_.settleFrame();
+        return;
+    }
     const std::span<void *> rows = screen_.getScreenRows();
     const auto height = static_cast<std::size_t>(screen_.getWindowHeight());
     const std::vector<void *> software_rows(rows.begin(),
@@ -280,16 +290,22 @@ void CEditorTools::pullExternalFrame() {
     special_.unlockFrame();
 }
 
+// What the hardware renderer kept, it puts back (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x004a0dd0
 void CEditorTools::restoreWindowAndCleanup() {
     if (window_stack_count_ == 0) {
         common::displayErrorAndQuit("CEditorTools::closeWindow() called but no window was opened!");
     }
     const SWindow &window = window_stack_[window_stack_count_ - 1];
-    if (!window.screen_backup_buffer.empty()) {
+    if (window.screen_held) {
+        // Nothing is held any more once the mode has changed under the window, and the area is
+        // the new screen's.
+        static_cast<void>(special_.returnArea(static_cast<int>(window_stack_count_) - 1));
+    } else if (!window.screen_backup_buffer.empty()) {
         const int bits_per_pixel = screen_.getBitsPerPixel();
         const std::size_t row_bytes = toBytes(window.rect.right - window.rect.left, bits_per_pixel);
         const std::size_t offset = toBytes(window.rect.left, bits_per_pixel);
+        screen_.settleFrame();
         const std::span<void *> rows = screen_.getScreenRows();
         for (int y = window.rect.top; y < window.rect.bottom; ++y) {
             std::memcpy(rowAt(rows, y) + offset,
@@ -301,6 +317,7 @@ void CEditorTools::restoreWindowAndCleanup() {
     popWindowState();
 }
 
+// What the hardware renderer kept goes with the window (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x004a0ea0
 void CEditorTools::popWindowState() {
     if (window_stack_count_ == 0) {
@@ -309,6 +326,9 @@ void CEditorTools::popWindowState() {
     --window_stack_count_;
     SWindow &window = window_stack_[window_stack_count_];
     window.screen_backup_buffer = {};
+    if (std::exchange(window.screen_held, false)) {
+        special_.dropArea(static_cast<int>(window_stack_count_));
+    }
     two_d_.setClipRect(window.saved_clip);
     two_d_.setProjection(window.saved_projection);
     two_d_.setViewportSize(window.saved_viewport_width, window.saved_viewport_height);

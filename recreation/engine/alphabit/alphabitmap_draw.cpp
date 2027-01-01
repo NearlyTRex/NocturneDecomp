@@ -1,68 +1,27 @@
+#include "common/image/premultiply.h"
 #include "engine/alphabit/alphabitmap.h"
+#include "engine/alphabit/smoothrows.h"
 #include "engine/screendevice.h"
 #include "engine/special/special.h"
+#include "platform/spriterenderer.h"
 
 #include <algorithm>
-#include <array>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
 namespace nocturne::engine {
 namespace {
 
-constexpr std::uint32_t kChannelMask = 0xff;
-constexpr unsigned kChannelBits = 8;
-constexpr unsigned kColorBits = 24;
-constexpr float kHalfPixel = 0.5F;
+constexpr int kFullLevel = 0xff;
+constexpr std::uint32_t kAlphaShift = 24;
+constexpr std::uint32_t kColorMask = 0xffffff;
 
 template <typename TPixel>
 std::span<TPixel> getPixels(void *row, int left, std::size_t count) {
     return {static_cast<TPixel *>(row) + left, count};
-}
-
-// Where a screen pixel's centre falls in the image, in image pixels from its first centre.
-float getSourcePosition(int screen_offset, int screen_length, int image_length) {
-    return ((static_cast<float>(screen_offset) + kHalfPixel) * static_cast<float>(image_length) /
-            static_cast<float>(screen_length)) -
-           kHalfPixel;
-}
-
-int getNearest(int screen_offset, int screen_length, int image_length) {
-    return std::clamp(screen_offset * image_length / screen_length, 0, image_length - 1);
-}
-
-// One image pixel's share of a blend.
-struct SSample {
-    std::uint32_t color;
-    float weight;
-};
-
-// The colours mixed by weight and opacity, so a clear pixel lends none of its colour; and the
-// opacity they come to.
-void blendSamples(std::span<const SSample> samples, std::uint32_t &color, std::uint8_t &opacity) {
-    std::array<float, 3> channels{};
-    float total = 0.0F;
-    for (const SSample &sample : samples) {
-        total += sample.weight;
-        for (unsigned channel = 0; channel < channels.size(); ++channel) {
-            channels.at(channel) +=
-                sample.weight *
-                static_cast<float>((sample.color >> (channel * kChannelBits)) & kChannelMask);
-        }
-    }
-    color = 0;
-    opacity = static_cast<std::uint8_t>(std::lround(std::min(total, 1.0F) * kChannelMask));
-    if (total <= 0.0F) {
-        return;
-    }
-    for (unsigned channel = 0; channel < channels.size(); ++channel) {
-        const auto level = static_cast<std::uint32_t>(std::lround(channels.at(channel) / total));
-        color |= std::min(level, kChannelMask) << (channel * kChannelBits);
-    }
-    color &= (1U << kColorBits) - 1U;
 }
 
 } // namespace
@@ -74,6 +33,7 @@ void CAlphaBitmap::initPalette() {
 
 // The original clipped the right edge from x rather than from the screen's left, so an image
 // overhanging both edges ran off the end of each row; and it drew an 8-bit screen as 16-bit.
+// The hardware renderer draws it as a sprite (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x00410950
 void CAlphaBitmap::display(int x, int y, int alpha) {
     displayWithin(x, y, alpha, getScreenBounds());
@@ -97,7 +57,9 @@ void CAlphaBitmap::displayWithin(int x, int y, int alpha, const SBounds &bounds)
     const int top = std::max(y, bounds.top);
     const int right = std::min(x + width_, bounds.right);
     const int bottom = std::min(y + height_, bounds.bottom);
-    if (left >= right || top >= bottom) {
+    if (left >= right || top >= bottom ||
+        displaySprite({.x = x, .y = y, .width = width_, .height = height_}, alpha,
+                      EBitmapFilter::Nearest, bounds)) {
         return;
     }
     const int bits_per_pixel = screen_.getBitsPerPixel();
@@ -147,49 +109,32 @@ void CAlphaBitmap::displayScaledWithin(int x, int y, int width, int height, int 
     const int top = std::max(y, bounds.top);
     const int right = std::min(x + width, bounds.right);
     const int bottom = std::min(y + height, bounds.bottom);
-    if (left >= right || top >= bottom) {
+    if (left >= right || top >= bottom ||
+        displaySprite({.x = x, .y = y, .width = width, .height = height}, alpha, filter, bounds)) {
         return;
     }
     const int bits_per_pixel = screen_.getBitsPerPixel();
     const std::span<void *> rows = screen_.getScreenRows();
     const auto count = static_cast<std::size_t>(right - left);
+    // Where each drawn column reads the image, the same on every row.
+    std::vector<SScaleSpan> columns(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        columns[i] = getScaleSpan(left + static_cast<int>(i) - x, width, width_);
+    }
     std::vector<std::uint8_t> indices(count);
     std::vector<std::uint32_t> colors(count);
     std::vector<std::uint8_t> opacity(count);
-    const auto pixel = [this](int column, int row) {
-        return (static_cast<std::size_t>(row) * static_cast<std::size_t>(width_)) +
-               static_cast<std::size_t>(column);
-    };
+    CSmoothRows smooth({.indices = raw_, .opacity = opa_, .palette = act_, .width = width_},
+                       columns);
+    const bool nearest = filter == EBitmapFilter::Nearest;
     for (int row = top; row < bottom; ++row) {
-        const float source_y = getSourcePosition(row - y, height, height_);
-        const int y0 = std::clamp(static_cast<int>(std::floor(source_y)), 0, height_ - 1);
-        const int y1 = std::min(y0 + 1, height_ - 1);
-        const float fy = std::clamp(source_y - static_cast<float>(y0), 0.0F, 1.0F);
-        const int nearest_y = getNearest(row - y, height, height_);
-        for (std::size_t i = 0; i < count; ++i) {
-            const int column = left + static_cast<int>(i) - x;
-            if (filter == EBitmapFilter::Nearest) {
-                const std::size_t at = pixel(getNearest(column, width, width_), nearest_y);
-                indices[i] = raw_[at];
-                opacity[i] = opa_[at];
-                continue;
-            }
-            const float source_x = getSourcePosition(column, width, width_);
-            const int x0 = std::clamp(static_cast<int>(std::floor(source_x)), 0, width_ - 1);
-            const int x1 = std::min(x0 + 1, width_ - 1);
-            const float fx = std::clamp(source_x - static_cast<float>(x0), 0.0F, 1.0F);
-            const auto sample = [&](int sx, int sy, float weight) {
-                const std::size_t at = pixel(sx, sy);
-                return SSample{.color = act_.at(raw_[at]),
-                               .weight = weight * static_cast<float>(opa_[at]) / kChannelMask};
-            };
-            const std::array<SSample, 4> samples{
-                sample(x0, y0, (1.0F - fx) * (1.0F - fy)), sample(x1, y0, fx * (1.0F - fy)),
-                sample(x0, y1, (1.0F - fx) * fy), sample(x1, y1, fx * fy)};
-            blendSamples(samples, colors[i], opacity[i]);
+        const SScaleSpan source = getScaleSpan(row - y, height, height_);
+        if (nearest) {
+            pickRow(source.nearest, columns, indices, opacity);
+        } else if (!smooth.mixRow(source, colors, opacity)) {
+            continue;
         }
         void *pixels = rows[static_cast<std::size_t>(row)];
-        const bool nearest = filter == EBitmapFilter::Nearest;
         if (bits_per_pixel == 32) {
             const auto dest = getPixels<std::uint32_t>(pixels, left, count);
             if (nearest) {
@@ -205,6 +150,58 @@ void CAlphaBitmap::displayScaledWithin(int x, int y, int width, int height, int 
                 special_.renderColorRow16(dest, colors, opacity, alpha);
             }
         }
+    }
+}
+
+bool CAlphaBitmap::displaySprite(const common::SViewport &place, int alpha, EBitmapFilter filter,
+                                 const SBounds &bounds) {
+    platform::ISpriteRenderer *const sprites = screen_.getSprites();
+    if (sprites == nullptr) {
+        return false;
+    }
+    const std::uint64_t key = getContentKey();
+    std::optional<platform::SSpriteImage> image = sprites->findImage(key);
+    if (!image) {
+        image = sprites->keepImage(key, {.width = width_, .height = height_}, makeSpritePixels());
+    }
+    const auto level = static_cast<std::uint32_t>(std::clamp(alpha >> 8, 0, kFullLevel));
+    platform::SSprite sprite{.x = static_cast<float>(place.x),
+                             .y = static_cast<float>(place.y),
+                             .width = static_cast<float>(place.width),
+                             .height = static_cast<float>(place.height),
+                             .color = (level << kAlphaShift) | kColorMask,
+                             .blend = special_.isBlendAdditive() ? platform::ESpriteBlend::Add
+                                                                 : platform::ESpriteBlend::Over,
+                             .filter = filter == EBitmapFilter::Smooth
+                                           ? platform::ESpriteFilter::Linear
+                                           : platform::ESpriteFilter::Nearest};
+    // Some of the image is within the bounds, so there is always a part to draw.
+    static_cast<void>(platform::cropSprite(sprite, *image,
+                                           {.x = bounds.left,
+                                            .y = bounds.top,
+                                            .width = bounds.right - bounds.left,
+                                            .height = bounds.bottom - bounds.top}));
+    sprites->drawSprite(sprite, *image);
+    return true;
+}
+
+std::vector<std::uint32_t> CAlphaBitmap::makeSpritePixels() const {
+    std::vector<std::uint32_t> pixels(raw_.size());
+    std::ranges::transform(raw_, opa_, pixels.begin(),
+                           [this](std::uint8_t index, std::uint8_t opa) {
+                               return common::premultiply((std::uint32_t{opa} << kAlphaShift) |
+                                                          (act_[index] & kColorMask));
+                           });
+    return pixels;
+}
+
+void CAlphaBitmap::pickRow(int row, std::span<const SScaleSpan> columns,
+                           std::span<std::uint8_t> indices, std::span<std::uint8_t> opacity) const {
+    const std::size_t start = static_cast<std::size_t>(row) * static_cast<std::size_t>(width_);
+    for (std::size_t i = 0; i < columns.size(); ++i) {
+        const std::size_t at = start + static_cast<std::size_t>(columns[i].nearest);
+        indices[i] = raw_[at];
+        opacity[i] = opa_[at];
     }
 }
 

@@ -2,6 +2,7 @@
 
 #include "cockpit/ckptutil/ckptutil.h"
 #include "common/error/error.h"
+#include "common/image/contentkey.h"
 #include "common/math/bits.h"
 #include "common/text/ascii.h"
 #include "common/text/path.h"
@@ -95,6 +96,8 @@ void CBitFont::loadBitmap(std::string_view filename, int width, int height, int 
         std::copy_n(act->begin(), std::min(act->size(), sheet.palette.size()),
                     sheet.palette.begin());
     }
+    sheet.content_key = common::getContentKey(std::span(sheet.palette),
+                                              common::getContentKey(std::span(sheet.pixels)));
     parseCharacterMetrics(sheets_.size() - 1, width, height, first_char);
     remapPalette();
 }

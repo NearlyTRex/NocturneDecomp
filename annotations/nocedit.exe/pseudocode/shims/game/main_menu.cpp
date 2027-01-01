@@ -193,14 +193,18 @@ public:
 #if NOCTURNE_EDITOR_BUILD
         if (key_down(DIK_LCONTROL) && (key_taken(DIK_D) || key_taken(DIK_L))) {
             core_sound_cpp_CSound_reset_FUN_005b39a0(g_CSoundPtr);
+            nocturne_front_end_tools(1);
             core_main_c_showDeveloperToolsMenu_FUN_005073a0();
+            nocturne_front_end_tools(0);
             core_sound_cpp_CSound_configure_FUN_005b3830(g_CSoundPtr);
         }
 #endif
         if (ctrl_press(DIK_F)) {
             core_sound_cpp_CSound_reset_FUN_005b39a0(g_CSoundPtr);
+            nocturne_front_end_tools(1);
             core_fileman_cpp_CDemonFileManager_showEditorMenu_FUN_004be270(
                 &g_CDemonFileManagerInstance);
+            nocturne_front_end_tools(0);
             core_sound_cpp_CSound_configure_FUN_005b3830(g_CSoundPtr);
         }
         nocturne_net_menu_hotkeys();

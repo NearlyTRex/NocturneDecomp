@@ -33,6 +33,8 @@ TEST(GameAction, RowsAreInActionOrder) {
     EXPECT_EQ(getGameActionInfo(EGameAction::Weapon5).ini_key, "keyWeapon5");
     EXPECT_EQ(getGameActionInfo(EGameAction::NextAmmo).ini_key, "keyNextAmmo");
     EXPECT_EQ(getGameActionInfo(EGameAction::Map).ini_key, "keyMap");
+    EXPECT_EQ(getGameActionInfo(EGameAction::ViewUp).ini_key, "keyViewUp");
+    EXPECT_EQ(getGameActionInfo(EGameAction::ViewDown).ini_key, "keyViewDown");
 }
 
 // The hotkeys follow the play actions, with processHotkeys' keys.
@@ -48,6 +50,9 @@ TEST(GameAction, TheHotkeysHaveTheOriginalsKeys) {
     const SGameActionInfo &screenshot = getGameActionInfo(EGameAction::Screenshot);
     EXPECT_EQ(screenshot.keyboard, (SKeyChord{.code = EInputCodeType::DIK_F4}));
     EXPECT_FALSE(screenshot.developer);
+    const SGameActionInfo &perf_stats = getGameActionInfo(EGameAction::PerfStats);
+    EXPECT_EQ(perf_stats.keyboard, (SKeyChord{.code = EInputCodeType::DIK_F7}));
+    EXPECT_FALSE(perf_stats.developer);
     const SGameActionInfo &ambient_down = getGameActionInfo(EGameAction::AmbientDown);
     EXPECT_EQ(ambient_down.keyboard,
               (SKeyChord{.code = EInputCodeType::DIK_A, .alt = true, .shift = true}));

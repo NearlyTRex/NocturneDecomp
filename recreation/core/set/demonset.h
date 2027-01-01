@@ -264,11 +264,12 @@ public:
     void saveMasterLightStates(CSaveText &save) const;
     // What saveMasterLightStates writes, to be loaded once the set is.
     [[nodiscard]] static std::vector<bool> readMasterLightStates(common::CTextScanner &scanner);
-    // The state's version, then the camera count and whether each camera is enabled, then each
+    // The state's version, 3, then the camera count and whether each camera is enabled, then each
     // one's ambient light and its group, as a save holds them.
     void saveStateInfo(CSaveText &save) const;
-    // What saveStateInfo writes, of any version to its own, onto the cameras there are; false
-    // when the save had another count of them. A version the game doesn't know is fatal.
+    // What saveStateInfo writes onto the cameras there are, or version 1 or 2, without the groups
+    // and, in 1, the ambient light; false when the save had another count of them. A version the
+    // game doesn't know is fatal.
     [[nodiscard]] bool loadStateInfo(common::CTextScanner &scanner);
     // From 2 above the position, the highest ground under the cylinder of the radius, or for no
     // radius straight down: the geometry's, or an actor's that rays meet and the set doesn't pass

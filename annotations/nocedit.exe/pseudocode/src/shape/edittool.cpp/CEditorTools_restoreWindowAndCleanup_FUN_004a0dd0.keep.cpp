@@ -20,7 +20,11 @@ void __cdecl shape_edittool_cpp_CEditorTools_restoreWindowAndCleanup_FUN_004a0dd
 
   bVar7 = 0;
   shape_edittool_cpp_paintWindowBackground_FUN_0049e590();
+#if !NOCTURNE_AUTHENTIC_MENU
+  if ((g_UseExternalRenderer != 0) && (nocturne_screen_on_target() == 0)) {
+#else
   if (g_UseExternalRenderer != 0) {
+#endif
     if (0 < g_WindowHeight) {
       iVar4 = 0;
       do {

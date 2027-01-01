@@ -870,10 +870,6 @@ CDemonRenderer *g_CDemonRendererPtr2 = nullptr;
 void __cdecl engine_drender_cpp_CDemonRenderer_pushViewport_FUN_0048c890(CDemonRenderer *, int, int,
                                                                          int, int) {}
 void __cdecl engine_drender_cpp_CDemonRenderer_popViewport_FUN_0048c8c0(CDemonRenderer *) {}
-extern "C" int nocturne_trigl_device_begin_overlay(float, float, float, float) {
-    return 0;
-}
-extern "C" void nocturne_trigl_device_end_overlay(void) {}
 
 // --- the Control page's -----------------------------------------------------------
 
@@ -960,6 +956,42 @@ int *nocturne_automap_key_binding(void) {
     return &stand.automap_key;
 }
 
+char *nocturne_view_key_label(int which) {
+    static char up[] = "View up";
+    static char down[] = "View down";
+    return which == NOCTURNE_VIEW_KEY_UP ? up : down;
+}
+
+int *nocturne_view_key_binding(int which) {
+    return &stand.view_keys[which];
+}
+
+void nocturne_view_keys_save(void) {
+    front_support::log("viewKeysSave");
+}
+
+void nocturne_view_keys_restore(void) {
+    front_support::log("viewKeysRestore");
+}
+
+int nocturne_view_stick_get(void) {
+    return stand.view_stick;
+}
+
+int nocturne_view_stick_cycle(int step) {
+    front_support::log("viewStickCycle " + std::to_string(step));
+    return stand.view_stick;
+}
+
+int nocturne_view_moved_get(void) {
+    return stand.view_moved;
+}
+
+int nocturne_view_moved_cycle(int step) {
+    front_support::log("viewMovedCycle " + std::to_string(step));
+    return stand.view_moved;
+}
+
 char *__cdecl wincore_winrun_cpp_getKeyName_FUN_005f3980(EInputCodeType keycode) {
     static char name[32];
     snprintf(name, sizeof(name), "Key %d", keycode);
@@ -979,13 +1011,25 @@ int nocturne_front_end_set_mode(void) {
     front_support::log("frontEndSetMode");
     if (stand.front_end_takes != 0)
         nocturne_front_end_mode(&g_WindowWidth, &g_WindowHeight);
+    stand.front_end_asked = 1;
     return stand.front_end_takes;
 }
-void __cdecl engine_2d_c_resetGraphicsSystem_FUN_00402a70(void) {
-    front_support::log("resetGraphics");
+int nocturne_front_end_mode_held(void) {
+    int width = 0;
+    int height = 0;
+    nocturne_front_end_mode(&width, &height);
+    if (stand.front_end_asked < 0)
+        return width == g_WindowWidth && height == g_WindowHeight;
+    return stand.front_end_asked;
+}
+void nocturne_front_end_software(void) {
+    front_support::log("frontEndSoftware");
+    stand.front_end_asked = 0;
+}
+void nocturne_front_end_tools(int open) {
+    front_support::log("frontEndTools " + std::to_string(open));
 }
 void nocturne_layout_display(struct CAlphaBitmap *, int, int, int) {}
-void __cdecl engine_2d_c_reinitializeGraphicsSystem_FUN_00402a80(void) {}
 CAlphaBitmap *__cdecl engine_alphabit_cpp_CAlphaBitmap_ctor_FUN_00410520(CAlphaBitmap *bitmap) {
     return bitmap;
 }

@@ -23,6 +23,11 @@ void __cdecl engine_alphabit_cpp_CAlphaBitmap_display_FUN_00410950(CAlphaBitmap 
   int local_18;
   char *local_14;
   
+#if !NOCTURNE_AUTHENTIC_MENU
+  if (nocturne_screen_picture(this_ptr,x,y,this_ptr->width,this_ptr->height,alpha,0) != 0) {
+    return;
+  }
+#endif
   if ((((-1 < this_ptr->width + x) && (x < g_WindowWidth)) && (-1 < y + this_ptr->height)) &&
      (y < g_WindowHeight)) {
     engine_alphabit_cpp_CAlphaBitmap_initPalette_FUN_00410cf0(this_ptr);

@@ -9,11 +9,14 @@
 #include "core/calibration_screens.h"
 #include "nocturne.h"
 #include "nocturne_test.h"
+#include "screen_sprites_support.h"
 #include "screens_support.h"
 
 #include <string>
 
 namespace {
+
+screen_sprites_support::Stand &screens = screen_sprites_support::stand;
 
 using screens_support::count;
 using screens_support::first;
@@ -32,11 +35,18 @@ void wide() {
 // are where they ship, over the moon, the stick's readout in the corner.
 NOCTURNE_TEST(a_gamepad_is_centred_and_its_range_taken) {
     stand.reset();
+    screens.reset();
+    g_UseExternalRenderer = 1;
     g_JoyButtons = 0x1f;
     stand.sticks = {{100, 200}, {50, 300}, {150, 100}, {100, 200}, {0, 0}};
     stand.presses = {DIK_RETURN, 0, 0, 0, DIK_RETURN};
     CHECK_EQ(nocturne_calibrate_gamepad(), 1);
     CHECK_EQ(stand.calls[0], std::string("moon"));
+    // Each frame's moon in a scene.
+    CHECK_EQ(screens.scenes.size(), (size_t)(5 * 2));
+    CHECK_EQ(screens.scenes[0], 1);
+    CHECK_EQ(screens.scenes[1], -1);
+    g_UseExternalRenderer = 0;
     CHECK_EQ(first("text"), std::string("text medium Center gamepad, press ENTER 212 235 7 1"));
     CHECK_EQ(first("text medium Move"),
              std::string("text medium Move gamepad in all directions, press ENTER 148 235 7 1"));

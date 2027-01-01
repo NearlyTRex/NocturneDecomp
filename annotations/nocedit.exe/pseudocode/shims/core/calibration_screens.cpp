@@ -9,6 +9,7 @@
 #include "core/calibration_screens.h"
 
 #include "core/front_end_layout.h"
+#include "core/screen_sprites.h"
 #include "core/ui_scale.h"
 #include "nocturne.h"
 
@@ -55,7 +56,9 @@ void display_stretched(CAlphaBitmap *picture, float stretch_x, float stretch_y) 
 // A frame of the gamepad's screen: the moon lit from the stick, the prompt
 // and the stick's readout.
 void show_prompt(const char *key, const NocturneLayout &layout) {
+    nocturne_screen_scene_begin();
     core_moon_cpp_CMoon_renderJoystickCalibration_FUN_0052a2c0(&g_CMoonInstance);
+    nocturne_screen_scene_end();
     char *text = support_newmsg_cpp_getLocalizedString_FUN_005441f0((char *)key);
     CBitFont *font = g_MediumFont;
     const int height = nocturne_ui_char_height_f(font, kHeightCharacter, layout.scale);

@@ -273,6 +273,30 @@ void CGlRenderer::endOverlay() {
     record_.reset();
 }
 
+ISpriteRenderer *CGlRenderer::getSprites() {
+    return hasDevice() && device_->isFrameOnTarget() ? &device_->getSprites() : nullptr;
+}
+
+void CGlRenderer::settleFrame() {
+    if (hasDevice()) {
+        device_->settleFrame();
+    }
+}
+
+bool CGlRenderer::holdArea(int place, const common::SViewport &area) {
+    return hasDevice() && device_->holdArea(place, area);
+}
+
+bool CGlRenderer::returnArea(int place) {
+    return hasDevice() && device_->returnArea(place);
+}
+
+void CGlRenderer::dropArea(int place) {
+    if (hasDevice()) {
+        device_->dropArea(place);
+    }
+}
+
 int CGlRenderer::readBridge(const int *CExternalRendererBridge::*member, int fallback) const {
     if (!bridge_ || (*bridge_).*member == nullptr) {
         return fallback;

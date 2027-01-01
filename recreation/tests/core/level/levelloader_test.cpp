@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -49,6 +50,8 @@ TEST(CLevelLoader, PublicInterface) {
         std::is_same_v<decltype(&CLevelLoader::show), void (CLevelLoader::*)(int, bool, int)>);
     static_assert(std::is_same_v<decltype(&CLevelLoader::update),
                                  void (CLevelLoader::*)(std::string_view, bool)>);
+    static_assert(std::is_same_v<decltype(&CLevelLoader::resume), void (CLevelLoader::*)()>);
+    static_assert(std::is_same_v<decltype(&CLevelLoader::hold), void (CLevelLoader::*)()>);
     static_assert(std::is_same_v<decltype(&CLevelLoader::cleanup), void (CLevelLoader::*)()>);
     static_assert(CLevelLoader::kRandomImage != CLevelLoader::kNoImage);
 }
@@ -181,8 +184,41 @@ protected:
                           .crt_random = crt_random_,
                           .console = console_,
                           .content = content_,
-                          .display = display_}};
+                          .display = display_,
+                          .clock = platform_clock_,
+                          .raw_input = raw_input_}};
 };
+
+// Shown for two of its three seconds, then held for the last, the window's messages handled and
+// nothing presented.
+TEST_F(CLevelLoaderTest, AScreenIsHeldForTheRestOfItsLeastTime) {
+    std::uint64_t now = 5000;
+    double slept = 0.0;
+    ON_CALL(platform_clock_, getCounterFrequency()).WillByDefault(Return(1000U));
+    ON_CALL(platform_clock_, getCounter()).WillByDefault([&now] { return now; });
+    ON_CALL(platform_clock_, sleep(_)).WillByDefault([&](std::chrono::duration<double> duration) {
+        slept += duration.count();
+        now += 500;
+    });
+    content_.loading_min_seconds = 3.0;
+    loader_.show(4, false, 0);
+    now += 2000;
+    EXPECT_CALL(screen_, swapBuffers()).Times(0);
+    EXPECT_CALL(raw_input_, processWindowMessages()).Times(2);
+    loader_.hold();
+    EXPECT_EQ(now, 8000U);
+    EXPECT_GT(slept, 0.0);
+}
+
+// One that has stopped, or that no package gives a least time, isn't held.
+TEST_F(CLevelLoaderTest, AStoppedScreenOrOneWithoutALeastTimeIsntHeld) {
+    EXPECT_CALL(platform_clock_, sleep(_)).Times(0);
+    content_.loading_min_seconds = 3.0;
+    loader_.hold();
+    content_.loading_min_seconds.reset();
+    loader_.show(4, false, 0);
+    loader_.hold();
+}
 
 TEST_F(CLevelLoaderTest, CleanupStopsTheScreenAndReportsItsUpdates) {
     loader_.show(4, false, 99);
@@ -217,6 +253,21 @@ TEST_F(CLevelLoaderTest, WithoutAWindowOrPictureTheMoonHasTheClearedScreen) {
     // The moon is lit by the quick light, and the set by its spatial lights after.
     EXPECT_TRUE(moons_[0].quick_lighting);
     EXPECT_FALSE(set_.isQuickLighting());
+}
+
+// The renderer draws in a scene, which its pass opens.
+TEST_F(CLevelLoaderTest, TheMoonAndGlowAreDrawnInTheRenderersPass) {
+    loader_.show(4, false, 99);
+    EXPECT_CALL(renderer_, beginOverlay(platform::SOverlayPlacement{})).WillOnce([this] {
+        EXPECT_TRUE(moons_.empty());
+        EXPECT_TRUE(glows_.empty());
+        return true;
+    });
+    EXPECT_CALL(renderer_, endOverlay()).WillOnce([this] {
+        EXPECT_EQ(moons_.size(), 1U);
+        EXPECT_EQ(glows_.size(), 1U);
+    });
+    loader_.update("", false);
 }
 
 TEST_F(CLevelLoaderTest, ClearingBlacksTheScreenFirst) {
@@ -433,6 +484,39 @@ TEST_F(CLevelLoaderTest, OnAWideScreenThePictureAndItsWindowAreCentred) {
     loader_.update("", false);
     ASSERT_EQ(moons_.size(), 1U);
     EXPECT_EQ(moons_[0].clip, (SClipRect{.left = 224, .top = 130, .right = 314, .bottom = 220}));
+}
+
+// The picture picked at random comes back, placed for the new mode with its moon.
+TEST_F(CLevelLoaderTest, ThePictureComesBackAfterAModeSet) {
+    loader_.show(4, false, CLevelLoader::kRandomImage);
+    givenWideScreen();
+    std::ranges::fill(pixels_, kBackground);
+    loader_.resume();
+    EXPECT_EQ(pixel(103, 0), kBackground);
+    EXPECT_EQ(pixel(104, 0), kPicture);
+    loader_.update("", false);
+    ASSERT_EQ(moons_.size(), 1U);
+    EXPECT_EQ(moons_[0].clip, (SClipRect{.left = 263, .top = 1, .right = 353, .bottom = 91}));
+}
+
+// The corner's moon was on another screen's picture; one with the screen to itself goes on.
+TEST_F(CLevelLoaderTest, OnlyAMoonWithTheScreenToItselfGoesOnAfterAModeSet) {
+    loader_.show(4, true, CLevelLoader::kRandomImage);
+    loader_.resume();
+    loader_.update("", false);
+    EXPECT_TRUE(moons_.empty());
+    loader_.show(4, false, CLevelLoader::kNoImage);
+    loader_.resume();
+    loader_.update("", false);
+    EXPECT_EQ(moons_.size(), 1U);
+}
+
+TEST_F(CLevelLoaderTest, AScreenPutAwayStaysAwayAfterAModeSet) {
+    loader_.show(4, false, 0);
+    loader_.cleanup();
+    std::ranges::fill(pixels_, kBackground);
+    loader_.resume();
+    EXPECT_EQ(pixel(0, 0), kBackground);
 }
 
 // A widescreen version of its own fills the 16:9 screen, its moon window where it puts it.

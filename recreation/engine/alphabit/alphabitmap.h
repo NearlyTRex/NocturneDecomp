@@ -1,9 +1,11 @@
 #pragma once
 
+#include "common/video/presentation.h"
 #include "engine/fwd.h"
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 #include <vector>
@@ -50,6 +52,8 @@ public:
     [[nodiscard]] std::span<const std::uint8_t> getRaw() const;
     [[nodiscard]] int getWidth() const;
     [[nodiscard]] int getHeight() const;
+    // What the image is made of as one number, for the hardware renderer to keep it by.
+    [[nodiscard]] std::uint64_t getContentKey();
 
 private:
     void loadPalette(std::string_view filename);
@@ -57,6 +61,15 @@ private:
     [[nodiscard]] SBounds getScreenBounds() const;
     // display's drawing, within the bounds.
     void displayWithin(int x, int y, int alpha, const SBounds &bounds);
+    // Drawn by the hardware renderer, within bounds the image reaches; false where the rows are
+    // to be drawn on instead.
+    bool displaySprite(const common::SViewport &place, int alpha, EBitmapFilter filter,
+                       const SBounds &bounds);
+    // The image as the renderer keeps it.
+    [[nodiscard]] std::vector<std::uint32_t> makeSpritePixels() const;
+    // One image row's index and opacity under each screen column.
+    void pickRow(int row, std::span<const SScaleSpan> columns, std::span<std::uint8_t> indices,
+                 std::span<std::uint8_t> opacity) const;
 
     const CDosIo &dosio_;
     IScreenDevice &screen_;
@@ -67,6 +80,8 @@ private:
     std::array<std::uint32_t, 256> act_{};
     int width_ = 0;
     int height_ = 0;
+    // Worked out when first asked for; none since the image last changed.
+    std::optional<std::uint64_t> content_key_;
 };
 
 } // namespace nocturne::engine

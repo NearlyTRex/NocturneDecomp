@@ -51,7 +51,9 @@
 
 #include <gmock/gmock.h>
 
+#include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <ctime>
 #include <format>
 #include <functional>
@@ -77,7 +79,15 @@ protected:
             .WillByDefault(::testing::Return(screen_height));
         // The sessions played here are about other things; the autosave's tests turn it on.
         game_.autosave = 0;
+        // Only a sleep moves the clock, by a second, so a held loading screen lets go.
+        ON_CALL(clock_, getCounterFrequency()).WillByDefault(::testing::Return(1U));
+        ON_CALL(clock_, getCounter()).WillByDefault([this] { return clock_seconds_; });
+        ON_CALL(clock_, sleep(::testing::_)).WillByDefault([this](std::chrono::duration<double>) {
+            ++clock_seconds_;
+        });
     }
+
+    std::uint64_t clock_seconds_ = 0;
 
     CGameParts game_parts_{game_clock_, dosio_};
     CGame &game_ = game_parts_.getGame();
@@ -125,7 +135,9 @@ protected:
                                 .crt_random = crt_random_,
                                 .console = console_,
                                 .content = engine::getShippedGameContent(),
-                                .display = display_}};
+                                .display = display_,
+                                .clock = clock_,
+                                .raw_input = raw_input_}};
     shape::SPickListOwners pick_list_owners_{.controls = controls_,
                                              .keys = keys_,
                                              .menu_input = menu_input_,

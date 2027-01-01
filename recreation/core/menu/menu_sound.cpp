@@ -7,8 +7,10 @@
 #include "engine/drender/demonrenderer.h"
 #include "engine/package/gamecontent.h"
 #include "engine/screendevice.h"
+#include "engine/special/special.h"
 #include "platform/mrglheaderprimitive.h"
 #include "platform/mrgltexturebasic.h"
+#include "platform/renderer.h"
 #include "platform/rendervertex.h"
 #include "sound/sndmain/sndmain.h"
 
@@ -113,12 +115,17 @@ void CMenu::drawAudioSpectrum() {
             band_hz = next_hz;
         }
     }
+    // Where the hardware renderer draws the front end, the pass opens the scene the bars go in.
+    const bool overlay = owners_.special.beginOverlay({});
     for (int frame = 0; std::cmp_less(frame, spectrum->frames.size()); ++frame) {
         for (const SAudioSpectrumBar &bar : bars) {
             if (bar.frame == frame) {
                 renderAudioSpectrumBar(bar, bottom, spectrum->alpha);
             }
         }
+    }
+    if (overlay) {
+        owners_.special.endOverlay();
     }
 }
 

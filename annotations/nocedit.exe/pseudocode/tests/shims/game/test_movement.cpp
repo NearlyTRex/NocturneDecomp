@@ -12,6 +12,7 @@
 
 #include "../gl/ini_support.h"
 #include "game/movement.h"
+#include "game/view_look.h"
 #include "nocturne_test.h"
 #include "view_support.h"
 
@@ -377,6 +378,29 @@ NOCTURNE_TEST(the_right_stick_does_not_steer) {
     out = frame(input);
     CHECK_EQ(out.look_up_down_speed, 0.2f);
     CHECK_EQ(out.turn_speed, 0.1f);
+}
+
+// Picked to aim, the stick's vertical aims under camera movement too; picked
+// to move the view, it does not aim under tank movement, which still turns.
+NOCTURNE_TEST(what_the_stick_does_is_apart_from_the_movement) {
+    fresh();
+    game->game_control = CONTROL_MODE_GAMEPAD;
+    SPlayerInput input = SPlayerInput();
+    input.look_up_down_speed = 0.2f;
+    input.turn_speed = 0.1f;
+    stand.look_y = 0.5f;
+    stand.look_x = -0.5f;
+    CHECK_EQ(nocturne_view_stick_cycle(1), NOCTURNE_STICK_AIMS);
+    SPlayerInput out = frame(input);
+    CHECK_EQ(out.look_up_down_speed, 0.2f);
+    CHECK_EQ(out.turn_speed, 0.0f);
+
+    CHECK_EQ(nocturne_view_stick_cycle(1), NOCTURNE_STICK_MOVES_VIEW);
+    CHECK_EQ(nocturne_movement_cycle(1), NOCTURNE_MOVEMENT_TANK);
+    out = frame(input);
+    CHECK_EQ(out.look_up_down_speed, 0.0f);
+    CHECK_EQ(out.turn_speed, 0.1f);
+    CHECK_EQ(nocturne_movement_cycle(1), NOCTURNE_MOVEMENT_CAMERA);
 }
 
 // The pad binds Turn left and right to the right stick; held there, they are

@@ -43,6 +43,14 @@ private:
     void copyToScreen(int x, int y, int width, int height);
     void setColorAndDrawText(std::string_view text_string, int x, int y, int foreground_color,
                              int background_color);
+    // The string drawn into the image, in the colours cached for it.
+    void drawTextImage(std::string_view text_string);
+    // The string by the hardware renderer, its image kept there; false where the rows are to be
+    // drawn on instead.
+    bool drawTextSprite(std::string_view text_string, int x, int y, int foreground_color,
+                        int background_color);
+    [[nodiscard]] std::vector<std::uint32_t> makeSpritePixels(const common::SExtent &size) const;
+    [[nodiscard]] std::uint32_t getForegroundRef(int color) const;
     [[nodiscard]] std::uint32_t getColorRef(int color) const;
     [[nodiscard]] std::uint32_t getDefaultColorRef() const;
     [[nodiscard]] std::uint32_t getKeyColor() const;
@@ -51,6 +59,8 @@ private:
     const C2d &two_d_;
     const CFontColors &colors_;
     std::unique_ptr<platform::IOsFont> font_;
+    // The font's name and height as one number, which its strings' sprites are kept by.
+    std::uint64_t font_key_;
     // The image strings are drawn into, a pixel to an entry in its depth's layout: 5-5-5 in 16
     // bits, 8-8-8 otherwise.
     std::vector<std::uint32_t> text_image_;

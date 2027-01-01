@@ -27,6 +27,8 @@ namespace {
 // Room for a list of bindings; the original read each key as one number.
 constexpr std::size_t kBindingsBufferSize = 256;
 constexpr std::size_t kLanguageBufferSize = 64;
+// An enum setting the file doesn't have.
+constexpr int kUnpicked = -1;
 
 // An enum setting's number; one outside 0..last keeps the setting as it was. The original stored
 // heroNumber, gameControl and aimMode unchecked.
@@ -175,6 +177,13 @@ void readControls(const engine::CIniFile &file, CGame &game) {
     game.aim_mode =
         static_cast<EAimMode>(readEnumValue(file, "aimMode", static_cast<int>(game.aim_mode),
                                             static_cast<int>(EAimMode::AIM_MODE_MANUAL)));
+    const int stick =
+        readEnumValue(file, "stickUpDown", kUnpicked, static_cast<int>(EStickUpDown::MovesView));
+    if (stick != kUnpicked) {
+        game.stick_up_down = static_cast<EStickUpDown>(stick);
+    }
+    game.moved_view = static_cast<EMovedView>(readEnumValue(
+        file, "movedView", static_cast<int>(game.moved_view), static_cast<int>(EMovedView::Stays)));
     readFlag(file, "autoUseHealth", game.auto_use_health);
     readFlag(file, "autosave", game.autosave);
     readFlag(file, "automap", game.automap);
@@ -198,6 +207,10 @@ void writeControls(engine::CIniFile &file, const CGame &game) {
     file.setInteger("yStickMin", game.y_stick_min);
     file.setInteger("yStickMax", game.y_stick_max);
     file.setInteger("aimMode", static_cast<int>(game.aim_mode));
+    if (game.stick_up_down) {
+        file.setInteger("stickUpDown", static_cast<int>(*game.stick_up_down));
+    }
+    file.setInteger("movedView", static_cast<int>(game.moved_view));
     file.setInteger("autoUseHealth", game.auto_use_health);
     file.setInteger("autosave", game.autosave);
     file.setInteger("automap", game.automap);
@@ -251,8 +264,8 @@ void writePodSettings(engine::CIniFile &file, const engine::SPodSettings &settin
 // are the packages', which aren't loaded yet. A game whose folder ships no ini, as Blair Witch's
 // empty SYSTEM, is given an empty one, so it starts from the defaults the reads give; only one
 // that can't be made writable is fatal (the decomp's NOCTURNE_AUTHENTIC_MISSING_INI).
-// deferred: F8's logging and F7's frame rate overlay settings read from [Debug], with the
-//   logging switch and the overlay (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
+// deferred: F8's logging setting read from [Debug], with the logging switch (the decomp's
+//   NOCTURNE_AUTHENTIC_HOTKEYS)
 // deferred: BW1's and BW2's puzzleDifficultyMode and combatDifficultyMode read into the game's
 //   difficulties, with each game's own ini file
 // deferred: an ini that isn't there written from the settings its game's installer copied, not
@@ -280,6 +293,7 @@ void readIniData(engine::CIni &ini, platform::IFileSystem &file_system,
     file.readIniHeader("Debug");
     readFlag(file, "logConsoleFlag", owners.console.file_logging_enabled);
     readFlag(file, "headOfHorrorCheat", owners.game.head_of_horror_cheat);
+    readFlag(file, "perfStats", owners.game.perf_stats);
     readPodSettings(file, owners.pod);
 }
 
@@ -306,6 +320,7 @@ void writeIniData(engine::CIni &ini, const SIniDataOwners &owners) {
     file.readIniHeader("Debug");
     file.setInteger("logConsoleFlag", owners.console.file_logging_enabled);
     file.setInteger("headOfHorrorCheat", owners.game.head_of_horror_cheat);
+    file.setInteger("perfStats", owners.game.perf_stats);
     writePodSettings(file, owners.pod.getSettings());
 }
 

@@ -1,6 +1,7 @@
 #include "wincore/wddvmem/wddvmem.h"
 
 #include "engine/2d/2d.h"
+#include "engine/frameoverlay.h"
 #include "engine/special/special.h"
 #include "platform/clock.h"
 #include "platform/display.h"
@@ -21,6 +22,8 @@ constexpr int kClearedSwaps = 3;
 constexpr double kMillisecondsPerSecond = 1000.0;
 // The shallowest depth the hardware renderer draws in.
 constexpr int kAcceleratedDepth = 16;
+// The depth its sprites draw as the rows would be; at 16 bits 2D keeps to the rows' own colours.
+constexpr int kSpriteDepth = 32;
 
 struct SWarningLine {
     std::string_view text;
@@ -84,7 +87,9 @@ void CWddVMem::initializeScanlinePointers() {
 
 // The original took the new size and depth and replaced the buffers before asking for the mode,
 // so a refusal left rows pointing into freed buffers; here the old mode stays whole. Its 24-bit
-// retry of a refused 32-bit mode never runs: the display takes all three depths.
+// retry of a refused 32-bit mode never runs: the display takes all three depths. The front end
+// is drawn by the hardware renderer (the decomp's NOCTURNE_AUTHENTIC_MENU), which is turned off
+// here, its image being the old mode's, until resetGraphicsSystem hands it the new one.
 // nocedit 0x005ecef0
 // bw2 0x00588a50
 bool CWddVMem::setScreenResolution(int width, int height, int bits_per_pixel) {
@@ -97,6 +102,7 @@ bool CWddVMem::setScreenResolution(int width, int height, int bits_per_pixel) {
         !display_.setDisplayMode(width, height, bits_per_pixel)) {
         return false;
     }
+    special_.restoreVideoMode();
     bits_per_pixel_ = bits_per_pixel;
     window_width_ = width;
     window_height_ = height;
@@ -168,7 +174,8 @@ void CWddVMem::closeScreenDevice() {
 }
 
 // A frame drawn on the back surface is shown as it is; otherwise the back buffer is. The render
-// log's present trace and frame rate are the enhanced game's.
+// log's present trace and frame rate are the enhanced game's, as is the overlay, which carries
+// F7's performance stats (NOCTURNE_AUTHENTIC_HOTKEYS).
 // dropped: videoRestore, which restored DirectDraw surfaces a lock found lost; the platform's
 //   display presents from memory and loses nothing
 // nocedit 0x005eda20
@@ -184,21 +191,46 @@ void CWddVMem::swapBuffers() {
                    "#{} present {}x{} at {} bits per pixel from {}", *call, window_width_,
                    window_height_, bits_per_pixel_, source);
     }
-    if (external) {
-        special_.presentToExternalRenderer();
+    if (overlay_ == nullptr) {
+        showFrame(external);
     } else {
-        display_.present(flip_pending_ ? back_surface_ : back_buffer_,
-                         static_cast<int>(getRowBytes()));
+        // It draws on whichever of the two is shown.
+        const bool on_surface = flip_pending_ && !external;
+        if (on_surface) {
+            openScreenDevice();
+        }
+        overlay_->drawOverFrame();
+        const double started = getSeconds();
+        showFrame(external);
+        overlay_->takeOffFrame(getSeconds() - started);
+        if (on_surface) {
+            initializeScanlinePointers();
+        }
     }
     flip_pending_ = false;
     logFrameRate();
     winrun_.processWindowMessages();
 }
 
+void CWddVMem::setFrameOverlay(engine::IFrameOverlay &overlay) {
+    overlay_ = &overlay;
+}
+
+void CWddVMem::showFrame(bool external) {
+    if (external) {
+        special_.presentToExternalRenderer();
+        return;
+    }
+    display_.present(flip_pending_ ? back_surface_ : back_buffer_, static_cast<int>(getRowBytes()));
+}
+
+double CWddVMem::getSeconds() const {
+    return static_cast<double>(clock_.getCounter()) /
+           static_cast<double>(clock_.getCounterFrequency());
+}
+
 void CWddVMem::logFrameRate() {
-    const double now = static_cast<double>(clock_.getCounter()) /
-                       static_cast<double>(clock_.getCounterFrequency());
-    const std::optional<common::SFrameRateReport> report = frame_rate_.addFrame(now);
+    const std::optional<common::SFrameRateReport> report = frame_rate_.addFrame(getSeconds());
     if (!report) {
         return;
     }
@@ -230,6 +262,20 @@ void CWddVMem::setBitsPerPixel(int bits_per_pixel) {
 
 std::span<void *> CWddVMem::getScreenRows() {
     return screen_buffer_array_;
+}
+
+platform::ISpriteRenderer *CWddVMem::getSprites() {
+    if (bits_per_pixel_ == kSpriteDepth) {
+        if (platform::ISpriteRenderer *const sprites = special_.getSprites()) {
+            return sprites;
+        }
+    }
+    settleFrame();
+    return nullptr;
+}
+
+void CWddVMem::settleFrame() {
+    special_.settleFrame();
 }
 
 std::span<std::uint32_t *> CWddVMem::getZBufferRows() {

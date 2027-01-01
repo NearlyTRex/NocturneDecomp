@@ -427,18 +427,22 @@ so the engine's own depth restore next frame finds what it left.
 sets 640x480 at startup and `CGame::setScreenResolutionAndDisplayFangs` sets it again for
 Options from the pause menu and at a session's end — and the presenter fits that 4:3 frame into
 the window, so no in-game setting reaches it. Under `NOCTURNE_AUTHENTIC_MENU = 0` both set the
-picked resolution's aspect at 480 lines instead (`nocturne_menu_width`: 848x480 for 1600x900),
-with acceleration, since the widening below needs the renderer. The width is rounded to 16
-pixels: `clearScreen` fills a row 32 bytes at a time, every shipped mode is a multiple of 16
-pixels, and an 852-pixel row overruns into the next and, on the last, off the buffer. The 640-wide layout — logo,
-lists, trademark, the fangs — is centred (`nocturne_menu_left`); the copyright keeps to the
-screen's corner; the cloud layer runs the full width. The moon and bats are real 3D, so they get
-a wider view rather than a stretch: `CMoon::render` projects them into a 640x480 viewport with
-the field of view widened by the screen's ratio, inside an overlay pass that stretches the 640
-columns back across the screen. `buildRotationMatrix` already scales the vertical by
-`(hh / hw) * 3W / (4H)` using the window's width, which at a 640x480 viewport on an 848-wide
-window is the ratio the field of view was widened by, so the two cancel and the scene keeps
-its proportions.
+picked resolution instead (`nocturne_front_end_mode`), with acceleration; without it, or for a
+pick smaller than 640x480, the front end stays at 640x480. The width is rounded down to 16 pixels
+(1366 runs at 1360): `clearScreen` fills a row 32 bytes at a time, and a row that is not a
+multiple overruns into the next and, on the last, off the buffer. The 640x480 layout — logo,
+lists, trademark, the fangs — is scaled to fit the screen and centred (`nocturne_layout`); the
+copyright keeps to the screen's corner; the cloud layers cover the whole screen.
+
+**The moon and bats keep their 4:3 size, with more sky at the sides.** They are real 3D, drawn
+over the whole screen in its own pixels. The value `setProjectionScale` takes (112 for the moon)
+is a lens, not an angle: a larger one draws larger. It spans the viewport's width, so on a wide
+screen the shipped value draws the moon larger against the layout by as much as the screen is
+wider. `nocturne_menu_scene_begin` shortens it by the layout's share of the width,
+`112 * (640 * scale) / W`: 84 at 1920x1080, and 112 unchanged at 4:3. The vertical needs nothing
+more. `buildRotationMatrix` scales it by `(hh / hw) * 3W / (4H)`, which is 3/4 at any aspect
+while the viewport is the window. Raising the value to widen the view does the opposite: the
+moon comes out zoomed in and bulging.
 
 The iris fade's centre is projected in scene space and mapped to the screen, and
 `calculateIrisFadeCenter` maps it through the crop (`nocturne_widescreen_scene_to_screen`).

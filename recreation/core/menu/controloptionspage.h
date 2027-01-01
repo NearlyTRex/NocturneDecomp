@@ -10,9 +10,10 @@
 
 namespace nocturne::core {
 
-// Control Options as the enhanced game has it: the control type, the key bindings, the mouse's
-// sensitivity, inversion and capture, and for a gamepad its sticks' tuning and its calibration. Always
-// run, aiming and auto health moved to the Gameplay options.
+// Control Options as the enhanced game has it: the control type, what a moved pan-and-scan view
+// does, the key bindings, the mouse's sensitivity, inversion and capture, and for a gamepad what its
+// right stick does up and down, its sticks' tuning and its calibration. Always run, aiming and auto
+// health moved to the Gameplay options.
 class CControlOptionsPage final : public CMenuPage {
 public:
     CControlOptionsPage(CMenu &menu, const SMenuOwners &owners);

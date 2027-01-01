@@ -107,7 +107,7 @@ Identical in all five builds.
 <n>                 then n × "%f, %s"
 // counterCount, list(value, name)
 <n>                 then n × "%d, %s"
-// actorVarCount, list(varName, actor name)
+// actorVarCount, list(varName, actorName)
 <n>                 then n × "\"%s\", \"%s\""
 // gameFlagCount, list
 <n>                 then n × name
@@ -396,8 +396,7 @@ The original sections end after set state (nocedit, retail) or after the field n
 build reads past its last section, and the version test for each section is a minimum.
 Blocks can therefore follow without a change of version, and every build still loads the save.
 
-- The decompilation writes one, `Automap`, unframed, straight after the last section.
-- The recreation frames each block between a `//-- BEGIN <Label> <lines>` line and a
-  `//-- END <Label>` line, so a game skips a block it doesn't know.
+- The recreation and the decompilation frame each block between a `//-- BEGIN <Label> <lines>`
+  line and a `//-- END <Label>` line, so a game skips a block it doesn't know.
 
 The rules are in [extensions.md](extensions.md#framing).

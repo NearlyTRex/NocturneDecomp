@@ -6,6 +6,7 @@
 // of them does anything: the map never opens, takes nothing and saves nothing.
 
 #include "game/automap.h"
+#include "game/save_block_lines.h"
 #include "nocturne_test.h"
 
 #include <string>
@@ -14,8 +15,8 @@ NOCTURNE_TEST(there_is_no_map) {
     nocturne_automap_reset();
     nocturne_automap_update();
     nocturne_automap_render();
-    nocturne_automap_save(nullptr);
-    nocturne_automap_load(nullptr);
+    nocturne_automap_load_lines({"CASTLE.GEO"});
+    CHECK(nocturne_automap_save_lines().empty());
     nocturne_automap_clear_frame_effects();
     nocturne_automap_apply_default_binding();
     CHECK_EQ(nocturne_automap_active(), 0);

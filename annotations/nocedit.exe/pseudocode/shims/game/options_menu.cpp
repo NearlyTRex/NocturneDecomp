@@ -57,12 +57,19 @@ void list_cards() {
                                                   g_GraphicsCardDeviceIDs);
 }
 
+// Unloads the renderer, which may be drawing this screen. It starts again with
+// the front end's mode, at the end of the frame.
+void unload_renderer() {
+    nocturne_front_end_software();
+    engine_special_cpp_kill_FUN_005b71e0();
+}
+
 // Loads the renderer again, as `dll` when one is named, and lists its cards:
 // none when it would not load, since acceleration went with it.
 void reload_renderer(const char *dll) {
     if (dll != nullptr)
         snprintf(g_RendererDllPath, sizeof(g_RendererDllPath), "%s", dll);
-    engine_special_cpp_kill_FUN_005b71e0();
+    unload_renderer();
     engine_special_cpp_loadExternalRenderer_FUN_005b6750(0);
     if (g_UseDirect3D != 0)
         list_cards();
@@ -139,30 +146,22 @@ void step_refresh_rate(int step) {
     nocturne_window_mode_reapply();
 }
 
-// Set while Options runs from a mission's pause menu: the mission sets its own
-// mode as it loads, so only the window follows a pick there.
-bool s_in_mission = false;
-
 // The mode the front end now calls for: a new resolution, or acceleration
 // turned on or off. The layout, the text's scale and the widescreen framing all
 // follow the screen's size, so they change with it. A mode the screen refuses
 // leaves the one it has; the renderer is made again at the new size.
 void apply_front_end_mode() {
-    int width = 0;
-    int height = 0;
-    nocturne_front_end_mode(&width, &height);
-    if (width == g_WindowWidth && height == g_WindowHeight)
-        return;
-    if (nocturne_front_end_set_mode() != 0 && g_UseExternalRenderer != 0)
-        engine_2d_c_resetGraphicsSystem_FUN_00402a70();
+    if (nocturne_front_end_mode_held() == 0)
+        nocturne_front_end_set_mode();
 }
 
 // --- Graphic Options ------------------------------------------------------------
 
 // The card rules and the software ceiling decide the mode on either page: the
 // Display page picks it, and the Graphic page's acceleration and card bound it.
-// A mode either changes is applied to the window at once, and outside a
-// mission to the screen as well.
+// A mode either changes is applied to the window and the screen at once. Over a
+// mission's pause too: the front end has the screen until Options closes, when
+// CGame::setGameRes sets the mission's mode again.
 class ModePage : public Page {
 public:
     void build(Lines &) override {
@@ -182,8 +181,7 @@ public:
     Outcome end_frame() override {
         if (g_CGamePtr->game_pixx != width_ || g_CGamePtr->game_pixy != height_)
             nocturne_window_set_size(g_CGamePtr->game_pixx, g_CGamePtr->game_pixy);
-        if (!s_in_mission)
-            apply_front_end_mode();
+        apply_front_end_mode();
         return Page::end_frame();
     }
 
@@ -344,7 +342,7 @@ public:
                 reload_renderer(nullptr);
             } else {
                 g_UseDirect3D = 0;
-                engine_special_cpp_kill_FUN_005b71e0();
+                unload_renderer();
                 g_GraphicsCardCount = 0;
             }
             break;
@@ -588,10 +586,8 @@ extern "C" void nocturne_options_menu(int initialize_systems) {
         core_moon_cpp_CMoon_init_FUN_00529ae0(&g_CMoonInstance);
     }
     core_game_cpp_CGame_saveClockTime_FUN_004d7d80(g_CGamePtr);
-    s_in_mission = initialize_systems != 0;
     Options page(initialize_systems);
     nocturne_menu::run(page);
-    s_in_mission = false;
     if (initialize_systems != 0) {
         core_moon_cpp_CMoon_free_FUN_00529ce0(&g_CMoonInstance);
         if (nocturne_pause_sound_held() != 0)

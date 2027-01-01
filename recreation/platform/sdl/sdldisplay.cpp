@@ -383,8 +383,17 @@ common::EWidescreen CSdlDisplay::getWidescreen() const {
     return widescreen_;
 }
 
+void CSdlDisplay::setSceneCropTop(std::optional<float> row) {
+    scene_crop_top_ = row;
+}
+
+std::optional<float> CSdlDisplay::getSceneCropTop() const {
+    return scene_crop_top_;
+}
+
 std::optional<common::SSceneReframe> CSdlDisplay::getSceneReframe(int width, int height) const {
-    return common::getSceneReframe(widescreen_, {.width = width, .height = height});
+    return common::getSceneReframe(widescreen_, {.width = width, .height = height},
+                                   scene_crop_top_);
 }
 
 void CSdlDisplay::setWindowSize(int width, int height) {

@@ -21,8 +21,8 @@ std::vector<void *> makeRows(std::vector<std::byte> &pixels, int pitch, int heig
 
 CGlDevice::CGlDevice(const SGlApi &gl, IGlFramePresenter &presenter, ILog &log)
     : gl_(gl), presenter_(presenter), log_(log), quad_(gl), pipeline_(gl), textures_(gl, log),
-      scene_(gl, quad_), depth_(gl, log), filter_(gl, quad_, log),
-      batch_(kBatchVertices, kBatchIndices) {}
+      scene_(gl, quad_), depth_(gl, log), held_areas_(gl, log), filter_(gl, quad_, log),
+      batch_(kBatchVertices, kBatchIndices), sprites_(gl, *this) {}
 
 bool CGlDevice::setMode(int width, int height, int bits_per_pixel, std::span<void *> scanlines) {
     const std::optional<common::EPixelLayout> layout = common::layoutForDepth(bits_per_pixel);
@@ -36,7 +36,10 @@ bool CGlDevice::setMode(int width, int height, int bits_per_pixel, std::span<voi
         // engine's rows still point into it.
         in_scene_ = false;
         frame_locked_ = false;
-        overlay_.reset();
+        hold_locked_ = false;
+        target_ahead_ = false;
+        closeOverlay();
+        held_areas_.dropAll();
         batch_.reset();
         log_.print(ELogSubsystem::Render, "no scene target at {}x{}", width, height);
         return false;
@@ -58,17 +61,20 @@ bool CGlDevice::setMode(int width, int height, int bits_per_pixel, std::span<voi
     engine_rows_ = scanlines;
     pointEngineAt(rows_);
     frame_locked_ = false;
+    hold_locked_ = false;
     target_ahead_ = false;
     scene_stretched_ = false;
     geometry_drawn_ = false;
     frame_has_2d_ = false;
     frame_filtered_ = false;
-    overlay_.reset();
+    closeOverlay();
     pipeline_.setTargetSize(width, height);
     // The engine reloads its assets around a resolution change, so a name can come back
     // naming different pixels at the same dimension. A mode re-asserted unchanged keeps them.
     if (moved) {
         textures_.release();
+        sprites_.release();
+        held_areas_.dropAll();
     }
     log_.print(ELogSubsystem::Render, "mode {}x{} at {} bits per pixel{}", width, height,
                bits_per_pixel, moved ? ", textures dropped" : "");
@@ -91,6 +97,7 @@ bool CGlDevice::beginScene() {
     if (!hasMode() || in_scene_) {
         return false;
     }
+    sprites_.endRun();
     in_scene_ = true;
     return true;
 }
@@ -164,6 +171,10 @@ void CGlDevice::present() {
         return;
     }
     finishScene();
+    // A frame whose 2D never went through the image has had no lock to filter its scene.
+    if (isFrameOnTarget()) {
+        filterScene();
+    }
     presenter_.presentScene(scene_.getColorTexture(), width_, height_);
     invalidate();
     geometry_drawn_ = false;

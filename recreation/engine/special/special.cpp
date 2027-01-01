@@ -205,6 +205,8 @@ int CSpecial::setResolutionAndColorTable(int width, int height, int bits_per_pix
     external_bits_per_pixel_ = bits_per_pixel;
     lockFrame();
     unlockFrame();
+    // That frame isn't one to show, and 2D drawn on the rows next has still to be copied.
+    frame_locked_ = false;
     return 1;
 }
 
@@ -338,13 +340,14 @@ int CSpecial::unlockHoldBuffer() {
 
 // Software drawing since the last present goes into the renderer's image first. The renderer
 // usually points the rows at that image already, so the copy may run a row onto itself.
-// The original's skip_buffer_copy parameter, which skipped the copy, is not in retail.
+// The original's skip_buffer_copy parameter, which skipped the copy, is not in retail. A frame
+// drawn wholly by the renderer, as the front end's is, has nothing in the image to copy.
 // nocedit 0x005b7c30
 void CSpecial::presentToExternalRenderer() {
     if (!use_external_renderer_) {
         return;
     }
-    if (!frame_locked_) {
+    if (!frame_locked_ && getSprites() == nullptr) {
         const std::size_t row_bytes = getRowBytes(screen_);
         const std::span<void *> rows = screen_.getScreenRows();
         const auto *source = static_cast<const std::byte *>(rows[0]);
@@ -415,6 +418,35 @@ int CSpecial::buildCardList(int *out_card_count, char **out_driver_names, char *
 
 bool CSpecial::beginOverlay(const platform::SOverlayPlacement &placement) {
     return use_external_renderer_ && renderer_.beginOverlay(placement);
+}
+
+platform::ISpriteRenderer *CSpecial::getSprites() {
+    return use_external_renderer_ ? renderer_.getSprites() : nullptr;
+}
+
+void CSpecial::settleFrame() {
+    if (getSprites() == nullptr) {
+        return;
+    }
+    renderer_.settleFrame();
+    // What is drawn on the rows from here on has still to be copied at the present.
+    frame_locked_ = false;
+}
+
+bool CSpecial::holdArea(int place, const common::SViewport &area) {
+    return use_external_renderer_ && renderer_.holdArea(place, area);
+}
+
+bool CSpecial::returnArea(int place) {
+    return use_external_renderer_ && renderer_.returnArea(place);
+}
+
+void CSpecial::dropArea(int place) {
+    renderer_.dropArea(place);
+}
+
+bool CSpecial::isBlendAdditive() const {
+    return three_d_.getBlendMode() == C3d::kAdditiveBlend;
 }
 
 void CSpecial::endOverlay() {

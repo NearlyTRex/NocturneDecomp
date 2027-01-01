@@ -8,14 +8,15 @@
 #include "game/save_slots.h"
 
 #include "game/chapter_select.h"
+#include "game/save_format.h"
 #include "nocturne.h"
+#include "savegame/container.h"
 #include "shim_config.h"
 #include "watcom/stream_compat.h"
 
 #include <cstdio>
 #include <cstring>
 #include <ctime>
-#include <sstream>
 #include <string>
 
 #if !NOCTURNE_AUTHENTIC_SAVE_SLOTS || !NOCTURNE_AUTHENTIC_AUTOSAVE
@@ -31,6 +32,50 @@ const char *const k_auto_name = "AUTO.NOC";
 
 #endif
 
+#if !NOCTURNE_AUTHENTIC_SAVE_SLOTS || !NOCTURNE_AUTHENTIC_MENU
+
+namespace {
+
+// Where a filename's extension starts, dot and all: its end without one.
+const char *extension_of(const char *filename) {
+    const char *dot = strrchr(filename, '.');
+    return (dot != (const char *)0) ? dot : filename + strlen(filename);
+}
+
+bool is_save(const char *filename) {
+    return (_stricmp((char *)extension_of(filename), (char *)".noc") == 0) ||
+           (nocturne_save_format_is_own(filename) != 0);
+}
+
+// Hands each save in save\ to `visit`, as the finder holds it.
+template <typename Visit>
+void for_each_save(Visit visit) {
+    CFileFinder finder;
+
+    engine_dosio_cpp_CFileFinder_ctor_FUN_00481c30(&finder);
+    engine_dosio_cpp_CFileFinder_openSearch_FUN_00481c70(
+        &finder, (char *)("save\\" NOCTURNE_SAVE_FILE_PATTERN));
+    while (finder.filename[0] != '\0') {
+        if (is_save(finder.filename)) {
+            visit(finder);
+        }
+        engine_dosio_cpp_CFileFinder_findNext_FUN_00481cf0(&finder);
+    }
+    engine_dosio_cpp_CFileFinder_closeSearch_FUN_00481d70(&finder);
+    engine_dosio_cpp_CFileFinder_dtor_FUN_00481c50(&finder, 0);
+}
+
+// Whether the finder's save takes the place of one written at `stamp`. Of two
+// written at once it is the .nsav, which an export leaves beside its .noc.
+bool supersedes(const CFileFinder &finder, uint stamp) {
+    return (stamp < finder.timestamp) ||
+           ((stamp == finder.timestamp) && (nocturne_save_format_is_own(finder.filename) != 0));
+}
+
+} // namespace
+
+#endif
+
 #if !NOCTURNE_AUTHENTIC_SAVE_SLOTS
 
 namespace {
@@ -40,7 +85,7 @@ namespace {
 #define SAVE_SLOT_MAX 99
 
 // A directory listing is capped because the whole model is the directory, and
-// a save\ full of unrelated .noc files should degrade into a long list rather
+// a save\ full of unrelated saves should degrade into a long list rather
 // than into unbounded work at menu-open.
 #define SAVE_LIST_MAX 128
 
@@ -118,75 +163,29 @@ void cache_store(const char *filename, uint timestamp, uint size, const char *mi
 // behind two comments and a version line — so the read stops well before the
 // actor list that makes up the rest of the file.
 //
-// The cap is on the COMPRESSED input, which is what
-// CLZWDictionary::readCodeFromStream counts down: at `*bytes_remaining < 1` it
-// returns -1 and CLZWDecompress::process ends its loop, so a short budget is an
-// ordinary end of stream rather than a failure. Saves here reach 1.2 MB and
-// decompress to several times that, so reading the whole of every one to date a
-// list would be most of a second per open for two lines of text.
+// The cap is on the COMPRESSED input: a stream cut short is read as far as it
+// goes. Saves here reach 1.2 MB and decompress to several times that, so reading
+// the whole of every one to date a list would be most of a second per open for
+// two lines of text.
 #define SAVE_HEAD_BYTES 4096
 
 // The head of the save's text, decompressed if it needs it. Empty on any
 // failure — an unreadable save still gets a row, it just gets the filename for
 // a label.
-//
-// The magic test is CGame::loadGame's: "EFD" over four bytes is the compressed
-// form CGame::saveGame writes at NOCTURNE_AUTHENTIC_SAVE=1, "LZW" over three is
-// the older one it still loads, and anything else is the plain text
-// NOCTURNE_AUTHENTIC_SAVE=0 writes directly.
-std::string read_save_text(const char *filename, uint size) {
+std::string read_save_text(const char *filename) {
     std::ifstream ifs;
     char path[512];
-    char magic[4];
-    CLZWDecompress decoder;
-    int remaining;
+    std::string head;
 
     snprintf(path, sizeof(path), "%s\\%s", "save", filename);
     watcom_stream_open(ifs, path, std::ios::in | std::ios::binary);
     if (ifs.fail()) {
         return std::string();
     }
-
-    magic[0] = '\0';
-    magic[1] = '\0';
-    magic[2] = '\0';
-    magic[3] = '\0';
-    ifs.read(magic, 4);
-    if (ifs.gcount() < 4) {
-        return std::string();
-    }
-
-    if ((memcmp(magic, "EFD", 4) != 0) && (memcmp(magic, "LZW", 3) != 0)) {
-        std::string plain;
-
-        ifs.clear();
-        ifs.seekg(0);
-        plain.resize(SAVE_HEAD_BYTES);
-        ifs.read(&plain[0], SAVE_HEAD_BYTES);
-        plain.resize((size_t)ifs.gcount());
-        return plain;
-    }
-
-    {
-        std::ostringstream out;
-
-        ifs.clear();
-        ifs.seekg(4);
-        remaining = (int)size - 4;
-        if (SAVE_HEAD_BYTES < remaining) {
-            remaining = SAVE_HEAD_BYTES;
-        }
-
-        support_codec_cpp_CLZWDecompress_ctor_FUN_0043f490(&decoder, 0x8000, 8);
-        support_codec_cpp_CLZWDecompress_init_FUN_0043f4d0(&decoder);
-        support_codec_cpp_CLZWDecompress_process_FUN_0043f510(&decoder, watcom_istream_from(ifs),
-                                                              &remaining, watcom_ostream_from(out));
-        support_codec_cpp_CLZWDecompress_finalize_FUN_0043f590(&decoder, watcom_ostream_from(out));
-        support_codec_cpp_CLZWDictionary_dtor_FUN_0043edf0(&decoder.lzw_dict, 0);
-        support_codec_cpp_CCodec_dtor_FUN_0043e9b0(&decoder.base, 1);
-
-        return out.str();
-    }
+    head.resize(SAVE_HEAD_BYTES);
+    ifs.read(&head[0], SAVE_HEAD_BYTES);
+    head.resize((size_t)ifs.gcount());
+    return nocturne::savegame::unpack(head);
 }
 
 // The line following `marker`, trimmed of its line ending.
@@ -221,10 +220,7 @@ std::string line_after(const std::string &text, const char *marker) {
 // CDemonMission::writeFile prints above the mission's root name.
 void read_metadata(SlotInfo *slot) {
     const CacheEntry *cached;
-    std::string text;
     std::string line;
-
-    slot->mission[0] = '\0';
 
     cached = cache_find(slot->filename, slot->timestamp, slot->size);
     if (cached != (const CacheEntry *)0) {
@@ -232,11 +228,8 @@ void read_metadata(SlotInfo *slot) {
         return;
     }
 
-    text = read_save_text(slot->filename, slot->size);
-    if (!text.empty()) {
-        line = line_after(text, "// Root name of mission");
-        snprintf(slot->mission, sizeof(slot->mission), "%s", line.c_str());
-    }
+    line = line_after(read_save_text(slot->filename), "// Root name of mission");
+    snprintf(slot->mission, sizeof(slot->mission), "%s", line.c_str());
     cache_store(slot->filename, slot->timestamp, slot->size, slot->mission);
 }
 
@@ -244,13 +237,21 @@ void read_metadata(SlotInfo *slot) {
 // Listing save\
 // ---------------------------------------------------------------------------
 
+// Whether two filenames differ in no more than their extensions.
+bool same_stem(const char *filename, const char *other) {
+    const int length = (int)(extension_of(filename) - filename);
+
+    return (extension_of(other) - other == length) &&
+           (_strnicmp((char *)filename, (char *)other, length) == 0);
+}
+
 // The SLOTnn number a filename carries, 0 for the autosave, -1 for anything
 // else. Case-insensitive, because save\ is matched case-insensitively
-// everywhere else in the engine.
+// everywhere else in the engine. Either extension is a slot's.
 int slot_number_of(const char *filename) {
     int number;
 
-    if (_stricmp((char *)filename, (char *)k_auto_name) == 0) {
+    if (same_stem(filename, k_auto_name)) {
         return 0;
     }
     if (_strnicmp((char *)filename, (char *)"SLOT", 4) != 0) {
@@ -259,7 +260,7 @@ int slot_number_of(const char *filename) {
     if ((filename[4] < '0') || ('9' < filename[4]) || (filename[5] < '0') || ('9' < filename[5])) {
         return -1;
     }
-    if (_stricmp((char *)(filename + 6), (char *)".NOC") != 0) {
+    if (extension_of(filename) != filename + 6) {
         return -1;
     }
     number = ((filename[4] - '0') * 10) + (filename[5] - '0');
@@ -298,7 +299,34 @@ void sort_slots(void) {
     }
 }
 
-// Rebuilds s_slots from save\*.noc, each with its mission name. Returns the
+// Puts the finder's save in the list, unless the list is full or already has a
+// newer one of the same name and the other extension.
+void list_save(const CFileFinder &finder) {
+    SlotInfo *slot = &s_slots[s_slot_count];
+    int i;
+
+    for (i = 0; i < s_slot_count; i++) {
+        if (same_stem(s_slots[i].filename, finder.filename)) {
+            if (!supersedes(finder, s_slots[i].timestamp)) {
+                return;
+            }
+            slot = &s_slots[i];
+            break;
+        }
+    }
+    if (i == SAVE_LIST_MAX) {
+        return;
+    }
+    if (i == s_slot_count) {
+        s_slot_count = s_slot_count + 1;
+    }
+    snprintf(slot->filename, sizeof(slot->filename), "%s", finder.filename);
+    slot->slot = slot_number_of(slot->filename);
+    slot->timestamp = finder.timestamp;
+    slot->size = finder.file_size;
+}
+
+// Rebuilds s_slots from save\, each save with its mission name. Returns the
 // count.
 //
 // The first time, reading every save for its name is normally paid at startup
@@ -306,27 +334,10 @@ void sort_slots(void) {
 // holds at the size and timestamp it was listed with is not opened again, so a
 // list built after the prewarm reads only what has been written since.
 int refresh(void) {
-    CFileFinder finder;
     int i;
 
     s_slot_count = 0;
-
-    engine_dosio_cpp_CFileFinder_ctor_FUN_00481c30(&finder);
-    engine_dosio_cpp_CFileFinder_openSearch_FUN_00481c70(&finder, (char *)"save\\*.noc");
-    while ((finder.filename[0] != '\0') && (s_slot_count < SAVE_LIST_MAX)) {
-        SlotInfo *slot = &s_slots[s_slot_count];
-
-        snprintf(slot->filename, sizeof(slot->filename), "%s", finder.filename);
-        slot->slot = slot_number_of(slot->filename);
-        slot->timestamp = finder.timestamp;
-        slot->size = finder.file_size;
-        slot->mission[0] = '\0';
-        s_slot_count = s_slot_count + 1;
-
-        engine_dosio_cpp_CFileFinder_findNext_FUN_00481cf0(&finder);
-    }
-    engine_dosio_cpp_CFileFinder_closeSearch_FUN_00481d70(&finder);
-    engine_dosio_cpp_CFileFinder_dtor_FUN_00481c50(&finder, 0);
+    for_each_save(list_save);
 
     for (i = 0; i < s_slot_count; i++) {
         read_metadata(&s_slots[i]);
@@ -612,33 +623,17 @@ extern "C" int nocturne_single_player_menu(void) {
 // would make where the main menu puts Load depend on what the picker looks
 // like. The two flags are independent, so the code behind them is too.
 extern "C" int nocturne_save_continue_target(char *out, int out_size) {
-    CFileFinder finder;
-    char newest_name[64];
-    uint newest_stamp;
-    int found;
+    uint newest_stamp = 0;
+    int found = 0;
 
-    found = 0;
-    newest_stamp = 0;
-    newest_name[0] = '\0';
-
-    engine_dosio_cpp_CFileFinder_ctor_FUN_00481c30(&finder);
-    engine_dosio_cpp_CFileFinder_openSearch_FUN_00481c70(&finder, (char *)"save\\*.noc");
-    while (finder.filename[0] != '\0') {
-        if ((found == 0) || (newest_stamp < finder.timestamp)) {
-            snprintf(newest_name, sizeof(newest_name), "%s", finder.filename);
+    for_each_save([&](const CFileFinder &finder) {
+        if ((found == 0) || supersedes(finder, newest_stamp)) {
+            snprintf(out, (size_t)out_size, "%s", finder.filename);
             newest_stamp = finder.timestamp;
             found = 1;
         }
-        engine_dosio_cpp_CFileFinder_findNext_FUN_00481cf0(&finder);
-    }
-    engine_dosio_cpp_CFileFinder_closeSearch_FUN_00481d70(&finder);
-    engine_dosio_cpp_CFileFinder_dtor_FUN_00481c50(&finder, 0);
-
-    if (found == 0) {
-        return 0;
-    }
-    snprintf(out, (size_t)out_size, "%s", newest_name);
-    return 1;
+    });
+    return found;
 }
 
 #else

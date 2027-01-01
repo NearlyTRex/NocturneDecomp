@@ -66,7 +66,8 @@ public:
     void showError(std::string_view message);
     // A cleared screen with the message in its middle, shown at once. The caller formats it.
     void displayCenteredStatusMessage(std::string_view message);
-    // A pick list of the files matching search_directory\file_pattern, on the file named
+    // A pick list of the files in search_directory matching file_pattern, which may be several
+    // with ';' between them, on the file named
     // output_filename when start_on_current is set, which writes the picked file's name there.
     // False when cancelled, or after an error box when nothing matches.
     [[nodiscard]] bool showFileSelectionDialog(const SFileSelectionOwners &owners,
@@ -154,7 +155,9 @@ private:
         int saved_viewport_width = 0;
         int saved_viewport_height = 0;
         std::string text_buffer;
-        // The screen's bytes under the window, row by row; empty when it saved none.
+        // What was on the screen under the window: held by the hardware renderer, or its bytes, row
+        // by row; neither when it saved none.
+        bool screen_held = false;
         std::vector<std::byte> screen_backup_buffer;
         // A progress window's last drawn percentage, -1 before the first, and in seconds when it
         // opened and was last drawn.

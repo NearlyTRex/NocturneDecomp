@@ -109,6 +109,7 @@ SMergedGameContent mergeGameContent(std::span<const SGameContent *const> in_orde
         mergeValue(content.script, from->script);
         mergeValue(content.death, from->death);
         mergeValue(content.next_mission, from->next_mission);
+        mergeValue(content.save_format, from->save_format);
         mergeValue(content.finished_act, from->finished_act);
         mergeValue(content.automap, from->automap);
         mergeValue(content.flame, from->flame);
@@ -137,6 +138,7 @@ SMergedGameContent mergeGameContent(std::span<const SGameContent *const> in_orde
         mergeValue(content.figure_scene, from->figure_scene);
         mergeValue(content.tiled_scroll, from->tiled_scroll);
         mergeById(content.loading, from->loading);
+        mergeValue(content.loading_min_seconds, from->loading_min_seconds);
         mergeValue(content.moon_indicator, from->moon_indicator);
         mergeValue(content.progress_bar_indicator, from->progress_bar_indicator);
         mergeValue(content.icon_indicator, from->icon_indicator);

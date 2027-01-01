@@ -17,8 +17,8 @@ import make_icns
 def icon_header(width, height, rgba):
     rows = ",\n".join("    " + ",".join(f"0x{b:02x}" for b in rgba[i:i + 16])
                       for i in range(0, len(rgba), 16))
-    return (f"#pragma once\n\n#define NOCTURNE_ICON_WIDTH  {width}\n"
-            f"#define NOCTURNE_ICON_HEIGHT {height}\n\n"
+    return (f"#pragma once\n\nstatic const int NOCTURNE_ICON_WIDTH = {width};\n"
+            f"static const int NOCTURNE_ICON_HEIGHT = {height};\n\n"
             f"// RGBA8888, top-down, {len(rgba)} bytes.\n"
             f"static const unsigned char NOCTURNE_ICON_RGBA[{len(rgba)}] = {{\n{rows}\n}};\n")
 
@@ -50,7 +50,7 @@ def write_header(tmp_path, width, height, rgba):
 
 def test_a_header_without_both_sizes_is_refused(tmp_path):
     path = tmp_path / "icon.h"
-    path.write_text("#define NOCTURNE_ICON_WIDTH  16\n", encoding = "utf-8")
+    path.write_text("static const int NOCTURNE_ICON_WIDTH = 16;\n", encoding = "utf-8")
     with pytest.raises(ValueError, match = "icon.h: no NOCTURNE_ICON_WIDTH and NOCTURNE_ICON_HEIGHT"):
         make_icns.read_header(str(path))
 

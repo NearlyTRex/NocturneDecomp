@@ -38,12 +38,16 @@ public:
     void setupColorPalette() override;
     void convertPaletteToDirectColor() override;
     void swapBuffers() override;
+    // Drawn over every frame swapBuffers shows; none to begin with.
+    void setFrameOverlay(engine::IFrameOverlay &overlay);
 
     [[nodiscard]] int getWindowWidth() const override;
     [[nodiscard]] int getWindowHeight() const override;
     [[nodiscard]] int getBitsPerPixel() const override;
     void setBitsPerPixel(int bits_per_pixel) override;
     [[nodiscard]] std::span<void *> getScreenRows() override;
+    [[nodiscard]] platform::ISpriteRenderer *getSprites() override;
+    void settleFrame() override;
     [[nodiscard]] std::span<std::uint32_t *> getZBufferRows() override;
     [[nodiscard]] std::span<std::uint16_t, 256> getColorTable16() override;
     [[nodiscard]] std::span<const std::uint32_t, 256> getColorTable32() const override;
@@ -54,6 +58,8 @@ public:
 
 private:
     [[nodiscard]] std::size_t getRowBytes() const;
+    [[nodiscard]] double getSeconds() const;
+    void showFrame(bool external);
     void logFrameRate();
     void allocateRenderBuffers();
     void initializeScanlinePointers();
@@ -69,6 +75,7 @@ private:
     platform::ILog &log_;
     platform::CLogRate present_rate_{4, 300};
     common::CFrameRateMeter frame_rate_;
+    engine::IFrameOverlay *overlay_ = nullptr;
     int window_width_ = 320;
     int window_height_ = 200;
     int bits_per_pixel_ = 8;

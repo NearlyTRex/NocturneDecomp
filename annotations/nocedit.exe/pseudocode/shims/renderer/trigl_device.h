@@ -62,6 +62,41 @@ int nocturne_trigl_device_lock_frame(void);
 int nocturne_trigl_device_unlock_frame(void);
 int nocturne_trigl_device_frame_locked(void);
 
+// --- 2D the renderer draws ---------------------------------------------------
+// Whether the target holds the newest of the frame, so that 2D belongs on it
+// rather than on the CPU image: something has been drawn or cleared there since
+// the two last agreed, and neither it nor the hold buffer is locked nor a scene
+// open. It outlasts a present, as the target does.
+int nocturne_trigl_device_target_ahead(void);
+
+// Ready the target for sprites (renderer/sprites.h) after whatever was drawn
+// before them: that landed, and what is due to a scene before its 2D done.
+void nocturne_trigl_device_begin_sprites(void);
+
+// Whether the frame about to be shown is the target as it stands, which leaves
+// nothing for the CPU image to add. What is queued has landed, and what is due
+// to a scene is done.
+int nocturne_trigl_device_finish_frame(void);
+
+// The CPU image brought up to the target where that is ahead, for 2D drawn
+// there; and the target to the CPU image where it is not, for 3D drawn there.
+void nocturne_trigl_device_settle(void);
+void nocturne_trigl_device_publish(void);
+
+// A rectangle of the target set aside and put back, from the top left as the
+// engine measures. Each returns 0 without one to copy.
+int nocturne_trigl_device_hold_rect(int left, int top, int width, int height);
+int nocturne_trigl_device_return_rect(void);
+
+// The whole frame set aside as `place`, counted from 0, and put back over
+// whatever is there now, which makes it the newest of the frame; a locked CPU
+// image has it too. Each returns 0 without one to copy. A place holds its copy
+// until it is dropped.
+#define NOCTURNE_TRIGL_HELD_FRAMES 5
+int nocturne_trigl_device_hold_frame(int place);
+int nocturne_trigl_device_return_frame(int place);
+void nocturne_trigl_device_drop_frame(int place);
+
 // The 640x480 buffer the engine composites into above 480 lines. Locking points
 // the engine's own scanline array at it; unlocking puts the frame's rows back
 // and stretches the hold buffer onto the target.

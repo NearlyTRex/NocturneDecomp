@@ -3,12 +3,14 @@
 #include "common/error/error.h"
 #include "common/random/watcomrandom.h"
 #include "core/frontend.h"
+#include "core/loadingscreen.h"
 #include "engine/alphabit/alphabitmap.h"
 #include "engine/console/console.h"
 #include "engine/drender/demonrenderer.h"
 #include "engine/package/gamecontent.h"
 #include "engine/screendevice.h"
 #include "engine/special/special.h"
+#include "platform/clock.h"
 #include "platform/display.h"
 
 #include <cstddef>
@@ -77,6 +79,7 @@ void CLevelLoader::show(int total_frames, bool use_custom_viewport, int image_va
     const EIndicator indicator = getIndicator();
     const bool moon = indicator == EIndicator::Moon;
     enabled_ = true;
+    shown_ = owners_.clock.getCounter();
     current_frame_ = 0;
     total_frames_ = total_frames;
     use_custom_viewport_ = use_custom_viewport;
@@ -112,9 +115,28 @@ void CLevelLoader::show(int total_frames, bool use_custom_viewport, int image_va
         image_variant = pickRandomPicture();
     }
     if (image_variant < 0 || std::cmp_greater_equal(image_variant, pictures.size())) {
+        picture_ = kNoImage;
         return;
     }
-    const engine::SLoadingPicture &picture = pictures[static_cast<std::size_t>(image_variant)];
+    picture_ = image_variant;
+    drawPicture();
+}
+
+void CLevelLoader::resume() {
+    if (!enabled_) {
+        return;
+    }
+    if (picture_ != kNoImage) {
+        drawPicture();
+    } else if (use_custom_viewport_) {
+        enabled_ = false;
+    }
+}
+
+void CLevelLoader::drawPicture() {
+    const EIndicator indicator = getIndicator();
+    const engine::SLoadingPicture &picture =
+        owners_.content.loading[static_cast<std::size_t>(picture_)];
     const int screen_width = owners_.screen.getWindowWidth();
     const int screen_height = owners_.screen.getWindowHeight();
     const engine::SLoadingVersion &version =
@@ -139,7 +161,7 @@ void CLevelLoader::show(int total_frames, bool use_custom_viewport, int image_va
     // The moon's window stays square, at its point on the picture, as large against the screen
     // as the layout's window is, whatever the art's size.
     use_custom_viewport_ = true;
-    if (!moon) {
+    if (indicator != EIndicator::Moon) {
         return;
     }
     const engine::SMoonIndicator &look = getMoonIndicator();
@@ -164,6 +186,13 @@ int CLevelLoader::pickRandomPicture() {
         return kNoImage;
     }
     return pool[static_cast<std::size_t>(owners_.crt_random.rand()) % pool.size()];
+}
+
+void CLevelLoader::hold() {
+    if (enabled_) {
+        holdLoadingScreen(owners_.clock, owners_.raw_input, shown_,
+                          owners_.content.loading_min_seconds.value_or(0.0));
+    }
 }
 
 // nocedit 0x00504720

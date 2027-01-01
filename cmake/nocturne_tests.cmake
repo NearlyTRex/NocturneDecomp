@@ -89,7 +89,8 @@ endfunction()
 function(_nocturne_test_setup _target _defs)
     target_include_directories(${_target} PRIVATE
         "${NOCTURNE_TESTS_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}"
-        "${NOCTURNE_SHIMS_DIR}" "${NOCTURNE_INCLUDE_DIR}" ${SDL2_INCLUDE_DIRS})
+        "${NOCTURNE_SHIMS_DIR}" "${CMAKE_SOURCE_DIR}/shared" "${NOCTURNE_INCLUDE_DIR}"
+        ${SDL2_INCLUDE_DIRS})
     target_compile_features(${_target} PRIVATE cxx_std_17)
     target_compile_options(${_target} PRIVATE ${NOCTURNE_COMMON_WARNINGS} ${NOCTURNE_COVERAGE_FLAGS})
     target_link_options(${_target} PRIVATE ${NOCTURNE_COVERAGE_FLAGS})

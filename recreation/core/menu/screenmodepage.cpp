@@ -27,34 +27,33 @@ void CScreenModePage::beforeSwap() {
     }
 }
 
-// A resolution changed by a line, or held above, sizes the window straight away; and outside a
-// mission, which sets its own mode as it loads, the front end takes the mode it now calls for,
-// a new resolution or acceleration turned on or off.
+// A resolution changed by a line, or held above, sizes the window straight away, and the front end
+// takes the mode it now calls for, a new resolution or acceleration turned on or off. Over a
+// mission's pause too: the front end has the screen until Options closes, when the mission sets
+// its own mode again.
 EMenuOutcome CScreenModePage::endFrame() {
     const CGame &game = owners_.game;
     if (game.game_pixx != width_ || game.game_pixy != height_) {
         owners_.display.setWindowSize(game.game_pixx, game.game_pixy);
     }
-    if (!getMenu().getInMission()) {
-        applyFrontEndMode();
-    }
+    applyFrontEndMode();
     return CMenuPage::endFrame();
 }
 
-// A mode the screen refuses leaves the one it has. The front end draws in software, as at
-// startup, so the hardware renderer only follows the new size when it is already in use.
+// A mode the screen refuses leaves the one it has. Setting it turns the hardware renderer off, so
+// it is started again where acceleration is on, which draws the front end from then.
 void CScreenModePage::applyFrontEndMode() {
     const CGame &game = owners_.game;
     engine::IScreenDevice &screen = owners_.screen;
+    const engine::CSpecial &special = owners_.special;
     const common::SExtent mode =
-        getFrontEndMode(game.game_pixx, game.game_pixy, owners_.special.getUseDirect3D());
-    if (mode.width == screen.getWindowWidth() && mode.height == screen.getWindowHeight()) {
+        getFrontEndMode(game.game_pixx, game.game_pixy, special.getUseDirect3D());
+    if (mode.width == screen.getWindowWidth() && mode.height == screen.getWindowHeight() &&
+        special.getUseExternalRenderer() == special.getUseDirect3D()) {
         return;
     }
     if (screen.setScreenResolution(mode.width, mode.height, screen.getBitsPerPixel())) {
-        if (owners_.special.getUseExternalRenderer()) {
-            owners_.two_d.resetGraphicsSystem();
-        }
+        owners_.two_d.resetGraphicsSystem();
         owners_.fonts.setOsFontScale(
             getFrontEndLayout(screen.getWindowWidth(), screen.getWindowHeight()).scale);
     }

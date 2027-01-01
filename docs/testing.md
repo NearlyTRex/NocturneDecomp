@@ -69,7 +69,7 @@ macros and a runner. This is those two things.
 |---|---|
 | `shims_core` | ASCII case handling, file search, host memory, FNV-1a, the clock, the debug log |
 | `shims_game` | Scripted walks: turning, arriving, and getting off a doorframe |
-| `shims_game_view` | Camera movement and the widescreen crop's look at the focus actor, over a stand-in camera, projection and stick |
+| `shims_game_view` | Camera movement, the player's look up and down, and the widescreen crop's look at the focus actor, over a stand-in camera, projection and stick |
 | `shims_game_hud` | The in-game HUD: each element's box, text, scale and clip, the inventory panels' overlay pass, the letterbox and subtitles, over stand-in fonts, bitmaps and inventory |
 | `shims_core_hud_layout` | The HUD's frame, the camera's space on its corner, anchoring and the letterbox proportion |
 | `shims_watcom` | The Watcom C library and its iostream stand-ins, path resolution, the C++ runtime's array helpers |

@@ -1,7 +1,9 @@
+#include "common/math/matrix3x3i.h"
 #include "common/math/vector3i.h"
 #include "core/color3i.h"
 #include "core/moon/moon.h"
 #include "tests/mocks/core/moonfixture.h"
+#include "tests/mocks/platform/memorysprites.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -10,6 +12,7 @@
 #include <cstdint>
 #include <span>
 #include <string>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -104,13 +107,57 @@ TEST_F(CMoonRenderTest, TheLightingFoundIsPutBack) {
     EXPECT_FALSE(set_.isQuickLighting());
 }
 
-TEST_F(CMoonRenderTest, TheDepthBufferIsClearedFirst) {
-    startRenderer();
+// The software rasteriser draws through the depth; the hardware renderer's pass has its own.
+TEST_F(CMoonRenderTest, InSoftwareTheDepthBufferIsClearedFirst) {
     std::ranges::fill(depths_, 0xffffffffU);
+    startRenderer();
     moon_.render();
-    for (std::uint32_t *const row : z_rows_) {
-        EXPECT_THAT(std::span(row, kWidth), Each(0U));
+    EXPECT_THAT(depths_, Each(0xffffffffU));
+    special_.restoreVideoMode();
+    moon_.render();
+    // A corner the moon doesn't reach.
+    EXPECT_EQ(depths_[0], 0U);
+    EXPECT_EQ(z_rows_[kHeight - 1][0], 0U);
+}
+
+// Texels are two and four layout pixels across, so at 640x480 the 256-texel tile covers the
+// screen twice across in the first layer and once in the second.
+TEST_F(CMoonRenderTest, WhereTheRendererDrawsTheCloudsAreAddedTiles) {
+    platform::CMemorySprites sprites;
+    ON_CALL(screen_, getSprites()).WillByDefault(Return(&sprites));
+    moon_.render();
+    ASSERT_GE(sprites.drawn.size(), 3U);
+    ASSERT_FALSE(sprites.kept.empty());
+    const platform::CMemorySprites::SKept &tile = sprites.kept[0];
+    EXPECT_EQ(tile.size, (common::SExtent{.width = 256, .height = 256}));
+    // Down the screen the ramp climbs a grey every four texels.
+    EXPECT_EQ(tile.pixels[0], 0xff000000U);
+    EXPECT_EQ(tile.pixels[std::size_t{4} * 256], 0xff010101U);
+    for (std::size_t i = 0; i < 3; ++i) {
+        EXPECT_EQ(sprites.drawn[i].sprite.blend, platform::ESpriteBlend::Add);
+        EXPECT_EQ(sprites.drawn[i].image, tile.image);
     }
+    EXPECT_EQ(sprites.drawn[0].sprite.width, 512.0F);
+    EXPECT_EQ(sprites.drawn[1].sprite.x, 512.0F);
+    EXPECT_EQ(sprites.drawn[2].sprite.width, 1024.0F);
+    const std::size_t kept = sprites.kept.size();
+    moon_.render();
+    EXPECT_EQ(sprites.kept.size(), kept);
+    EXPECT_EQ(pixel(0, 300), 0U);
+}
+
+// A quarter second at 16 texels a second, so four texels of each layer have gone by.
+TEST_F(CMoonRenderTest, TheCloudTilesMoveByTheScrollAndStillReachTheEdges) {
+    platform::CMemorySprites sprites;
+    ON_CALL(screen_, getSprites()).WillByDefault(Return(&sprites));
+    EXPECT_CALL(clock_, getTime()).WillOnce(Return(0)).WillOnce(Return(18 * 0x4000));
+    game_.saveClockTime();
+    game_.updateDT();
+    moon_.update(0.0F);
+    moon_.render();
+    ASSERT_GE(sprites.drawn.size(), 3U);
+    EXPECT_EQ(sprites.drawn[0].sprite.y, -8.0F);
+    EXPECT_EQ(sprites.drawn[2].sprite.y, -16.0F);
 }
 
 TEST_F(CMoonRenderTest, TwoLayersOfCloudAreAddedOverTheClearedFrame) {
@@ -174,61 +221,46 @@ TEST_F(CMoonRenderTest, OnAWideFrontEndTheTitleIsCentred) {
     EXPECT_NE(pixel(114, 10), cloudGrey(10, 0));
 }
 
-// 848 over 640 wider, and drawn in a 640x480 viewport the renderer stretches back out.
-TEST_F(CMoonRenderTest, OnAWideFrontEndTheRendererStretchesAWiderView) {
-    startRenderer();
+// As many pixels to a unit both ways, so it is round, and as many as at 4:3, so it is no larger;
+// through the renderer and in software alike.
+TEST_F(CMoonRenderTest, OnAWideFrontEndTheMoonKeepsItsShapeAndSize) {
+    const auto measure = [this](int width) {
+        moon_.render();
+        const common::CMatrix3x3i &view = matrix_.getTransformMatrix();
+        return std::pair(static_cast<double>(view.m[0].x) * width / 2,
+                         static_cast<double>(view.m[1].y) * kHeight / 2);
+    };
+    const auto [narrow_x, narrow_y] = measure(kWidth);
+    const double tolerance = narrow_x / 500;
+    EXPECT_NEAR(narrow_x, narrow_y, tolerance);
     givenWideScreen();
-    const float widen = 848.0F / 640.0F;
-    int widened = 0;
-    {
-        const ::testing::InSequence in_order;
-        EXPECT_CALL(renderer_,
-                    beginOverlay(platform::SOverlayPlacement{
-                        .scale_x = widen, .scale_y = 1.0F, .offset_x = 0.0F, .offset_y = 0.0F}))
-            .WillOnce(Return(true));
-        EXPECT_CALL(renderer_, endOverlay()).WillOnce([&] {
-            widened = matrix_.getProjectionScale();
-        });
-    }
-    moon_.render();
-    demon_renderer_.setProjectionScale(112.0F * widen);
-    EXPECT_EQ(widened, matrix_.getProjectionScale());
-    demon_renderer_.setProjectionScale(112.0F);
-    EXPECT_NE(widened, matrix_.getProjectionScale());
+    const auto [wide_x, wide_y] = measure(kWideWidth);
+    EXPECT_NEAR(wide_x, narrow_x, tolerance);
+    EXPECT_NEAR(wide_y, narrow_y, tolerance);
+    startRenderer();
+    const auto [accelerated_x, accelerated_y] = measure(kWideWidth);
+    EXPECT_EQ(accelerated_x, wide_x);
+    EXPECT_EQ(accelerated_y, wide_y);
 }
 
-// The renderer couldn't begin the pass, so the scene keeps the screen's viewport, stretched.
-TEST_F(CMoonRenderTest, WithoutTheRenderersPassTheViewIsNotWidened) {
+// The renderer draws in a scene, which its pass opens, at the screen's own pixels.
+TEST_F(CMoonRenderTest, TheSkyIsDrawnInTheRenderersPass) {
     startRenderer();
     givenWideScreen();
+    const ::testing::InSequence in_order;
+    EXPECT_CALL(renderer_, beginOverlay(platform::SOverlayPlacement{})).WillOnce(Return(true));
+    EXPECT_CALL(renderer_, endOverlay());
+    moon_.render();
+}
+
+TEST_F(CMoonRenderTest, APassTheRendererCannotBeginIsNotEnded) {
+    startRenderer();
     EXPECT_CALL(renderer_, beginOverlay(::testing::_)).WillOnce(Return(false));
     EXPECT_CALL(renderer_, endOverlay()).Times(0);
     moon_.render();
-    const int drawn = matrix_.getProjectionScale();
-    demon_renderer_.setProjectionScale(112.0F);
-    EXPECT_EQ(drawn, matrix_.getProjectionScale());
 }
 
-// The software rasteriser draws at the screen's width already; 640 needs no widening.
-TEST_F(CMoonRenderTest, SoftwareOrAt640TheSceneIsNotOverlaid) {
-    givenWideScreen();
-    EXPECT_CALL(renderer_, beginOverlay(::testing::_)).Times(0);
-    moon_.render();
-    startRenderer();
-    ON_CALL(screen_, getWindowWidth()).WillByDefault(Return(kWidth));
-    moon_.render();
-}
-
-// 640 wide is not 640x480: a shorter screen changes the view's shape too. A screen with no height
-// has no shape to give it.
-TEST_F(CMoonRenderTest, OnlyAt640x480OrWithNoHeightIsTheSceneLeftAsItIs) {
-    startRenderer();
-    ON_CALL(screen_, getWindowHeight()).WillByDefault(Return(400));
-    EXPECT_CALL(renderer_, beginOverlay(::testing::_)).WillOnce(Return(false));
-    moon_.render();
-
-    givenWideScreen();
-    ON_CALL(screen_, getWindowHeight()).WillByDefault(Return(0));
+TEST_F(CMoonRenderTest, InSoftwareThereIsNoPass) {
     EXPECT_CALL(renderer_, beginOverlay(::testing::_)).Times(0);
     moon_.render();
 }

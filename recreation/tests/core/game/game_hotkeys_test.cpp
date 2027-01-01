@@ -104,9 +104,9 @@ TEST_F(CGameHotkeysTest, AQuickSaveWritesItsFileAndSaysSo) {
         });
     press({EInputCodeType::DIK_F6});
     game_.renderOverlay(session_);
-    EXPECT_THAT(path, EndsWith("quicksavedgame.noc"));
-    EXPECT_THAT(written, StartsWith(std::string("EFD\0", 4)));
-    EXPECT_EQ(game_.getCurrentSaveFile(), "quicksavedgame.noc");
+    EXPECT_THAT(path, EndsWith("quicksavedgame.nsav"));
+    EXPECT_THAT(written, StartsWith("NSAV"));
+    EXPECT_EQ(game_.getCurrentSaveFile(), "quicksavedgame.nsav");
 }
 
 // A quick save that won't write shows its error box and no "Quick Save".

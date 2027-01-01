@@ -14,8 +14,8 @@
 #include "core/shovel/shovel.h"
 #include "core/tommygun/tommygun.h"
 #include "engine/package/gamecontent.h"
-#include "engine/special/special.h"
 #include "tests/mocks/core/inventoryhudfixture.h"
+#include "tests/mocks/platform/memorysprites.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -446,12 +446,21 @@ TEST_F(CInventoryRender480Test, TheLetterboxHidesTheInventory) {
     EXPECT_EQ(pixel(620, 30), kBackground);
 }
 
-// The inventory is drawn by the 2D code, and the hardware renderer is left as it was.
-TEST_F(CInventoryRender480Test, TheExternalRendererIsLeftAsItWas) {
-    load(-1);
-    game_parts_.getSpecial().setUseExternalRenderer(true);
+// A frame the hardware renderer holds has the count's box and the round's picture drawn on it there,
+// and the CPU's screen is left as it was.
+TEST_F(CInventoryRender480Test, TheHardwareRendererDrawsItOnItsOwnFrame) {
+    holdPistol();
+    load(0);
+    inventory_.resetWeaponSwitchTimers(false);
+    platform::CMemorySprites sprites;
+    screen_.sprites = &sprites;
     render();
-    EXPECT_TRUE(game_parts_.getSpecial().getUseExternalRenderer());
+    EXPECT_FALSE(sprites.drawn.empty());
+    for (int y = 0; y < 480; ++y) {
+        for (int x = 0; x < 640; ++x) {
+            ASSERT_EQ(pixel(x, y), kBackground);
+        }
+    }
 }
 
 } // namespace

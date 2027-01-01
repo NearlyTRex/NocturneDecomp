@@ -50,6 +50,7 @@
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 namespace nocturne::core {
@@ -320,6 +321,45 @@ TEST_F(CGameLoadTest, TheSavesLightsAreSetAsItsSessionStarts) {
     EXPECT_EQ(after_dark, after_lit);
 }
 
+// The game whose saves these are, and whether the save is exported as its own before it is loaded.
+class CGameLoadFormatTest : public CGameLoadTest,
+                            public ::testing::WithParamInterface<std::tuple<const char *, bool>> {};
+
+// From every save of the recreation's own, and from the export of a game whose set state has room
+// for them; any other export leaves the cameras as the set has them.
+TEST_P(CGameLoadFormatTest, TheCamerasLightAndGroupsComeBack) {
+    const auto &[game, is_exported] = GetParam();
+    set_.getCameras()[0].setAmbientValue(0.5F);
+    set_.getCameras()[0].setCameraGroup(3);
+    game_parts_.getContent().save_format = engine::SSaveFormat{.game = game};
+    saveAs("slot.noc");
+    if (is_exported) {
+        const auto exported = exportSave("slot.nsav", written_.begin()->second);
+        ASSERT_TRUE(exported.has_value()) << exported.error();
+        givenFile("save\\slot.noc", exported->bytes);
+    }
+    set_.getCameras()[0].setAmbientValue(0.0F);
+    set_.getCameras()[0].setCameraGroup(0);
+    std::optional<std::pair<float, int>> camera;
+    on_frame_ = [&] {
+        if (frames_ == 1 && !set_.getCameras().empty()) {
+            camera = {set_.getCameras()[0].getAmbientValue(),
+                      set_.getCameras()[0].getCameraGroup()};
+        }
+    };
+    game_.loadGame(owners_, "slot.noc");
+    on_frame_ = nullptr;
+    ASSERT_TRUE(camera.has_value());
+    const bool has_room =
+        std::string_view(game) == "blairwitch1" || std::string_view(game) == "blairwitch3";
+    EXPECT_EQ(camera == std::pair(0.5F, 3), !is_exported || has_room);
+}
+
+INSTANTIATE_TEST_SUITE_P(EachGame, CGameLoadFormatTest,
+                         ::testing::Combine(::testing::Values("nocturne", "blairwitch1",
+                                                              "blairwitch2", "blairwitch3"),
+                                            ::testing::Bool()));
+
 // A priest saved in its walk's motion, as the original kept it, stands (the decomp's
 // LOAD_WALK) unless the save says where a script had sent it, which it goes on to.
 TEST_F(CGameLoadTest, AWalkerGoesOnWhereItWasSentOrStands) {
@@ -423,7 +463,8 @@ TEST_F(CGameLoadTest, ASaveThatCantBeReadSaysSo) {
     editor_tools_.setEditorFont(font);
     givenSave("inventory.noc", "CInventory 1\n");
     givenSave("two.noc", "// .NOC file version\n2\n");
-    for (const char *name : {"missing.noc", "inventory.noc", "two.noc"}) {
+    givenSave("damaged.nsav", "nsav 1\nnonsense\n");
+    for (const char *name : {"missing.noc", "inventory.noc", "two.noc", "damaged.nsav"}) {
         events_.addOrRemoveGameFlag("won", true);
         EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
         game_.loadGame(owners_, name);
@@ -566,6 +607,31 @@ TEST_F(CGameLoadTest, AQuickLoadPlaysTheQuickSaveInTheSessionsPlace) {
     EXPECT_EQ(load_fonts_, (std::vector<engine::CBitFont *>{menu_font, menu_font}));
     EXPECT_EQ(editor_tools_.getEditorFont(), font);
     EXPECT_FALSE(game_.is_loading);
+}
+
+// Of the game's own quick save and an original game's, the one written last, and the game's own of
+// two written at once.
+TEST_F(CGameLoadTest, AQuickLoadTakesTheNewestQuickSave) {
+    const std::string text = saveText(9);
+    for (const auto &[own_time, expected] :
+         {std::pair{3, "quicksavedgame.nsav"}, std::pair{2, "quicksavedgame.nsav"},
+          std::pair{1, "quicksavedgame.noc"}}) {
+        givenSave("slot.noc", text);
+        for (const auto &[name, time] :
+             {std::pair{"quicksavedgame.nsav", own_time}, std::pair{"quicksavedgame.noc", 2}}) {
+            givenSave(name, text);
+            ON_CALL(file_system_,
+                    getFileInfo(std::string_view(std::format("/game/save\\{}", name))))
+                .WillByDefault(Return(
+                    platform::SFileInfo{.name = name, .size = text.size(), .modified = time}));
+        }
+        closes_after_ = 3;
+        game_parts_.hold(kQuickLoad, true);
+        pressInTurn({kReturn});
+        on_frame_ = [this] { game_parts_.hold(kQuickLoad, false); };
+        game_.loadGame(owners_, "slot.noc");
+        EXPECT_EQ(game_.getCurrentSaveFile(), expected);
+    }
 }
 
 // A quick save that can't be loaded ends the play there.

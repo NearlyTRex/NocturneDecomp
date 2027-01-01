@@ -12,9 +12,20 @@
 #include "net/rng.h"
 #include "nocturne.h"
 
+#include <chrono>
+#include <thread>
+
 #if !NOCTURNE_AUTHENTIC_MENU
 
 namespace {
+
+// The least time a loading screen is up, in getTime's ticks, and how often the
+// window's messages are handled while it is held.
+const uint kTicksPerSecond = 65536 * 18;
+const uint kLeastTime = 3 * kTicksPerSecond;
+const std::chrono::milliseconds kHoldStep(16);
+
+uint s_shown_at = 0; // getTime as the loading screen was shown
 
 const int kOpaque = 0xffff;
 const int kPictureWidth = 0x280;
@@ -46,6 +57,8 @@ const Picture kPictures[] = {
 };
 const int kPictureKinds = (int)(sizeof(kPictures) / sizeof(kPictures[0]));
 
+const Picture *s_picture = nullptr; // the one being shown
+
 // The promo: its date and address centred on the picture, and once its time
 // is up, or Shift and Escape are held, the prompt above the address.
 const int kPromoCentre = 0x140;
@@ -73,10 +86,30 @@ void draw_centred(CBitFont *font, char *text, const NocturneLayout &layout, int 
                             kPromoColour, 0, layout.scale);
 }
 
+// The picture on the layout, and the moon given its window there.
+void draw_picture(CLevelLoader *loader, const Picture &picture) {
+    const NocturneLayout layout = nocturne_layout();
+    CAlphaBitmap bitmap;
+    engine_alphabit_cpp_CAlphaBitmap_ctor_FUN_00410520(&bitmap);
+    engine_alphabit_cpp_CAlphaBitmap_load_FUN_004105d0(&bitmap, (char *)picture.name, kPictureWidth,
+                                                       kPictureHeight);
+    nocturne_layout_display(&bitmap, 0, 0, kOpaque);
+    loader->viewport_x = nocturne_layout_x(layout, picture.x);
+    loader->viewport_y = nocturne_layout_y(layout, picture.y);
+    loader->viewport_width = nocturne_layout_length(layout, kPictureWindowSize);
+    loader->viewport_height = nocturne_layout_length(layout, kPictureWindowSize);
+    loader->use_custom_viewport = 1;
+    loader->color.r = picture.r;
+    loader->color.g = picture.g;
+    loader->color.b = picture.b;
+    engine_alphabit_cpp_CAlphaBitmap_dtor_FUN_00410540(&bitmap, 0);
+}
+
 } // namespace
 
 extern "C" void nocturne_level_loader_show(struct CLevelLoader *loader, int total_frames,
                                            int use_custom_viewport, int image_variant) {
+    s_shown_at = (uint)wincore_winrun_cpp_getTime_FUN_005f2dc0();
     const NocturneLayout layout = nocturne_layout();
     loader->version = 0;
     loader->enabled = 1;
@@ -103,23 +136,32 @@ extern "C" void nocturne_level_loader_show(struct CLevelLoader *loader, int tota
                                                                   &g_LoadingMoonGlowTexture);
     if (image_variant == kRandomPicture && loader->use_custom_viewport == 0)
         image_variant = (int)random_number() % kPictureCount;
+    s_picture = nullptr;
     if (image_variant < 0 || image_variant >= kPictureKinds)
         return;
-    const Picture &picture = kPictures[image_variant];
-    CAlphaBitmap bitmap;
-    engine_alphabit_cpp_CAlphaBitmap_ctor_FUN_00410520(&bitmap);
-    engine_alphabit_cpp_CAlphaBitmap_load_FUN_004105d0(&bitmap, (char *)picture.name, kPictureWidth,
-                                                       kPictureHeight);
-    nocturne_layout_display(&bitmap, 0, 0, kOpaque);
-    loader->viewport_x = nocturne_layout_x(layout, picture.x);
-    loader->viewport_y = nocturne_layout_y(layout, picture.y);
-    loader->viewport_width = nocturne_layout_length(layout, kPictureWindowSize);
-    loader->viewport_height = nocturne_layout_length(layout, kPictureWindowSize);
-    loader->use_custom_viewport = 1;
-    loader->color.r = picture.r;
-    loader->color.g = picture.g;
-    loader->color.b = picture.b;
-    engine_alphabit_cpp_CAlphaBitmap_dtor_FUN_00410540(&bitmap, 0);
+    s_picture = &kPictures[image_variant];
+    draw_picture(loader, *s_picture);
+}
+
+extern "C" void nocturne_level_loader_resume(struct CLevelLoader *loader) {
+    if (loader->enabled == 0)
+        return;
+    if (s_picture != nullptr)
+        draw_picture(loader, *s_picture);
+    else if (loader->use_custom_viewport != 0)
+        loader->enabled = 0;
+}
+
+extern "C" void nocturne_level_loader_hold(struct CLevelLoader *loader) {
+    if (loader->enabled == 0)
+        return;
+    // Nothing is presented: what was drawn since the last step is not the
+    // loading screen's.
+    while (g_InputDisabled == 0 &&
+           (uint)wincore_winrun_cpp_getTime_FUN_005f2dc0() - s_shown_at < kLeastTime) {
+        wincore_winrun_cpp_processWindowMessages_FUN_005f35e0();
+        std::this_thread::sleep_for(kHoldStep);
+    }
 }
 
 extern "C" void nocturne_promo_screen(void) {

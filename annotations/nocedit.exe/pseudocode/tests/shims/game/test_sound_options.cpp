@@ -7,6 +7,7 @@
 // output format stepped and the device reopened in it, and the spectrum drawn
 // behind the lines.
 
+#include "../core/screen_sprites_support.h"
 #include "front_support.h"
 #include "game/sound_options.h"
 #include "nocturne_test.h"
@@ -295,6 +296,7 @@ NOCTURNE_TEST(the_device_is_picked) {
 // The clock behind it wraps.
 NOCTURNE_TEST(the_spectrum_behind_the_lines) {
     stand.reset();
+    screen_sprites_support::stand.reset();
     stand.busy = 1;
     g_GlobalDeltaTimeInt = 1;
     g_AudioVisualizationCounter = 0x7fff0;
@@ -305,6 +307,8 @@ NOCTURNE_TEST(the_spectrum_behind_the_lines) {
     CHECK_EQ(stand.render_alpha, 0xffff);
     CHECK_EQ(stand.blend, 0);
     CHECK_EQ(g_AudioVisualizationCounter, 0x7fff0 + 0x18 - 0x80000);
+    // In a scene, over what is there.
+    CHECK(screen_sprites_support::stand.scenes == (std::vector<int>{1, -1}));
 
     stand.reset();
     sound({});

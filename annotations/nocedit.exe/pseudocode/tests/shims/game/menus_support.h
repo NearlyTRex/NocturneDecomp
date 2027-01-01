@@ -5,11 +5,11 @@
 // shims reach
 // =============================================================================
 //
-// The engine's pick list and menu, its file finder over save\, its LZW decoder,
-// its world\ lookup, its events and messages, and the menu-screen and cheat
-// shims, stood in for and recording what they were handed. The saves the
-// finder lists are named here; read_save_text opens them for real, from the
-// working directory. reset() puts everything back.
+// The engine's pick list and menu, its file finder over save\, its lookup in
+// world\, its events and messages, and the menu-screen and cheat shims, stood
+// in for and recording what they were handed. The saves the finder lists are
+// named here; read_save_text opens them for real, from the working directory.
+// reset() puts everything back.
 
 #include "nocturne.h"
 
@@ -48,7 +48,7 @@ struct Stand {
 
     // --- the world and the saves ----------------------------------------------
     std::set<std::string> missions;               // world\ files getFile finds, lower case
-    std::vector<Listed> saves;                    // CFileFinder over save\*.noc
+    std::vector<Listed> saves;                    // CFileFinder, over save\ alone
     std::map<std::string, std::string> localized; // getLocalizedString; else the key
     std::vector<std::string> saved;               // saveGame
     std::vector<std::string> commands;            // executeCommands

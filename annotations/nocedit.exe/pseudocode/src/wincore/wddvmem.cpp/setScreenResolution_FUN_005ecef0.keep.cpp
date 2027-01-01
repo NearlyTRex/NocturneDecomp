@@ -19,6 +19,9 @@ int __cdecl wincore_wddvmem_cpp_setScreenResolution_FUN_005ecef0(int width,int h
   DDSCAPS DStack_18;
   int iStack_14;
 
+#if !NOCTURNE_AUTHENTIC_MENU
+  nocturne_front_end_release_renderer();
+#endif
   if (g_DirectDrawUnknown != (IUnknown *)0x0 && g_DirectDrawUnknown->vtable != (IUnknown_vtable *)0x0) {
     (*g_DirectDrawUnknown->vtable->Release)(g_DirectDrawUnknown);
     g_DirectDrawUnknown = (IUnknown *)0x0;

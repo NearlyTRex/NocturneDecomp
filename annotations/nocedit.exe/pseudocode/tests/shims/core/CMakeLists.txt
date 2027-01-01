@@ -10,7 +10,7 @@ set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/core/version.cpp"
     PROPERTIES COMPILE_DEFINITIONS "NOCTURNE_VERSION_GENERATED=1")
 
 nocturne_test_suite(shims_core
-    EXCLUDE "/test_(console|ui_scale|menu_font|menu_font_saved|menu_font_negative|os_font|os_font_scale|menu_screen|menu_render|moon_render|front_end_layout|loading_screen|act_screens|calibration_screens|audio_backend|window_icon|hud_layout|message_lists|ini_setting|logging_setting|png_write|shift_jis)\\.cpp$"
+    EXCLUDE "/test_(console|ui_scale|menu_font|menu_font_saved|menu_font_negative|os_font|os_font_scale|menu_screen|menu_render|moon_render|front_end_layout|loading_screen|act_screens|calibration_screens|audio_backend|window_icon|hud_layout|message_lists|ini_setting|logging_setting|png_write|screen_sprites|screen_shapes|screen_shapes_line_step|screen_frame|screen_frame_views|screen_frame_keys|shift_jis)\\.cpp$"
     SUBJECTS
         # Reaches the filesystem but nothing else; tested against a directory
         # the test builds itself.
@@ -55,7 +55,60 @@ nocturne_test_suite(shims_core_ui
         shims/core/file_search.cpp
     SUPPORT
         ui_support.cpp
+        screen_sprites_support.cpp
         ../gl/ini_support.cpp
+)
+
+# The engine's 2D as sprites, over the renderer and the sprites the test stands
+# in for itself.
+nocturne_test_suite(shims_core_screen_sprites
+    TESTS test_screen_sprites.cpp
+    SUBJECTS
+        shims/core/screen_sprites.cpp
+    LIBRARIES nocturne_xxhash
+)
+
+# The lines, glyphs and iris drawn as them; then with the shipped line's steps.
+nocturne_test_suite(shims_core_screen_shapes
+    TESTS test_screen_shapes.cpp
+    SUBJECTS
+        shims/core/screen_shapes.cpp
+    SUPPORT
+        screen_sprites_support.cpp
+)
+nocturne_test_suite(shims_core_screen_shapes_line_step
+    TESTS test_screen_shapes_line_step.cpp
+    SUBJECTS
+        shims/core/screen_shapes.cpp
+    SUPPORT
+        screen_sprites_support.cpp
+    DEFINITIONS NOCTURNE_AUTHENTIC_LINE_STEP=1
+)
+
+# The game's frame and the screen under a window, over a renderer the test
+# stands in for; then beside the shipped debug views and screenshot key.
+nocturne_test_suite(shims_core_screen_frame
+    TESTS test_screen_frame.cpp
+    SUBJECTS
+        shims/core/screen_frame.cpp
+    SUPPORT
+        screen_sprites_support.cpp
+)
+nocturne_test_suite(shims_core_screen_frame_views
+    TESTS test_screen_frame_views.cpp
+    SUBJECTS
+        shims/core/screen_frame.cpp
+    SUPPORT
+        screen_sprites_support.cpp
+    DEFINITIONS NOCTURNE_AUTHENTIC_DEBUG_WINDOW=1
+)
+nocturne_test_suite(shims_core_screen_frame_keys
+    TESTS test_screen_frame_keys.cpp
+    SUBJECTS
+        shims/core/screen_frame.cpp
+    SUPPORT
+        screen_sprites_support.cpp
+    DEFINITIONS NOCTURNE_AUTHENTIC_HOTKEYS=1
 )
 
 # Pixels as a PNG, read back here as a reader would; no engine state.
@@ -97,6 +150,7 @@ nocturne_test_suite(shims_core_moon_render
         shims/core/moon_render.cpp
     SUPPORT
         moon_render_support.cpp
+        screen_sprites_support.cpp
 )
 
 # The loading pictures, the promo, the act's stats, the credits and the
@@ -110,6 +164,7 @@ nocturne_test_suite(shims_core_screens
         shims/core/calibration_screens.cpp
     SUPPORT
         screens_support.cpp
+        screen_sprites_support.cpp
 )
 
 # The audio backend's name and the window icon, their SDL calls renamed in this

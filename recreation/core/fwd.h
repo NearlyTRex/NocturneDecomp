@@ -104,6 +104,8 @@ class CFootstep;
 class CFrankenstienMachine;
 class CGabriella;
 class CGame;
+class CPerfOverlay;
+struct SPerfOverlayOwners;
 class CGameplayPage;
 class CGraphicOptionsPage;
 class CGargoyle;

@@ -2,6 +2,7 @@
 #include "core/game/aimmode.h"
 #include "core/game/controlmode.h"
 #include "core/game/game.h"
+#include "core/game/viewlook.h"
 #include "core/menu/controloptionspage.h"
 #include "core/menu/menupage.h"
 #include "engine/gamepadinput.h"
@@ -27,16 +28,18 @@ using ::testing::ThrowsMessage;
 
 // The lines' ids, in the order they are listed.
 constexpr int kType = 0;
-constexpr int kKeys = 1;
-constexpr int kXSensitivity = 2;
-constexpr int kYSensitivity = 3;
-constexpr int kInvertY = 4;
-constexpr int kMouseCapture = 5;
-constexpr int kPadDeadzone = 6;
-constexpr int kPadTurnRate = 7;
-constexpr int kPadLookRate = 8;
-constexpr int kPadInvertLook = 9;
-constexpr int kCalibrate = 10;
+constexpr int kMovedView = 1;
+constexpr int kKeys = 2;
+constexpr int kXSensitivity = 3;
+constexpr int kYSensitivity = 4;
+constexpr int kInvertY = 5;
+constexpr int kMouseCapture = 6;
+constexpr int kStickUpDown = 7;
+constexpr int kPadDeadzone = 8;
+constexpr int kPadTurnRate = 9;
+constexpr int kPadLookRate = 10;
+constexpr int kPadInvertLook = 11;
+constexpr int kCalibrate = 12;
 
 TEST(CControlOptionsPage, PublicInterface) {
     static_assert(std::is_base_of_v<CMenuPage, CControlOptionsPage>);
@@ -71,9 +74,29 @@ TEST_F(CControlOptionsPageTest, TheTitleIsControlOptions) {
 
 TEST_F(CControlOptionsPageTest, TheKeyboardHasItsTypeTheBindingsAndTheSensitivities) {
     game_.x_mouse_sensitivity = 0x18000;
-    EXPECT_EQ(texts(), (std::vector<std::string>{
-                           "Control : Keyboard", "Customize Keys", "X-axis sensitivity :  1.50",
-                           "Y-axis sensitivity :  1.00", "Mouse capture : In game"}));
+    EXPECT_EQ(texts(),
+              (std::vector<std::string>{"Control : Keyboard", "Moved view : Returns",
+                                        "Customize Keys", "X-axis sensitivity :  1.50",
+                                        "Y-axis sensitivity :  1.00", "Mouse capture : In game"}));
+}
+
+TEST_F(CControlOptionsPageTest, TheMovedViewReturnsOrStays) {
+    EXPECT_EQ(page_.choose(kMovedView, EMenuStep::On), EMenuOutcome::Stay);
+    EXPECT_EQ(game_.moved_view, EMovedView::Stays);
+    EXPECT_EQ(texts().at(1), "Moved view : Stays");
+    EXPECT_EQ(page_.choose(kMovedView, EMenuStep::Back), EMenuOutcome::Stay);
+    EXPECT_EQ(game_.moved_view, EMovedView::Returns);
+}
+
+// It aims until it is picked; picked back, it is the player's choice and not the default.
+TEST_F(CControlOptionsPageTest, ThePadsStickAimsOrMovesTheView) {
+    setControlMode(EControlMode::CONTROL_MODE_GAMEPAD);
+    EXPECT_EQ(texts().at(6), "Stick up/down : Aim");
+    EXPECT_EQ(page_.choose(kStickUpDown, EMenuStep::On), EMenuOutcome::Stay);
+    EXPECT_EQ(game_.stick_up_down, EStickUpDown::MovesView);
+    EXPECT_EQ(texts().at(6), "Stick up/down : Move view");
+    EXPECT_EQ(page_.choose(kStickUpDown, EMenuStep::On), EMenuOutcome::Stay);
+    EXPECT_EQ(game_.stick_up_down, EStickUpDown::Aims);
 }
 
 TEST_F(CControlOptionsPageTest, TheMouseAddsItsInversion) {
@@ -105,7 +128,7 @@ TEST_F(CControlOptionsPageTest, TheGamepadAddsCalibrate) {
     setControlMode(EControlMode::CONTROL_MODE_GAMEPAD);
     EXPECT_EQ(texts().front(), "Control : Gamepad");
     EXPECT_EQ(texts().back(), "Calibrate");
-    EXPECT_EQ(texts().size(), 10U);
+    EXPECT_EQ(texts().size(), 12U);
     EXPECT_THAT(
         [this] { static_cast<void>(page_.choose(kCalibrate, EMenuStep::On)); },
         ThrowsMessage<common::CFatalError>(StrEq("CMenu::calibrateGamepad is not ported yet")));
@@ -115,8 +138,8 @@ TEST_F(CControlOptionsPageTest, TheGamepadAddsCalibrate) {
 TEST_F(CControlOptionsPageTest, TheGamepadShowsItsSticksTuning) {
     setControlMode(EControlMode::CONTROL_MODE_GAMEPAD);
     const std::vector<std::string> lines = texts();
-    // The pad has no Invert Y line, so the tuning follows the mouse capture's fifth line.
-    EXPECT_EQ(std::vector<std::string>(lines.begin() + 5, lines.end() - 1),
+    // After what the stick does, the seventh line, the pad having no Invert Y.
+    EXPECT_EQ(std::vector<std::string>(lines.begin() + 7, lines.end() - 1),
               (std::vector<std::string>{"Stick deadzone : 20%", "Stick turn speed : 25",
                                         "Stick look speed : 25", "Invert stick look : OFF"}));
 }
@@ -139,7 +162,7 @@ TEST_F(CControlOptionsPageTest, TheTuningLinesStepAndWrap) {
     EXPECT_EQ(tuning.look_rate, 5);
     static_cast<void>(page_.choose(kPadInvertLook, EMenuStep::On));
     EXPECT_TRUE(tuning.invert_look);
-    EXPECT_EQ(texts().at(8), "Invert stick look : ON");
+    EXPECT_EQ(texts().at(10), "Invert stick look : ON");
     static_cast<void>(page_.choose(kPadInvertLook, EMenuStep::Back));
     EXPECT_FALSE(tuning.invert_look);
 }

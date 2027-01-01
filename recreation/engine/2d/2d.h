@@ -1,11 +1,13 @@
 #pragma once
 
+#include "common/fwd.h"
 #include "engine/fwd.h"
 #include "engine/screendevice.h"
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 
@@ -132,10 +134,20 @@ public:
     void setActiveRenderColor(int color);
 
 private:
-    // count pixels of row y from x in the active render colour; false at a depth that has no
-    // colour table.
-    bool fillRun(int x, int y, int count);
+    // A rectangle within the screen in the active render colour, as one sprite where 2D is drawn
+    // with those; false at a depth that has no colour table.
+    bool fillArea(int x, int y, int width, int height);
     [[nodiscard]] static const SFontGlyph &getFontGlyph(unsigned char char_code);
+    // A character's cell, 0xAARRGGBB: its set pixels, the rest, and the column after it if that is
+    // drawn too.
+    struct SCellColors {
+        std::uint32_t ink = 0;
+        std::uint32_t paper = 0;
+        std::optional<std::uint32_t> after;
+    };
+    // The cell as one sprite, every pixel a scale x scale block; false where 2D isn't drawn so.
+    bool drawCellSprite(const SFontGlyph &glyph, const common::SPoint &corner,
+                        const SCellColors &colors, int scale);
     // How far the next character starts to the right, or 0 when the glyph does not fit in the
     // clip and nothing is drawn.
     int drawCharacter(unsigned char char_code, int x_pos, int y_pos);

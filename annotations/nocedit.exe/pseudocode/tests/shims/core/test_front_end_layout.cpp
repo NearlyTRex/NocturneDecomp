@@ -9,8 +9,10 @@
 #include "gl/upscaler.h"
 #include "nocturne.h"
 #include "nocturne_test.h"
+#include "screen_sprites_support.h"
 #include "ui_support.h"
 
+#include <string>
 #include <vector>
 
 namespace {
@@ -141,6 +143,116 @@ NOCTURNE_TEST(a_refused_mode_falls_back_to_the_layouts) {
     stand.refused = {1920, 640};
     CHECK_EQ(nocturne_front_end_set_mode(), 0);
     g_UseDirect3D = 0;
+}
+
+// With acceleration the renderer is started on the mode, on the card picked,
+// and its first frame is not one to copy over. One that will not start, or is
+// not ours, leaves the front end in software, and so does acceleration off.
+NOCTURNE_TEST(acceleration_starts_the_renderer) {
+    stand.reset();
+    pick(1920, 1080, 1);
+    CHECK_EQ(nocturne_front_end_set_mode(), 1);
+    CHECK(stand.renderer == std::vector<std::string>{"start"});
+    CHECK_EQ(g_UseExternalRenderer, 1);
+    CHECK_EQ(g_ExternalFrameLocked, 0);
+
+    stand.reset();
+    g_CurrentGraphicsBoard = 2;
+    nocturne_front_end_set_mode();
+    CHECK(stand.renderer == (std::vector<std::string>{"card 2", "start"}));
+    g_CurrentGraphicsBoard = 0;
+
+    stand.reset();
+    stand.renderer_starts = 0;
+    nocturne_front_end_set_mode();
+    CHECK_EQ(g_UseExternalRenderer, 0);
+    CHECK_EQ(stand.modes.size(), (size_t)1);
+
+    stand.reset();
+    stand.renderer_is_ours = 0;
+    nocturne_front_end_set_mode();
+    CHECK_EQ(g_UseExternalRenderer, 0);
+    CHECK_EQ(stand.modes.size(), (size_t)2);
+
+    stand.reset();
+    pick(1920, 1080, 0);
+    nocturne_front_end_set_mode();
+    CHECK(stand.renderer.empty());
+}
+
+// The mode is held until another is picked, one the screen refused included,
+// or the screen is put in software; tools keep it there until they close.
+NOCTURNE_TEST(a_mode_is_held_until_another_is_called_for) {
+    stand.reset();
+    stand.refused = {1920};
+    pick(1920, 1080, 1);
+    nocturne_front_end_set_mode();
+    CHECK_EQ(nocturne_front_end_mode_held(), 1);
+    pick(1920, 1200, 1);
+    CHECK_EQ(nocturne_front_end_mode_held(), 0);
+    pick(1280, 1080, 1);
+    CHECK_EQ(nocturne_front_end_mode_held(), 0);
+    pick(640, 480, 1);
+    nocturne_front_end_set_mode();
+    pick(640, 480, 0);
+    CHECK_EQ(nocturne_front_end_mode_held(), 0); // the same size, unaccelerated
+
+    pick(1280, 960, 1);
+    nocturne_front_end_set_mode();
+    stand.reset();
+    nocturne_front_end_software();
+    CHECK_EQ(g_UseExternalRenderer, 0);
+    CHECK(stand.modes == std::vector<std::string>{"1280x960x32"});
+    CHECK_EQ(nocturne_front_end_mode_held(), 0);
+    nocturne_front_end_software(); // and it is
+    CHECK_EQ(stand.modes.size(), (size_t)1);
+
+    stand.reset();
+    nocturne_front_end_tools(1);
+    nocturne_front_end_set_mode();
+    CHECK(stand.renderer.empty());
+    nocturne_front_end_tools(0);
+    CHECK(stand.renderer == std::vector<std::string>{"start"});
+    g_UseDirect3D = 0;
+}
+
+// A mode is DirectDraw's to set, which the renderer did away with.
+NOCTURNE_TEST(the_renderer_is_let_go_before_a_mode_is_set) {
+    stand.reset();
+    g_UseExternalRenderer = 0;
+    nocturne_front_end_release_renderer();
+    CHECK(stand.renderer.empty());
+    g_UseExternalRenderer = 1;
+    g_GraphicsResetFlag = 1;
+    nocturne_front_end_release_renderer();
+    CHECK(stand.renderer == (std::vector<std::string>{"restore mode", "directdraw"}));
+    CHECK_EQ(g_GraphicsResetFlag, 0);
+}
+
+// Where the renderer has the frame a picture is its to draw, at any size, and
+// smoothed or not as the layout asks.
+NOCTURNE_TEST(a_picture_goes_to_the_renderer_that_has_the_frame) {
+    ui_support::screen(1280, 960, 32);
+    stand.reset();
+    screen_sprites_support::Stand &screens = screen_sprites_support::stand;
+    screens.reset();
+    screens.on_target = 1;
+    Picture picture(2, 1);
+    nocturne_alpha_display_scaled(&picture.bitmap, 3, 4, 2, 1, 0x8000,
+                                  NOCTURNE_LAYOUT_FILTER_NEAREST);
+    nocturne_alpha_display_scaled(&picture.bitmap, 5, 6, 8, 4, 0x4000,
+                                  NOCTURNE_LAYOUT_FILTER_SMOOTH);
+    CHECK_EQ(screens.pictures.size(), (size_t)2);
+    CHECK_EQ(screens.pictures[0].smooth, 0);
+    CHECK_EQ(screens.pictures[0].alpha, 0x8000);
+    CHECK_EQ(screens.pictures[1].x, 5);
+    CHECK_EQ(screens.pictures[1].y, 6);
+    CHECK_EQ(screens.pictures[1].width, 8);
+    CHECK_EQ(screens.pictures[1].height, 4);
+    CHECK_EQ(screens.pictures[1].smooth, 1);
+    CHECK(stand.displayed.empty());
+    CHECK(stand.rows32.empty());
+    screens.reset();
 }
 
 // Pixel-art upscalers keep the pictures' pixels, Standard does at a whole
@@ -280,6 +392,32 @@ NOCTURNE_TEST(smooth_leaves_a_pixel_its_opaque_neighbour_has_no_share_in) {
                                   NOCTURNE_LAYOUT_FILTER_SMOOTH);
     CHECK_EQ(ui_support::pixel32(0, 0), 0x00123456u);
     CHECK_EQ(ui_support::pixel32(3, 0), 0x000000ffu);
+}
+
+// Down the picture as across it: rows between two picture rows mix both, a
+// clear row only thins its neighbour, and rows between two clear ones are left
+// alone.
+NOCTURNE_TEST(smooth_mixes_down_the_picture_and_passes_over_clear_rows) {
+    ui_support::screen(2, 10, 32);
+    stand.reset();
+    ramp_alpha_table();
+    g_BlendMode = 0;
+    g_Hardware32BitPalette[2] = 0x000000c8;
+    g_Hardware32BitPalette[3] = 0x00000064;
+    for (int y = 0; y < 10; y++)
+        ((unsigned *)g_ScreenBufferArray[y])[0] = 0x00123456;
+    Picture picture(1, 5, {0, 0xff, 0xff, 0, 0});
+    nocturne_alpha_display_scaled(&picture.bitmap, 0, 0, 2, 10, 0xffff,
+                                  NOCTURNE_LAYOUT_FILTER_SMOOTH);
+    CHECK_EQ(ui_support::pixel32(0, 0), 0x00123456u);
+    CHECK_EQ(ui_support::pixel32(0, 3), 175u); // a quarter of the way from 200 to 100
+    CHECK_EQ(ui_support::pixel32(0, 4), 125u); // three quarters
+    // Beside a clear row: thinned over what is there, its own colour kept.
+    CHECK(ui_support::pixel32(0, 2) != 0x00123456u);
+    CHECK((ui_support::pixel32(0, 2) & 0xffu) > 0x56u);
+    CHECK(ui_support::pixel32(0, 6) != 0x00123456u);
+    CHECK_EQ(ui_support::pixel32(0, 8), 0x00123456u);
+    CHECK_EQ(ui_support::pixel32(0, 9), 0x00123456u);
 }
 
 // A partly covered pixel blends as renderAlphaRow32 does: over what is there,

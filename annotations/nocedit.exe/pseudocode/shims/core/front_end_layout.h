@@ -56,8 +56,24 @@ static inline int nocturne_layout_y(NocturneLayout layout, int y) {
 void nocturne_front_end_mode(int *width, int *height);
 
 // Puts the screen in the front end's mode at 32 bits, or in 640x480 where the
-// renderer refuses it. setScreenResolution's answer: 0 when neither was taken.
+// renderer refuses it, and with acceleration starts the renderer, which then
+// draws the front end (core/screen_sprites.h). setScreenResolution's answer: 0
+// when neither mode was taken.
 int nocturne_front_end_set_mode(void);
+
+// Whether nocturne_front_end_set_mode has already asked for what it would now.
+int nocturne_front_end_mode_held(void);
+
+// The renderer let go and DirectDraw made again, which starting it did away
+// with. setScreenResolution's keep calls it at its top: the mode is DirectDraw's
+// to set, and the scanlines were the renderer's.
+void nocturne_front_end_release_renderer(void);
+
+// The screen drawn in software from here on, in the mode it is in: before the
+// renderer is loaded again, and for the developer tools, which draw as they
+// please. Tools keep it so until they are closed.
+void nocturne_front_end_software(void);
+void nocturne_front_end_tools(int open);
 
 // How the layout's pictures are enlarged, following the Upscaler setting:
 // Nearest and xBR, a pixel-art filter, keep the pictures' pixels; Standard

@@ -76,6 +76,11 @@ void __cdecl engine_winfont_cpp_CWinFont_setColorAndDrawText_FUN_005f2440(CWinFo
   if (this_ptr->cached_string_height < (int)CStack_24) {
     CStack_24 = this_ptr->cached_string_height;
   }
+#if !NOCTURNE_AUTHENTIC_MENU
+  if (y < g_WindowHeight) {
+    nocturne_screen_settle();
+  }
+#endif
   if (g_BitsPerPixel == 0x10) {
     CStack_18 = 0;
     if (0 < (int)CStack_24) {

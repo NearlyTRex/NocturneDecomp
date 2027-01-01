@@ -13,7 +13,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -97,14 +96,16 @@ private:
     void endLayoutScene(ELayoutScene placed);
     void scatterBat(SBat &bat);
     void advanceBat(SBat &bat, const common::CExtendedFloat &step);
-    // How much wider than 4:3 the 3D is projected, once the pass that stretches the layout's
-    // 640x480 viewport over the screen is begun; nothing when the screen is that viewport.
-    [[nodiscard]] std::optional<float> beginWideScene();
-    void endWideScene();
+    // The sky's projection on the screen as it is, so the moon keeps its size against the layout.
+    [[nodiscard]] float getSkyProjection() const;
     void renderMoon(float projection_scale);
     void renderBats();
     void renderBat(const SBat &bat);
     void renderClouds();
+    void renderCloudSprites(platform::ISpriteRenderer &sprites);
+    // The cloud's colours as the renderer keeps them.
+    [[nodiscard]] platform::SSpriteImage findCloudTile(platform::ISpriteRenderer &sprites);
+    void clearFrame();
 
     SMoonOwners owners_;
     bool is_loaded_ = false;

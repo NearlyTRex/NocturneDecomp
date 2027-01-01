@@ -493,8 +493,10 @@ extern "C" void nocturne_hud_inventory(CInventory *inventory) {
         return;
     if (g_WindowHeight != g_InventoryScreenHeight)
         core_inv_cpp_loadAssets_FUN_004fd220();
+    // Off for the CPU image, where a font would otherwise be drawn in 3D.
     const int external = g_UseExternalRenderer;
-    g_UseExternalRenderer = 0;
+    if (nocturne_screen_on_target() == 0)
+        g_UseExternalRenderer = 0;
     const Screen s = screen();
     const Space space = panel_space(s.frame);
     CBitFont *font = panel_font(inventory);

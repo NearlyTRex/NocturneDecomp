@@ -8,7 +8,6 @@
 #include "core/menu_screen.h"
 #include "game/cheats.h"
 #include "net/net_session.h"
-#include "watcom/stream_compat.h"
 
 #include <algorithm>
 #include <cctype>
@@ -182,42 +181,6 @@ int __cdecl engine_dosio_cpp_CFileFinder_findNext_FUN_00481cf0(CFileFinder *this
 void __cdecl engine_dosio_cpp_CFileFinder_closeSearch_FUN_00481d70(CFileFinder *) {}
 
 CFileFinder *__cdecl engine_dosio_cpp_CFileFinder_dtor_FUN_00481c50(CFileFinder *this_ptr, uint) {
-    return this_ptr;
-}
-
-// The decoder hands its input through, as far as its budget, as if the save had
-// been stored uncompressed behind the magic.
-CLZWDecompress *__cdecl support_codec_cpp_CLZWDecompress_ctor_FUN_0043f490(CLZWDecompress *this_ptr,
-                                                                           int, int) {
-    return this_ptr;
-}
-
-void __cdecl support_codec_cpp_CLZWDecompress_init_FUN_0043f4d0(CLZWDecompress *) {}
-
-int __cdecl support_codec_cpp_CLZWDecompress_process_FUN_0043f510(CLZWDecompress *,
-                                                                  _istream *istream,
-                                                                  int *byte_count,
-                                                                  _ostream *ostream) {
-    std::istream &in = std_istream_from(istream);
-    std::ostream &out = std_ostream_from(ostream);
-    char c;
-    while (*byte_count > 0 && in.get(c)) {
-        out.put(c);
-        (*byte_count)--;
-    }
-    return 1;
-}
-
-int __cdecl support_codec_cpp_CLZWDecompress_finalize_FUN_0043f590(CLZWDecompress *, _ostream *) {
-    return 1;
-}
-
-CLZWDictionary *__cdecl support_codec_cpp_CLZWDictionary_dtor_FUN_0043edf0(CLZWDictionary *this_ptr,
-                                                                           uint) {
-    return this_ptr;
-}
-
-CCodec *__cdecl support_codec_cpp_CCodec_dtor_FUN_0043e9b0(CCodec *this_ptr, uint) {
     return this_ptr;
 }
 

@@ -114,6 +114,17 @@ public:
     // The hardware renderer's overlay pass; false, with nothing begun, while it isn't drawing.
     [[nodiscard]] bool beginOverlay(const platform::SOverlayPlacement &placement);
     void endOverlay();
+    // The hardware renderer's sprites while it holds the newest of the frame, as IScreenDevice
+    // hands them out; null without it.
+    [[nodiscard]] platform::ISpriteRenderer *getSprites();
+    // Brings the rows up to a frame the hardware renderer holds, to be drawn on and presented.
+    void settleFrame();
+    // The renderer's held areas of the frame; false, with nothing held, without it.
+    [[nodiscard]] bool holdArea(int place, const common::SViewport &area);
+    [[nodiscard]] bool returnArea(int place);
+    void dropArea(int place);
+    // Whether images are added to what is under them rather than mixed over it.
+    [[nodiscard]] bool isBlendAdditive() const;
 
 private:
     using TextureEntry = int (platform::IRenderer::*)(platform::SMRGLTextureBasic *, int,

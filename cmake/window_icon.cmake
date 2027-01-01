@@ -1,8 +1,8 @@
 # -----------------------------------------------------------------------------
 # Window icon. Included from cmake/shims.cmake, before the shim library.
 #
-# By default the icon is shims/core/window_icon_moon.h, a committed header
-# of RGBA pixels. Nothing runs at build time for it.
+# By default the icon is shared/icon/window_icon_moon.h, a committed header of
+# RGBA pixels the recreation uses too. Nothing runs at build time for it.
 #
 # NOCTURNE_ICON_FROM_EXE swaps in the shipped game's own icon instead — the
 # 32x32 4bpp moon in nocturne.exe's / nocedit.exe's PE resource directory.
@@ -58,5 +58,5 @@ else()
                         "nocturne.exe nor nocedit.exe is present — "
                         "falling back to the committed icon")
     endif()
-    message(STATUS "window icon: shims/core/window_icon_moon.h (committed)")
+    message(STATUS "window icon: shared/icon/window_icon_moon.h (committed)")
 endif()

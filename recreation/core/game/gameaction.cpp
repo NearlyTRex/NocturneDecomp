@@ -68,6 +68,8 @@ constexpr std::array<SGameActionInfo, kGameActionCount> kGameActions = {{
     {.ini_key = "keyDrop"},
     {.ini_key = "keyAction"},
     {.ini_key = "keyVoodooDoll"},
+    {.ini_key = "keyViewUp"},
+    {.ini_key = "keyViewDown"},
     {.ini_key = "keyMute",
      .keyboard = key(EInputCodeType::DIK_F5),
      .also = ctrl(EInputCodeType::DIK_M)},
@@ -89,6 +91,8 @@ constexpr std::array<SGameActionInfo, kGameActionCount> kGameActions = {{
     {.ini_key = "keyConsole", .keyboard = key(EInputCodeType::DIK_TAB), .developer = true},
     // processFrame's own key, which the original read there and only for its developers.
     {.ini_key = "keyScreenshot", .keyboard = key(EInputCodeType::DIK_F4)},
+    // CPerfOverlay's own key.
+    {.ini_key = "keyPerfStats", .keyboard = key(EInputCodeType::DIK_F7)},
     // Its saved key keeps the name it was first given, so the binding players have kept still
     // loads.
     {.ini_key = "keyCameraToggle", .keyboard = ctrl(EInputCodeType::DIK_H), .developer = true},
@@ -130,6 +134,7 @@ constexpr auto kHotkeyLabels = std::to_array<SActionLabel>({
     {.action = EGameAction::GammaDown, .label = "hotkey_gamma_down"},
     {.action = EGameAction::GammaUp, .label = "hotkey_gamma_up"},
     {.action = EGameAction::Screenshot, .label = "hotkey_screenshot"},
+    {.action = EGameAction::PerfStats, .label = "hotkey_perf_stats"},
     {.action = EGameAction::MotionDebug, .label = "hotkey_motion_debug"},
     {.action = EGameAction::EditMode, .label = "hotkey_edit_mode"},
     {.action = EGameAction::Pause, .label = "hotkey_pause"},

@@ -126,6 +126,9 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004daf80(CGame *this_ptr)
   nocturne_autosave_session_start();
 #endif
   core_game_cpp_CGame_setGameRes_FUN_004dade0(this_ptr);
+#if !NOCTURNE_AUTHENTIC_MENU
+  nocturne_level_loader_resume(g_CLevelLoaderPtr);
+#endif
   pcVar2 = getenv("VELOCITY");
   if (pcVar2 != (char *)0x0) {
     this_ptr->developer_mode_enabled = 1;
@@ -161,6 +164,9 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004daf80(CGame *this_ptr)
   }
   core_game_cpp_CGame_beginFadeIn_FUN_004e0920(this_ptr);
   core_game_cpp_CGame_loadAssets_FUN_004e07a0(this_ptr);
+#if !NOCTURNE_AUTHENTIC_MENU
+  nocturne_level_loader_hold(g_CLevelLoaderPtr);
+#endif
 #if !NOCTURNE_AUTHENTIC_CHEAT_MENU
   nocturne_cheats_apply();
 #endif
@@ -483,6 +489,9 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004daf80(CGame *this_ptr)
         }
         else {
           engine_special_cpp_presentToExternalRenderer_FUN_005b7c30(1);
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+          nocturne_perf_overlay_take_off();
+#endif
           wincore_winrun_cpp_processWindowMessages_FUN_005f35e0();
           this_ptr->frame_counter = this_ptr->frame_counter + 1;
         }
