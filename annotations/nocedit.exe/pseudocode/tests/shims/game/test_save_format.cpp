@@ -39,6 +39,8 @@ std::vector<std::string> s_errors;
 void in_a_game_directory() {
     std::error_code ec;
     const fs::path dir = fs::temp_directory_path(ec) / "nocturne_save_format_test";
+    // Windows won't remove the directory the test before this one is still in.
+    fs::current_path(dir.parent_path(), ec);
     fs::remove_all(dir, ec);
     fs::create_directories(dir / "save", ec);
     fs::current_path(dir, ec);
