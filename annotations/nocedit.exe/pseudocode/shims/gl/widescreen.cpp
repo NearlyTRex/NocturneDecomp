@@ -27,16 +27,20 @@ const float kEaseRate = 6.0f;
 const float kLongestStep = 0.1f;
 // How fast a look reaches what the stick asks, and returns, per second.
 const float kLookRate = 5.0f;
+// How much of the crop's travel a full look covers a second when the view
+// stays where it is left.
+const float kMoveRate = 1.5f;
 
 int s_mode = NOCTURNE_WIDESCREEN_PAN;
 bool s_mode_loaded = false;
 
 // The crop's top as tracking places it, in scene rows, and the camera it was
-// placed for; how far the player's look moves it from there; and where that
-// leaves the crop on screen.
+// placed for; how far the player's look moves it from there; where that leaves
+// the crop on screen; and whether the player moved it there to stay.
 float s_top = 0.0f;
 float s_look = 0.0f;
 float s_shown = 0.0f;
+bool s_left = false;
 int s_camera = 0;
 bool s_tracking = false;
 
@@ -95,7 +99,8 @@ extern "C" const char *nocturne_widescreen_name(int mode) {
 }
 
 extern "C" void nocturne_widescreen_track(int width, int height, int camera, int focus_visible,
-                                          float focus_y, int cinematic, float look, float seconds) {
+                                          float focus_y, int cinematic, float look, int stays,
+                                          float seconds) {
     if (!reframes(width, height))
         return;
     const float rows = visible_rows(width, height);
@@ -117,19 +122,28 @@ extern "C" void nocturne_widescreen_track(int width, int height, int camera, int
         // A new shot starts framed, whatever the look was.
         s_top = target;
         s_look = 0.0f;
+        s_left = false;
     } else {
         const float difference = target - s_top;
         const float beyond = std::fabs(difference) - kDeadBand;
         if (beyond > 0.0f)
             s_top += std::copysign(beyond, difference) * (1.0f - std::exp(-kEaseRate * step));
         s_top = clampf(s_top, 0.0f, travel);
-        // A full look reaches that edge of the shot from wherever the crop is.
         // Under the letterbox the shot is the cutscene's framing, so a look
-        // eases back and the stick moves nothing.
-        float wanted = 0.0f;
-        if (cinematic == 0)
-            wanted = look >= 0.0f ? look * s_top : look * (travel - s_top);
-        s_look += (wanted - s_look) * (1.0f - std::exp(-kLookRate * step));
+        // eases back, whether it was to stay or not, and nothing moves it.
+        s_left = stays != 0 && cinematic == 0 && (s_left || look != 0.0f);
+        if (s_left) {
+            // The look is a speed, so letting a stick go does not drag the
+            // view back with it; the crop holds still as tracking moves on.
+            s_look = s_top - clampf(s_shown - look * travel * kMoveRate * step, 0.0f, travel);
+        } else {
+            // A full look reaches that edge of the shot from wherever the crop
+            // is.
+            float wanted = 0.0f;
+            if (cinematic == 0)
+                wanted = look >= 0.0f ? look * s_top : look * (travel - s_top);
+            s_look += (wanted - s_look) * (1.0f - std::exp(-kLookRate * step));
+        }
     }
     s_shown = clampf(s_top - s_look, 0.0f, travel);
 }
@@ -199,7 +213,7 @@ extern "C" int nocturne_widescreen_cycle(int) {
 extern "C" const char *nocturne_widescreen_name(int) {
     return "Stretch";
 }
-extern "C" void nocturne_widescreen_track(int, int, int, int, float, int, float, float) {}
+extern "C" void nocturne_widescreen_track(int, int, int, int, float, int, float, int, float) {}
 extern "C" int nocturne_widescreen_reframe(int, int, NocturneReframe *) {
     return 0;
 }

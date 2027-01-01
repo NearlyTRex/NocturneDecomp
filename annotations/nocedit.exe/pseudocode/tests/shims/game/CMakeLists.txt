@@ -212,14 +212,15 @@ nocturne_test_suite(shims_game_screenshot
         screenshot_support.cpp
 )
 
-# Camera movement and the widescreen crop's look at the focus, against the
-# camera, the projection, the stick, the map and the crop view_support.cpp
-# stands in for. The movement scheme goes through a stand-in for the engine's
-# CIni.
+# Camera movement, the player's look and the widescreen crop's at the focus,
+# against the camera, the projection, the stick, the map and the crop
+# view_support.cpp stands in for. The settings go through a stand-in for the
+# engine's CIni.
 nocturne_test_suite(shims_game_view
-    TESTS test_movement.cpp test_widescreen_focus.cpp
+    TESTS test_movement.cpp test_view_look.cpp test_widescreen_focus.cpp
     SUBJECTS
         shims/game/movement.cpp
+        shims/game/view_look.cpp
         shims/game/widescreen_focus.cpp
         shims/core/ini_setting.cpp
         shims/watcom/path.cpp

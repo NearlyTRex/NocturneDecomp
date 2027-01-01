@@ -620,6 +620,8 @@ prev_item = [0x1b]  # DIK_RBRACKET
 item_desc = [0x35]  # DIK_SLASH
 next_ammo = [0x29]  # DIK_GRAVE
 map = [0x32]  # DIK_M
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
 [[controls.mode]]
 id = "keyboard_mouse"
@@ -654,6 +656,8 @@ prev_item = [0x1b]  # DIK_RBRACKET
 item_desc = [0x35]  # DIK_SLASH
 next_ammo = [0x29]  # DIK_GRAVE
 map = [0x32]  # DIK_M
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
 # The enhanced game's.
 [[controls.mode]]
@@ -689,9 +693,11 @@ prev_item = [0x16d]  # PAD_DPAD_LEFT
 item_desc = [0x165]  # PAD_GUIDE
 next_ammo = [0x16b]  # PAD_DPAD_UP
 map = [0x164]  # PAD_BACK
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
-# The bindings page's rows above Hotkeys: the original's, in its order, and the map after them.
-# The keys help lists them too, by help where its name for one isn't the page's.
+# The bindings page's rows above Hotkeys: the original's, in its order, and the enhanced game's
+# after them. The keys help lists them too, by help where its name for one isn't the page's.
 [[controls.binding]]
 action = "walk"
 label = "Forward"
@@ -808,6 +814,14 @@ label = "Next ammo"
 [[controls.binding]]
 action = "map"
 label = "Map"
+
+[[controls.binding]]
+action = "view_up"
+label = "View up"
+
+[[controls.binding]]
+action = "view_down"
+label = "View down"
 
 # ==================================================================================================
 # looks: the iris, the bitmap fonts, the pick lists and the dialogs
@@ -1437,6 +1451,8 @@ sound_device = "Device : "
 sound_select_device = "Select sound device"
 
 controls_title = "Control Options"
+controls_moved_view_returns = "Moved view : Returns"
+controls_moved_view_stays = "Moved view : Stays"
 controls_keys = "Customize Keys"
 controls_x_sensitivity = "X-axis sensitivity : "
 controls_y_sensitivity = "Y-axis sensitivity : "
@@ -1447,6 +1463,8 @@ controls_invert_y_off = "Invert Y Axis : OFF"
 controls_mouse_capture_off = "Mouse capture : Off"
 controls_mouse_capture_in_game = "Mouse capture : In game"
 controls_mouse_capture_always = "Mouse capture : Always"
+controls_stick_aims = "Stick up/down : Aim"
+controls_stick_moves_view = "Stick up/down : Move view"
 controls_pad_deadzone = "Stick deadzone : "
 controls_pad_turn_speed = "Stick turn speed : "
 controls_pad_look_speed = "Stick look speed : "

@@ -479,13 +479,35 @@ TEST_F(CPackageDiscoveryTest, HiddenFoldersArentSearched) {
     ON_CALL(files_.file_system_, findFiles(std::string_view("*")))
         .WillByDefault(Return(std::vector<platform::SFileInfo>{
             {.name = ".git", .is_directory = true},
+            {.name = "A.POD"},
             {.name = "Hidden", .is_directory = true, .is_hidden = true},
+            {.name = "STARTUP.POD"},
             {.name = "Shown", .is_directory = true}}));
+    files_.givenFile("Shown/nocturne.toml", manifestText("shown"));
     EXPECT_CALL(files_.file_system_, readFile(_)).Times(::testing::AnyNumber());
     EXPECT_CALL(files_.file_system_, readFile(std::string_view(".git/nocturne.toml"))).Times(0);
     EXPECT_CALL(files_.file_system_, readFile(std::string_view("Hidden/nocturne.toml"))).Times(0);
     EXPECT_CALL(files_.file_system_, readFile(std::string_view("Shown/nocturne.toml")));
-    EXPECT_EQ(folders(discover()), std::vector<std::string>{""});
+    EXPECT_EQ(folders(discover()), (std::vector<std::string>{"", "Shown"}));
+}
+
+// Its PODs, its other files and the folders in it all come from the one listing, and a manifest it
+// doesn't list isn't looked for.
+TEST_F(CPackageDiscoveryTest, EachFolderIsListedOnce) {
+    files_.givenFile("mods/extra/OWN.POD", "own");
+    files_.givenFile("mods/extra/readme.txt", "text");
+    EXPECT_CALL(files_.file_system_, findFiles(_)).Times(::testing::AnyNumber());
+    EXPECT_CALL(files_.file_system_, findFiles(StartsWith("mods/extra/"))).Times(1);
+    EXPECT_CALL(files_.file_system_, readFile(_)).Times(::testing::AnyNumber());
+    EXPECT_CALL(files_.file_system_, readFile(StartsWith("mods/extra/"))).Times(0);
+    EXPECT_EQ(folders(discover()), (std::vector<std::string>{"", "mods/extra"}));
+}
+
+// A folder whose manifest can't be read is searched as one without.
+TEST_F(CPackageDiscoveryTest, AnUnreadableManifestMakesNoPackage) {
+    files_.givenUnreadableFile("mods/locked/nocturne.toml", 7);
+    files_.givenFile("mods/locked/inner/nocturne.toml", manifestText("inner"));
+    EXPECT_EQ(folders(discover()), (std::vector<std::string>{"", "mods/locked/inner"}));
 }
 
 // Folders are taken by name ignoring case, each before those in it; the first keeps an id.

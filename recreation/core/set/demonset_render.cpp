@@ -146,9 +146,8 @@ void CDemonSet::renderBackgroundActors(int layer_flag) {
 // queued globes'; the queued globes then light the next frames, and are taken up.
 // deferred: the coronas in each mirror, and a queued globe a mirror's reflection drew drawn there
 //   alone, with renderGlobeCoronas' forced draw
-// deferred: the pan-and-scan crop told where the script's focus actor is in the shot, the
-//   camera, the letterbox and the player's look (the decomp's widescreen_focus.h), with the
-//   crop's focus tracking (the decomp's NOCTURNE_AUTHENTIC_MENU)
+// The pan-and-scan crop is moved just before, by CGame::trackView (the decomp's
+// NOCTURNE_AUTHENTIC_MENU).
 // deferred: 2D drawn during the scene kept from the scene's start to its end, for the motion
 //   debug's names and the director view's thumbnails, with those debug views (the decomp's
 //   NOCTURNE_AUTHENTIC_HOTKEYS)

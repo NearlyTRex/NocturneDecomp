@@ -77,6 +77,9 @@ public:
     // How a camera's scene fills a screen wider than 4:3, from the next frame.
     virtual void setWidescreen(common::EWidescreen widescreen) = 0;
     [[nodiscard]] virtual common::EWidescreen getWidescreen() const = 0;
+    // The scene's first row the pan-and-scan crop shows, from the next frame; none for its middle.
+    virtual void setSceneCropTop(std::optional<float> row) = 0;
+    [[nodiscard]] virtual std::optional<float> getSceneCropTop() const = 0;
     // The next frame shown is kept as the window shows it, enlarged, framed and all, the hardware
     // renderer's or the engine's.
     virtual void captureNextFrame() = 0;

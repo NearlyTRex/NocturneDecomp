@@ -51,6 +51,9 @@ enum class EGameAction : std::uint8_t {
     Drop,
     Action,
     VoodooDoll,
+    // The pan-and-scan crop, up and down the shot.
+    ViewUp,
+    ViewDown,
     Mute,
     SaveGame,
     LoadGame,

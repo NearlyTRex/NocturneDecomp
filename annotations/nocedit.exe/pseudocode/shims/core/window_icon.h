@@ -8,10 +8,10 @@
 // window class it registered, and we lost that along with the rest of user32.
 //
 // The default icon is a public-domain lunar photograph, committed as RGBA
-// pixels in window_icon_moon.h. It is generated -- see the Regenerate line at
-// the top of that file -- but the generated result is what lives in the
-// repository, so an ordinary build runs nothing and a clean clone still gets
-// an icon.
+// pixels in shared/icon/window_icon_moon.h, which the recreation uses too. It
+// is generated -- see the Regenerate line at the top of that file -- but the
+// generated result is what lives in the repository, so an ordinary build runs
+// nothing and a clean clone still gets an icon.
 //
 // The shipped game has an icon of its own, and it is also a moon: one 32x32
 // 4bpp image in nocturne.exe's and nocedit.exe's PE resource directory. It

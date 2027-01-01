@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/fwd.h"
+#include "common/video/panandscan.h"
 #include "common/video/presentation.h"
 #include "core/fwd.h"
 #include "core/game/actend.h"
@@ -12,6 +13,7 @@
 #include "core/game/herotype.h"
 #include "core/game/irisfade.h"
 #include "core/game/letterbox.h"
+#include "core/game/viewlook.h"
 #include "engine/fwd.h"
 #include "platform/fwd.h"
 #include "shape/fwd.h"
@@ -207,6 +209,9 @@ public:
     void renderOverlay(const SGameSessionOwners &session);
     // One frame of play, drawn. Public as playerControls is.
     void processFrame(const SGameSessionOwners &session);
+    // The pan-and-scan crop moved for the scene about to be drawn: after the script's focus, and
+    // by the player's look. Public as playerControls is.
+    void trackView(const SGameSessionOwners &session);
     // A press of the action taken, unless another action of its context binds the same key with
     // more of the modifiers held, as Alt+Shift+A is ambient light down's and not up's too.
     [[nodiscard]] bool takeAction(EGameAction action);
@@ -301,6 +306,10 @@ public:
     int y_stick_min = 0;
     int y_stick_max = 0;
     EAimMode aim_mode = EAimMode::AIM_MODE_AUTO;
+    // None until the player picks, when the stick aims; it is not written to the ini either, where
+    // the decomp takes its own default from the movement type.
+    std::optional<EStickUpDown> stick_up_down;
+    EMovedView moved_view = EMovedView::Returns;
     int auto_use_health = 0;
     // The game saves to save\AUTO.NSAV by itself, as the Gameplay options set it.
     int autosave = 1;
@@ -390,6 +399,15 @@ private:
     [[nodiscard]] SScriptScreen getScriptScreen(const SGameSessionOwners &session) const;
     // What the local hero's inventory is drawn with, in the scene's picture.
     [[nodiscard]] SInventoryHud getInventoryHud(const SGameSessionOwners &session) const;
+    // Where the camera sees the middle of the actor's box, in 16.16 of its 640x480 space; nothing
+    // without an actor or while it is off the screen.
+    [[nodiscard]] static std::optional<common::CVector3i> projectMiddle(CDemonActor *actor,
+                                                                        CDemonCamera &camera);
+    // The pad's right stick moves the view up and down rather than aiming.
+    [[nodiscard]] bool isStickMovingView() const;
+    // 1 all the way up to -1 all the way down: the bindings', then the stick's. None while the
+    // automap has the controls.
+    [[nodiscard]] float getViewLook(const SGameSessionOwners &session) const;
     // The focus actor's middle where the screen shows it; nothing while it is off the screen.
     void calculateIrisFadeCenter(CDemonActor *focus, CDemonCamera &camera);
     // Black outside the iris's disc, or everywhere while it starts or once it has closed.
@@ -533,6 +551,7 @@ private:
     SMovieSettings movie_;
     bool movie_armed_ = false;
     bool movie_recording_ = false;
+    common::CPanAndScan pan_and_scan_;
     EIrisFade iris_fade_ = EIrisFade::Idle;
     // In screen pixels.
     float iris_radius_ = 0.0F;

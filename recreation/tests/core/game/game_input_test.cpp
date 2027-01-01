@@ -4,6 +4,8 @@
 #include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/gameaction.h"
+#include "core/game/letterbox.h"
+#include "core/game/viewlook.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/inv/inventory.h"
 #include "core/location.h"
@@ -29,6 +31,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 
 namespace nocturne::core {
 namespace {
@@ -440,6 +443,18 @@ TEST_F(CGamePadTest, TheSticksStrafeTurnAndLook) {
     EXPECT_FLOAT_EQ(input().look_up_down_speed, 0.25F);
 }
 
+// Nor do the Point bindings the pad has on it; the turn is the stick's still.
+TEST_F(CGamePadTest, AStickThatMovesTheViewDoesntAim) {
+    game_.stick_up_down = EStickUpDown::MovesView;
+    hold(EGameAction::PointDown);
+    sticksAt(0.0F, 0.0F, 0.0F, 1.0F);
+    frame(kFrame);
+    EXPECT_EQ(input().look_up_down_speed, 0.0F);
+    sticksAt(0.0F, 0.0F, 1.0F, 0.0F);
+    frame(kFrame);
+    EXPECT_FLOAT_EQ(input().turn_speed, 0.25F);
+}
+
 // A pad turns with its right stick, which the automap's screen leaves alone; its left stick pans.
 TEST_F(CGamePadTest, ThePadsTurnsDontPanTheAutomap) {
     hold(EGameAction::Right);
@@ -521,6 +536,79 @@ TEST_F(CGamePadTest, ResettingTheKeysSeedsAnUncalibratedPad) {
     game_.resetKeyState();
     EXPECT_EQ(game_.x_center, 0x8000);
     EXPECT_EQ(game_.y_stick_max, 0xffff);
+}
+
+// The pan-and-scan crop on a 1280x720 screen, whose top runs from 0 to 120 scene rows with its
+// middle at 60, as each scene leaves it on the display.
+class CGameViewTest : public CGamePadTest {
+protected:
+    CGameViewTest() {
+        ON_CALL(game_parts_.getScreen(), getWindowWidth()).WillByDefault(Return(1280));
+        ON_CALL(game_parts_.getScreen(), getWindowHeight()).WillByDefault(Return(720));
+        ON_CALL(game_parts_.getDisplay(), setSceneCropTop)
+            .WillByDefault([this](std::optional<float> row) { top_ = row; });
+        game_.slamDT(kSceneTime);
+        game_.trackView(session_);
+    }
+
+    // The crop's top after a second of scenes.
+    float topAfterASecond() {
+        for (int scene = 0; scene < 10; ++scene) {
+            game_.trackView(session_);
+        }
+        return top_.value_or(-1.0F);
+    }
+
+    static constexpr float kSceneTime = 0.1F;
+    static constexpr float kNear = 1.0F;
+    std::optional<float> top_;
+};
+
+// With no focus the shot's middle shows.
+TEST_F(CGameViewTest, WithNoFocusTheCropIsInTheMiddle) {
+    EXPECT_EQ(top_, std::optional(60.0F));
+}
+
+// A look goes back once let go; both keys at once are none.
+TEST_F(CGameViewTest, TheViewKeysLookUpAndDown) {
+    hold(EGameAction::ViewUp);
+    EXPECT_NEAR(topAfterASecond(), 0.0F, kNear);
+    hold(EGameAction::ViewDown);
+    EXPECT_NEAR(topAfterASecond(), 60.0F, kNear);
+    hold(EGameAction::ViewUp, false);
+    EXPECT_NEAR(topAfterASecond(), 120.0F, kNear);
+    hold(EGameAction::ViewDown, false);
+    EXPECT_NEAR(topAfterASecond(), 60.0F, kNear);
+}
+
+TEST_F(CGameViewTest, AMovedViewStaysWhenAskedTo) {
+    game_.moved_view = EMovedView::Stays;
+    hold(EGameAction::ViewDown);
+    EXPECT_NEAR(topAfterASecond(), 120.0F, kNear);
+    hold(EGameAction::ViewDown, false);
+    EXPECT_NEAR(topAfterASecond(), 120.0F, kNear);
+}
+
+// Pushed away the stick looks up, once it is set to, and only as the pad plays.
+TEST_F(CGameViewTest, TheStickLooksOnceItMovesTheView) {
+    sticksAt(0.0F, 0.0F, 0.0F, -1.0F);
+    EXPECT_NEAR(topAfterASecond(), 60.0F, kNear);
+    game_.stick_up_down = EStickUpDown::MovesView;
+    EXPECT_NEAR(topAfterASecond(), 0.0F, kNear);
+    game_.game_control = EControlMode::CONTROL_MODE_KEYBOARD;
+    EXPECT_NEAR(topAfterASecond(), 60.0F, kNear);
+}
+
+TEST_F(CGameViewTest, ALetterboxKeepsItsShot) {
+    hold(EGameAction::ViewUp);
+    game_.letterbox_mode = ELetterbox::On;
+    EXPECT_NEAR(topAfterASecond(), 60.0F, kNear);
+}
+
+TEST_F(CGameViewTest, TheAutomapsScreenTakesTheLook) {
+    openTheAutomap();
+    hold(EGameAction::ViewUp);
+    EXPECT_NEAR(topAfterASecond(), 60.0F, kNear);
 }
 
 class CGameMouseTest : public CGameInputTest {

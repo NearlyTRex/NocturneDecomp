@@ -18,7 +18,7 @@
 #ifdef NOCTURNE_ICON_FROM_EXE
 #include "nocturne_icon.h"
 #else
-#include "core/window_icon_moon.h"
+#include "icon/window_icon_moon.h"
 #endif
 
 extern "C" void nocturne_apply_window_icon(SDL_Window *window) {

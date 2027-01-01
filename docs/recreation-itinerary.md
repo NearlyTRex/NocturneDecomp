@@ -38,7 +38,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 22 | 4 | 84.6% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 18 | 3 | 66.6% | 7 | 2 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 35 | 9 | 68.6% | 19 | 15 |
-| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 72 | 34 | 38.0% | 69 | 29 |
+| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 71 | 35 | 37.5% | 69 | 29 |
 | 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 15 | 5 | 60.0% | 14 | 4 |
 | 17 | `CGame::finishAct`, `CDemonMission::run`, `CGame::loadGame`, `CGame::showChapterSelect`, `showDeveloperToolsMenu` | 12 | 26 | 3707 | 12 | 3 | 46.1% | 13 | 5 |
 | 18 | `enterMainGameMenu`, `finalizeGameSystems` | 11 | 13 | 539 | 3 | 0 | 23.0% | 5 | 0 |
@@ -56,7 +56,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 62 | 32 | 20.6% | 162 | 36 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 93 | 17 | 83.7% | 68 | 46 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 5 | 0 | 41.6% | 3 | 3 |
-| | **All** | | **4407** | **397152** | **1893** | **387** | **42.9%** | **2019** | **725** |
+| | **All** | | **4407** | **397152** | **1892** | **388** | **42.9%** | **2019** | **725** |
 
 ## Step 0: Math value types
 
@@ -3352,7 +3352,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `renderScene` 0x0056c1a0 (620)
     - deferred: the shown camera's view set up again once a mirror has marked it, with markMirrorCameraDirty's caller CGlass::shatter and restoreCameraView
     - deferred: the coronas in each mirror, and a queued globe a mirror's reflection drew drawn there alone, with renderGlobeCoronas' forced draw
-    - deferred: the pan-and-scan crop told where the script's focus actor is in the shot, the camera, the letterbox and the player's look (the decomp's widescreen_focus.h), with the crop's focus tracking (the decomp's NOCTURNE_AUTHENTIC_MENU)
     - deferred: 2D drawn during the scene kept from the scene's start to its end, for the motion debug's names and the director view's thumbnails, with those debug views (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
     - deferred: every "in each mirror" pass here, each mirror glass's view set up and the shown camera's put back after it, with setupMirrorRendering and restoreCameraAfterMirror; no mirror reflection is drawn anywhere yet
     - deferred: the weather's particles after the fire's effects, with CWeather::renderParticles
@@ -3408,7 +3407,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - free functions
   - [x] `getTextureCacheStats` 0x005dd970 (7)
 
-### `core/game.cpp` (18 functions, 8127 instructions, 5 done, 8 partial)
+### `core/game.cpp` (18 functions, 8127 instructions, 4 done, 9 partial)
 - class `CGame`
   - [x] `updateStatusDisplays` 0x004d85a0 (117)
   - [ ] `processFudge` 0x004d8750 (111)
@@ -3418,7 +3417,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the infrared key turning the goggles on or off, refused to a dead hero and to an unplaced client (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), the look reset (the decomp's NOCTURNE_AUTHENTIC_GOGGLE_LOOK) and the camera chosen again, with CDemonSet::renderGogglesView
     - unverified: the strafe, turn and look steps, not run against nocedit's own code
     - BW: [ ] bw1 0x004d0ee0 (logic-change); [ ] bw2 0x004b76c0 (logic-change); [ ] bw3 0x004b9960 (logic-change)
-  - [x] `processJoystickControls` 0x004dc230 (16)
+  - [~] `processJoystickControls` 0x004dc230 (16)
+    - deferred: the right stick left to the goggles' look while they are on, though it is set to move the view, with CDemonSet::renderGogglesView
   - [~] `processMouseControls` 0x004dccc0 (149)
     - unverified: the mouse's turn and look products, not run against nocedit's own code
   - [~] `playerControls` 0x004dbd80 (73)
@@ -11597,6 +11597,7 @@ second binary.
   - [x] `core/game/game_load.cpp`
   - [x] `core/game/game_save.cpp`
   - [x] `core/game/game_session.cpp`
+  - [x] `core/game/game_view.cpp`
   - [x] `core/inivar/inivar.cpp`
   - [x] `core/inv/inventory_render.cpp`
   - [x] `core/level/levelloader.cpp`
@@ -11610,7 +11611,7 @@ second binary.
   - [x] `core/menu/menu_sound.cpp`
   - [x] `core/mission/demonmission_start.cpp`
   - [x] `core/moon/moon_render.cpp`
-  - [~] `core/set/demonset_render.cpp`
+  - [x] `core/set/demonset_render.cpp`
   - [x] `engine/2d/2d_draw.cpp`
   - [x] `engine/2d/2d_text.cpp`
   - [x] `engine/alphabit/alphabitmap_draw.cpp`

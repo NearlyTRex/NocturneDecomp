@@ -37,6 +37,7 @@ struct Stand {
     int ui_scale = 1;              // nocturne_ui_scale
     std::string map_label = "Map"; // nocturne_automap_key_label
     int map_key = 50;              // its binding
+    int view_keys[2] = {60, 61};   // nocturne_view_key_binding's
 
     int screenshots_asked = 0;      // nocturne_screenshot_request
     int screenshot_result = 0;      // nocturne_screenshot_result, then 0

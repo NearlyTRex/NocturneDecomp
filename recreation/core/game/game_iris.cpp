@@ -1,11 +1,7 @@
 #include "common/math/extendedfloat.h"
-#include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "common/video/presentation.h"
 #include "common/video/widescreen.h"
-#include "core/actor/demonactor.h"
-#include "core/box/boundingbox3d.h"
-#include "core/dcamera/demoncamera.h"
 #include "core/game/game.h"
 #include "core/script/script.h"
 #include "engine/2d/2d.h"
@@ -15,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 namespace nocturne::core {
 namespace {
@@ -66,24 +63,15 @@ void CGame::beginFadeOut(CDemonActor *focus, CDemonCamera &camera) {
 // bw2 0x004bb2c0
 // bw3 0x004bd6a0
 void CGame::calculateIrisFadeCenter(CDemonActor *focus, CDemonCamera &camera) {
-    if (focus == nullptr) {
-        return;
-    }
-    CBoundingBox3D box;
-    focus->getBoundingBox(&box);
-    common::CVector3f middle = box.getCentre();
-    common::CVector3f world;
-    focus->localToWorldPoint(&world, &middle);
-    common::CVector3i point = world.toFixed8();
-    common::CVector3i screen_point;
-    camera.worldToScreenWithFrustumCull(&point, &screen_point);
-    if (screen_point.z == 0) {
+    const std::optional<common::CVector3i> middle = projectMiddle(focus, camera);
+    if (!middle) {
         return;
     }
     iris_center_ = common::getScenePointOnScreen(
         owners_.display.getWidescreen(),
         {.width = owners_.screen.getWindowWidth(), .height = owners_.screen.getWindowHeight()},
-        {.x = screen_point.x / kScreenFixedOne, .y = screen_point.y / kScreenFixedOne});
+        {.x = middle->x / kScreenFixedOne, .y = middle->y / kScreenFixedOne},
+        owners_.display.getSceneCropTop());
 }
 
 // Each step is worked as the x87 did: its divisor kept as a float, the rest at full precision

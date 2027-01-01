@@ -33,6 +33,8 @@ TEST(GameAction, RowsAreInActionOrder) {
     EXPECT_EQ(getGameActionInfo(EGameAction::Weapon5).ini_key, "keyWeapon5");
     EXPECT_EQ(getGameActionInfo(EGameAction::NextAmmo).ini_key, "keyNextAmmo");
     EXPECT_EQ(getGameActionInfo(EGameAction::Map).ini_key, "keyMap");
+    EXPECT_EQ(getGameActionInfo(EGameAction::ViewUp).ini_key, "keyViewUp");
+    EXPECT_EQ(getGameActionInfo(EGameAction::ViewDown).ini_key, "keyViewDown");
 }
 
 // The hotkeys follow the play actions, with processHotkeys' keys.

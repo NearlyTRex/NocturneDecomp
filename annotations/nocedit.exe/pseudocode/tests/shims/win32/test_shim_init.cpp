@@ -3,8 +3,10 @@
 // =============================================================================
 //
 // shims_init_all fills the function pointers the game calls Windows and
-// DirectX through, each module's own init in turn, and tells SDL not to have
-// the window manager ask whether a busy game is responding.
+// DirectX through, each module's own init in turn, and tells SDL what the
+// platform files ask for, both of which this suite turns on: no window manager
+// asking whether a busy game is responding, and a scaled Windows display drawn
+// at its own pixels.
 
 #include "globals/globals_610000.h"
 #include "nocturne_test.h"
@@ -26,6 +28,7 @@ NOCTURNE_TEST(every_module_is_wired_up) {
     CHECK(g_DirectDrawCreateFunc != nullptr);    // ddraw
     CHECK(g_DirectSoundCreateFunc != nullptr);   // dsound
     CHECK_EQ(std::string(SDL_GetHint(SDL_HINT_VIDEO_X11_NET_WM_PING)), std::string("0"));
+    CHECK_EQ(std::string(SDL_GetHint(SDL_HINT_WINDOWS_DPI_SCALING)), std::string("1"));
 }
 
 NOCTURNE_TEST_MAIN()

@@ -1854,9 +1854,10 @@ TEST(GameContentFile, BlairWitchTwosFrontEndReads) {
     ASSERT_EQ(content->stories.size(), 1U);
     EXPECT_EQ(content->stories.front().chapters.front().mission, "awakening.msn");
     ASSERT_TRUE(content->controls.has_value());
-    // BW2's 24 rows, Drop item or weapon its own last.
-    ASSERT_EQ(content->controls->bindings.size(), 24U);
-    EXPECT_EQ(content->controls->bindings.back().action, "drop");
+    // BW2's 24 rows, Drop item or weapon its own last, and the enhanced game's two after them.
+    ASSERT_EQ(content->controls->bindings.size(), 26U);
+    EXPECT_EQ(content->controls->bindings[23].action, "drop");
+    EXPECT_EQ(content->controls->bindings.back().action, "view_down");
 }
 
 TEST(GameContentFile, BlairWitchThreesFrontEndReads) {

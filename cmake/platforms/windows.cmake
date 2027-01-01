@@ -5,6 +5,7 @@
 # The contract every platform file follows is in cmake/platforms/README.md.
 
 set(NOCTURNE_PLATFORM_SHIM_EXCLUDE "/win32/winsock_posix\\.c$")
+set(NOCTURNE_PLATFORM_DEFINITIONS NOCTURNE_PLATFORM_DPI_SCALING=1)
 # ws2_32 backs winsock_win32.c. The rest are what the kernel32 shim reaches for
 # once its POSIX arms give way to the Win32 ones: winmm for the multimedia timer,
 # version for the module queries.

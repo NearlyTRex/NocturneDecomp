@@ -10,9 +10,8 @@
 // the way CGame's iris fade finds its centre: the middle of its bounding box,
 // through CDemonCamera::worldToScreenWithFrustumCull. Its height, the camera,
 // whether the letterbox is up and the frame time go to the crop, with the
-// player's look: under camera movement on a pad, the right stick's vertical
-// (game/movement.h gives it to the view rather than to pointing), which the
-// crop ignores while a cutscene's letterbox is up.
+// player's look (game/view_look.h), which the crop ignores while a cutscene's
+// letterbox is up.
 //
 // Reached from CDemonSet::renderScene, gated there on NOCTURNE_AUTHENTIC_MENU.
 

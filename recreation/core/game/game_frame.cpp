@@ -166,6 +166,7 @@ void CGame::processFrame(const SGameSessionOwners &session) {
     const SInventoryHud hud = getInventoryHud(session);
     const SSceneInventory local{.inventory = session.mission.getLocalHero()->getInventory(),
                                 .hud = hud};
+    trackView(session);
     session.set.renderScene(&local);
     session.net_game.processClientFrame();
     if (is_paused) {

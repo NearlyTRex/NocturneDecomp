@@ -2887,10 +2887,14 @@
 //        - Control Options (game/control_options). Movement picks tank
 //          controls or movement relative to the camera (game/movement.h,
 //          applied in CGame::playerControls as the controls SPlayerInput
-//          already carries). Mouse capture, unless
+//          already carries). Under either, a pan-and-scan shot can be moved up
+//          and down by two bindings, View up and View down, or by the
+//          gamepad's right stick, which otherwise aims; Moved view picks
+//          whether it returns once let go or stays until the camera changes
+//          (game/view_look.h). Mouse capture, unless
 //          NOCTURNE_AUTHENTIC_MOUSE_CAPTURE is set, holds the pointer in the
-//          focused window: Off, In game or Always (win32/mouse_capture.h). The gamepad's tuning lines,
-//          with Calibrate after them.
+//          focused window: Off, In game or Always (win32/mouse_capture.h). The
+//          gamepad's stick and tuning lines, with Calibrate after them.
 //          A change of control type applies that type's defaults, any binding
 //          can be moved onto a key, and Restore defaults goes back to Control
 //          Options. The shipped screen did none of the three, so a type whose
@@ -2899,7 +2903,8 @@
 //        - The chosen line's shimmer takes the cosmetic random stream.
 //      Settings persist in system\nocturne.ini: [Graphics] windowMode,
 //      widescreen, upscaler, fsrSharpness, frameLimit and osFont, [Control]
-//      movement and mouseCapture, and [Sound] MovieVolume.
+//      movement, stickUpDown, movedView, keyViewUp, keyViewDown and
+//      mouseCapture, and [Sound] MovieVolume.
 //
 //   THE PAGES CARRY EVERY ADDITION. MENU_FONT, CHEAT_MENU, AUTOSAVE,
 //   ATTRACT_MOVIES, NETPLAY, GAMEPAD, RNG and AUTOMAP also reach play outside

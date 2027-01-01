@@ -522,6 +522,7 @@ void CGame::showPauseOptions(const SGameSessionOwners &session) {
     session.editor_tools.setEditorFont(owners_.screen.getWindowHeight() > kSmallestMenuFontHeight
                                            ? owners_.fonts.getMenuFont()
                                            : owners_.fonts.getSmallEditorFont());
+    trackView(session);
     session.set.renderScene();
     session.set.renderStaticLights();
 }

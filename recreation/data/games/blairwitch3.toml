@@ -496,6 +496,8 @@ action = [0x138]  # DIK_RMENU
 field_notes = [0x24]  # DIK_J
 quick_turn = [0x14f]  # DIK_END
 voodoo_doll = [0x2f]  # DIK_V
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
 [[controls.mode]]
 id = "keyboard_mouse"
@@ -534,6 +536,8 @@ action = [0x201]  # DIM_RBUTTON
 field_notes = [0x24]  # DIK_J
 quick_turn = [0x14f]  # DIK_END
 voodoo_doll = [0x2f]  # DIK_V
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
 # The enhanced game's pad, as Nocturne's; BW3's own joystick buttons are codes no pad sends
 [[controls.mode]]
@@ -575,8 +579,10 @@ action = [0x160]  # PAD_A
 field_notes = [0x24]  # DIK_J
 quick_turn = [0x14f]  # DIK_END
 voodoo_doll = [0x2f]  # DIK_V
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
-# BW3's rows, in its order
+# BW3's rows, in its order, and the enhanced game's after them
 [[controls.binding]]
 action = "fire"
 label = "Fire"
@@ -693,6 +699,14 @@ label = "Next item"
 [[controls.binding]]
 action = "prev_item"
 label = "Previous item"
+
+[[controls.binding]]
+action = "view_up"
+label = "View up"
+
+[[controls.binding]]
+action = "view_down"
+label = "View down"
 
 # ==================================================================================================
 # looks: the iris, the bitmap fonts, the pick lists and the dialogs
@@ -1054,6 +1068,8 @@ sound_device = "Device : "
 sound_select_device = "Select sound device"
 
 controls_title = "Control Options"
+controls_moved_view_returns = "Moved view : Returns"
+controls_moved_view_stays = "Moved view : Stays"
 controls_keys = "Customize Keys"
 controls_x_sensitivity = "X-Axis Sensitivity : "
 controls_y_sensitivity = "Y-Axis Sensitivity : "
@@ -1064,6 +1080,8 @@ controls_invert_y_off = "Invert Y Axis : Off"
 controls_mouse_capture_off = "Mouse capture : Off"
 controls_mouse_capture_in_game = "Mouse capture : In game"
 controls_mouse_capture_always = "Mouse capture : Always"
+controls_stick_aims = "Stick up/down : Aim"
+controls_stick_moves_view = "Stick up/down : Move view"
 controls_pad_deadzone = "Stick deadzone : "
 controls_pad_turn_speed = "Stick turn speed : "
 controls_pad_look_speed = "Stick look speed : "

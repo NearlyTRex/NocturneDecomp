@@ -3,6 +3,7 @@
 # The contract every platform file follows is in cmake/platforms/README.md.
 
 set(NOCTURNE_PLATFORM_SHIM_EXCLUDE "/win32/winsock_win32\\.c$")
+set(NOCTURNE_PLATFORM_DEFINITIONS NOCTURNE_PLATFORM_X11_NO_PING=1)
 set(NOCTURNE_FFMPEG_TARGET_OS "linux")
 set(NOCTURNE_FFMPEG_SYSTEM_LIBRARIES m pthread)
 set(NOCTURNE_PLATFORM_LAUNCHERS ON)

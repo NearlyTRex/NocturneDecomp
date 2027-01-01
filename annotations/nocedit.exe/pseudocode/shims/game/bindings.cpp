@@ -49,11 +49,20 @@ const Binding kBindings[] = {
 static_assert(sizeof(kBindings) / sizeof(kBindings[0]) == NOCTURNE_SHIPPED_BINDING_COUNT,
               "the count bindings.h gives");
 
+// The additions, after the shipped.
+const int kMap = NOCTURNE_SHIPPED_BINDING_COUNT;
+const int kViewFirst = kMap + 1;
+static_assert(kViewFirst + NOCTURNE_VIEW_KEY_COUNT == NOCTURNE_BINDING_COUNT,
+              "the count bindings.h gives");
+
 } // namespace
 
 extern "C" char *nocturne_binding_label(int index) {
-    if (index == NOCTURNE_SHIPPED_BINDING_COUNT) {
+    if (index == kMap) {
         return nocturne_automap_key_label();
+    }
+    if (index >= kViewFirst) {
+        return nocturne_view_key_label(index - kViewFirst);
     }
     const char *label = kBindings[index].label;
     if (kBindings[index].key == &CGame::key_run && g_CGamePtr->always_run != 0) {
@@ -63,8 +72,11 @@ extern "C" char *nocturne_binding_label(int index) {
 }
 
 extern "C" int *nocturne_binding_key(int index) {
-    if (index == NOCTURNE_SHIPPED_BINDING_COUNT) {
+    if (index == kMap) {
         return nocturne_automap_key_binding();
+    }
+    if (index >= kViewFirst) {
+        return nocturne_view_key_binding(index - kViewFirst);
     }
     return &(g_CGamePtr->*kBindings[index].key);
 }

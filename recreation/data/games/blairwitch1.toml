@@ -544,6 +544,8 @@ compass = [0x2e]  # DIK_C
 field_notes = [0x24]  # DIK_J
 quick_turn = [0x14f]  # DIK_END
 sps = [0x1f]  # DIK_S
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
 [[controls.mode]]
 id = "keyboard_mouse"
@@ -582,6 +584,8 @@ compass = [0x2e]  # DIK_C
 field_notes = [0x24]  # DIK_J
 quick_turn = [0x14f]  # DIK_END
 sps = [0x1f]  # DIK_S
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
 # The enhanced game's pad, as Nocturne's; BW1's own joystick buttons are codes no pad sends
 [[controls.mode]]
@@ -622,8 +626,11 @@ compass = [0x2e]  # DIK_C
 field_notes = [0x24]  # DIK_J
 quick_turn = [0x14f]  # DIK_END
 sps = [0x1f]  # DIK_S
+view_up = [0x149]  # DIK_PRIOR
+view_down = [0x151]  # DIK_NEXT
 
-# BW1's rows, in its order; Jump and weapon4 have defaults and no row
+# BW1's rows, in its order, and the enhanced game's after them; Jump and weapon4 have defaults and
+# no row
 [[controls.binding]]
 action = "fire"
 label = "Fire / Action"
@@ -747,6 +754,14 @@ label = "Item description"
 [[controls.binding]]
 action = "next_ammo"
 label = "Next ammo"
+
+[[controls.binding]]
+action = "view_up"
+label = "View up"
+
+[[controls.binding]]
+action = "view_down"
+label = "View down"
 
 # ==================================================================================================
 # looks: the iris, the bitmap fonts, the pick lists and the dialogs
@@ -1096,6 +1111,8 @@ sound_device = "Device : "
 sound_select_device = "Select sound device"
 
 controls_title = "Control Options"
+controls_moved_view_returns = "Moved view : Returns"
+controls_moved_view_stays = "Moved view : Stays"
 controls_keys = "Customize Keys"
 controls_x_sensitivity = "X-axis sensitivity : "
 controls_y_sensitivity = "Y-axis sensitivity : "
@@ -1106,6 +1123,8 @@ controls_invert_y_off = "Invert Y Axis : OFF"
 controls_mouse_capture_off = "Mouse capture : Off"
 controls_mouse_capture_in_game = "Mouse capture : In game"
 controls_mouse_capture_always = "Mouse capture : Always"
+controls_stick_aims = "Stick up/down : Aim"
+controls_stick_moves_view = "Stick up/down : Move view"
 controls_pad_deadzone = "Stick deadzone : "
 controls_pad_turn_speed = "Stick turn speed : "
 controls_pad_look_speed = "Stick look speed : "

@@ -1271,6 +1271,21 @@ TEST_F(CGameIrisTest, AFocusOffTheScreenLeavesTheMiddle) {
     EXPECT_EQ(screen_.pixel(kMiddleX, kMiddleY), sceneAt(kMiddleY));
 }
 
+// A screen no wider than 4:3 has no crop. 1600x500 shows 200 of the scene's rows, so the hero on
+// row 130 puts the crop's top at 30.
+TEST_F(CGameIrisTest, TheCropFollowsTheFocus) {
+    std::optional<float> top;
+    ON_CALL(game_parts_.getDisplay(), setSceneCropTop)
+        .WillByDefault([&top](std::optional<float> row) { top = row; });
+    placeHeroAt(30, 130);
+    frame();
+    EXPECT_EQ(top, std::nullopt);
+    ON_CALL(game_parts_.getScreen(), getWindowWidth()).WillByDefault(Return(1600));
+    ON_CALL(game_parts_.getScreen(), getWindowHeight()).WillByDefault(Return(500));
+    game_.trackView(session_);
+    EXPECT_NEAR(common::required(top), 30.5F, 1.0F);
+}
+
 // The renderer blacks the rows past the disc whole and the rest to each side of it: together every
 // pixel outside, and none inside.
 TEST_F(CGameIrisTest, TheRendererBlacksOutsideTheDisc) {

@@ -88,6 +88,8 @@ NOCTURNE_TEST(the_bindings_read_as_the_key_bindings_page_has_them) {
     CHECK(shown("key0 = Walk"));
     CHECK(!shown("key0 = Run"));
     CHECK(!shown("key50 = "));
+    CHECK(shown("key60 = View up"));
+    CHECK(shown("key61 = View down"));
 }
 
 // A full column carries on at the top of the next, a third of the screen

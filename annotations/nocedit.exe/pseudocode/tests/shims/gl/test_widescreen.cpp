@@ -31,12 +31,14 @@ void set_mode(int mode) {
 // A cut to camera `camera` with the focus at `y`, which places the crop at
 // once.
 void cut_to(int camera, float y) {
-    nocturne_widescreen_track(kWide, kWideHigh, camera, 1, y, 0, 0.0f, 0.0f);
+    nocturne_widescreen_track(kWide, kWideHigh, camera, 1, y, 0, 0.0f, 0, 0.0f);
 }
 
 // One scene at 1280x720.
-void track(int camera, int visible, float y, int cinematic, float seconds, float look = 0.0f) {
-    nocturne_widescreen_track(kWide, kWideHigh, camera, visible, y, cinematic, look, seconds);
+void track(int camera, int visible, float y, int cinematic, float seconds, float look = 0.0f,
+           int stays = 0) {
+    nocturne_widescreen_track(kWide, kWideHigh, camera, visible, y, cinematic, look, stays,
+                              seconds);
 }
 
 // The crop's top in scene rows, read back from the reframe: a scene row is
@@ -234,11 +236,53 @@ NOCTURNE_TEST(a_cutscene_cannot_be_looked_around) {
     CHECK_EQ(top(), 60);
 }
 
+// A view that stays follows the focus until the player moves it, at the look's
+// speed, a tenth of a second at full covering 18 of the 120 rows; let go it
+// holds still whatever the focus does, until a cut.
+NOCTURNE_TEST(a_look_that_stays_is_left_until_a_cut) {
+    set_mode(NOCTURNE_WIDESCREEN_PAN);
+    cut_to(40, 240.0f); // top 60
+    for (int i = 0; i < 60; i++)
+        track(40, 1, 250.0f, 0, 0.1f, 0.0f, 1);
+    CHECK_EQ(top(), 60);
+    track(40, 1, 240.0f, 0, 0.1f, 1.0f, 1);
+    CHECK_EQ(top(), 42);
+    track(40, 1, 240.0f, 0, 0.1f, -0.5f, 1);
+    CHECK_EQ(top(), 51);
+    for (int i = 0; i < 60; i++)
+        track(40, 1, 336.0f, 0, 0.1f, 0.0f, 1);
+    CHECK_EQ(top(), 51);
+    for (int i = 0; i < 60; i++)
+        track(40, 1, 336.0f, 0, 0.1f, -1.0f, 1);
+    CHECK_EQ(top(), 120); // no further than the shot
+    track(41, 1, 240.0f, 0, 0.1f, 0.0f, 1);
+    CHECK_EQ(top(), 60);
+}
+
+// A cutscene takes the view back, and so does the setting turned off.
+NOCTURNE_TEST(a_view_left_goes_back_for_a_cutscene) {
+    set_mode(NOCTURNE_WIDESCREEN_PAN);
+    cut_to(50, 240.0f);
+    for (int i = 0; i < 60; i++)
+        track(50, 1, 240.0f, 0, 0.1f, 1.0f, 1);
+    CHECK_EQ(top(), 0);
+    for (int i = 0; i < 60; i++)
+        track(50, 1, 240.0f, 1, 0.1f, 1.0f, 1);
+    CHECK_EQ(top(), 60);
+    track(50, 1, 240.0f, 0, 0.1f, 0.0f, 1);
+    CHECK_EQ(top(), 60);
+    track(50, 1, 240.0f, 0, 0.1f, 1.0f, 1);
+    CHECK_EQ(top(), 42);
+    for (int i = 0; i < 60; i++)
+        track(50, 1, 240.0f, 0, 0.1f);
+    CHECK_EQ(top(), 60);
+}
+
 // A screen that is not reframed leaves the crop where it was.
 NOCTURNE_TEST(a_screen_not_reframed_is_not_tracked) {
     set_mode(NOCTURNE_WIDESCREEN_PAN);
     cut_to(11, 300.0f);
-    nocturne_widescreen_track(1280, 960, 12, 1, 0.0f, 0, 0.0f, 0.0f);
+    nocturne_widescreen_track(1280, 960, 12, 1, 0.0f, 0, 0.0f, 0, 0.0f);
     CHECK_EQ(top(), 120);
 }
 

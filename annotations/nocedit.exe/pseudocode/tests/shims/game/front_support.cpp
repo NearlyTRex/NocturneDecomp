@@ -956,6 +956,42 @@ int *nocturne_automap_key_binding(void) {
     return &stand.automap_key;
 }
 
+char *nocturne_view_key_label(int which) {
+    static char up[] = "View up";
+    static char down[] = "View down";
+    return which == NOCTURNE_VIEW_KEY_UP ? up : down;
+}
+
+int *nocturne_view_key_binding(int which) {
+    return &stand.view_keys[which];
+}
+
+void nocturne_view_keys_save(void) {
+    front_support::log("viewKeysSave");
+}
+
+void nocturne_view_keys_restore(void) {
+    front_support::log("viewKeysRestore");
+}
+
+int nocturne_view_stick_get(void) {
+    return stand.view_stick;
+}
+
+int nocturne_view_stick_cycle(int step) {
+    front_support::log("viewStickCycle " + std::to_string(step));
+    return stand.view_stick;
+}
+
+int nocturne_view_moved_get(void) {
+    return stand.view_moved;
+}
+
+int nocturne_view_moved_cycle(int step) {
+    front_support::log("viewMovedCycle " + std::to_string(step));
+    return stand.view_moved;
+}
+
 char *__cdecl wincore_winrun_cpp_getKeyName_FUN_005f3980(EInputCodeType keycode) {
     static char name[32];
     snprintf(name, sizeof(name), "Key %d", keycode);

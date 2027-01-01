@@ -115,6 +115,9 @@ struct Stand {
     int calibrates = 1;    // calibrateGamepad's answer
     int pad_invert = 1;    // the stick-look invert; each other setting is 10 its index
     int automap_key = 0;   // nocturne_automap_key_binding's int
+    int view_keys[2] = {}; // nocturne_view_key_binding's
+    int view_stick = 0;    // nocturne_view_stick_get
+    int view_moved = 0;    // nocturne_view_moved_get
 
     void reset();
 

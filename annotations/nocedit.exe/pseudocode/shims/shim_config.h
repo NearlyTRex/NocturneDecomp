@@ -92,6 +92,10 @@
 // NOCTURNE_AUTHENTIC_MENU=1.
 #include "game/movement.h"
 
+// The player moving a pan-and-scan shot up and down (nocturne_view_*), set from
+// the Control Options page. Inert under NOCTURNE_AUTHENTIC_MENU=1.
+#include "game/view_look.h"
+
 // The filtered shadow tests (nocturne_shadow_*), reached from the dcamera TU's
 // lighting. Gated there on NOCTURNE_AUTHENTIC_SHADOW_FILTER.
 #include "renderer/shadow_filter.h"

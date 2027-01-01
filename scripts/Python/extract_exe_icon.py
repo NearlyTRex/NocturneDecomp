@@ -4,7 +4,7 @@
 Two jobs, one decoder.
 
 The one the build ships is offline: a public-domain lunar photograph is keyed,
-downscaled and committed as shims/core/window_icon_moon.h, so an ordinary build
+downscaled and committed as shared/icon/window_icon_moon.h, so an ordinary build
 runs no Python at all and a clean clone still gets an icon.
 
 The other is the shipped game's own. Both nocturne.exe and nocedit.exe carry
@@ -28,7 +28,7 @@ degrades to "no fallback icon" rather than an error.
 Usage:
     extract_exe_icon.py --out build/generated/nocturne_icon.h \\
         --exe nocturne.exe --exe nocedit.exe
-    extract_exe_icon.py --out shims/core/window_icon_moon.h \\
+    extract_exe_icon.py --out shared/icon/window_icon_moon.h \\
         --fallback moon.jpg --key-background 24 --credit "..."
 """
 
@@ -512,8 +512,11 @@ def emit_header(out_path, size, rgba, source, credit=None):
         ]
     else:
         lines += [
+            "// Macros, for the shim's #if on the width.",
+            "// NOLINTBEGIN(modernize-macro-to-enum)",
             "#define NOCTURNE_ICON_WIDTH  %d" % size,
             "#define NOCTURNE_ICON_HEIGHT %d" % size,
+            "// NOLINTEND(modernize-macro-to-enum)",
             "",
             "// RGBA8888, top-down, %d bytes." % len(rgba),
             "static const unsigned char NOCTURNE_ICON_RGBA[%d] = {" % len(rgba),

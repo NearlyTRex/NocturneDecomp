@@ -27,6 +27,8 @@ namespace {
 // Room for a list of bindings; the original read each key as one number.
 constexpr std::size_t kBindingsBufferSize = 256;
 constexpr std::size_t kLanguageBufferSize = 64;
+// An enum setting the file doesn't have.
+constexpr int kUnpicked = -1;
 
 // An enum setting's number; one outside 0..last keeps the setting as it was. The original stored
 // heroNumber, gameControl and aimMode unchecked.
@@ -175,6 +177,13 @@ void readControls(const engine::CIniFile &file, CGame &game) {
     game.aim_mode =
         static_cast<EAimMode>(readEnumValue(file, "aimMode", static_cast<int>(game.aim_mode),
                                             static_cast<int>(EAimMode::AIM_MODE_MANUAL)));
+    const int stick =
+        readEnumValue(file, "stickUpDown", kUnpicked, static_cast<int>(EStickUpDown::MovesView));
+    if (stick != kUnpicked) {
+        game.stick_up_down = static_cast<EStickUpDown>(stick);
+    }
+    game.moved_view = static_cast<EMovedView>(readEnumValue(
+        file, "movedView", static_cast<int>(game.moved_view), static_cast<int>(EMovedView::Stays)));
     readFlag(file, "autoUseHealth", game.auto_use_health);
     readFlag(file, "autosave", game.autosave);
     readFlag(file, "automap", game.automap);
@@ -198,6 +207,10 @@ void writeControls(engine::CIniFile &file, const CGame &game) {
     file.setInteger("yStickMin", game.y_stick_min);
     file.setInteger("yStickMax", game.y_stick_max);
     file.setInteger("aimMode", static_cast<int>(game.aim_mode));
+    if (game.stick_up_down) {
+        file.setInteger("stickUpDown", static_cast<int>(*game.stick_up_down));
+    }
+    file.setInteger("movedView", static_cast<int>(game.moved_view));
     file.setInteger("autoUseHealth", game.auto_use_health);
     file.setInteger("autosave", game.autosave);
     file.setInteger("automap", game.automap);

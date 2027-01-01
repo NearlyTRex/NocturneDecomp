@@ -40,17 +40,6 @@ bool focus_height(float *out_y) {
     return true;
 }
 
-// The right stick's look, up positive: the pad's under camera movement, which
-// gives the stick's vertical to the view rather than to pointing.
-float look() {
-    if (nocturne_movement_get() != NOCTURNE_MOVEMENT_CAMERA ||
-        g_CGamePtr->game_control != CONTROL_MODE_GAMEPAD)
-        return 0.0f;
-    float look_x = 0.0f, look_y = 0.0f;
-    nocturne_gamepad_axes(nullptr, nullptr, &look_x, &look_y, nullptr, nullptr);
-    return -look_y;
-}
-
 } // namespace
 
 extern "C" void nocturne_widescreen_note_scene(void) {
@@ -58,5 +47,7 @@ extern "C" void nocturne_widescreen_note_scene(void) {
     const bool visible = focus_height(&focus_y);
     nocturne_widescreen_track(g_WindowWidth, g_WindowHeight, g_CDemonSetPtr->selected_camera_index,
                               visible ? 1 : 0, focus_y, g_CGamePtr->letterbox_mode != 0 ? 1 : 0,
-                              look(), g_CGamePtr->delta_time_float);
+                              nocturne_view_look(g_CGamePtr),
+                              nocturne_view_moved_get() == NOCTURNE_VIEW_STAYS ? 1 : 0,
+                              g_CGamePtr->delta_time_float);
 }

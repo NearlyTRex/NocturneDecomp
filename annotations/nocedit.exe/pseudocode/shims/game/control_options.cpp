@@ -46,12 +46,14 @@ bool calibrated() {
 enum ControlLine {
     CONTROL_TYPE,
     CONTROL_MOVEMENT,
+    CONTROL_MOVED_VIEW,
     CONTROL_KEYS,
     CONTROL_X_SENSITIVITY,
     CONTROL_Y_SENSITIVITY,
     CONTROL_INVERT_Y, // the mouse's
     CONTROL_MOUSE_CAPTURE,
-    CONTROL_CALIBRATE, // the gamepad's, after its tuning lines
+    CONTROL_STICK,     // the gamepad's, before its tuning lines
+    CONTROL_CALIBRATE, // and after them
     CONTROL_PAD_FIRST  // one line per gamepad tuning setting from here
 };
 
@@ -75,6 +77,9 @@ const char *type_label(CGame *game) {
 }
 
 void add_pad_lines(Lines &lines) {
+    lines.add_localized(CONTROL_STICK, nocturne_view_stick_get() == NOCTURNE_STICK_MOVES_VIEW
+                                           ? "Stick up/down : Move view"
+                                           : "Stick up/down : Aim");
     lines.add(CONTROL_PAD_FIRST + NOCTURNE_PAD_SETTING_DEADZONE, "%s%d%%",
               localized("Stick deadzone : "),
               nocturne_pad_tuning_value(NOCTURNE_PAD_SETTING_DEADZONE));
@@ -90,6 +95,12 @@ void add_pad_lines(Lines &lines) {
                             : "Invert stick look : OFF");
 }
 
+// The control type's own, and the view's keys, which CGame does not hold.
+void restore_defaults() {
+    core_game_cpp_CGame_restoreDefaultControls_FUN_004dbbc0(g_CGamePtr);
+    nocturne_view_keys_restore();
+}
+
 // The type steps either way, wrapping, and brings its own defaults, so the
 // bindings always suit the device picked.
 void step_type(int step) {
@@ -97,7 +108,7 @@ void step_type(int step) {
     game->game_control =
         (EControlMode)(((int)game->game_control + kControlModes + step) % kControlModes);
     nocturne_gamepad_reseed_for_mode(game);
-    core_game_cpp_CGame_restoreDefaultControls_FUN_004dbbc0(game);
+    restore_defaults();
 }
 
 class ControlOptions : public Page {
@@ -111,6 +122,10 @@ public:
         lines.add_localized(CONTROL_TYPE, type_label(game));
         lines.add(CONTROL_MOVEMENT, "%s%s", localized("Movement : "),
                   localized(nocturne_movement_name(nocturne_movement_get())));
+        // Every type: the view has keys as well as the stick.
+        lines.add_localized(CONTROL_MOVED_VIEW, nocturne_view_moved_get() == NOCTURNE_VIEW_STAYS
+                                                    ? "Moved view : Stays"
+                                                    : "Moved view : Returns");
         lines.add_localized(CONTROL_KEYS, "Customize Keys");
         lines.add(CONTROL_X_SENSITIVITY, "%s%5.2f", localized("X-axis sensitivity : "),
                   game->x_mouse_sensitivity / kFixedOne);
@@ -142,6 +157,12 @@ public:
             break;
         case CONTROL_MOVEMENT:
             nocturne_movement_cycle(step);
+            break;
+        case CONTROL_MOVED_VIEW:
+            nocturne_view_moved_cycle(step);
+            break;
+        case CONTROL_STICK:
+            nocturne_view_stick_cycle(step);
             break;
         case CONTROL_KEYS:
             nocturne_key_bindings_menu();
@@ -190,7 +211,7 @@ const int kInputCodes = 600;
 // held_code's answer with two codes down.
 const int kTwoHeld = -2;
 
-// The shipped bindings and the automap's, as the list shows them (bindings.h).
+// The shipped bindings and the additions, as the list shows them (bindings.h).
 struct Row {
     char *label;
     int *key;
@@ -264,6 +285,7 @@ void capture(Row *rows, int at) {
         if (i != at && *rows[i].key == code)
             *rows[i].key = kUnbound;
     }
+    nocturne_view_keys_save();
     engine_keys_cpp_CKeys_toggleInputMask_FUN_005024b0(g_CKeysPtr, 0);
     nocturne_gamepad_suppress_nav(0);
 }
@@ -279,7 +301,7 @@ void validate() {
     }
     if (valid)
         return;
-    core_game_cpp_CGame_restoreDefaultControls_FUN_004dbbc0(g_CGamePtr);
+    restore_defaults();
     shape_edittool_cpp_CEditorTools_showError_FUN_0049e740(
         g_CEditorToolsPtr, "%s", "One or more keys not valid.  Restoring default controls.");
 }
@@ -323,7 +345,7 @@ extern "C" void nocturne_key_bindings_menu(void) {
         shape_edittool_cpp_CPickList_dtor_FUN_004a3c80(&list, 0);
         // Restore defaults is done, and says so by going back.
         if (choice == 0)
-            core_game_cpp_CGame_restoreDefaultControls_FUN_004dbbc0(g_CGamePtr);
+            restore_defaults();
         else
             validate();
         return;

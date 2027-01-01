@@ -103,6 +103,16 @@ int *nocturne_automap_key_binding(void) {
     return &stand.map_key;
 }
 
+char *nocturne_view_key_label(int which) {
+    static char up[] = "View up";
+    static char down[] = "View down";
+    return which == NOCTURNE_VIEW_KEY_UP ? up : down;
+}
+
+int *nocturne_view_key_binding(int which) {
+    return &stand.view_keys[which];
+}
+
 void nocturne_screenshot_request(void) {
     ++stand.screenshots_asked;
 }
