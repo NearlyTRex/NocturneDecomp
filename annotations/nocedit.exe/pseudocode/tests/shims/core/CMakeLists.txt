@@ -10,7 +10,7 @@ set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/core/version.cpp"
     PROPERTIES COMPILE_DEFINITIONS "NOCTURNE_VERSION_GENERATED=1")
 
 nocturne_test_suite(shims_core
-    EXCLUDE "/test_(console|ui_scale|menu_font|menu_font_saved|menu_font_negative|os_font|os_font_scale|menu_screen|menu_render|moon_render|front_end_layout|loading_screen|act_screens|calibration_screens|audio_backend|window_icon|hud_layout|message_lists|ini_setting|logging_setting|png_write|screen_sprites|screen_shapes|screen_frame|screen_frame_views|screen_frame_keys|shift_jis)\\.cpp$"
+    EXCLUDE "/test_(console|ui_scale|menu_font|menu_font_saved|menu_font_negative|os_font|os_font_scale|menu_screen|menu_render|moon_render|front_end_layout|loading_screen|act_screens|calibration_screens|audio_backend|window_icon|hud_layout|message_lists|ini_setting|logging_setting|png_write|screen_sprites|screen_shapes|screen_shapes_line_step|screen_frame|screen_frame_views|screen_frame_keys|shift_jis)\\.cpp$"
     SUBJECTS
         # Reaches the filesystem but nothing else; tested against a directory
         # the test builds itself.
@@ -68,13 +68,21 @@ nocturne_test_suite(shims_core_screen_sprites
     LIBRARIES nocturne_xxhash
 )
 
-# The lines, glyphs and iris drawn as them.
+# The lines, glyphs and iris drawn as them; then with the shipped line's steps.
 nocturne_test_suite(shims_core_screen_shapes
     TESTS test_screen_shapes.cpp
     SUBJECTS
         shims/core/screen_shapes.cpp
     SUPPORT
         screen_sprites_support.cpp
+)
+nocturne_test_suite(shims_core_screen_shapes_line_step
+    TESTS test_screen_shapes_line_step.cpp
+    SUBJECTS
+        shims/core/screen_shapes.cpp
+    SUPPORT
+        screen_sprites_support.cpp
+    DEFINITIONS NOCTURNE_AUTHENTIC_LINE_STEP=1
 )
 
 # The game's frame and the screen under a window, over a renderer the test

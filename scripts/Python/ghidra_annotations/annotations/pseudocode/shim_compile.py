@@ -279,13 +279,15 @@ def verify_shims_after_export(pseudocode_dir, compiler=DEFAULT_COMPILER,
     xxhash_flags = get_xxhash_flags(repo_dir)
     if not xxhash_flags:
         log_info("Shim verification: xxhash.h not found; configure a CMake preset to fetch it")
+    # The libraries the recreation shares, which the save shims include
+    shared_flags = ['-I', os.path.join(repo_dir, 'shared')] if repo_dir else []
 
     log_info("Verifying %d shim files compile with %s..." % (len(shim_files), compiler))
     passed, failed, failed_files = verify_shims(
         shims_dir, include_dir,
         compiler=compiler,
         max_workers=max_workers,
-        extra_flags=sdl2_flags + xxhash_flags
+        extra_flags=sdl2_flags + xxhash_flags + shared_flags
     )
     total = passed + failed
     log_info("  Shim verification: %d/%d passed (%.1f%%)" % (passed, total, passed * 100.0 / total))

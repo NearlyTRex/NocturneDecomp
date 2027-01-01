@@ -223,8 +223,8 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: BW1's and BW3's screen cleared before each of a camera's first three frames, with
 //   the screen clear count's reset
 // deferred: the frames counted, with processCheatCodes' frame rate
-// deferred: F7's frame rate overlay taken off each frame once it is shown, with the overlay and
-//   its key (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
+// F7's performance stats are taken off each frame once it is shown by swapBuffers (the decomp's
+// NOCTURNE_AUTHENTIC_HOTKEYS).
 // deferred: BW3's end timer counted down on the screen, closing it as a death does and ending on
 //   the Game Over menu, with its script command
 // deferred: a dead or unplaced client watching the host's hero, and the host's death menu (the

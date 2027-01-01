@@ -207,13 +207,16 @@ public:
     void renderOverlay(const SGameSessionOwners &session);
     // One frame of play, drawn. Public as playerControls is.
     void processFrame(const SGameSessionOwners &session);
+    // A press of the action taken, unless another action of its context binds the same key with
+    // more of the modifiers held, as Alt+Shift+A is ambient light down's and not up's too.
+    [[nodiscard]] bool takeAction(EGameAction action);
     // The automap screen's controls as the bindings and the pad hold them. Public as
     // playerControls is.
     [[nodiscard]] SAutomapControls getAutomapControls() const;
     // A session starting: autosaved once under way unless a save started it, the missions a loaded
     // one chains to included. Public as playerControls is.
     void startAutosaves();
-    // The frame's autosave to save\AUTO.NOC, saying so: half a second of frames after a session
+    // The frame's autosave to save\AUTO.NSAV, saying so: half a second of frames after a session
     // startAutosaves armed is under way, and after a cutscene's letterbox drops; never while the
     // letterbox is up or with the hero dead, nor with the option off. Public as playerControls is.
     void pollAutosave(const SGameSessionOwners &session);
@@ -254,8 +257,7 @@ public:
     // a cinematic, which an error box refuses, as does a file that won't write; true once written.
     bool saveGame(const SGameSessionOwners &session, std::string_view filename);
     // As above, under a name asked for: a slot from the save list, or with Ctrl held one typed into
-    // save\, the current save file's offered when it is a .noc, and the name always given that
-    // extension.
+    // save\, the current save file's offered when it is one, and the name always given .nsav.
     void saveGame(const SGameSessionOwners &session);
     // Once the missions end on an act the script ended: for the credits it rolled, "To be
     // continued..." and the credits, then the stats if the packages' finished act asks; the stats
@@ -300,11 +302,13 @@ public:
     int y_stick_max = 0;
     EAimMode aim_mode = EAimMode::AIM_MODE_AUTO;
     int auto_use_health = 0;
-    // The game saves to save\AUTO.NOC by itself, as the Gameplay options set it.
+    // The game saves to save\AUTO.NSAV by itself, as the Gameplay options set it.
     int autosave = 1;
     // The automap is shown, as the Gameplay options set it; what it has seen is kept either way.
     int automap = 1;
     int head_of_horror_cheat = 0;
+    // The performance stats show over every screen.
+    int perf_stats = 0;
     // The automap's zoom, in percent.
     int map_zoom = 320;
     // The puzzles' and the combat's difficulty, as a story's difficulty list or the options page
@@ -317,6 +321,8 @@ public:
     int is_processing = 0;
     // Set while a saved game loads, whose script is then not checked again.
     bool is_loading = false;
+    // Set while the bindings page reads a key to bind, which is then no hotkey's press.
+    bool is_binding_key = false;
     // The developers' hotkeys work, and Customize Keys lists them.
     bool developer_mode = false;
     // The console shows over the frame.
@@ -389,9 +395,6 @@ private:
     // Black outside the iris's disc, or everywhere while it starts or once it has closed.
     void renderIrisFade(const SGameSessionOwners &session);
     void maskOutsideIris(int threshold);
-    // A press of the action taken, unless another action of its context binds the same key with
-    // more of the modifiers held, as Alt+Shift+A is ambient light down's and not up's too.
-    [[nodiscard]] bool takeAction(EGameAction action);
     [[nodiscard]] bool isOutranked(const SKeyChord &chord, EGameAction action) const;
     void stepGamma(const SGameSessionOwners &session, int step);
     // The developer's edit mode toggled, then its cameras stepped while it is on.
@@ -451,7 +454,7 @@ private:
     // A save asked for, to be loaded once the session ends; none asked for when backed out.
     void promptLoadGame(const SGameSessionOwners &session);
     // The save list, or with Ctrl held the file dialog offering the save in play where it is a
-    // .noc; nothing when backed out.
+    // save file; nothing when backed out.
     [[nodiscard]] std::optional<std::string> askForSave(const SGameSessionOwners &session) const;
     // How a save's reading went: its mission started, or not, the save too old to read at all.
     enum class ESaveRead : std::uint8_t { Started, TooOld, Failed };

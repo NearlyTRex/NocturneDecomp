@@ -79,6 +79,7 @@ SGameContent fullContent() {
     content.script = SScriptRun{.steps_per_frame = 1551};
     content.death = SDeath{.fades = false};
     content.next_mission = SNextMission{.continue_wait = EContinueWait::Release};
+    content.save_format = SSaveFormat{.game = "blairwitch2"};
     content.finished_act = SFinishedAct{
         .act_stats = "kills.only", .to_be_continued_seconds = 2.5, .stats_after_credits = true};
     content.automap = SAutomap{.reveal_radius = 30.5,
@@ -649,6 +650,14 @@ INSTANTIATE_TEST_SUITE_P(
                  "features: next_mission: stats: not a key this file takes"},
         SBadCase{"[features.next_mission]\ncontinue = 'click'",
                  "features: next_mission: continue: not one of key, release, none"},
+        SBadCase{"[features.save]\nversion = 9",
+                 "features: save: version: not a key this file takes"},
+        SBadCase{"[features.save]", "features: save: game: not one of nocturne, blairwitch1, "
+                                    "blairwitch2, blairwitch3"},
+        SBadCase{"[features.save]\ngame = 'mine'",
+                 "features: save: game: not one of nocturne, blairwitch1, blairwitch2, "
+                 "blairwitch3"},
+        SBadCase{"[features.save]\ngame = 4", "features: save: game: not a string"},
         SBadCase{"[features.automap]\nzoom = 1",
                  "features: automap: zoom: not a key this file takes"},
         SBadCase{"[features.automap]", "features: automap: reveal_radius: missing"},
@@ -1678,6 +1687,14 @@ TEST(GameContentFile, OnlyNocturneHasTheAutomap) {
                                              ? std::optional<SAutomapLook>(SAutomapLook{})
                                              : std::nullopt)
             << game.id;
+    }
+}
+
+TEST(GameContentFile, EachGamesSavesAreItsOwn) {
+    for (const SEmbeddedGame &game : getEmbeddedGames()) {
+        const std::expected<SGameContent, std::string> content = parseGameContent(game.text);
+        ASSERT_TRUE(content.has_value()) << content.error();
+        EXPECT_EQ(content->save_format, SSaveFormat{.game = std::string(game.id)}) << game.id;
     }
 }
 

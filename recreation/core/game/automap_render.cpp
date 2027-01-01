@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
@@ -36,19 +37,20 @@ constexpr float kMinSpan = 1.0F;
 constexpr float kFarOffScreen = 1 << 20;
 
 // The map's window on the screen, and where the world falls in it: the pan at its centre, and
-// up the screen the world's +z.
+// up the screen the world's +z. The pan is a whole number of pixels, so that the map slides under it
+// as one picture; each point rounded from where the pan put it would waver against the others.
 class CMapWindow {
 public:
     CMapWindow(const engine::SClipRect &bounds, float scale, float pan_x, float pan_z)
         : bounds_(bounds), centre_x_(bounds.left + ((bounds.right - bounds.left) / 2)),
-          centre_y_(bounds.top + ((bounds.bottom - bounds.top) / 2)), scale_(scale), pan_x_(pan_x),
-          pan_z_(pan_z) {}
+          centre_y_(bounds.top + ((bounds.bottom - bounds.top) / 2)), scale_(scale),
+          pan_x_(std::round(pan_x * scale)), pan_z_(std::round(pan_z * scale)) {}
 
     [[nodiscard]] int toScreenX(float x) const {
-        return centre_x_ + onScreen(x - pan_x_);
+        return centre_x_ + onScreen(x, pan_x_);
     }
     [[nodiscard]] int toScreenY(float z) const {
-        return centre_y_ - onScreen(z - pan_z_);
+        return centre_y_ - onScreen(z, pan_z_);
     }
     // Where the position falls, when inside the window, its right and bottom edges left out.
     [[nodiscard]] std::optional<std::pair<int, int>> find(const common::CVector3f &position) const {
@@ -64,14 +66,16 @@ public:
     }
 
 private:
-    [[nodiscard]] int onScreen(float offset) const {
-        return static_cast<int>(std::clamp(offset * scale_, -kFarOffScreen, kFarOffScreen));
+    [[nodiscard]] int onScreen(float position, float pan) const {
+        return static_cast<int>(
+            std::clamp(std::round(position * scale_) - pan, -kFarOffScreen, kFarOffScreen));
     }
 
     engine::SClipRect bounds_;
     int centre_x_;
     int centre_y_;
     float scale_;
+    // In pixels.
     float pan_x_;
     float pan_z_;
 };

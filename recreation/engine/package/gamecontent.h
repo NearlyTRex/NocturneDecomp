@@ -1040,6 +1040,15 @@ struct SNextMission {
     bool operator==(const SNextMission &) const = default;
 };
 
+// The game's saves.
+struct SSaveFormat {
+    // The original game they are of: how their actors' classes are read, and the format an export
+    // is in. One of savegame::findOriginalLayout's.
+    std::string game = "nocturne";
+
+    bool operator==(const SSaveFormat &) const = default;
+};
+
 // The end of an act a script finishes. act_stats names the layout the game's stats so far show in
 // until a key is pressed; none shows none. A script that rolls the credits shows, in order,
 // "To be continued..." for to_be_continued_seconds when given, centred on the screen in that
@@ -1451,6 +1460,8 @@ using TranslationTable = std::map<std::string, std::string, std::less<>>;
 // What the shipped binary hard-coded about its own game, as a package gives it. Whatever a
 // package leaves unset an earlier one's gives.
 struct SGameContent {
+    // The packages it was merged from, in load order; empty in one package's own.
+    std::vector<std::string> packages;
     // The game's name as its own folders spell it, such as the one in the user's cache.
     std::optional<std::string> title;
     // Each part set by the package that sets it last.
@@ -1467,6 +1478,7 @@ struct SGameContent {
     std::optional<SScriptRun> script;
     std::optional<SDeath> death;
     std::optional<SNextMission> next_mission;
+    std::optional<SSaveFormat> save_format;
     // None finishes an act with nothing shown.
     std::optional<SFinishedAct> finished_act;
     // None has no automap, as the shipped games had none.

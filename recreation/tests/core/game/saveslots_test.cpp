@@ -1,8 +1,11 @@
+#include "core/game/savefile.h"
 #include "core/game/saveslots.h"
 #include "engine/keys/inputcodetype.h"
 #include "engine/package/gamecontent.h"
 #include "platform/filesystem.h"
+#include "savegame/testing/testsaves.h"
 #include "support/codec/lzwcompress.h"
+#include "tests/mocks/common/required.h"
 #include "tests/mocks/core/missionfixture.h"
 
 #include <gmock/gmock.h>
@@ -67,6 +70,18 @@ protected:
         local_tm_.tm_year = 126;
         ON_CALL(file_system_, findFiles(std::string_view("save\\*.noc")))
             .WillByDefault([this](std::string_view) { return listed_; });
+        ON_CALL(file_system_, findFiles(std::string_view("save\\*.nsav")))
+            .WillByDefault([this](std::string_view) { return own_; });
+    }
+
+    // One of the recreation's own saves, of the mission castle, written at the time.
+    void givenOwnSave(const std::string &name, std::time_t time) {
+        const std::string bytes = common::required(
+            packSave(savegame::test::nocturneText(),
+                     {.game = "nocturne", .packages = {}, .writer = "recreation 1"}),
+            "a save packed");
+        givenFile("save\\" + name, bytes);
+        own_.push_back({.name = name, .size = bytes.size(), .modified = time});
     }
 
     // A file in save\, listed as written at the time.
@@ -99,6 +114,7 @@ protected:
     }
 
     std::vector<platform::SFileInfo> listed_;
+    std::vector<platform::SFileInfo> own_;
 };
 
 TEST_F(CSaveSlotsTest, TheAutosaveIsFirstAndThenTheNewest) {
@@ -210,14 +226,31 @@ TEST_F(CSaveSlotsTest, AChapterWithoutQuotesIsItsWholeName) {
 TEST_F(CSaveSlotsTest, ANewSaveTakesTheLowestFreeSlot) {
     givenSave("SLOT01.noc", "castle1");
     givenSave("SLOT03.noc", "castle1");
-    EXPECT_EQ(pick({kReturn}), "SLOT02.NOC");
+    EXPECT_EQ(pick({kReturn}), "SLOT02.NSAV");
 }
 
-// Once it is confirmed.
+// Once it is confirmed; an original game's file is left, its name given to the game's own.
 TEST_F(CSaveSlotsTest, ASaveListedIsOverwritten) {
-    givenSave("SLOT01.noc", "castle1");
-    EXPECT_EQ(pick({kDown, kReturn, kReturn}), "SLOT01.noc");
+    givenSave("SLOT01.noc", "castle1", 1);
+    givenOwnSave("slot02.nsav", 2);
+    EXPECT_EQ(pick({kDown, kReturn, kReturn}), "slot02.nsav");
+    EXPECT_EQ(pick({kDown, kDown, kReturn, kReturn}), "SLOT01.NSAV");
     EXPECT_EQ(pick({kDown, kReturn, kDown, kReturn}), std::nullopt);
+}
+
+// Of two with one name, in any case, the one written last, and the game's own of two written at
+// once.
+TEST_F(CSaveSlotsTest, TheNewestOfOneNameIsListed) {
+    givenOwnSave("SLOT01.NSAV", 10);
+    givenSave("slot01.noc", "gtown", 9);
+    givenOwnSave("SLOT02.NSAV", 8);
+    givenSave("SLOT02.noc", "gtown", 8);
+    givenOwnSave("SLOT03.NSAV", 6);
+    givenSave("SLOT03.noc", "gtown", 7);
+    save_slots_.refresh();
+    EXPECT_THAT(names(), ElementsAre("SLOT01.NSAV", "SLOT02.NSAV", "SLOT03.noc"));
+    EXPECT_EQ(save_slots_.getSlots().front().mission, "castle");
+    EXPECT_EQ(save_slots_.findNewestSave(), "SLOT01.NSAV");
 }
 
 TEST_F(CSaveSlotsTest, EscapeSavesNothing) {

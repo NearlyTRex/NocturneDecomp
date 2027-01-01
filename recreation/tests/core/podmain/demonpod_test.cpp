@@ -30,6 +30,7 @@ using engine::CPackageFiles;
 using engine::makePod2;
 using ::testing::_;
 using ::testing::Contains;
+using ::testing::ElementsAre;
 using ::testing::EndsWith;
 using ::testing::Not;
 using ::testing::Return;
@@ -307,6 +308,7 @@ TEST_F(CDemonPodTest, TheLoadedPackagesContentIsMergedInLoadOrder) {
                             "required = [\"GONE.POD\"]\n");
     load();
     const engine::SGameContent &content = pod().getGameContent();
+    EXPECT_THAT(content.packages, ElementsAre(releases_.front().game, "extra"));
     EXPECT_EQ(content.front_end.title_backdrop, "sky_scene");
     EXPECT_EQ(content.copyright,
               (engine::SCopyright{.bitmap_font = "Extra", .os_font = "(c) Extra"}));

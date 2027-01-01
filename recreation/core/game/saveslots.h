@@ -26,9 +26,10 @@ struct SSaveSlotsOwners {
     const engine::SGameContent &content;
 };
 
-// The saves in save\ as slots: SLOT01.NOC to SLOT99.NOC, the autosave AUTO.NOC, and any other
-// .noc a typed name gave. Each knows the mission it is in, read from the head of the save and kept
-// while its size and time stay as they were.
+// The saves in save\ as slots: SLOT01.NSAV to SLOT99.NSAV, the autosave AUTO.NSAV, and any other
+// a typed name gave, with the original games' .noc and .sav files. Of two with one name the one
+// written last is listed, or the .nsav of two written at once. Each knows the mission it is in,
+// read from the head of the save and kept while its size and time stay as they were.
 class CSaveSlots {
 public:
     struct SSlot {
@@ -44,7 +45,7 @@ public:
     // The most saves listed.
     static constexpr std::size_t kMaxSlots = 128;
     // The autosave's file in save\, which the game writes by itself.
-    static constexpr std::string_view kAutosaveFile = "AUTO.NOC";
+    static constexpr std::string_view kAutosaveFile = "AUTO.NSAV";
 
     explicit CSaveSlots(const SSaveSlotsOwners &owners);
 
@@ -55,8 +56,9 @@ public:
     // The slot, the place its mission is set in, and when it was written, tab-separated.
     [[nodiscard]] std::string formatRow(const SSlot &slot) const;
     // The save list, from save\ as it is now: a new save in the lowest free slot, or a listed one
-    // to overwrite once that is confirmed; nothing when backed out. With every slot taken, the new
-    // save can't be picked, nor ever the autosave.
+    // to overwrite once that is confirmed; nothing when backed out. An original game's file is
+    // never overwritten: its name is given .nsav. With every slot taken, the new save can't be
+    // picked, nor ever the autosave.
     [[nodiscard]] std::optional<std::string> pickSaveSlot(const shape::SPickListOwners &pick_list);
     // The load list, from save\ as it is now, on the save in play where it is listed; nothing
     // when backed out, or after an error box when there is no save.

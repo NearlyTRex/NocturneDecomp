@@ -7,6 +7,7 @@
 
 #include "game/automap.h"
 
+#include "game/save_block_lines.h"
 #include "shim_config.h"
 
 #if !NOCTURNE_AUTHENTIC_AUTOMAP
@@ -17,6 +18,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <sstream>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -1621,9 +1624,14 @@ extern "C" void nocturne_automap_render(void) {
     // other storey is reachable by brightening it instead.
     const float lo = p.y - kBandBelow, hi = p.y + kBandAbove;
 
+    // The pan in whole pixels, so that the map slides under it as one picture;
+    // each point rounded from where the pan put it would waver against the rest.
+    const int pan_x = (int)std::lround(g_pan_x * scale);
+    const int pan_y = (int)std::lround(g_pan_z * scale);
+
 // +Z away from the viewer, so it is flipped: a map reads north-up.
-#define AM_PX(wx) (cx + (int)(((wx) - g_pan_x) * scale))
-#define AM_PY(wz) (cy - (int)(((wz) - g_pan_z) * scale))
+#define AM_PX(wx) (cx + (int)std::lround((wx)*scale) - pan_x)
+#define AM_PY(wz) (cy - (int)std::lround((wz)*scale) + pan_y)
 
     // Every material's line colour, resolved once. pick_color searches the
     // whole palette, so asking it per segment would be a 256-entry scan per
@@ -1979,24 +1987,22 @@ extern "C" void nocturne_automap_render(void) {
 
 // ---- persistence ------------------------------------------------------------
 //
-// A trailing block, after the save's last section. A reader that does not know
-// about it never reaches it: CGame::loadGame parses sequentially against counts
-// it already has, its final section is one fixed-length line, and its version
-// gate is a minimum with no upper bound. So no version bump, and older builds
-// load new saves unharmed.
+// The lines of the save's `Automap` block (save_blocks.h).
 //
 // Run-length encoded rather than raw bits: 5.6 KB of hex would swamp a save
 // that is otherwise readable, and runs of unexplored space compress to nothing.
 
-extern "C" void nocturne_automap_save(_FILE *f) {
-    if (f == nullptr || g_cube_count == 0)
-        return;
+NocturneBlockLines nocturne_automap_save_lines() {
+    NocturneBlockLines lines;
+    if (g_cube_count == 0)
+        return lines;
 
     CDemonRaytrace *rt = &g_CDemonRaytraceInstance;
-    _fprintf(f, "Automap\n");
-    _fprintf(f, "%s\n", g_CDemonSetInstance.geometry_filename);
-    _fprintf(f, "%d,%d,%d,%d\n", rt->grid_coord.x, rt->grid_coord.y, rt->grid_coord.z,
-             g_complete ? 1 : 0);
+    lines.push_back(g_CDemonSetInstance.geometry_filename);
+    char grid[64];
+    std::snprintf(grid, sizeof(grid), "%d,%d,%d,%d", rt->grid_coord.x, rt->grid_coord.y,
+                  rt->grid_coord.z, g_complete ? 1 : 0);
+    lines.push_back(grid);
 
     // Runs alternate unexplored, explored, ..., starting unexplored as the
     // reader does, so a level whose first cube is explored opens with an empty
@@ -2007,48 +2013,36 @@ extern "C" void nocturne_automap_save(_FILE *f) {
         int n = 0;
         while (c + n < g_cube_count && revealed(c + n) == v)
             n++;
-        _fprintf(f, "%d ", n);
+        if (runs++ % 20 == 0)
+            lines.push_back(std::string());
+        else
+            lines.back() += ' ';
+        lines.back() += std::to_string(n);
         c += n;
         v = !v;
-        if (++runs % 20 == 0)
-            _fprintf(f, "\n");
     }
-    _fprintf(f, "\n");
+    return lines;
 }
 
-// Applied as it is read. CGame::loadGame reaches this block last, after
-// CDemonMission::startMission has loaded the save's set, so the grid is already
-// the level the block describes. Nothing later rebuilds it: CDemonMission::run
-// loads the same set again, and CDemonSet::load skips the geometry, and the
-// reset with it, when the file is the one already loaded.
+// CDemonMission::run loads the save's set once more after this, and
+// CDemonSet::load skips the geometry, and the reset with it, when the file is
+// the one already loaded.
 //
 // Unexplored first, always. A save written before the block existed, a save
 // from another level, and a corrupt block all mean the same thing: this level
 // has not been walked; the state left from before would show a reloaded save
 // as already explored.
-extern "C" void nocturne_automap_load(_FILE *f) {
+void nocturne_automap_load_lines(const NocturneBlockLines &lines) {
     std::fill(g_revealed.begin(), g_revealed.end(), 0);
     g_complete = false;
     g_percent = 0;
 
-    if (f == nullptr || g_cube_count == 0) {
+    if (lines.size() < 2 || g_cube_count == 0) {
         return;
     }
 
-    char tag[64];
-    if (_fscanf(f, "%63s\n", tag) != 1) {
-        return;
-    } // EOF: pre-Automap save
-    if (std::strcmp(tag, "Automap") != 0) {
-        return;
-    }
-
-    char geo[64];
     int gx = 0, gy = 0, gz = 0, complete = 0;
-    if (_fscanf(f, "%63s\n", geo) != 1) {
-        return;
-    }
-    if (_fscanf(f, "%d,%d,%d,%d\n", &gx, &gy, &gz, &complete) != 4) {
+    if (std::sscanf(lines[1].c_str(), "%d,%d,%d,%d", &gx, &gy, &gz, &complete) != 4) {
         return;
     }
 
@@ -2056,14 +2050,19 @@ extern "C" void nocturne_automap_load(_FILE *f) {
     // explored cells over another's grid.
     CDemonRaytrace *rt = &g_CDemonRaytraceInstance;
     if (gx != rt->grid_coord.x || gy != rt->grid_coord.y || gz != rt->grid_coord.z ||
-        std::strcmp(geo, g_CDemonSetInstance.geometry_filename) != 0) {
+        lines[0] != g_CDemonSetInstance.geometry_filename) {
         return;
     }
 
+    std::string text;
+    for (size_t i = 2; i < lines.size(); i++) {
+        text += lines[i] + ' ';
+    }
+    std::istringstream runs(text);
     bool v = false;
     int c = 0;
     int n = 0;
-    while (c < g_cube_count && _fscanf(f, "%d", &n) == 1) {
+    while (c < g_cube_count && runs >> n && n >= 0) {
         if (v) {
             for (int i = 0; i < n && c + i < g_cube_count; i++) {
                 const int k = c + i;
@@ -2085,12 +2084,10 @@ extern "C" int nocturne_automap_active(void) {
     return 0;
 }
 extern "C" void nocturne_automap_render(void) {}
-extern "C" void nocturne_automap_save(_FILE *file) {
-    (void)file;
+NocturneBlockLines nocturne_automap_save_lines() {
+    return NocturneBlockLines();
 }
-extern "C" void nocturne_automap_load(_FILE *file) {
-    (void)file;
-}
+void nocturne_automap_load_lines(const NocturneBlockLines &) {}
 extern "C" int nocturne_automap_explored_percent(void) {
     return 0;
 }

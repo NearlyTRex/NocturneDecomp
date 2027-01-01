@@ -2,8 +2,22 @@
 
 The saved-game format of the Nocturne engine in all five builds: nocedit, retail nocturne, bw1,
 blairwitch2 and bw3. It covers the file and its compression, every section and the version that
-brings it, the mission block with every actor's fields, how a load uses it all, and how the
-recreation adds to it.
+brings it, the mission block with every actor's fields, how a load uses it all, and the format the
+recreation replaces it with.
+
+## The formats
+
+Each page is one game's whole layout, to read or write a save from.
+
+| Page | Game | File | Save version |
+|---|---|---|---|
+| [spec-nocturne.md](spec-nocturne.md) | Nocturne | `.noc` | 9 |
+| [spec-blairwitch1.md](spec-blairwitch1.md) | Blair Witch Volume I | `.noc` | 10 |
+| [spec-blairwitch2.md](spec-blairwitch2.md) | Blair Witch Volume II | `.noc` | 10 |
+| [spec-blairwitch3.md](spec-blairwitch3.md) | Blair Witch Volume III | `.sav` | 12 |
+| [spec-recreation.md](spec-recreation.md) | all four, and mods | `.nsav` | its own, 1 |
+
+## The research behind them
 
 | Page | Contents |
 |---|---|
@@ -37,14 +51,18 @@ The recreation's part of the format, as it reads and writes it, is
 - **Retail and BW leave the property comments out**, and so does the recreation. nocedit's
   saves have them. Every reader skips them.
 - **Nothing is read past the last section** in any build. Blocks after it leave every shipped
-  game able to load the save. The decompilation's `Automap` is one, unframed. The recreation
-  frames each block between `//-- BEGIN <Label> <lines>` and `//-- END <Label>`, so any game
-  skips a block it doesn't know.
+  game able to load the save. The recreation's and the decompilation's are framed between
+  `//-- BEGIN <Label> <lines>` and `//-- END <Label>`, so a reader skips a block it doesn't know.
+  An export has none.
 
 ## Tools
 
-- `scripts/Python/dump_save.py` decompresses a save, lists its sections with their versions, and
-  reports where a file departs from these pages.
+- `shared/savegame/` is the C++ library that reads and writes every format here and converts
+  between them. The recreation and the decompilation both build it.
+- `--export-save <path>`, to either game, writes a `.nsav` beside itself as its original game's
+  file.
+- `scripts/Python/dump_save.py` decompresses a save in any of the formats, lists its sections with
+  their versions, and reports where a file departs from these pages.
 - `scripts/Python/report_save_fields.py` writes [actor_fields.md](actor_fields.md) from each
   build's `archive` functions.
 

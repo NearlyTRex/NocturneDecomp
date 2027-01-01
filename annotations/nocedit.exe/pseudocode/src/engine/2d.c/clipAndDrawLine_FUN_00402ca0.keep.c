@@ -21,7 +21,11 @@ void __cdecl engine_2d_c_clipAndDrawLine_FUN_00402ca0(int x1,int y1,int x2,int y
   uint local_18;
   uint local_14;
   longlong lVar1;
-  
+
+#if !NOCTURNE_AUTHENTIC_LINE_STEP
+  nocturne_clip_line(x1,y1,x2,y2,x_min,y_min,x_max,y_max);
+  return;
+#endif
   local_14 = engine_2d_c_computeOutcode_FUN_00402c10(x1,y1,x_min,y_min,x_max,y_max);
   local_18 = engine_2d_c_computeOutcode_FUN_00402c10(x2,y2,x_min,y_min,x_max,y_max);
   local_1c = 0;

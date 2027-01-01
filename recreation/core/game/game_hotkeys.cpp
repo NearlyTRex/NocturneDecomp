@@ -13,16 +13,17 @@
 #include "engine/keys/keys.h"
 #include "engine/rawinput.h"
 #include "engine/screendevice.h"
-#include "platform/file.h"
-#include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
 #include "sound/sndmain/sndmain.h"
 #include "support/newmsg/newmsg.h"
 
 #include <algorithm>
 #include <cstddef>
+#include <ctime>
 #include <format>
+#include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 
 namespace nocturne::core {
@@ -39,11 +40,29 @@ constexpr int kScriptViewLeastHeight = 480;
 constexpr float kAmbientStep = 0.02F;
 // The camera's blend factor's units, 0xffff full.
 constexpr double kBlendUnit = 1.0 / 65535.0;
-// The quick save's file, and how long its message shows.
-constexpr std::string_view kQuickSaveFile = "quicksavedgame.noc";
+// The quick save's file, without its extension, and how long its message shows.
+constexpr std::string_view kQuickSaveStem = "quicksavedgame";
 constexpr float kQuickSaveMessageSeconds = 2.0F;
 // How long edit mode's message shows: the gamma message's.
 constexpr float kEditModeMessageSeconds = kGammaMessageSeconds;
+
+// The quick save written last, the game's own or an original game's; none without one.
+std::optional<std::string> findQuickSave(const engine::CDosIo &dosio) {
+    std::optional<std::string> newest;
+    std::time_t newest_time = 0;
+    for (const std::string_view extension : kSaveExtensions) {
+        const std::string name = std::format("{}{}", kQuickSaveStem, extension);
+        if (dosio.getFileSize(kSaveDirectory, name) < 0) {
+            continue;
+        }
+        const std::time_t time = dosio.getFileTimestamp(kSaveDirectory, name);
+        if (!newest || newest_time < time) {
+            newest = name;
+            newest_time = time;
+        }
+    }
+    return newest;
+}
 
 // From where the camera's blend stands, for every camera, held between none and full.
 void stepAmbientLight(const SGameSessionOwners &session, float step) {
@@ -74,7 +93,8 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 // Edit mode and its cameras are left alone while a cinematic skips. Edit mode says which way it
 // went, and the camera debug and script view keys are a developer's, as in the enhanced game
 // (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS).
-// deferred: F7's frame rate overlay and F8's logging, kept in nocturne.ini, and a developer key
+// F7's performance stats are taken as each frame is shown, by CPerfOverlay.
+// deferred: F8's logging, kept in nocturne.ini, and a developer key
 //   for each Debug page view (Alt+M motion, Ctrl+V director, Ctrl+P geometry, Ctrl+L collision,
 //   Ctrl+N event, Ctrl+U memory, Ctrl+O sound) switching its line too, with the debug views and
 //   the Debug page (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
@@ -92,7 +112,8 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 //   armed, with CDemonSet::renderVirtualDirectors
 // Neither a save nor a quick save is offered under a letterbox, and the quick save's message shows
 // whether it wrote or not. The original saved, or asked to load, on every frame F2, F3, F6 or F9
-// was held.
+// was held. The quick save is in the recreation's format, and the quick load takes the newest one in
+// either (the decomp's NOCTURNE_AUTHENTIC_SAVE_FORMAT).
 // deferred: no load asked for in a network game (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), with
 //   CNetGame's sessions
 // deferred: the script debug keys while not paused: running or stopping the script in the script
@@ -122,7 +143,7 @@ void CGame::processHotkeys(const SGameSessionOwners &session) {
         promptLoadGame(session);
     }
     if (takeAction(EGameAction::QuickSave) && letterbox_mode == ELetterbox::Off &&
-        saveGame(session, kQuickSaveFile)) {
+        saveGame(session, std::format("{}{}", kQuickSaveStem, kSaveExtension))) {
         displayMessage(session.messages.getLocalizedString("Quick Save"), kQuickSaveMessageSeconds);
     }
     if (takeAction(EGameAction::QuickLoad)) {
@@ -171,8 +192,8 @@ void CGame::processEditModeKeys(const SGameSessionOwners &session) {
 
 void CGame::askQuickLoad(const SGameSessionOwners &session) {
     const support::CNewMsg &messages = session.messages;
-    if (owners_.dosio.getFile(kSaveDirectory, kQuickSaveFile, platform::EFileMode::Read) ==
-        nullptr) {
+    const std::optional<std::string> quick_save = findQuickSave(owners_.dosio);
+    if (!quick_save) {
         displayMessage(messages.getLocalizedString("No quicked saved game to load"),
                        kQuickSaveMessageSeconds);
         return;
@@ -180,7 +201,7 @@ void CGame::askQuickLoad(const SGameSessionOwners &session) {
     if (shape::CEditorTools::showDestructiveActionConfirmDialog(
             session.pick_list, messages,
             messages.getLocalizedString("Restore quick saved game?"))) {
-        chapter_reload_filename_ = kQuickSaveFile;
+        chapter_reload_filename_ = quick_save;
     }
 }
 

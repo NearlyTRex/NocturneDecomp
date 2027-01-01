@@ -50,6 +50,9 @@ void __cdecl core_game_cpp_CGame_loadGame_FUN_004e12b0(CGame *this_ptr,char *sav
   this_ptr->is_loading = 1;
   splitpath
             (g_CurrentSaveFile,(char *)0x0,(char *)0x0,(char *)0x0,local_430);
+#if !NOCTURNE_AUTHENTIC_SAVE_FORMAT
+  nocturne_save_format_known_extension(local_430);
+#endif
   iVar2 = _stricmp(local_430,"noc");
   if ((iVar2 == 0) ||
      (iVar2 = _stricmp(local_430,".noc"), iVar2 == 0)) {
@@ -84,7 +87,7 @@ void __cdecl core_game_cpp_CGame_loadGame_FUN_004e12b0(CGame *this_ptr,char *sav
 #endif
       {
         uVar12 = 1;
-        file_pattern = "*.noc";
+        file_pattern = NOCTURNE_SAVE_FILE_PATTERN;
         search_directory = "save";
         pcVar7 = local_638;
         pcVar5 = support_newmsg_cpp_getLocalizedString_FUN_005441f0("Select file to load");
@@ -105,6 +108,10 @@ LAB_004e17ac:
     core_event_cpp_CEventList_resetGameFlags_FUN_004b0460(g_CEventListPtr);
     core_level_cpp_CLevelLoader_show_FUN_00503dc0(g_CLevelLoaderPtr,9,0,-1);
     file_handle = engine_dosio_cpp_getFile_FUN_00481a50("save",local_638,"rt");
+#if !NOCTURNE_AUTHENTIC_SAVE_FORMAT
+    file_handle = nocturne_save_format_open(file_handle,local_638);
+    if (file_handle == (_FILE *)0x0) goto LAB_004e17ac;
+#endif
     local_18 = _ftell(file_handle);
     iVar4 = 1;
     iVar2 = _stricmp(g_CurrentSaveFile,local_638);
@@ -261,9 +268,6 @@ LAB_004e14f5:
 #if !NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD
         nocturne_light_filter_load_replay(g_CScriptPtr);
 #endif
-#if !NOCTURNE_AUTHENTIC_LOAD_WALK
-        nocturne_stand_loaded_walkers(g_CDemonSetPtr);
-#endif
         if (local_34 < 4) {
           core_gore_cpp_CGore_reset_FUN_004ed760(g_CGorePtr);
         }
@@ -300,8 +304,8 @@ LAB_004e14f5:
         if (8 < local_34) {
           core_set_cpp_CDemonSet_loadStateInfo_FUN_00571230(g_CDemonSetPtr,file_handle);
         }
-#if !NOCTURNE_AUTHENTIC_AUTOMAP
-        nocturne_automap_load(file_handle);
+#if !NOCTURNE_AUTHENTIC_AUTOMAP || !NOCTURNE_AUTHENTIC_LOAD_WALK || !NOCTURNE_AUTHENTIC_SET_STATE
+        nocturne_save_blocks_load(file_handle,g_CDemonSetPtr);
 #endif
         shape_memdbg_cpp_closeFile_FUN_0050f9b0(file_handle,"..\\core\\game.cpp",3724);
         if (load_mode == 0) {

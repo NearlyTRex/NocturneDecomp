@@ -5,6 +5,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -104,6 +105,62 @@ TEST(CGlSprites, ASpriteIsAQuadOfItsImageInItsColourScaledByAlpha) {
     EXPECT_THAT(corners[1].uv, ElementsAre(0.75F, 0.0F));
     EXPECT_THAT(corners[3].uv, ElementsAre(0.25F, 1.0F));
     EXPECT_THAT(corners[0].diffuse, ::testing::Each(0x80));
+}
+
+// The strip's corners round from the top left, x then y.
+std::vector<std::array<float, 2>> lineCorners(SSpriteFixture &f, const SSpriteLine &line) {
+    f.gl.clear();
+    f.sprites.drawLine(line);
+    f.device.flush();
+    std::vector<std::array<float, 2>> corners;
+    for (const SHardwareVertex &vertex : uploadedVertices(f.gl)) {
+        corners.push_back({vertex.position[0], vertex.position[1]});
+    }
+    return corners;
+}
+
+using SCorners = std::vector<std::array<float, 2>>;
+
+TEST(CGlSprites, AShallowLineIsAStripAPixelHighThroughItsEndPixels) {
+    SSpriteFixture f;
+    const SCorners expected{{2.0F, 4.75F}, {7.0F, 7.25F}, {7.0F, 8.25F}, {2.0F, 5.75F}};
+    EXPECT_EQ(lineCorners(f, {.x1 = 2, .y1 = 5, .x2 = 6, .y2 = 7}), expected);
+    EXPECT_EQ(lineCorners(f, {.x1 = 6, .y1 = 7, .x2 = 2, .y2 = 5}), expected);
+}
+
+TEST(CGlSprites, ASteepLineIsAStripAPixelWideThroughItsEndPixels) {
+    SSpriteFixture f;
+    const SCorners expected{{5.25F, 2.0F}, {6.25F, 2.0F}, {3.75F, 7.0F}, {2.75F, 7.0F}};
+    EXPECT_EQ(lineCorners(f, {.x1 = 5, .y1 = 2, .x2 = 3, .y2 = 6}), expected);
+    EXPECT_EQ(lineCorners(f, {.x1 = 3, .y1 = 6, .x2 = 5, .y2 = 2}), expected);
+}
+
+// The strip keeps the whole line's slope, whichever way the line was given.
+TEST(CGlSprites, ALineCutShortKeepsItsPlace) {
+    SSpriteFixture f;
+    const SCorners shallow{{3.0F, 5.25F}, {5.0F, 6.25F}, {5.0F, 7.25F}, {3.0F, 6.25F}};
+    EXPECT_EQ(lineCorners(
+                  f, {.x1 = 2, .y1 = 5, .x2 = 6, .y2 = 7, .left_out_first = 1, .left_out_last = 2}),
+              shallow);
+    EXPECT_EQ(lineCorners(
+                  f, {.x1 = 6, .y1 = 7, .x2 = 2, .y2 = 5, .left_out_first = 2, .left_out_last = 1}),
+              shallow);
+    EXPECT_EQ(lineCorners(
+                  f, {.x1 = 5, .y1 = 2, .x2 = 3, .y2 = 6, .left_out_first = 1, .left_out_last = 2}),
+              (SCorners{{4.75F, 3.0F}, {5.75F, 3.0F}, {4.75F, 5.0F}, {3.75F, 5.0F}}));
+}
+
+TEST(CGlSprites, ALineOfOnePixelIsThatPixel) {
+    SSpriteFixture f;
+    EXPECT_EQ(lineCorners(f, {.x1 = 3, .y1 = 4, .x2 = 3, .y2 = 4}),
+              (SCorners{{3.0F, 4.0F}, {4.0F, 4.0F}, {4.0F, 5.0F}, {3.0F, 5.0F}}));
+}
+
+TEST(CGlSprites, LinesAndPlainSpritesAreOneDraw) {
+    SSpriteFixture f;
+    f.sprites.drawSolidSprite(kSprite);
+    f.sprites.drawLine({.x1 = 1, .y1 = 1, .x2 = 9, .y2 = 3, .color = 0xff102030});
+    EXPECT_THAT(f.draws(), ElementsAre(kQuadIndices * 2));
 }
 
 TEST(CGlSprites, SpritesOfOneKindAreOneDraw) {

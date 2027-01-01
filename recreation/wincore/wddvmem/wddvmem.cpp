@@ -1,6 +1,7 @@
 #include "wincore/wddvmem/wddvmem.h"
 
 #include "engine/2d/2d.h"
+#include "engine/frameoverlay.h"
 #include "engine/special/special.h"
 #include "platform/clock.h"
 #include "platform/display.h"
@@ -173,11 +174,10 @@ void CWddVMem::closeScreenDevice() {
 }
 
 // A frame drawn on the back surface is shown as it is; otherwise the back buffer is. The render
-// log's present trace and frame rate are the enhanced game's.
+// log's present trace and frame rate are the enhanced game's, as is the overlay, which carries
+// F7's performance stats (NOCTURNE_AUTHENTIC_HOTKEYS).
 // dropped: videoRestore, which restored DirectDraw surfaces a lock found lost; the platform's
 //   display presents from memory and loses nothing
-// deferred: the frame rate readout on every screen the game's own frame doesn't draw, with F7's
-//   overlay and its key (NOCTURNE_AUTHENTIC_HOTKEYS)
 // nocedit 0x005eda20
 // bw2 0x00589560
 void CWddVMem::swapBuffers() {
@@ -191,21 +191,46 @@ void CWddVMem::swapBuffers() {
                    "#{} present {}x{} at {} bits per pixel from {}", *call, window_width_,
                    window_height_, bits_per_pixel_, source);
     }
-    if (external) {
-        special_.presentToExternalRenderer();
+    if (overlay_ == nullptr) {
+        showFrame(external);
     } else {
-        display_.present(flip_pending_ ? back_surface_ : back_buffer_,
-                         static_cast<int>(getRowBytes()));
+        // It draws on whichever of the two is shown.
+        const bool on_surface = flip_pending_ && !external;
+        if (on_surface) {
+            openScreenDevice();
+        }
+        overlay_->drawOverFrame();
+        const double started = getSeconds();
+        showFrame(external);
+        overlay_->takeOffFrame(getSeconds() - started);
+        if (on_surface) {
+            initializeScanlinePointers();
+        }
     }
     flip_pending_ = false;
     logFrameRate();
     winrun_.processWindowMessages();
 }
 
+void CWddVMem::setFrameOverlay(engine::IFrameOverlay &overlay) {
+    overlay_ = &overlay;
+}
+
+void CWddVMem::showFrame(bool external) {
+    if (external) {
+        special_.presentToExternalRenderer();
+        return;
+    }
+    display_.present(flip_pending_ ? back_surface_ : back_buffer_, static_cast<int>(getRowBytes()));
+}
+
+double CWddVMem::getSeconds() const {
+    return static_cast<double>(clock_.getCounter()) /
+           static_cast<double>(clock_.getCounterFrequency());
+}
+
 void CWddVMem::logFrameRate() {
-    const double now = static_cast<double>(clock_.getCounter()) /
-                       static_cast<double>(clock_.getCounterFrequency());
-    const std::optional<common::SFrameRateReport> report = frame_rate_.addFrame(now);
+    const std::optional<common::SFrameRateReport> report = frame_rate_.addFrame(getSeconds());
     if (!report) {
         return;
     }

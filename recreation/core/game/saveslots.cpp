@@ -9,6 +9,7 @@
 #include "engine/package/gamecontent.h"
 #include "platform/file.h"
 #include "platform/filesystem.h"
+#include "savegame/container.h"
 #include "shape/edittool/editortools.h"
 #include "shape/edittool/picklist.h"
 #include "support/newmsg/newmsg.h"
@@ -19,21 +20,22 @@
 #include <cstdint>
 #include <ctime>
 #include <format>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace nocturne::core {
 namespace {
 
-constexpr std::string_view kSavePattern = "save\\*.noc";
 constexpr std::string_view kAutosaveStem =
     CSaveSlots::kAutosaveFile.substr(0, CSaveSlots::kAutosaveFile.find('.'));
 constexpr std::string_view kSlotPrefix = "SLOT";
-constexpr std::string_view kSlotExtension = ".NOC";
+constexpr std::string_view kSlotExtension = ".NSAV";
 constexpr int kAutosaveNumber = 0;
 constexpr int kOtherSave = -1;
 constexpr int kMaxSlotNumber = 99;
@@ -49,7 +51,25 @@ constexpr std::size_t kHeadBytes = 4096;
 // Room for a row's time, "11/29/26 09:05 PM", and more.
 constexpr std::size_t kTimeLength = 32;
 
-// The slot SLOTnn.NOC is, 0 for the autosave, -1 for any other name; only .noc files are listed.
+// Each save in save\, the game's own files before the original games'.
+void forEachSave(platform::IFileSystem &file_system,
+                 const std::function<void(const engine::CFileFinder &)> &visit) {
+    for (const std::string_view extension : kSaveExtensions) {
+        engine::CFileFinder finder(file_system);
+        static_cast<void>(finder.openSearch(std::format("{}\\*{}", kSaveDirectory, extension)));
+        while (!finder.getFilename().empty()) {
+            visit(finder);
+            finder.findNext();
+        }
+        finder.closeSearch();
+    }
+}
+
+bool isOwnSave(std::string_view filename) {
+    return common::equalsIgnoringAsciiCase(common::pathExtension(filename), kSaveExtension);
+}
+
+// The slot SLOTnn is, 0 for the autosave, -1 for any other name.
 int getSlotNumber(std::string_view filename) {
     const std::string_view stem = common::pathStem(filename);
     if (common::equalsIgnoringAsciiCase(stem, kAutosaveStem)) {
@@ -94,17 +114,24 @@ CSaveSlots::CSaveSlots(const SSaveSlotsOwners &owners) : owners_(owners) {}
 // none, so it isn't tried again until it changes.
 void CSaveSlots::refresh() {
     slots_.clear();
-    engine::CFileFinder finder(owners_.file_system);
-    static_cast<void>(finder.openSearch(kSavePattern));
-    while (!finder.getFilename().empty() && slots_.size() < kMaxSlots) {
-        slots_.push_back({.filename = finder.getFilename(),
-                          .number = getSlotNumber(finder.getFilename()),
-                          .mission = {},
-                          .timestamp = finder.getTimestamp(),
-                          .size = finder.getFileSize()});
-        finder.findNext();
-    }
-    finder.closeSearch();
+    forEachSave(owners_.file_system, [this](const engine::CFileFinder &save) {
+        SSlot slot{.filename = save.getFilename(),
+                   .number = getSlotNumber(save.getFilename()),
+                   .mission = {},
+                   .timestamp = save.getTimestamp(),
+                   .size = save.getFileSize()};
+        const auto same_name = std::ranges::find_if(slots_, [&slot](const SSlot &listed) {
+            return common::equalsIgnoringAsciiCase(common::pathStem(listed.filename),
+                                                   common::pathStem(slot.filename));
+        });
+        if (same_name == slots_.end()) {
+            if (slots_.size() < kMaxSlots) {
+                slots_.push_back(std::move(slot));
+            }
+        } else if (same_name->timestamp < slot.timestamp) {
+            *same_name = std::move(slot);
+        }
+    });
     for (SSlot &slot : slots_) {
         const std::string key = common::toUpperAscii(slot.filename);
         const auto kept = kept_.find(key);
@@ -172,7 +199,9 @@ std::optional<std::string> CSaveSlots::pickSaveSlot(const shape::SPickListOwners
             pick_list, owners_.messages, owners_.messages.getLocalizedString("Overwrite save"))) {
         return std::nullopt;
     }
-    return slots_[static_cast<std::size_t>(choice - 1)].filename;
+    const std::string &filename = slots_[static_cast<std::size_t>(choice - 1)].filename;
+    return isOwnSave(filename) ? filename
+                               : std::format("{}{}", common::pathStem(filename), kSlotExtension);
 }
 
 std::optional<std::string> CSaveSlots::pickLoadSlot(const shape::SPickListOwners &pick_list,
@@ -200,18 +229,14 @@ std::optional<std::string> CSaveSlots::pickLoadSlot(const shape::SPickListOwners
 }
 
 std::optional<std::string> CSaveSlots::findNewestSave() const {
-    engine::CFileFinder finder(owners_.file_system);
-    static_cast<void>(finder.openSearch(kSavePattern));
     std::optional<std::string> newest;
     std::time_t newest_time = 0;
-    while (!finder.getFilename().empty()) {
-        if (!newest || newest_time < finder.getTimestamp()) {
-            newest = finder.getFilename();
-            newest_time = finder.getTimestamp();
+    forEachSave(owners_.file_system, [&](const engine::CFileFinder &save) {
+        if (!newest || newest_time < save.getTimestamp()) {
+            newest = save.getFilename();
+            newest_time = save.getTimestamp();
         }
-        finder.findNext();
-    }
-    finder.closeSearch();
+    });
     return newest;
 }
 
@@ -221,9 +246,9 @@ std::string CSaveSlots::readMission(std::string_view filename) const {
     if (file == nullptr) {
         return {};
     }
-    std::vector<std::byte> head(kHeadBytes);
-    head.resize(file->read(head));
-    return getLineAfter(decompressSave(head), kMissionComment);
+    std::string head(kHeadBytes, '\0');
+    head.resize(file->read(std::as_writable_bytes(std::span(head))));
+    return getLineAfter(savegame::unpack(head), kMissionComment);
 }
 
 std::string CSaveSlots::getPlace(std::string_view mission) const {

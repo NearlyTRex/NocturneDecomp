@@ -24,6 +24,9 @@ void __cdecl core_game_cpp_CGame_promptLoadGame_FUN_004e36f0(CGame *this_ptr)
   this_ptr->chapter_reload_filename[0] = '\0';
   splitpath
             (g_CurrentSaveFile,(char *)0x0,(char *)0x0,(char *)0x0,local_10c);
+#if !NOCTURNE_AUTHENTIC_SAVE_FORMAT
+  nocturne_save_format_known_extension(local_10c);
+#endif
   iVar2 = _stricmp(local_10c,"noc");
   if ((iVar2 == 0) ||
      (iVar3 = _stricmp(local_10c,".noc"), iVar3 == 0)) {
@@ -42,7 +45,7 @@ void __cdecl core_game_cpp_CGame_promptLoadGame_FUN_004e36f0(CGame *this_ptr)
   {
     output_filename = local_210;
     unknown = 1;
-    target_filename = "*.noc";
+    target_filename = NOCTURNE_SAVE_FILE_PATTERN;
     directory = "save";
     pcVar5 = support_newmsg_cpp_getLocalizedString_FUN_005441f0("Select file to load");
     iVar3 = shape_edittool_cpp_CEditorTools_showFileSelectionDialog_FUN_0049f270

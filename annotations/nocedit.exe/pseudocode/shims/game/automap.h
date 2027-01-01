@@ -222,30 +222,8 @@ void nocturne_automap_apply_default_binding(void);
 // preference and should survive.
 int *nocturne_automap_zoom_setting(void);
 
-// ---- persistence ------------------------------------------------------------
-//
-// Written as a trailing block, after the save's last section. A reader that
-// does not know about it never reaches it: parsing in CGame::loadGame is
-// sequential and bounded, the final section (Game stats) is one fixed-length
-// line, and the version gate is a minimum with no upper bound. So no version
-// bump is needed and older builds load new saves unharmed.
-
-// The engine's stream type, not libc's. _fopen hands back a Watcom-shaped
-// wrapper with the real libc FILE* buried in its _link field, so a _FILE* is
-// NOT a FILE* and must go through the _f* shims (or _FILE_to_FILE) rather than
-// straight into std::fprintf. Declared here rather than taking void*: the point
-// of naming the type is that passing the wrong stream stops compiling.
-struct _FILE;
-
-// Append the current level's reveal. Safe to call with no map data.
-void nocturne_automap_save(struct _FILE *file);
-
-// Read the trailing block and apply it to the level now up, which is the save's
-// own: CGame::loadGame has already run CDemonMission::startMission, which loads
-// the save's set, and nothing after this rebuilds it. Clears to unexplored
-// first; EOF means "no map data", which is also what a save written before this
-// feature looks like.
-void nocturne_automap_load(struct _FILE *file);
+// What has been explored goes in the save as a block after its last section:
+// see save_blocks.h, and save_block_lines.h for the map's side of it.
 
 // ---- state ------------------------------------------------------------------
 

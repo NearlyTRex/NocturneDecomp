@@ -67,6 +67,8 @@ enum class EGameAction : std::uint8_t {
     DebugDisplay,
     Console,
     Screenshot,
+    // The frame rate and its like over every screen, on and off.
+    PerfStats,
     // The set's lights off and on.
     SetLights,
     AmbientUp,

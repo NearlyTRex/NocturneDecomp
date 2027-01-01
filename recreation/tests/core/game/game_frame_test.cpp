@@ -845,6 +845,7 @@ protected:
         "F4 = Screenshot",
         "F5, Ctrl+M = Toggle mute",
         "F6 = Quick save",
+        "F7 = Performance stats",
         "F9 = Quick load",
         "F11 = Gamma down",
         "F12 = Gamma up",

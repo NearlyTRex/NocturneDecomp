@@ -68,7 +68,7 @@ target_compile_options(nocturne_shims PRIVATE
     ${NOCTURNE_COVERAGE_FLAGS}
     ${SDL2_CFLAGS_OTHER} ${SDL2TTF_CFLAGS_OTHER} ${FFMPEG_CFLAGS_OTHER})
 target_compile_features(nocturne_shims PRIVATE cxx_std_17)
-target_link_libraries(nocturne_shims PRIVATE nocturne_xxhash)
+target_link_libraries(nocturne_shims PRIVATE nocturne_xxhash nocturne_savegame)
 if(NOCTURNE_GLES)
     target_compile_definitions(nocturne_shims PRIVATE NOCTURNE_GLES=1)
 endif()

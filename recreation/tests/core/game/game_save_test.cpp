@@ -12,17 +12,21 @@
 #include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
+#include "core/game/savefile.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/location.h"
 #include "core/mission/demonmission.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
+#include "core/setutil/3dscamera.h"
 #include "engine/font/bitfont.h"
 #include "engine/keys/inputcodetype.h"
 #include "engine/package/gamecontent.h"
 #include "platform/file.h"
 #include "platform/filesystem.h"
-#include "support/codec/lzwdecompress.h"
+#include "savegame/container.h"
+#include "savegame/recreationformat.h"
+#include "savegame/save.h"
 #include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/missionfixture.h"
 #include "tests/mocks/core/overlayscreen.h"
@@ -36,13 +40,12 @@
 #include <gtest/gtest.h>
 
 #include <cstddef>
-#include <cstdint>
 #include <map>
 #include <memory>
 #include <span>
 #include <string>
 #include <string_view>
-#include <vector>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -51,10 +54,6 @@ using ::testing::_;
 using ::testing::HasSubstr;
 using ::testing::Return;
 
-// What a compressed save starts with.
-constexpr std::string_view kMagic{"EFD\0", 4};
-constexpr int kDictionarySize = 0x8000;
-constexpr int kValueBits = 8;
 // Frames a save's dialogs may present before the test gives up on them.
 constexpr int kFrameLimit = 40;
 
@@ -81,20 +80,15 @@ protected:
             });
     }
 
-    // The text the save at path holds, decompressed past its magic.
+    // The engine's text the save at path holds.
     [[nodiscard]] std::string readSave(const std::string &path) {
         const std::string &file = written_[path];
-        EXPECT_EQ(file.substr(0, kMagic.size()), kMagic);
-        const std::span<const std::byte> stream =
-            std::as_bytes(std::span(file)).subspan(kMagic.size());
-        support::CLZWDecompress decompress(kDictionarySize, kValueBits);
-        decompress.init();
-        std::vector<std::uint8_t> text;
-        decompress.processBuffer(stream, text);
-        return {text.begin(), text.end()};
+        EXPECT_TRUE(savegame::isRecreationSave(file));
+        return unpackSave(file, "nocturne").value_or("");
     }
 
-    // What each part writes, in the save's order, under heroes the line given.
+    // What each part writes, in the save's order, under heroes the line given. A save of a set with
+    // no cameras, as this one's, leaves out the comments over their light and groups.
     [[nodiscard]] std::string expected(std::string_view heroes) {
         CSaveText save;
         save.write("// .NOC file version\n9\n");
@@ -106,7 +100,8 @@ protected:
         set_.saveMasterLightStates(save);
         game_.saveGameStats(save);
         set_.saveStateInfo(save);
-        return save.getText();
+        const std::string &text = save.getText();
+        return text.substr(0, text.find("// Camera ambient light\n"));
     }
 
     CKeyFramedModel model_{dosio_};
@@ -125,6 +120,29 @@ TEST_F(CGameSaveTest, TheGameIsWrittenCompressedIntoSave) {
     EXPECT_THAT(path, HasSubstr("slot.noc"));
     EXPECT_EQ(readSave(path), expected("// Hero count, local hero index, hero list\n1, 0\nHero\n"));
     EXPECT_EQ(game_.getCurrentSaveFile(), "slot.noc");
+}
+
+// The game whose saves the packages say they are, the packages, and this build.
+TEST_F(CGameSaveTest, TheSaveSaysWhatWroteIt) {
+    game_parts_.getContent().save_format = engine::SSaveFormat{.game = "blairwitch2"};
+    game_parts_.getContent().packages = {"blairwitch2", "mod"};
+    game_.saveGame(session_, "slot.nsav");
+    ASSERT_EQ(written_.size(), 1U);
+    const savegame::SReadResult read =
+        savegame::readRecreationText(savegame::unpack(written_.begin()->second));
+    ASSERT_TRUE(read.save.has_value()) << read.error;
+    EXPECT_EQ(read.save->game, "blairwitch2");
+    EXPECT_EQ(read.save->packages, game_parts_.getContent().packages);
+    EXPECT_EQ(read.save->writer, "recreation 1.2.3 (test)");
+}
+
+// Nothing is written over the save there already when the text isn't one the format takes, here
+// for a hero whose name runs on to a line of its own.
+TEST_F(CGameSaveTest, AGameThatMakesNoSaveWritesNothing) {
+    hero_->setActorName("He\nro");
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
+    EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);
+    EXPECT_FALSE(game_.saveGame(session_, "slot.nsav"));
 }
 
 // After the last section, framed (the decomp's AUTOMAP).
@@ -155,6 +173,16 @@ TEST_F(CGameSaveTest, WhereAScriptSentAWalkerFollowsTheLastSection) {
               expected("// Hero count, local hero index, hero list\n1, 0\nHero\n") +
                   "//-- BEGIN Walks 1\n\"Hero\",\"Hero\",\"(none)\",1,1.5,5,2,0\n"
                   "//-- END Walks\n");
+}
+
+TEST_F(CGameSaveTest, TheCamerasLightAndGroupsAreSaved) {
+    showACamera();
+    set_.getCameras()[0].setAmbientValue(0.5F);
+    set_.getCameras()[0].setCameraGroup(3);
+    game_.saveGame(session_, "slot.noc");
+    ASSERT_EQ(written_.size(), 1U);
+    EXPECT_THAT(readSave(written_.begin()->first),
+                HasSubstr("// Camera ambient light\n0.5\n// Camera groups\n3\n"));
 }
 
 // A hero taken off the mission is written as none.
@@ -207,17 +235,18 @@ TEST_F(CGameSaveTest, WithCtrlTheNameIsTyped) {
     type("slot.sav\r");
     game_.saveGame(session_);
     ASSERT_EQ(written_.size(), 1U);
-    EXPECT_THAT(written_.begin()->first, HasSubstr("SLOT.noc"));
-    EXPECT_EQ(game_.getCurrentSaveFile(), "SLOT.noc");
+    EXPECT_THAT(written_.begin()->first, HasSubstr("SLOT.nsav"));
+    EXPECT_EQ(game_.getCurrentSaveFile(), "SLOT.nsav");
 }
 
-// The current save file is offered when it is a save.
+// The current save file is offered when it is a save, an original game's given this one's
+// extension.
 TEST_F(CGameSaveTest, TheCurrentSaveIsOffered) {
     game_.saveGame(session_, "first.noc");
     game_parts_.hold(engine::EInputCodeType::DIK_LCONTROL, true);
     type("\r");
     game_.saveGame(session_);
-    EXPECT_EQ(game_.getCurrentSaveFile(), "FIRST.noc");
+    EXPECT_EQ(game_.getCurrentSaveFile(), "FIRST.nsav");
 }
 
 TEST_F(CGameSaveTest, EscapeSavesNothing) {
@@ -242,8 +271,8 @@ TEST_F(CGameSaveTest, ASaveIsPickedFromTheList) {
     pressInTurn({engine::EInputCodeType::DIK_RETURN});
     game_.saveGame(session_);
     ASSERT_EQ(written_.size(), 1U);
-    EXPECT_THAT(written_.begin()->first, HasSubstr("SLOT01.NOC"));
-    EXPECT_EQ(game_.getCurrentSaveFile(), "SLOT01.NOC");
+    EXPECT_THAT(written_.begin()->first, HasSubstr("SLOT01.NSAV"));
+    EXPECT_EQ(game_.getCurrentSaveFile(), "SLOT01.NSAV");
 }
 
 TEST_F(CGameSaveTest, BackingOutOfTheListSavesNothing) {
@@ -263,11 +292,11 @@ protected:
         session_.camera.init(kCameraHeight);
     }
 
-    // 1 when AUTO.NOC has been written since the last look, else 0.
+    // 1 when AUTO.NSAV has been written since the last look, else 0.
     [[nodiscard]] int autosaves() {
         int count = 0;
         for (const auto &[path, text] : written_) {
-            if (path.ends_with("AUTO.NOC")) {
+            if (path.ends_with("AUTO.NSAV")) {
                 ++count;
             }
         }
@@ -294,7 +323,7 @@ TEST_F(CAutosaveTest, ASessionIsAutosavedAsItStarts) {
     game_.pollAutosave(session_);
     game_.renderOverlay(session_);
     EXPECT_EQ(autosaves(), 1);
-    EXPECT_EQ(game_.getCurrentSaveFile(), "AUTO.NOC");
+    EXPECT_EQ(game_.getCurrentSaveFile(), "AUTO.NSAV");
     game_.pollAutosave(session_);
     EXPECT_EQ(autosaves(), 0);
 }

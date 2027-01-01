@@ -24,6 +24,10 @@ void __cdecl engine_2d_c_drawLine_FUN_004011b0(int x1,int y1,int x2,int y2)
     return;
   }
 #endif
+#if !NOCTURNE_AUTHENTIC_LINE_STEP
+  nocturne_plot_line(x1,y1,x2,y2);
+  return;
+#endif
   local_20 = 1;
   x = x1;
   iVar2 = y2;

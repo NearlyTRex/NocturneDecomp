@@ -1,4 +1,3 @@
-#include "common/text/ascii.h"
 #include "common/text/path.h"
 #include "common/text/scanformat.h"
 #include "common/text/textscanner.h"
@@ -19,6 +18,7 @@
 #include "engine/dosio/dosio.h"
 #include "engine/keys/inputcodetype.h"
 #include "engine/keys/keys.h"
+#include "engine/package/gamecontent.h"
 #include "platform/file.h"
 #include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
@@ -28,6 +28,7 @@
 #include <format>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -52,12 +53,17 @@ void saveHeroes(const CDemonMission &mission, CSaveText &save) {
     }
 }
 
-// The text compressed; false when the file won't open or write.
-bool writeCompressed(const engine::CDosIo &dosio, std::string_view filename,
-                     std::string_view text) {
+// False for a text that isn't a save's, before the file is touched, or a file that won't open or
+// write.
+bool writeSave(const engine::CDosIo &dosio, std::string_view filename, std::string_view text,
+               const SSaveOrigin &origin) {
+    const std::optional<std::string> packed = packSave(text, origin);
+    if (!packed) {
+        return false;
+    }
     const std::unique_ptr<platform::IFile> file =
         dosio.getFile(kSaveDirectory, filename, platform::EFileMode::Write);
-    return file != nullptr && file->write(compressSave(text));
+    return file != nullptr && file->write(std::as_bytes(std::span(*packed)));
 }
 
 } // namespace
@@ -77,19 +83,21 @@ void CGame::loadGameStats(common::CTextScanner &scanner) {
 }
 
 // The original wrote the text to save\$$SAVE$$.TMP and compressed that into the save; here the
-// text is compressed from where it is held. A hero no longer there is written as none. What the
-// automap has seen follows the last section as a framed block (the decomp's
-// NOCTURNE_AUTHENTIC_AUTOMAP, unframed), then where scripts have sent characters. The save is the
-// shipped compressed one, the decomp's default; decompressSave reads a plain-text save as well.
+// text is made from where it is held into the recreation's own format
+// (research/30-save_games/spec-recreation.md, the decomp's NOCTURNE_AUTHENTIC_SAVE_FORMAT), which
+// exportSave turns into the game's. A hero no longer there is written as none. What the automap has
+// seen follows the last section as a framed block (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP), then
+// where scripts have sent characters (its NOCTURNE_AUTHENTIC_LOAD_WALK); every camera's state is
+// saved (its NOCTURNE_AUTHENTIC_SET_STATE). unpackSave reads a plain-text save as well.
 // The overload below picks the file from the save list, Ctrl giving the typed name (the decomp's
 // NOCTURNE_AUTHENTIC_SAVE_SLOTS; the NOCTURNE_AUTHENTIC_MENU its header also names gates the main
 // menu's PLAY page, not the list).
 // deferred: a setting to write the save as plain, uncompressed text, to read and compare while
 //   debugging (the decomp's NOCTURNE_AUTHENTIC_SAVE at 0), with a developer save-format setting
 // dropped: CLZWDictionary::dtor and CCodec::dtor, the temporary file's codec stream, which
-//   compressSave's in-memory compression has no need of
-// deferred: BW1-3's field notes at version 10, and BW3's .SAV at version 12 with its longer
-//   stats, with a manifest key for the save's layout
+//   packSave's in-memory compression has no need of
+// deferred: BW1-3's field notes and BW3's longer stats, which the format has room for, with
+//   CFieldNotes and BW3's stats
 // nocedit 0x004e0cd0
 // bw1 0x004d6420
 // bw2 0x004bb9b0
@@ -115,7 +123,10 @@ bool CGame::saveGame(const SGameSessionOwners &session, std::string_view filenam
     if (const std::optional<SSaveBlock> walks = saveWalks(session.mission)) {
         writeSaveBlock(save, *walks);
     }
-    if (!writeCompressed(owners_.dosio, filename, save.getText())) {
+    const SSaveOrigin origin{.game = getContent().save_format.value_or(engine::SSaveFormat{}).game,
+                             .packages = getContent().packages,
+                             .writer = std::format("recreation {}", session.build_version)};
+    if (!writeSave(owners_.dosio, filename, save.getText(), origin)) {
         session.editor_tools.showError(
             messages.getLocalizedString("Warning!  Your game didn't save."));
         return false;
@@ -139,8 +150,7 @@ void CGame::saveGame(const SGameSessionOwners &session) {
         return;
     }
     std::string name;
-    if (common::equalsIgnoringAsciiCase(common::pathExtension(current_save_file_),
-                                        kSaveExtension)) {
+    if (isSaveFilename(current_save_file_)) {
         name = current_save_file_;
     }
     if (!session.editor_tools.showFilenameInputDialog(

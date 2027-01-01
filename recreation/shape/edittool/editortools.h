@@ -66,7 +66,8 @@ public:
     void showError(std::string_view message);
     // A cleared screen with the message in its middle, shown at once. The caller formats it.
     void displayCenteredStatusMessage(std::string_view message);
-    // A pick list of the files matching search_directory\file_pattern, on the file named
+    // A pick list of the files in search_directory matching file_pattern, which may be several
+    // with ';' between them, on the file named
     // output_filename when start_on_current is set, which writes the picked file's name there.
     // False when cancelled, or after an error box when nothing matches.
     [[nodiscard]] bool showFileSelectionDialog(const SFileSelectionOwners &owners,

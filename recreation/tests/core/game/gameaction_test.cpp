@@ -48,6 +48,9 @@ TEST(GameAction, TheHotkeysHaveTheOriginalsKeys) {
     const SGameActionInfo &screenshot = getGameActionInfo(EGameAction::Screenshot);
     EXPECT_EQ(screenshot.keyboard, (SKeyChord{.code = EInputCodeType::DIK_F4}));
     EXPECT_FALSE(screenshot.developer);
+    const SGameActionInfo &perf_stats = getGameActionInfo(EGameAction::PerfStats);
+    EXPECT_EQ(perf_stats.keyboard, (SKeyChord{.code = EInputCodeType::DIK_F7}));
+    EXPECT_FALSE(perf_stats.developer);
     const SGameActionInfo &ambient_down = getGameActionInfo(EGameAction::AmbientDown);
     EXPECT_EQ(ambient_down.keyboard,
               (SKeyChord{.code = EInputCodeType::DIK_A, .alt = true, .shift = true}));

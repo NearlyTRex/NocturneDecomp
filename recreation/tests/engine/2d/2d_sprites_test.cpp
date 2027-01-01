@@ -66,6 +66,28 @@ TEST_F(C2dSpritesTest, LinesAndPointsAreSpritesToo) {
     expectDrawn(7.0F, 5.0F, 1.0F, 1.0F);
 }
 
+TEST_F(C2dSpritesTest, ALineIsDrawnWhole) {
+    two_d_.drawLine(6, 4, 1, 2);
+    EXPECT_TRUE(sprites_.drawn.empty());
+    ASSERT_EQ(sprites_.lines.size(), 1U);
+    EXPECT_EQ(sprites_.lines[0],
+              (platform::SSpriteLine{.x1 = 6, .y1 = 4, .x2 = 1, .y2 = 2, .color = kDrawn}));
+    EXPECT_EQ(screen_.pixel(6, 4), 0U);
+}
+
+// From its upper end down, as the steps are numbered.
+TEST_F(C2dSpritesTest, ALineTheClipCutsIsTheWholeLineWithItsEndsLeftOut) {
+    two_d_.clipLineGlobal(9, 4, -1, 2);
+    ASSERT_EQ(sprites_.lines.size(), 1U);
+    EXPECT_EQ(sprites_.lines[0], (platform::SSpriteLine{.x1 = -1,
+                                                        .y1 = 2,
+                                                        .x2 = 9,
+                                                        .y2 = 4,
+                                                        .left_out_first = 2,
+                                                        .left_out_last = 3,
+                                                        .color = kDrawn}));
+}
+
 TEST_F(C2dSpritesTest, WhatTheClipHidesIsNoSprite) {
     two_d_.fillRectColor(2, 5, 3, 5, kColor);
     two_d_.drawVLine(2, 5, 5);

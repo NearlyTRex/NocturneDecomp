@@ -8,6 +8,7 @@
 #include "game/save_slots.h"
 #include "menus_support.h"
 #include "nocturne_test.h"
+#include "savegame/container.h"
 
 #include <filesystem>
 #include <fstream>
@@ -31,17 +32,27 @@ void in_a_game_directory() {
     fs::current_path(dir, ec);
 }
 
-// A save of `text`, listed with `stamp`; `compressed` puts the magic in front,
-// which the stand-in decoder reads through.
+// A save of `text`, listed with `stamp`; with a magic, compressed behind it.
 void write_save(const std::string &name, const std::string &text, uint stamp,
                 const char *magic = nullptr) {
-    std::string bytes = (magic != nullptr) ? std::string(magic, 4) + text : text;
+    std::string bytes = text;
+    if (magic != nullptr)
+        bytes = nocturne::savegame::pack(text, nocturne::savegame::EContainer::Original)
+                    .replace(0, 4, std::string(magic, 4));
     std::ofstream(fs::path("save") / name, std::ios::binary) << bytes;
     stand.saves.push_back({name, (uint)bytes.size(), stamp});
 }
 
 std::string in_mission(const char *root) {
     return std::string("// .NOC file version\n9\n") + kMarker + root + "\r\nmore\n";
+}
+
+// Text that compressing makes no shorter.
+std::string noise(size_t length) {
+    std::string text;
+    for (unsigned int state = 1; text.size() < length; state = state * 1103515245u + 12345u)
+        text += (char)('0' + (state >> 16) % 64);
+    return text;
 }
 
 // The second tab-separated field of a row.
@@ -95,7 +106,7 @@ NOCTURNE_TEST(only_slotnn_names_are_slots) {
     in_a_game_directory();
     stand.reset();
     for (const char *name : {"SLOT00.NOC", "SLOTA1.NOC", "SLOT1A.NOC", "SLOT 1.NOC", "SLOT1 .NOC",
-                             "SLOT01.BAK", "SAVE01.NOC"}) {
+                             "SLOT010.NOC", "SLOT01.BAK", "SAVE01.NOC"}) {
         write_save(name, "", 1);
     }
     stand.choices.push_back(0);
@@ -114,7 +125,7 @@ NOCTURNE_TEST(a_saves_place_is_read_once) {
     in_a_game_directory();
     stand.reset();
     write_save("SLOT01.NOC", in_mission("castle1"), 10);
-    write_save("SLOT02.NOC", std::string(5000, '#') + kMarker + "castle1\n", 20, "EFD\0");
+    write_save("SLOT02.NOC", noise(12000) + kMarker + "castle1\n", 20, "EFD\0");
     write_save("SLOT03.NOC", "xyz", 30);
     write_save("SLOT04.NOC", std::string("text, but no marker\n"), 40);
     write_save("SLOT05.NOC", std::string("ends at the marker // Root name of mission"), 50);
@@ -213,6 +224,31 @@ NOCTURNE_TEST(continue_is_the_newest_save) {
     stand.saves = {{"SLOT01.NOC", 1, 50}, {"MINE.NOC", 1, 90}, {"AUTO.NOC", 1, 70}};
     CHECK_EQ(nocturne_save_continue_target(out, sizeof(out)), 1);
     CHECK_EQ(std::string(out), std::string("MINE.NOC"));
+    // An export is dated as its save is, and it is the save that is played on.
+    stand.saves = {{"MINE.NOC", 1, 90}, {"MINE.NSAV", 1, 90}, {"NOTES.NFO", 1, 99}, {"N", 1, 99}};
+    CHECK_EQ(nocturne_save_continue_target(out, sizeof(out)), 1);
+    CHECK_EQ(std::string(out), std::string("MINE.NSAV"));
+}
+
+// Either extension is a slot's. Of two saves of one name the newer is listed,
+// or the .NSAV of two written at once, in whichever order they are found.
+NOCTURNE_TEST(a_save_in_both_formats_is_one_row) {
+    in_a_game_directory();
+    stand.reset();
+    stand.saves = {{"SLOT01.NOC", 1, 10}, {"SLOT01.NSAV", 1, 20}, {"SLOT02.NSAV", 1, 30},
+                   {"SLOT02.NOC", 1, 40}, {"SLOT03.NSAV", 1, 50}, {"SLOT03.NOC", 1, 50},
+                   {"AUTO.NSAV", 1, 5},   {"SLOT04.NSAV", 1, 9},  {"SLOT04.NOC", 1, 8}};
+    const std::vector<std::string> names = {"AUTO.NSAV", "SLOT03.NSAV", "SLOT02.NOC",
+                                            "SLOT01.NSAV", "SLOT04.NSAV"};
+    for (size_t i = 0; i < names.size(); i++) {
+        stand.choices.push_back((int)i);
+        char out[64] = "";
+        CHECK_EQ(nocturne_load_pick_slot(out, sizeof(out)), 1);
+        CHECK_EQ(std::string(out), names[i]);
+    }
+    CHECK_EQ(stand.rows.size(), names.size());
+    CHECK_EQ(column(stand.rows[0], 0), std::string("Autosave"));
+    CHECK_EQ(column(stand.rows[1], 0), std::string("Slot 3"));
 }
 
 // The submenu is Continue, Start and Load; it waits until one is picked or the

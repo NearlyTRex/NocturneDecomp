@@ -137,6 +137,20 @@ TEST_F(CFileSelectionTest, AFileWithoutAnExtensionIsItsNameAlone) {
     EXPECT_EQ(file_name_, "README");
 }
 
+TEST_F(CFileSelectionTest, SeveralPatternsListTheFilesOfEach) {
+    givenFiles({{.name = "b.noc"}});
+    ON_CALL(file_system_, findFiles(std::string_view("saves\\*.sav")))
+        .WillByDefault(Return(std::vector<platform::SFileInfo>{{.name = "a.sav"}}));
+    for (const auto &[current, expected] :
+         {std::pair{"a.sav", "A.SAV"}, std::pair{"b.noc", "B.NOC"}}) {
+        file_name_ = current;
+        press(EInputCodeType::DIK_RETURN);
+        EXPECT_TRUE(editor_tools_.showFileSelectionDialog(owners_, "Load", "saves", "*.noc;*.sav",
+                                                          file_name_, true));
+        EXPECT_EQ(file_name_, expected);
+    }
+}
+
 TEST_F(CFileSelectionTest, CancellingLeavesTheNameAsItWas) {
     givenFiles({{.name = "a.noc"}});
     press(EInputCodeType::DIK_ESCAPE);

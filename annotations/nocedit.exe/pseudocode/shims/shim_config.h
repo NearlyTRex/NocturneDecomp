@@ -250,9 +250,21 @@ void nocturne_trigl_envmap_pass_end(void);
 // Gated by NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD.
 #include "game/light_filter_load.h"
 
-// Standing NPCs a save caught mid-walk (nocturne_stand_loaded_walkers), reached
-// from game.cpp's loadGame. Gated by NOCTURNE_AUTHENTIC_LOAD_WALK.
-#include "game/loaded_walkers.h"
+// What the automap, scripted walks and cameras keep in a save
+// (nocturne_save_blocks_*), reached from game.cpp's saveGame and loadGame. Gated
+// there by NOCTURNE_AUTHENTIC_AUTOMAP, NOCTURNE_AUTHENTIC_LOAD_WALK and
+// NOCTURNE_AUTHENTIC_SET_STATE.
+#include "game/save_blocks.h"
+
+// A save's camera state in the versions the Blair Witch games write
+// (nocturne_set_state_*), reached from set.cpp's loadStateInfo. Gated there by
+// NOCTURNE_AUTHENTIC_SET_STATE.
+#include "game/set_state.h"
+
+// Saves in the recreation's format (nocturne_save_format_*), reached from
+// game.cpp's saveGame, loadGame, promptLoadGame and processHotkeys. Gated by
+// NOCTURNE_AUTHENTIC_SAVE_FORMAT.
+#include "game/save_format.h"
 
 // A helper's death ending on Game Over with the hero held still
 // (nocturne_helper_death_*), reached from script.cpp's step, game.cpp's
@@ -286,8 +298,8 @@ void nocturne_trigl_envmap_pass_end(void);
 
 // The automap (nocturne_automap_*), reached from the game TU for its per-frame
 // update and draw, from the set TU to rebuild when a level's geometry lands,
-// from the menu TU for its key binding, and from the save/load keeps for the
-// explored state. Every entry point is inert under NOCTURNE_AUTHENTIC_AUTOMAP.
+// and from the menu TU for its key binding. Every entry point is inert under
+// NOCTURNE_AUTHENTIC_AUTOMAP.
 #include "game/automap.h"
 
 // The forward-step scale for scripted walks (nocturne_walk_turn_scale), reached

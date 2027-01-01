@@ -19,6 +19,7 @@ public:
                 (override));
     MOCK_METHOD(void, drawSprite, (const SSprite &sprite, const SSpriteImage &image), (override));
     MOCK_METHOD(void, drawSolidSprite, (const SSprite &sprite), (override));
+    MOCK_METHOD(void, drawLine, (const SSpriteLine &line), (override));
 };
 
 } // namespace nocturne::platform

@@ -1,6 +1,7 @@
 #include "common/video/framebuffer.h"
 #include "engine/2d/2d.h"
 #include "engine/3d/3d.h"
+#include "engine/frameoverlay.h"
 #include "engine/light/light.h"
 #include "engine/matrix/matrix.h"
 #include "engine/special/special.h"
@@ -25,6 +26,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace nocturne::wincore {
@@ -312,6 +314,84 @@ TEST_F(CWddVMemTest, TheFrameRateIsLoggedOnceASecondAtFirst) {
     }
     EXPECT_EQ(rates, std::vector<std::string>{
                          "13.0 frames a second over 1.0s (13 frames), the slowest 100.0ms"});
+}
+
+// Writes a 5 into the frame's first pixel for as long as it is shown.
+class CMarkingOverlay final : public engine::IFrameOverlay {
+public:
+    CMarkingOverlay(CWddVMem &screen, std::uint64_t &now) : screen_(screen), now_(now) {}
+
+    void drawOverFrame() override {
+        now_ += 100;
+        under_ = std::exchange(firstPixel(), std::byte{5});
+    }
+    void takeOffFrame(double present_seconds) override {
+        firstPixel() = under_;
+        presents.push_back(present_seconds);
+    }
+
+    std::vector<double> presents;
+
+private:
+    [[nodiscard]] std::byte &firstPixel() {
+        return *static_cast<std::byte *>(screen_.getScreenRows()[0]);
+    }
+
+    CWddVMem &screen_;
+    std::uint64_t &now_;
+    std::byte under_{};
+};
+
+TEST_F(CWddVMemTest, AnOverlayIsOnTheFrameOnlyWhileItIsShown) {
+    ASSERT_TRUE(wddvmem_.setScreenResolution(4, 2, 8));
+    std::uint64_t now = 0;
+    ON_CALL(clock_, getCounter).WillByDefault([&] { return now; });
+    ON_CALL(display_, present).WillByDefault([&](std::span<const std::byte> pixels, int /*pitch*/) {
+        presented_.assign(pixels.begin(), pixels.end());
+        now += 250;
+    });
+    CMarkingOverlay overlay(wddvmem_, now);
+    wddvmem_.setFrameOverlay(overlay);
+    std::byte &pixel = *static_cast<std::byte *>(wddvmem_.getScreenRows()[0]);
+    pixel = std::byte{9};
+    wddvmem_.swapBuffers();
+    EXPECT_EQ(presented_[0], std::byte{5});
+    EXPECT_EQ(pixel, std::byte{9});
+    EXPECT_THAT(overlay.presents, ::testing::ElementsAre(::testing::DoubleNear(0.25, 1e-9)));
+}
+
+TEST_F(CWddVMemTest, AnOverlayIsDrawnOnTheSurfaceWhereThatIsShown) {
+    ASSERT_TRUE(wddvmem_.setScreenResolution(4, 2, 8));
+    std::uint64_t now = 0;
+    CMarkingOverlay overlay(wddvmem_, now);
+    wddvmem_.setFrameOverlay(overlay);
+    void *const back_row = wddvmem_.getScreenRows()[0];
+    wddvmem_.openScreenDevice();
+    std::byte &surface_pixel = *static_cast<std::byte *>(wddvmem_.getScreenRows()[0]);
+    surface_pixel = std::byte{7};
+    wddvmem_.closeScreenDevice();
+    wddvmem_.swapBuffers();
+    EXPECT_EQ(presented_[0], std::byte{5});
+    EXPECT_EQ(surface_pixel, std::byte{7});
+    EXPECT_EQ(wddvmem_.getScreenRows()[0], back_row);
+}
+
+// It shows its own frame, never the surface, so the rows stay where they are.
+TEST_F(CWddVMemTest, AnOverlayIsDrawnOnTheRenderersFrameWhereThatIsShown) {
+    ASSERT_TRUE(wddvmem_.setScreenResolution(4, 2, 32));
+    startRenderer();
+    std::uint64_t now = 0;
+    CMarkingOverlay overlay(wddvmem_, now);
+    wddvmem_.setFrameOverlay(overlay);
+    wddvmem_.openScreenDevice();
+    wddvmem_.closeScreenDevice();
+    const std::byte &pixel = *static_cast<std::byte *>(wddvmem_.getScreenRows()[0]);
+    EXPECT_CALL(renderer_, toggle).WillOnce([&pixel] {
+        EXPECT_EQ(pixel, std::byte{5});
+        return 1;
+    });
+    wddvmem_.swapBuffers();
+    EXPECT_EQ(pixel, std::byte{0});
 }
 
 TEST_F(CWddVMemTest, TheRenderersSpritesDrawA32BitFrameItHolds) {

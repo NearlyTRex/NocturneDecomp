@@ -6,6 +6,7 @@
 #include "engine/package/packagedata.h"
 #include "engine/package/tomlfields.h"
 #include "engine/screendevice.h"
+#include "savegame/originalformat.h"
 
 #include <algorithm>
 #include <array>
@@ -1327,6 +1328,23 @@ TomlResult<SNextMission> readNextMission(const toml::table &table) {
         return std::unexpected(wait.error());
     }
     return SNextMission{.continue_wait = *wait};
+}
+
+TomlResult<SSaveFormat> readSaveFormat(const toml::table &table) {
+    constexpr std::string_view kWhere = "save: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"game"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    const TomlResult<std::optional<std::string>> game = readString(table, kWhere, "game");
+    if (!game) {
+        return std::unexpected(game.error());
+    }
+    SSaveFormat format{.game = game->value_or("")};
+    if (savegame::findOriginalLayout(format.game) == nullptr) {
+        return std::unexpected(std::format(
+            "{}game: not one of nocturne, blairwitch1, blairwitch2, blairwitch3", kWhere));
+    }
+    return format;
 }
 
 TomlResult<std::optional<double>> readOptionalReal(const toml::table &table, std::string_view where,
@@ -4875,7 +4893,7 @@ TomlResult<void> readHudSection(const toml::table &table, SGameContent &content)
 
 // [features]: how the game's own features behave.
 TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &content) {
-    return readSteps<13>({
+    return readSteps<14>({
         [&] { return readInto<SBattery>(table, "battery", readBattery, content.battery); },
         [&] {
             return readInto<SFlashlight>(table, "flashlight", readFlashlight, content.flashlight);
@@ -4889,6 +4907,7 @@ TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &con
             return readInto<SNextMission>(table, "next_mission", readNextMission,
                                           content.next_mission);
         },
+        [&] { return readInto<SSaveFormat>(table, "save", readSaveFormat, content.save_format); },
         [&] {
             return readInto<SFinishedAct>(table, "finished_act", readFinishedAct,
                                           content.finished_act);
@@ -5167,6 +5186,9 @@ std::string formatFeatures(const SGameContent &content) {
     if (const std::optional<SNextMission> &next = content.next_mission) {
         text += std::format("\n[features.next_mission]\ncontinue = {}\n",
                             quoteToml(getKeywordName(next->continue_wait, kContinueWaits)));
+    }
+    if (const std::optional<SSaveFormat> &format = content.save_format) {
+        text += std::format("\n[features.save]\ngame = {}\n", quoteToml(format->game));
     }
     if (const std::optional<SFinishedAct> &finished = content.finished_act) {
         text += formatFinishedAct(*finished);

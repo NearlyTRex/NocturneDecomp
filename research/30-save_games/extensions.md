@@ -1,8 +1,11 @@
-# Extending a save
+# Extending an original save
 
-How the recreation reads every game's saves, and how it adds to a save without breaking any
-reader, the shipped games' included. The additions are features any game can use, Blair Witch
-too: a modder who wants the automap in BW1 gets its save block with it.
+How every game's saves are read, and what goes after their last section. The recreation and the
+decompilation now save in a format of their own ([spec-recreation.md](spec-recreation.md)), which
+has a section for each addition. The blocks here are how the additions go in an original game's
+format: in saves written before that one, and in the text both engines load from. An export has
+none. No reader breaks on them, the shipped games' included. The additions are features any game
+can use, Blair Witch too: a modder who wants the automap in BW1 gets its save block with it.
 
 ## Reading every game's saves
 
@@ -42,34 +45,25 @@ with the manifest of the game that wrote it.
 
 ## Writing
 
-A game writes its own layout, chosen by its manifest. One small table would say which:
+An export is in the layout of the game the save is of, which the game's manifest names:
 
 ```toml
-[save]
-version = 9          # Nocturne 9; BW1 and BW2 10; BW3 12
-extension = "noc"    # BW3 "sav"
+[features.save]
+game = "nocturne"    # or "blairwitch1", "blairwitch2", "blairwitch3"
 ```
 
-The rest follows from the version and the extension:
+The layouts are in [spec-recreation.md](spec-recreation.md#to-an-original-save). The game names the
+layout because the save's version doesn't give it: BW1 and BW2 both write save version 10, with
+different set states. An export leaves out what its game's set state does; the text an engine loads
+has it in the [`Cameras`](#cameras) block.
 
-| Follows | From |
-|---|---|
-| header line | `// .<EXTENSION> file version`, in capitals |
-| field notes block | version 10 and up, from the game's `CFieldNotes` |
-| bw3's stats line and music name | version 12 |
-| bw3's gore records | the game's gore |
-
-The table doesn't exist yet. As the manifest rules have it, it arrives with the code that reads
-it, when a Blair Witch game's saves are ported. Until then the recreation writes Nocturne's
-layout at version 9.
-
-Writing an earlier game's layout keeps its saves loadable by that game's shipped binary: a BW1
-save the recreation writes loads in BW1, and a Nocturne save in retail Nocturne. Like retail
-and BW, the recreation leaves the property comments out (`CActorArchive::archiveDescription`).
+Writing the layout a game wrote keeps each section readable by that game's shipped binary. Like
+retail and BW, the recreation leaves the property comments out
+(`CActorArchive::archiveDescription`).
 
 ## Blocks after the last section
 
-The recreation's additions to a save go after the last original section:
+The recreation's and the decompilation's additions to a save go after the last original section:
 
 | Game | Last original section |
 |---|---|
@@ -85,7 +79,9 @@ They are safe there, and a save needs no new version for them:
 
 ### Framing
 
-Every block the recreation writes starts and ends with a line of its own:
+Every block starts and ends with a line of its own. The recreation (`core/game/saveblocks.cpp`),
+the decompilation (`shims/game/save_blocks.cpp`) and the library (`shared/savegame/`) write and
+read the same blocks:
 
 ```
 //-- BEGIN <Label> <lines>
@@ -112,19 +108,17 @@ The markers start with `//`, as the field notes' own `//-- BEGIN FIELD NOTES` an
 
 ### `Automap`
 
-The decompilation's automap (`AUTOMAP`) writes its block after the set state, unframed
-(`nocturne_automap_save`, `shims/game/automap.cpp`):
+What the automap has shown of the set (the decompilation's `AUTOMAP`):
 
 ```
-Automap
 <geometry file>                 the set's .GEO, as the set names it
 <x>,<y>,<z>,<complete>          the raytrace grid's size in cubes; 1 once every cube is explored
 <run> <run> <run> ...           cube counts, alternately unexplored and explored, unexplored first
 ```
 
-The recreation reads that form where the decompilation writes it, the first thing after the
-last section. It writes the same lines framed, label `Automap`. The decompilation looks only for
-its bare label, so it loads a recreation save with the level unexplored.
+**The older form.** The decompilation first wrote these lines unframed, under a bare `Automap`
+line straight after the last section. Both still read that form, taking every line to the end of
+the file as the block's.
 
 **The runs.** There are 20 runs to a line, and the last line ends however many are left. A
 level whose first cube is explored starts with a run of 0. The runs cover the grid's cubes in
@@ -146,8 +140,8 @@ automap skips the block by its count.
 ### `Walks`
 
 A save keeps each character's motion, but no build keeps where a script had sent it, so one saved
-partway along a walk played its walk on for ever once loaded. The recreation writes a line for
-each character on a scripted walk, in any game:
+partway along a walk played its walk on for ever once loaded. The block has a line for each
+character on a scripted walk, in any game (the decompilation's `LOAD_WALK`):
 
 ```
 "<walker>","<target>","<door>",<state>,<near>,<behind>,<timeout>,<turn>
@@ -165,8 +159,27 @@ each character on a scripted walk, in any game:
 **Reading:**
 - The block is read after the mission has started and the script's state is back.
 - A line that can't be read, or names an actor the mission doesn't have, is passed over.
-- An NPC still walking or running with no walk is then told to stand, as the decompilation does
-  (`LOAD_WALK`), which writes no block. That covers its saves and any from before the block.
+- An NPC still walking or running with no walk is then told to stand. That covers saves without
+  the block.
+- The decompilation has no field for `turn`, and writes 1 when `near` is below 0.
+
+### `Cameras`
+
+Each camera's ambient light and group, which a script may change, for a game whose set state is
+under version 3 and so has no room for them (the decompilation's `SET_STATE`). A line for each of
+the set's cameras, in order:
+
+```
+<ambient>,<group>
+```
+
+**Reading:**
+- A line that can't be read, or past the set's last camera, is passed over.
+- With no block the cameras keep what the set, or its set state, gave them.
+
+The recreation wrote set state version 3 for every game before it had this block. Both still
+read those saves. Retail Nocturne and BW2 don't: a set state over version 1 is fatal there
+([sections.md](sections.md#10-set-state)).
 
 ### A new block
 
@@ -183,4 +196,4 @@ each character on a scripted walk, in any game:
 
 The save list and autosave (`SAVE_SLOTS`, `AUTOSAVE`) add only file names: `SLOT01.NOC` to
 `SLOT99.NOC` and `AUTO.NOC` ([container.md](container.md#file-names)). The recreation keeps
-both. For a game that writes `.sav` they would take its extension.
+both, and an export takes its game's extension.

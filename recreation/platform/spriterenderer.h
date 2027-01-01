@@ -47,6 +47,20 @@ struct SSprite {
     bool operator==(const SSprite &) const = default;
 };
 
+// A line a pixel thick through both end pixels, in plain colour, 0xAARRGGBB. The pixels left out at
+// its first and last ends leave the rest of it where it is.
+struct SSpriteLine {
+    int x1 = 0;
+    int y1 = 0;
+    int x2 = 0;
+    int y2 = 0;
+    int left_out_first = 0;
+    int left_out_last = 0;
+    std::uint32_t color = 0xffffffff;
+
+    bool operator==(const SSpriteLine &) const = default;
+};
+
 // 2D drawn by the hardware renderer over the frame it holds. Images are kept by a key made from
 // their contents, so a changed one is another image and nothing has to say so; the renderer may
 // let any go between two draws.
@@ -65,6 +79,7 @@ public:
     virtual void drawSprite(const SSprite &sprite, const SSpriteImage &image) = 0;
     // The rectangle in plain colour.
     virtual void drawSolidSprite(const SSprite &sprite) = 0;
+    virtual void drawLine(const SSpriteLine &line) = 0;
 };
 
 // Cuts the sprite to area, and its image to the part still shown; false when none is.

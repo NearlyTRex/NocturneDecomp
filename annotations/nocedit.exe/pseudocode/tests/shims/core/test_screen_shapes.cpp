@@ -59,7 +59,13 @@ Canvas painted() {
     return canvas;
 }
 
-// drawLine_FUN_004011b0's steps, a pixel at a time.
+// Where nocturne_plot_line has plotted.
+Canvas plotted;
+
+// drawLine_FUN_004011b0's steps, a pixel at a time, its error stepped twice as
+// far.
+const int kErrorScale = 2;
+
 Canvas engine_line(int x1, int y1, int x2, int y2) {
     Canvas canvas((size_t)kSide * kSide);
     if (y2 < y1) {
@@ -75,23 +81,27 @@ Canvas engine_line(int x1, int y1, int x2, int y2) {
         if (down < across) {
             if (error > 0) {
                 y1++;
-                error -= across;
+                error -= across * kErrorScale;
             }
             x1 += step;
-            error += down;
+            error += down * kErrorScale;
         } else {
             if (error > 0) {
-                error -= down;
+                error -= down * kErrorScale;
                 x1 += step;
             }
             y1++;
-            error += across;
+            error += across * kErrorScale;
         }
     }
     return canvas;
 }
 
 } // namespace
+
+void __cdecl engine_2d_c_plotPixel_FUN_00401140(int x, int y) {
+    plotted[(size_t)(y * kSide + x)]++;
+}
 
 // Every slope, both ways about, each pixel once.
 NOCTURNE_TEST(a_line_covers_the_pixels_the_engine_steps_through) {
@@ -106,6 +116,61 @@ NOCTURNE_TEST(a_line_covers_the_pixels_the_engine_steps_through) {
             CHECK(painted() == engine_line(x, y, 16, 15));
         }
     }
+}
+
+// On the CPU image it is the same line.
+NOCTURNE_TEST(a_plotted_line_covers_the_same_pixels) {
+    for (int y = 0; y < kSide; y += 3) {
+        for (int x = 0; x < kSide; x += 3) {
+            plotted.assign((size_t)kSide * kSide, 0);
+            nocturne_plot_line(16, 15, x, y);
+            CHECK(plotted == engine_line(16, 15, x, y));
+        }
+    }
+}
+
+// The part of a canvas within the bounds.
+Canvas within(Canvas canvas, int left, int top, int right, int bottom) {
+    for (int y = 0; y < kSide; y++) {
+        for (int x = 0; x < kSide; x++) {
+            if (x < left || x > right || y < top || y > bottom)
+                canvas[(size_t)(y * kSide + x)] = 0;
+        }
+    }
+    return canvas;
+}
+
+// Cut, it is the whole line's pixels within the bounds, as sprites or plotted:
+// from inside them, across them and past them.
+NOCTURNE_TEST(a_cut_line_keeps_the_whole_lines_pixels) {
+    const int starts[][2] = {{16, 15}, {2, 3}, {29, 17}, {14, 29}};
+    for (const auto &start : starts) {
+        for (int y = 0; y < kSide; y += 3) {
+            for (int x = 0; x < kSide; x += 3) {
+                const Canvas expected =
+                    within(engine_line(start[0], start[1], x, y), 8, 10, 20, 24);
+                reset();
+                nocturne_clip_line(start[0], start[1], x, y, 8, 10, 20, 24);
+                CHECK(painted() == expected);
+                reset();
+                stand.on_target = 0;
+                plotted.assign((size_t)kSide * kSide, 0);
+                nocturne_clip_line(start[0], start[1], x, y, 8, 10, 20, 24);
+                CHECK(plotted == expected);
+                CHECK(stand.drawn.empty());
+            }
+        }
+    }
+}
+
+// One pixel off level, it turns half way along.
+NOCTURNE_TEST(a_nearly_level_line_turns_half_way) {
+    plotted.assign((size_t)kSide * kSide, 0);
+    nocturne_plot_line(0, 0, 20, 1);
+    int lower = 0;
+    for (int x = 0; x < kSide; x++)
+        lower += plotted[(size_t)(kSide + x)];
+    CHECK_EQ(lower, 10);
 }
 
 // One that keeps to a row or a column is one sprite.

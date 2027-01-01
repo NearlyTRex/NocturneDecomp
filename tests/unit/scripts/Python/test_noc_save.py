@@ -36,6 +36,12 @@ def test_nothing_compresses_to_the_magic_alone():
     assert noc_save.decompress(b"EFD\0") == b""
 
 
+def test_the_recreations_text_goes_behind_its_own_magic():
+    data = noc_save.compress(b"nsav 1\nend\n")
+    assert data[:4] == b"NSAV"
+    assert noc_save.decompress(data) == b"nsav 1\nend\n"
+
+
 def test_a_code_is_truncated_binary_against_the_entry_count():
     # 257 entries in 9 bits: the largest code is 1 0000 0000, so the code 256
     # takes its one set bit and the zeros below it are implied.

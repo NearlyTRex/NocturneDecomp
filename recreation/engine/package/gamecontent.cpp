@@ -109,6 +109,7 @@ SMergedGameContent mergeGameContent(std::span<const SGameContent *const> in_orde
         mergeValue(content.script, from->script);
         mergeValue(content.death, from->death);
         mergeValue(content.next_mission, from->next_mission);
+        mergeValue(content.save_format, from->save_format);
         mergeValue(content.finished_act, from->finished_act);
         mergeValue(content.automap, from->automap);
         mergeValue(content.flame, from->flame);

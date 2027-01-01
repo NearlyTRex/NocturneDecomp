@@ -15,9 +15,6 @@
 namespace nocturne::core {
 namespace {
 
-// The version saveStateInfo writes, BW1's and BW3's, which hold the cameras' ambient light and
-// groups after whether each is enabled.
-constexpr int kStateVersion = 3;
 // The versions that first held the cameras' ambient light, and their groups.
 constexpr int kAmbientVersion = 2;
 constexpr int kGroupVersion = 3;
@@ -63,15 +60,15 @@ void CDemonSet::loadMasterLightStates(const std::vector<bool> &states) {
     }
 }
 
-// Every game writes BW1's and BW3's version 3; Nocturne's and BW2's version 1 left out the
-// cameras' ambient light and groups, which a script may change and a load then lost.
+// As BW1 and BW3 wrote it. Nocturne and BW2 wrote version 1, without the ambient light and the
+// groups, which a script may change and a load then lost; exportSave writes each game's own.
 // nocedit 0x005711b0
 // bw1 0x00555d20
 // bw2 0x00534a10
 // bw3 0x0053b6e0
 void CDemonSet::saveStateInfo(CSaveText &save) const {
     save.write(std::format("// Set state version\n{}\n// Camera count, enabled list\n{}\n",
-                           kStateVersion, cameras_.size()));
+                           kGroupVersion, cameras_.size()));
     for (const C3DSCamera &camera : cameras_) {
         save.write(std::format("{}\n", camera.getEnabled() ? 1 : 0));
     }
@@ -86,7 +83,8 @@ void CDemonSet::saveStateInfo(CSaveText &save) const {
 }
 
 // Every game reads all three versions, as BW1 and BW3 did; Nocturne's and BW2's read only the
-// first. The caller warns of cameras that don't match, which the original's warned of here.
+// first (the decomp's NOCTURNE_AUTHENTIC_SET_STATE). The caller warns of cameras that don't match,
+// which the original's warned of here.
 // nocedit 0x00571230
 // bw1 0x00555e30
 // bw2 0x00534a90
@@ -95,7 +93,7 @@ bool CDemonSet::loadStateInfo(common::CTextScanner &scanner) {
     scanner.skipLine();
     int version = 0;
     common::scanFormat(scanner, "%d\n", version);
-    if (version < 1 || version > kStateVersion) {
+    if (version < 1 || version > kGroupVersion) {
         common::displayErrorAndQuit(
             std::format("Set saveState info is invalid version {}", version));
     }

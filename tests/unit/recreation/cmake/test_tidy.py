@@ -86,6 +86,27 @@ def run_main(monkeypatch, tmp_path, *extra):
                       "-j", "2", *extra])
 
 
+def test_shared_code_is_checked_with_the_source_directorys_config(monkeypatch, tmp_path, capsys):
+    src, build = project(tmp_path)
+    shared = tmp_path / "shared" / "lib"
+    shared.mkdir(parents = True)
+    source = shared / "s.cpp"
+    source.write_text("int s;\n")
+    commands = []
+
+    def recording_run(command, **options):
+        commands.append(command)
+        return fake_run(command, **options)
+
+    monkeypatch.setattr(tidy.subprocess, "run", recording_run)
+    (build / "compile_commands.json").write_text(json.dumps(
+        [{"directory": str(build), "file": str(source), "command": f"clang++ -c {source}"}]))
+    assert tidy.main(["--clang-tidy", "clang-tidy", "--source-dir", str(src), "--build-dir",
+                      str(build), "--shared-dir", str(tmp_path / "shared")]) == 0
+    assert "checked shared/lib/s.cpp" in capsys.readouterr().out
+    assert f"--config-file={src / '.clang-tidy'}" in commands[-1]
+
+
 def test_a_clean_file_is_cached_and_skipped_next_time(monkeypatch, tmp_path, capsys):
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))

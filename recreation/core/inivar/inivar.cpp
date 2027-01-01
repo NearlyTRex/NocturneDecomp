@@ -251,8 +251,8 @@ void writePodSettings(engine::CIniFile &file, const engine::SPodSettings &settin
 // are the packages', which aren't loaded yet. A game whose folder ships no ini, as Blair Witch's
 // empty SYSTEM, is given an empty one, so it starts from the defaults the reads give; only one
 // that can't be made writable is fatal (the decomp's NOCTURNE_AUTHENTIC_MISSING_INI).
-// deferred: F8's logging and F7's frame rate overlay settings read from [Debug], with the
-//   logging switch and the overlay (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
+// deferred: F8's logging setting read from [Debug], with the logging switch (the decomp's
+//   NOCTURNE_AUTHENTIC_HOTKEYS)
 // deferred: BW1's and BW2's puzzleDifficultyMode and combatDifficultyMode read into the game's
 //   difficulties, with each game's own ini file
 // deferred: an ini that isn't there written from the settings its game's installer copied, not
@@ -280,6 +280,7 @@ void readIniData(engine::CIni &ini, platform::IFileSystem &file_system,
     file.readIniHeader("Debug");
     readFlag(file, "logConsoleFlag", owners.console.file_logging_enabled);
     readFlag(file, "headOfHorrorCheat", owners.game.head_of_horror_cheat);
+    readFlag(file, "perfStats", owners.game.perf_stats);
     readPodSettings(file, owners.pod);
 }
 
@@ -306,6 +307,7 @@ void writeIniData(engine::CIni &ini, const SIniDataOwners &owners) {
     file.readIniHeader("Debug");
     file.setInteger("logConsoleFlag", owners.console.file_logging_enabled);
     file.setInteger("headOfHorrorCheat", owners.game.head_of_horror_cheat);
+    file.setInteger("perfStats", owners.game.perf_stats);
     writePodSettings(file, owners.pod.getSettings());
 }
 

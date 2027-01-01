@@ -190,6 +190,7 @@ void CGlDevice::clearColor() {
     scene_.bind();
     gl_.ClearColor(0.0F, 0.0F, 0.0F, 1.0F);
     gl_.Clear(GL_COLOR_BUFFER_BIT);
+    frame_has_2d_ = false;
     // While locked the image is the frame, and unlocking would upload it over the clear.
     if (frame_locked_) {
         std::ranges::fill(image_, std::byte{0});

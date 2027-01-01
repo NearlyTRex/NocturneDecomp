@@ -4,6 +4,7 @@
 #include "shape/edittool/picklist.h"
 #include "support/newmsg/newmsg.h"
 
+#include <ranges>
 #include <string>
 #include <string_view>
 
@@ -31,8 +32,10 @@ bool CEditorTools::showFileSelectionDialog(const SFileSelectionOwners &owners,
                                            std::string_view file_pattern,
                                            std::string &output_filename, bool start_on_current) {
     CPickList list(owners.pick_list);
-    list.populateFromFileSearch(owners.pod, owners.file_system, owners.local_time, search_directory,
-                                file_pattern);
+    for (const auto pattern : std::views::split(file_pattern, ';')) {
+        list.populateFromFileSearch(owners.pod, owners.file_system, owners.local_time,
+                                    search_directory, std::string_view(pattern));
+    }
     if (list.getItemCount() < 1) {
         showError(owners.messages.getLocalizedString("No files found"));
         return false;

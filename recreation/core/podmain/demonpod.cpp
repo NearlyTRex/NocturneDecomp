@@ -138,9 +138,11 @@ void CDemonPod::loadPackages(engine::EArchiveUnpacking unpacking) {
     game_folder_ = game.folder;
     chooseGame(game);
     std::vector<const engine::SGameContent *> content;
+    std::vector<std::string> ids;
     for (engine::SPackage &package : order.packages | std::views::reverse) {
         if (loadPackage(package)) {
             content.push_back(&package.manifest.game);
+            ids.push_back(package.manifest.id);
         }
     }
     mounted_count_ = getPodFiles().size();
@@ -150,6 +152,8 @@ void CDemonPod::loadPackages(engine::EArchiveUnpacking unpacking) {
         report(note);
     }
     game_content_ = std::move(merged.content);
+    std::ranges::reverse(ids);
+    game_content_.packages = std::move(ids);
     if (packages_.empty() && reporting_) {
         // They were tried latest first.
         std::ranges::reverse(left_out_);

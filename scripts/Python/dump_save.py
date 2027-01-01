@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Decompress a Nocturne or Blair Witch saved game and show its sections.
 
-A save is the text CGame::saveGame writes, LZW-compressed behind a four-byte
-magic ("EFD\\0"; "LZW" is read too, and a save with neither is plain text).
-The sections are split as each one's writer lays it out, gated by the save's
-version as CGame::loadGame gates them. See research/30-save_games/.
+A save is text, LZW-compressed behind a four-byte magic ("EFD\\0", or "NSAV" in
+the recreation's format; "LZW" is read too, and a save with none is plain text).
+An original game's sections are split as each one's writer lays it out, gated by
+the save's version as CGame::loadGame gates them; the recreation's are named and
+counted in the text. See research/30-save_games/, whose spec pages give both.
 
 Usage:
     dump_save.py FILE [...]            each section, its lines and a summary
@@ -21,7 +22,11 @@ import command_line
 # stream starts after the fourth byte either way.
 MAGIC = b"EFD\0"
 OLD_MAGIC = b"LZW"
+RECREATION_MAGIC = b"NSAV"
 MAGIC_SIZE = 4
+# What the recreation's text starts with, and its format's version this reads.
+RECREATION_START = "nsav "
+RECREATION_VERSION = 1
 # CLZWCompress(0x8000, 8): the dictionary's size, and the bits of a value.
 DICTIONARY_SIZE = 0x8000
 VALUE_BITS = 8
@@ -112,8 +117,9 @@ def _read_code(reader, highest, width):
 
 
 def read_text(data):
-    """A save's text: decompressed after either magic, as written otherwise, in text mode."""
-    if len(data) >= MAGIC_SIZE and (data[:MAGIC_SIZE] == MAGIC or data[:3] == OLD_MAGIC):
+    """A save's text: decompressed after any of the magics, as written otherwise, in text mode."""
+    compressed = data[:MAGIC_SIZE] in (MAGIC, RECREATION_MAGIC) or data[:3] == OLD_MAGIC
+    if len(data) >= MAGIC_SIZE and compressed:
         data = decompress(data[MAGIC_SIZE:])
     return data.decode("latin-1").replace("\r\n", "\n")
 
@@ -178,6 +184,8 @@ def parse(text):
     after the last section the version admits are a section of their own.
     """
     lines = _Lines(text)
+    if text.startswith(RECREATION_START):
+        return _recreation(lines)
     sections = []
 
     def section(name, reader):
@@ -226,6 +234,61 @@ def parse(text):
         lines.position = len(lines.lines)
         sections.append(("unread", first, lines.position, f"{left} lines no section reads"))
     return sections
+
+
+# The recreation's format: "section <name> <version> <lines>", that many lines, and "end" after the
+# last. Every line but the mission's is a field, "<key> = <value>, <value>, ...".
+SECTION_HEADER = re.compile(r"section ([a-z0-9_]+) (\d+) (\d+)")
+TEXT_VALUE = r'"(?:[^"\\]|\\["\\nrt])*"'
+FIELD = re.compile(rf'([a-z_]+) *= *(?:{TEXT_VALUE}|[^ ,"]+)(?: *, *(?:{TEXT_VALUE}|[^ ,"]+))* *')
+NEEDED_SECTIONS = ("save", "mission", "heroes", "events", "script")
+
+
+def _recreation(lines):
+    """The sections of a save in the recreation's format, as parse gives them."""
+    first = lines.take("the format's version")
+    version = first[len(RECREATION_START):]
+    if not version.isdigit() or int(version) > RECREATION_VERSION:
+        raise SaveFormatError(1, f"format version '{version}' is not one this reads")
+    sections = [("header", 1, 1, f"the recreation's format, version {version}")]
+    while lines.take("a section or 'end'") != "end":
+        header = lines.lines[lines.position - 1]
+        match = SECTION_HEADER.fullmatch(header)
+        if match is None:
+            raise SaveFormatError(lines.position, f"expected a section, found '{header}'")
+        name, count = match.group(1), int(match.group(3))
+        if name in [entry[0] for entry in sections]:
+            raise SaveFormatError(lines.position, f"the section '{name}' is there twice")
+        start = lines.position
+        if name == "mission":
+            summary = _mission(lines)
+            if lines.position - start != count:
+                raise SaveFormatError(lines.position, f"the mission has {lines.position - start} "
+                                                      f"lines, its section says {count}")
+        else:
+            summary = _fields(lines, count)
+        sections.append((name, start, lines.position, f"version {match.group(2)}, {summary}"))
+    missing = [name for name in NEEDED_SECTIONS if name not in [entry[0] for entry in sections]]
+    if missing:
+        raise SaveFormatError(lines.position, f"missing sections: {', '.join(missing)}")
+    if not lines.at_end():
+        left = len(lines.lines) - lines.position
+        sections.append(("unread", lines.position + 1, len(lines.lines),
+                         f"{left} lines no section reads"))
+    return sections
+
+
+def _fields(lines, count):
+    """A section's fields read past: each key, and how many times it is there when more than one."""
+    keys = {}
+    for _ in range(count):
+        line = lines.take("a field")
+        match = FIELD.fullmatch(line)
+        if match is None:
+            raise SaveFormatError(lines.position, f"not a field: '{line}'")
+        keys[match.group(1)] = keys.get(match.group(1), 0) + 1
+    shown = [key if times == 1 else f"{key} x{times}" for key, times in keys.items()]
+    return ", ".join(shown) or "empty"
 
 
 def _mission(lines):
@@ -395,7 +458,7 @@ def _framed_block(lines):
                                                   f"its BEGIN line says {count}")
     else:
         lines.skip(count, f"a line of the {label} block")
-        summary = f"{count} lines, a block no game here reads"
+        summary = f"{count} lines, a block this doesn't read"
     end = lines.take(f"the END line of {label}")
     if end != f"{BLOCK_END}{label}":
         raise SaveFormatError(lines.position, f"expected '{BLOCK_END}{label}', found '{end}'")
@@ -421,8 +484,30 @@ def _automap_body(lines):
     return f"grid {x}x{y}x{z}, {runs} runs over {cubes} cubes, complete {complete}"
 
 
-# The recreation's blocks whose layout this reads; any other is passed over by its count.
-KNOWN_BLOCKS = {"Automap": _automap_body}
+WALK_LINE = re.compile(r'"[^"]+","[^"]+","[^"]+",\d+(,[^,]+){3},[01]')
+CAMERA_LINE = re.compile(r"[^,]+,-?\d+")
+
+
+def _rows_body(pattern, noun):
+    """The reader of a block that is a line of that pattern for each of what it holds."""
+    def body(lines):
+        count = 0
+        while not lines.at_end() and not lines.peek().startswith(BLOCK_END):
+            line = lines.take(f"a line of {noun}")
+            if pattern.fullmatch(line) is None:
+                raise SaveFormatError(lines.position, f"not one of the {noun}: '{line}'")
+            count += 1
+        return f"{count} {noun}"
+    return body
+
+
+# The recreation's and the decompilation's blocks whose layout this reads; any other is passed
+# over by its count.
+KNOWN_BLOCKS = {
+    "Automap": _automap_body,
+    "Walks": _rows_body(WALK_LINE, "walks"),
+    "Cameras": _rows_body(CAMERA_LINE, "cameras"),
+}
 
 
 def main(argv=None):

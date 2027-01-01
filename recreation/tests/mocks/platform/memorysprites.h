@@ -44,9 +44,13 @@ public:
     void drawSolidSprite(const SSprite &sprite) override {
         drawn.push_back({.sprite = sprite, .image = std::nullopt});
     }
+    void drawLine(const SSpriteLine &line) override {
+        lines.push_back(line);
+    }
 
     std::vector<SKept> kept;
     std::vector<SDrawn> drawn;
+    std::vector<SSpriteLine> lines;
 
 private:
     SSpriteImage keep(std::uint64_t key, const common::SExtent &size,

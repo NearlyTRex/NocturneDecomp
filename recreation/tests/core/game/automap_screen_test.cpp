@@ -314,6 +314,31 @@ TEST_F(CAutomapScreenTest, ThePanMovesTheViewWithinTheLevel) {
     EXPECT_EQ(heroAfter({.recentre = true}, 1.0F), std::pair(kCentre, kCentre));
 }
 
+// However far the pan goes in a frame, the wall keeps its length and its place beside the hero.
+TEST_F(CAutomapScreenTest, TheMapSlidesAsOnePictureUnderThePan) {
+    givenLevel();
+    open(130);
+    const auto wallFromHero = [this] {
+        render();
+        const auto [hero_x, hero_y] = heroAt();
+        std::vector<std::pair<int, int>> wall;
+        for (int y = 0; y < kSize; ++y) {
+            for (int x = 0; x < kSize; ++x) {
+                if (at(x, y) == kGrass) {
+                    wall.emplace_back(x - hero_x, y - hero_y);
+                }
+            }
+        }
+        return wall;
+    };
+    const std::vector<std::pair<int, int>> wall = wallFromHero();
+    EXPECT_FALSE(wall.empty());
+    for (int i = 0; i < 20; ++i) {
+        frame({.strafe_right = true, .walk = true}, 0.05F);
+        EXPECT_EQ(wallFromHero(), wall) << i;
+    }
+}
+
 // The stick's y is down the screen; the turns pan only while the strafes don't.
 TEST_F(CAutomapScreenTest, TheStickPansInPlaceOfTheBindingsAndTheTurnsAfterTheStrafes) {
     givenLevel();

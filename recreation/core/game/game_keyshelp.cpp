@@ -30,8 +30,8 @@ struct SHelpHotkey {
     std::string_view label;
 };
 
-// The original's F1, F2, F3, F5, F6 and F9, and the F4, F11 and F12 it left out; Escape after
-// them is the pause menu's own.
+// The original's F1, F2, F3, F5, F6 and F9, the F4, F11 and F12 it left out, and the enhanced
+// game's F7; Escape after them is the pause menu's own.
 constexpr auto kHelpHotkeys = std::to_array<SHelpHotkey>({
     {.action = EGameAction::KeysHelp, .label = "keys_help_toggle"},
     {.action = EGameAction::SaveGame, .label = "keys_help_save"},
@@ -39,6 +39,7 @@ constexpr auto kHelpHotkeys = std::to_array<SHelpHotkey>({
     {.action = EGameAction::Screenshot, .label = "hotkey_screenshot"},
     {.action = EGameAction::Mute, .label = "keys_help_mute"},
     {.action = EGameAction::QuickSave, .label = "keys_help_quick_save"},
+    {.action = EGameAction::PerfStats, .label = "hotkey_perf_stats"},
     {.action = EGameAction::QuickLoad, .label = "keys_help_quick_load"},
     {.action = EGameAction::GammaDown, .label = "hotkey_gamma_down"},
     {.action = EGameAction::GammaUp, .label = "hotkey_gamma_up"},
@@ -55,7 +56,6 @@ constexpr auto kHelpHotkeys = std::to_array<SHelpHotkey>({
 // column's top is dropped, and the text is drawn at the screen's text scale, or the largest half
 // below it at which every row fits inside its column, three columns at most. BW1's and BW3's help
 // listed the rows in an order of its own.
-// deferred: F7's frame rate overlay row, with the overlay and its key (NOCTURNE_AUTHENTIC_HOTKEYS)
 // deferred: F8's logging row, with the logging switch and its key (NOCTURNE_AUTHENTIC_HOTKEYS)
 // deferred: F10's cheat code row, with the cheat code entry (NOCTURNE_AUTHENTIC_HOTKEYS)
 // deferred: the main menu's section, Ctrl+F's file manager and Ctrl+H's and Ctrl+J's network

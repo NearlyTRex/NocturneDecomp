@@ -445,10 +445,11 @@ TEST_F(CInivarTest, ValuesOutsideTheirSettingsAreIgnored) {
 }
 
 TEST_F(CInivarTest, ReadsTheDebugSection) {
-    text_ = "[Debug]\r\nlogConsoleFlag=1\r\nheadOfHorrorCheat=1\r\n";
+    text_ = "[Debug]\r\nlogConsoleFlag=1\r\nheadOfHorrorCheat=1\r\nperfStats=1\r\n";
     read();
     EXPECT_EQ(console_.file_logging_enabled, 1);
     EXPECT_EQ(game_.head_of_horror_cheat, 1);
+    EXPECT_EQ(game_.perf_stats, 1);
 }
 
 TEST_F(CInivarTest, ReadsThePodChecks) {
@@ -527,6 +528,7 @@ TEST_F(CInivarTest, WritesEverySettingBackToItsSection) {
     EXPECT_THAT(text_, HasSubstr("autosave=1\r\n"));
     EXPECT_THAT(text_, HasSubstr("automap=1\r\n"));
     EXPECT_THAT(text_, HasSubstr("logConsoleFlag=1\r\n"));
+    EXPECT_THAT(text_, HasSubstr("perfStats=0\r\n"));
 }
 
 TEST_F(CInivarTest, ACensoredGameLeavesItsCensoredSettingsUnwritten) {

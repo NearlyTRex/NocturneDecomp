@@ -41,6 +41,7 @@ enum class EInputCodeType : std::uint16_t;
 enum class EMenuAction : std::uint8_t;
 enum class EPodAuditOperation : std::uint8_t;
 enum class EPodState : std::uint8_t;
+class IFrameOverlay;
 class IGameClock;
 class IRawInput;
 class IScreenDevice;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/render/renderstate.h"
+#include "common/render/screenvertex.h"
 #include "platform/gl/glapi.h"
 #include "platform/spriterenderer.h"
 
@@ -37,6 +38,7 @@ public:
                                 std::span<const std::uint32_t> pixels) override;
     void drawSprite(const SSprite &sprite, const SSpriteImage &image) override;
     void drawSolidSprite(const SSprite &sprite) override;
+    void drawLine(const SSpriteLine &line) override;
 
     // The next sprite states its pipeline again: something else is about to state its own.
     void endRun();
@@ -74,6 +76,8 @@ private:
     void clearSheet();
     void openRun(const SSprite &sprite, GLuint texture);
     void addQuad(const SSprite &sprite, const SSpriteImage &image);
+    // Round the shape from its top left.
+    void addCorners(std::span<const common::SScreenVertex, 4> corners);
 
     const SGlApi &gl_;
     CGlDevice &device_;

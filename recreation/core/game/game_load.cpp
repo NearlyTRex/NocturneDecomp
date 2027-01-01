@@ -11,6 +11,7 @@
 #include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/saveblocks.h"
+#include "core/game/savedcameras.h"
 #include "core/game/savedwalks.h"
 #include "core/game/savefile.h"
 #include "core/game/saveslots.h"
@@ -25,10 +26,12 @@
 #include "engine/dosio/dosio.h"
 #include "engine/keys/inputcodetype.h"
 #include "engine/keys/keys.h"
+#include "engine/package/gamecontent.h"
 #include "shape/edittool/editortools.h"
 #include "support/newmsg/newmsg.h"
 
 #include <array>
+#include <expected>
 #include <format>
 #include <memory>
 #include <optional>
@@ -42,7 +45,7 @@ namespace nocturne::core {
 namespace {
 
 // What the file dialog lists in save\.
-constexpr std::string_view kSaveFilePattern = "*.noc";
+constexpr std::string_view kSaveFilePattern = "*.nsav;*.noc;*.sav";
 // The frames the loading screen counts out for a save, in every game.
 constexpr int kLoadingFrames = 9;
 // What a save older than any that can be loaded starts with.
@@ -84,23 +87,23 @@ std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
 // for the same file after an old one, read on from the file it had closed after a missing hero,
 // and wrote past its list for a fifth. The local hero is the first, as getLocalHero has it,
 // whatever the save's index says. The blocks after the last section follow, read once the mission
-// has started: what the automap has seen (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP, which wrote its
-// block unframed). As in the enhanced game, the save is picked from the save list's rows, Ctrl
-// giving the file dialog (the decomp's NOCTURNE_AUTHENTIC_SAVE_SLOTS; the
-// NOCTURNE_AUTHENTIC_MENU its header also names gates the main menu's PLAY page, not the list),
-// and the editor font is the menu font while loading and put back
-// however the load ends (the decomp's NOCTURNE_AUTHENTIC_MENU_FONT). The walks scripts had
+// has started: what the automap has seen (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP). As in the
+// enhanced game, the save is picked from the save list's rows, Ctrl giving the file dialog (the
+// decomp's NOCTURNE_AUTHENTIC_SAVE_SLOTS; the NOCTURNE_AUTHENTIC_MENU its header also names gates
+// the main menu's PLAY page, not the list), and the editor font is the menu font while loading and
+// put back however the load ends (the decomp's NOCTURNE_AUTHENTIC_MENU_FONT). The walks scripts had
 // characters on go on, and an NPC walking in a save that holds none stands
-// (NOCTURNE_AUTHENTIC_LOAD_WALK).
+// (NOCTURNE_AUTHENTIC_LOAD_WALK). The cameras' ambient light and groups come back, in a game whose
+// set state leaves them out too (NOCTURNE_AUTHENTIC_SET_STATE). The save is in the recreation's
+// format or an original game's (NOCTURNE_AUTHENTIC_SAVE_FORMAT).
 // dropped: CLZWDecompress::process, CLZWDecompress::finalize, CLZWDictionary::dtor and
-//   CCodec::dtor, the temporary file's codec stream, which decompressSave's in-memory read has no
-//   need of
+//   CCodec::dtor, the temporary file's codec stream, which unpackSave's in-memory read has no need
+//   of
 // deferred: the light filters the script added before its first wait put back (the decomp's
 //   NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD), with the shim's nocturne_light_filter_load_replay
-// deferred: BW1-3's field notes cleared before and after, and read at version 10, with
-//   CFieldNotes
-// deferred: BW3's .sav saves, their longer stats and the JustLoadedGame event raised before the
-//   mission runs, with a manifest key for the save's layout
+// deferred: BW1-3's field notes cleared before and after, and read, with CFieldNotes
+// deferred: BW3's longer stats, and its JustLoadedGame event raised before the mission runs, with a
+//   manifest key for it
 // nocedit 0x004e12b0
 // nocturne 0x004a4170
 // bw1 0x004d6990
@@ -128,8 +131,8 @@ void CGame::loadGame(const SChapterSelectOwners &owners,
 
 // The save is picked from askForSave's save list, Ctrl giving the file dialog (the decomp's
 // NOCTURNE_AUTHENTIC_SAVE_SLOTS; the NOCTURNE_AUTHENTIC_MENU its header also names gates the main
-// menu's PLAY page, not the list).
-// deferred: BW3's .sav saves, with a manifest key for the save's layout
+// menu's PLAY page, not the list). The saves of every format are listed together, BW3's .sav among
+// them (NOCTURNE_AUTHENTIC_SAVE_FORMAT).
 // nocedit 0x004e36f0
 // nocturne 0x004a6570
 // bw1 0x004d85f0
@@ -147,8 +150,7 @@ std::optional<std::string> CGame::askForSave(const SGameSessionOwners &session) 
                                                current_save_file_);
     }
     std::string name;
-    if (common::equalsIgnoringAsciiCase(common::pathExtension(current_save_file_),
-                                        kSaveExtension)) {
+    if (isSaveFilename(current_save_file_)) {
         name = current_save_file_;
     }
     if (!session.editor_tools.showFileSelectionDialog(
@@ -184,11 +186,18 @@ CGame::ESaveRead CGame::readSave(const SChapterSelectOwners &owners, std::string
             owners.messages.getLocalizedString("Can't open saved game file."));
         return ESaveRead::Failed;
     }
+    const std::expected<std::string, std::string> unpacked =
+        unpackSave(*file, getContent().save_format.value_or(engine::SSaveFormat{}).game);
+    if (!unpacked) {
+        owners.editor_tools.showError(
+            std::format("Can't load saved game {}: {}", filename, unpacked.error()));
+        return ESaveRead::Failed;
+    }
     const bool keep_assets = common::equalsIgnoringAsciiCase(current_save_file_, filename);
     if (!keep_assets) {
         current_save_file_ = filename;
     }
-    const std::string text = common::toTextMode(decompressSave(std::as_bytes(std::span(*file))));
+    const std::string text = common::toTextMode(*unpacked);
     common::CTextScanner scanner(text);
     const std::optional<int> version = readSaveVersion(scanner);
     if (!version) {
@@ -261,6 +270,7 @@ void CGame::readSaveState(const SGameSessionOwners &session, common::CTextScanne
     const std::vector<SSaveBlock> blocks = readSaveBlocks(scanner, kUnframedBlocks);
     session.automap.load(blocks);
     loadWalks(blocks, session.mission);
+    loadCameras(blocks, session.set);
 }
 
 } // namespace nocturne::core

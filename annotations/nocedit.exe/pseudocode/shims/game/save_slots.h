@@ -21,16 +21,19 @@
 // in step with the directory, so a save deleted or copied in from elsewhere is
 // simply there or not there the next time the list is built.
 //
+// With NOCTURNE_AUTHENTIC_SAVE_FORMAT at 0 a save is written as .NSAV
+// (save_format.h), and either extension is a slot. Of two saves that differ only
+// there, the lists show the newer, or the .NSAV of two written at once.
+//
 // A save this build did not write is still listed. The row falls back to its
 // filename, which is what the shipped list showed for everything.
 //
-// WHERE THE ROW TEXT COMES FROM. Out of the save itself. A .NOC written with
-// NOCTURNE_AUTHENTIC_SAVE=1 is LZW over a plain-text stream behind an "EFD"
-// magic, and the mission root name sits near the front of that stream, behind
-// two comments and a version line (CDemonMission::writeFile's "// Root name of
-// mission"). The alternative would be a sidecar index written beside the saves,
-// which is cheaper and can disagree with the directory. This cannot disagree
-// with anything.
+// WHERE THE ROW TEXT COMES FROM. Out of the save itself. Either format is LZW
+// over a plain-text stream behind a magic, and the mission root name sits near
+// the front of that stream, behind two comments and a version line
+// (CDemonMission::writeFile's "// Root name of mission"). The alternative would
+// be a sidecar index written beside the saves, which is cheaper and can disagree
+// with the directory. This cannot disagree with anything.
 //
 // Only the head of each save is decompressed — see SAVE_HEAD_BYTES — and the
 // result is cached against the file's size and timestamp. The scan itself runs
@@ -124,7 +127,7 @@ int nocturne_save_pick_slot(char *out, int out_size);
 // Runs the load pick list and writes the chosen save's filename into `out`.
 // Returns 1 on a choice, 0 if the player backed out or save\ holds nothing.
 //
-// Lists every save\*.noc, not only SLOTnn.NOC — a save named by the shipped
+// Lists every save in save\, not only SLOTnn.NOC — a save named by the shipped
 // typed-filename dialog is a save, and hiding it would make CTRL a trapdoor.
 int nocturne_load_pick_slot(char *out, int out_size);
 

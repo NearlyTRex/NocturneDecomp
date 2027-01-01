@@ -122,6 +122,27 @@ TEST_F(CKeyBindingsTest, PickingACodeRebindsIt) {
     EXPECT_EQ(frames_, 13);
 }
 
+// So that a hotkey read on every screen, such as the performance stats', can be bound.
+TEST_F(CKeyBindingsTest, TheGameKnowsAKeyIsBeingBoundUntilItIsLetGo) {
+    std::vector<bool> binding;
+    std::vector<EStep> steps = openForward();
+    bindQ(steps);
+    leave(steps);
+    for (EStep &step : steps) {
+        step = [this, &binding, step] {
+            binding.push_back(game_.is_binding_key);
+            if (step) {
+                step();
+            }
+        };
+    }
+    run(std::move(steps));
+    EXPECT_FALSE(binding.front());
+    EXPECT_THAT(binding, ::testing::Contains(true));
+    EXPECT_FALSE(binding.back());
+    EXPECT_FALSE(game_.is_binding_key);
+}
+
 // The rows are the game's, in its order.
 TEST_F(CKeyBindingsTest, TheRowsAreTheGames) {
     common::required(game_parts_.getContent().controls).bindings = {
@@ -372,7 +393,7 @@ TEST_F(CKeyBindingsTest, TheDevelopersHotkeysAreListedInDeveloperModeAlone) {
         steps.push_back(tap(EInputCodeType::DIK_ESCAPE));
         run(std::move(steps));
         const EGameAction last =
-            developer ? EGameAction::ScriptResetDialog : EGameAction::Screenshot;
+            developer ? EGameAction::ScriptResetDialog : EGameAction::PerfStats;
         EXPECT_THAT(bindings(last), ElementsAre(EInputCodeType::DIK_Q)) << developer;
     }
 }

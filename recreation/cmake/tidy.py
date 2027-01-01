@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Runs clang-tidy over the recreation, skipping files a previous run found clean.
 
-A file is checked when it is a source or test file, or a header check for a module header that
-no .cpp includes directly; every other header is reported through the files that include it.
+A file is checked when it is a source or test file, a source of the code shared with the
+decompilation, or a header check for a module header that no .cpp includes directly; every other
+header is reported through the files that include it.
 A clean result is cached under the hash of the file's preprocessed source (comments kept, so a
 NOLINT edit counts), the tidy configs and the clang-tidy version, so an unchanged file is skipped.
 Failures are never cached.
@@ -39,6 +40,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clang-tidy", required=True)
     parser.add_argument("--source-dir", type=Path, required=True)
+    parser.add_argument("--shared-dir", type=Path, help="code outside the source directory to check")
     parser.add_argument("--build-dir", type=Path, required=True)
     parser.add_argument("--cache-dir", type=Path, help="where clean results are kept; none disables")
     parser.add_argument("-j", "--jobs", type=int, default=default_jobs())
@@ -52,13 +54,14 @@ def included_headers(source_dir: Path) -> set[str]:
     return included
 
 
-def select(entries: list[dict], source_dir: Path, build_dir: Path) -> list[dict]:
+def select(entries: list[dict], source_dir: Path, build_dir: Path,
+           shared_dir: Path | None = None) -> list[dict]:
     checks = build_dir / "header_checks"
     included = included_headers(source_dir)
     chosen = []
     for entry in entries:
         path = Path(entry["file"])
-        if path.is_relative_to(source_dir):
+        if path.is_relative_to(source_dir) or (shared_dir and path.is_relative_to(shared_dir)):
             chosen.append(entry)
         elif path.is_relative_to(checks):
             header = path.relative_to(checks).as_posix().removesuffix(".cpp")
@@ -117,10 +120,13 @@ class Run:
     def check(self, entry: dict) -> None:
         start = time.monotonic()
         path = Path(entry["file"])
-        name = (path.relative_to(self.args.source_dir) if path.is_relative_to(self.args.source_dir)
-                else path.relative_to(self.args.build_dir)).as_posix()
+        roots = [self.args.source_dir, self.args.build_dir]
+        if self.args.shared_dir:
+            roots.append(self.args.shared_dir.parent)
+        name = next(path.relative_to(root) for root in roots if path.is_relative_to(root)).as_posix()
         command = [self.args.clang_tidy, f"-p={self.args.build_dir}", "-quiet"]
-        # Header checks sit in the build tree, where clang-tidy would not find the config.
+        # Header checks sit in the build tree and shared code beside the source directory, where
+        # clang-tidy would not find the config.
         if not path.is_relative_to(self.args.source_dir):
             command.append(f"--config-file={self.config}")
         command.append(str(path))
@@ -169,8 +175,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     args.source_dir = args.source_dir.resolve()
     args.build_dir = args.build_dir.resolve()
+    if args.shared_dir:
+        args.shared_dir = args.shared_dir.resolve()
     entries = json.loads((args.build_dir / "compile_commands.json").read_text())
-    chosen = select(entries, args.source_dir, args.build_dir)
+    chosen = select(entries, args.source_dir, args.build_dir, args.shared_dir)
     if args.cache_dir:
         args.cache_dir.mkdir(parents=True, exist_ok=True)
 

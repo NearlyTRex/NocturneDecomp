@@ -6,12 +6,14 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 
 namespace nocturne::platform::gl {
 namespace {
 
 // Between images on the sheet, so a smoothed edge stays off its neighbour.
 constexpr int kSheetGap = 1;
+constexpr float kHalfPixel = 0.5F;
 
 // Round the rectangle from its top left, each corner as shares across and down.
 struct SCorner {
@@ -116,6 +118,46 @@ void CGlSprites::drawSolidSprite(const SSprite &sprite) {
     addQuad(sprite, {.texture_width = 1.0F, .texture_height = 1.0F});
 }
 
+// A slanted strip a pixel thick across the way the line runs furthest, through the middles of its
+// end pixels: it covers the middle of one pixel at each step, the one nearest the line.
+void CGlSprites::drawLine(const SSpriteLine &line) {
+    openRun({}, 0);
+    const auto run_x = static_cast<float>(line.x2 - line.x1);
+    const auto run_y = static_cast<float>(line.y2 - line.y1);
+    const bool shallow = std::abs(run_x) > std::abs(run_y);
+    // From the left end, or the upper.
+    const bool backward = shallow ? run_x < 0.0F : run_y < 0.0F;
+    const auto first_x = static_cast<float>(backward ? line.x2 : line.x1);
+    const auto first_y = static_cast<float>(backward ? line.y2 : line.y1);
+    const auto last_x = static_cast<float>(backward ? line.x1 : line.x2);
+    const auto last_y = static_cast<float>(backward ? line.y1 : line.y2);
+    const auto cut_first = static_cast<float>(backward ? line.left_out_last : line.left_out_first);
+    const auto cut_last = static_cast<float>(backward ? line.left_out_first : line.left_out_last);
+    const std::uint32_t color = common::premultiply(line.color);
+    const auto corner = [color](float x, float y) {
+        return common::SScreenVertex{
+            .x = x, .y = y, .z = 0.0F, .rhw = 1.0F, .diffuse = color, .specular = 0};
+    };
+    if (shallow) {
+        const float step = run_y / run_x;
+        const float from = first_x + cut_first;
+        const float to = last_x - cut_last + 1.0F;
+        const float left = first_y + (step * (cut_first - kHalfPixel));
+        const float right = last_y - (step * (cut_last - kHalfPixel));
+        addCorners(std::array{corner(from, left), corner(to, right), corner(to, right + 1.0F),
+                              corner(from, left + 1.0F)});
+        return;
+    }
+    // A single pixel runs no way at all.
+    const float step = run_y == 0.0F ? 0.0F : run_x / run_y;
+    const float from = first_y + cut_first;
+    const float to = last_y - cut_last + 1.0F;
+    const float top = first_x + (step * (cut_first - kHalfPixel));
+    const float bottom = last_x - (step * (cut_last - kHalfPixel));
+    addCorners(std::array{corner(top, from), corner(top + 1.0F, from), corner(bottom + 1.0F, to),
+                          corner(bottom, to)});
+}
+
 void CGlSprites::endRun() {
     run_.reset();
 }
@@ -196,10 +238,8 @@ void CGlSprites::openRun(const SSprite &sprite, GLuint texture) {
 }
 
 void CGlSprites::addQuad(const SSprite &sprite, const SSpriteImage &image) {
-    common::CPolygonBatch &batch = device_.getBatch();
-    // The batch always has room for one more: it is drawn below while it still does.
-    const std::span<common::SScreenVertex> corners = batch.addPolygon(kCorners.size());
     const std::uint32_t color = common::premultiply(sprite.color);
+    std::array<common::SScreenVertex, kCorners.size()> corners;
     std::ranges::transform(kCorners, corners.begin(), [&](const SCorner &corner) {
         return common::SScreenVertex{
             .x = sprite.x + (corner.across * sprite.width),
@@ -211,6 +251,13 @@ void CGlSprites::addQuad(const SSprite &sprite, const SSpriteImage &image) {
             .u = (image.left + (corner.across * image.width)) / image.texture_width,
             .v = (image.top + (corner.down * image.height)) / image.texture_height};
     });
+    addCorners(corners);
+}
+
+void CGlSprites::addCorners(std::span<const common::SScreenVertex, 4> corners) {
+    common::CPolygonBatch &batch = device_.getBatch();
+    // The batch always has room for one more: it is drawn below while it still does.
+    std::ranges::copy(corners, batch.addPolygon(corners.size()).begin());
     if (batch.shouldFlush()) {
         device_.flush();
     }

@@ -19,6 +19,14 @@ int nocturne_screen_point(int x, int y);
 int nocturne_screen_vline(int x, int y1, int y2);
 int nocturne_screen_line(int x1, int y1, int x2, int y2);
 
+// drawLine on the CPU image, stepped as nocturne_screen_line's is. Gated at
+// drawLine's keep on NOCTURNE_AUTHENTIC_LINE_STEP.
+void nocturne_plot_line(int x1, int y1, int x2, int y2);
+
+// The pixels of that line within the bounds, their edges inside, wherever the
+// frame is being drawn. Gated at clipAndDrawLine's keep on the same flag.
+void nocturne_clip_line(int x1, int y1, int x2, int y2, int left, int top, int right, int bottom);
+
 // A character of the 8x8 font with its top left at (x, y), each of its pixels
 // `scale` across: in `color`, over what is there, or, where that is
 // NOCTURNE_GLYPH_CELL, in the font's own colours with its cell filled in, as

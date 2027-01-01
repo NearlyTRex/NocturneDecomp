@@ -472,6 +472,23 @@ TEST(CGlDeviceFrame, AnAreaIsHeldFromAFrameOnTheTarget) {
     EXPECT_FALSE(f.device.returnArea(1));
 }
 
+// As an overlay taken off a shown frame returns one: the next frame's clear starts it without 2D,
+// so its geometry is still smoothed.
+TEST(CGlDeviceFrame, AClearAfterAnAreaIsReturnedStartsAFrameWithoutTwoD) {
+    SFixture f;
+    EXPECT_CALL(f.presenter, getAntialias()).WillRepeatedly(Return(EAntialias::Fxaa));
+    EXPECT_CALL(f.presenter, presentScene(::testing::_, kWidth, kHeight)).Times(1);
+    f.device.clearColor();
+    ASSERT_TRUE(f.device.holdArea(0, kHeldArea));
+    f.device.present();
+    ASSERT_TRUE(f.device.returnArea(0));
+    f.device.clearColor();
+    f.drawTriangle();
+    f.gl.clear();
+    ASSERT_TRUE(f.device.lockFrame());
+    EXPECT_EQ(f.gl.count("DrawArrays"), 1U);
+}
+
 // An image that is the newest goes up first, so the frame round the area is kept.
 TEST(CGlDeviceFrame, ReturningAnAreaPutsTheFrameOnTheTarget) {
     SFixture f;

@@ -1,60 +1,86 @@
 #include "core/game/savefile.h"
 
-#include "support/codec/lzwcompress.h"
-#include "support/codec/lzwdecompress.h"
+#include "common/text/ascii.h"
+#include "common/text/path.h"
+#include "savegame/container.h"
+#include "savegame/export.h"
+#include "savegame/originalformat.h"
+#include "savegame/recreationformat.h"
+#include "savegame/save.h"
 
 #include <algorithm>
-#include <cstddef>
-#include <cstdint>
-#include <span>
+#include <expected>
+#include <format>
+#include <optional>
 #include <string>
 #include <string_view>
-#include <vector>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
 
-// What a compressed save starts with, its terminator and all, and the older magic loadGame still
-// reads; the stream starts after the four bytes either way.
-constexpr std::string_view kCompressedMagic{"EFD\0", 4};
-constexpr std::string_view kOldCompressedMagic = "LZW";
-constexpr std::size_t kMagicSize = 4;
-// The compression's dictionary, and the bits of each value.
-constexpr int kDictionarySize = 0x8000;
-constexpr int kValueBits = 8;
+// The engine's own text: Nocturne's sections, with all of each camera's state.
+std::string writeEngineText(const savegame::SSave &save) {
+    return savegame::writeTextWithBlocks(save, {.game = save.game,
+                                                .save_version = 9,
+                                                .set_state_version = 3,
+                                                .field_notes_version = 0,
+                                                .extension = "noc"});
+}
 
-std::string toText(std::span<const std::byte> bytes) {
-    std::string text(bytes.size(), '\0');
-    std::ranges::transform(bytes, text.begin(),
-                           [](std::byte byte) { return static_cast<char>(byte); });
-    return text;
+// Whether an original save has sections only the Blair Witch games wrote, which the engine doesn't
+// read. One with BW3's longer stats has the field notes too.
+bool hasBlairWitchSections(const savegame::SSave &save) {
+    return save.field_notes.has_value();
 }
 
 } // namespace
 
-std::vector<std::byte> compressSave(std::string_view text) {
-    const std::span<const std::byte> magic = std::as_bytes(std::span(kCompressedMagic));
-    std::vector<std::byte> bytes(magic.begin(), magic.end());
-    support::CLZWCompress compress(kDictionarySize, kValueBits);
-    compress.init();
-    compress.processBuffer(std::as_bytes(std::span(text)), bytes);
-    compress.finalize(bytes);
-    return bytes;
+bool isSaveFilename(std::string_view filename) {
+    return std::ranges::any_of(kSaveExtensions, [filename](std::string_view extension) {
+        return common::equalsIgnoringAsciiCase(common::pathExtension(filename), extension);
+    });
 }
 
-std::string decompressSave(std::span<const std::byte> bytes) {
-    if (bytes.size() < kMagicSize) {
-        return toText(bytes);
+std::optional<std::string> packSave(std::string_view text, const SSaveOrigin &origin) {
+    savegame::SReadResult read = savegame::readOriginalText(text, origin.game);
+    if (!read.save) {
+        return std::nullopt;
     }
-    const std::string magic = toText(bytes.first(kMagicSize));
-    if (magic != kCompressedMagic && !magic.starts_with(kOldCompressedMagic)) {
-        return toText(bytes);
+    read.save->game = origin.game;
+    read.save->packages = origin.packages;
+    read.save->writer = origin.writer;
+    return savegame::pack(savegame::writeRecreationText(*read.save),
+                          savegame::EContainer::Recreation);
+}
+
+// An original save the engine reads as it is goes to it untouched. The field notes and BW3's longer
+// stats go no further than here (deferred at CGame::loadGame).
+std::expected<std::string, std::string> unpackSave(std::string_view bytes, std::string_view game) {
+    std::string text = savegame::unpack(bytes);
+    if (!savegame::isRecreationSave(bytes)) {
+        const savegame::SReadResult original = savegame::readOriginalText(text, game);
+        return original.save && hasBlairWitchSections(*original.save)
+                   ? writeEngineText(*original.save)
+                   : std::move(text);
     }
-    support::CLZWDecompress decompress(kDictionarySize, kValueBits);
-    decompress.init();
-    std::vector<std::uint8_t> text;
-    decompress.processBuffer(bytes.subspan(kMagicSize), text);
-    return {text.begin(), text.end()};
+    const savegame::SReadResult read = savegame::readRecreationText(text);
+    if (!read.save) {
+        return std::unexpected(read.error);
+    }
+    return writeEngineText(*read.save);
+}
+
+std::expected<SExportedSave, std::string> exportSave(std::string_view path,
+                                                     std::string_view bytes) {
+    savegame::SExport exported = savegame::exportToOriginal(bytes);
+    if (!exported.error.empty()) {
+        return std::unexpected(std::move(exported.error));
+    }
+    path.remove_suffix(common::pathExtension(path).size());
+    return SExportedSave{.path =
+                             std::format("{}.{}", path, common::toUpperAscii(exported.extension)),
+                         .bytes = std::move(exported.bytes)};
 }
 
 } // namespace nocturne::core

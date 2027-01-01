@@ -8,6 +8,7 @@
 
 #include "core/screen_sprites.h"
 #include "nocturne.h"
+#include "shim_config.h"
 
 #include <algorithm>
 #include <cmath>
@@ -65,6 +66,56 @@ private:
     uint colour_;
 };
 
+// drawLine's walk from a line's upper end to its lower, a pixel at a time.
+class LineSteps {
+public:
+    LineSteps(int x1, int y1, int x2, int y2) {
+        if (y2 < y1) {
+            std::swap(x1, x2);
+            std::swap(y1, y2);
+        }
+        const int across = std::abs(x2 - x1);
+        const int down = y2 - y1;
+        x = x1;
+        y = y1;
+        step_ = x2 < x1 ? -1 : 1;
+        wide_ = down < across;
+        length_ = std::max(across, down);
+        rise_ = std::min(across, down);
+        error_ = rise_ * 2 - length_;
+        left_ = length_;
+    }
+
+    // On to the next pixel; false at the last.
+    bool next() {
+        if (left_ == 0)
+            return false;
+        left_--;
+        const bool turn = error_ > 0;
+        if (wide_ || turn)
+            x += step_;
+        if (!wide_ || turn)
+            y++;
+        error_ += (turn ? rise_ - length_ : rise_) * kErrorScale;
+        return true;
+    }
+
+    int x;
+    int y;
+
+private:
+    // The error starts doubled, and the shipped loop steps it by half of what
+    // that asks for.
+    static const int kErrorScale = NOCTURNE_AUTHENTIC_LINE_STEP ? 1 : 2;
+
+    int step_;
+    bool wide_;
+    int length_;
+    int rise_;
+    int error_;
+    int left_;
+};
+
 uint plot_colour() {
     return g_ColorTable32[g_ActiveRenderColor & 0xff];
 }
@@ -111,30 +162,44 @@ extern "C" int nocturne_screen_vline(int x, int y1, int y2) {
 extern "C" int nocturne_screen_line(int x1, int y1, int x2, int y2) {
     if (nocturne_screen_on_target() == 0)
         return 0;
-    if (y2 < y1) {
-        std::swap(x1, x2);
-        std::swap(y1, y2);
-    }
-    const int step = x2 < x1 ? -1 : 1;
-    const int across = std::abs(x2 - x1);
-    const int down = y2 - y1;
-    const int length = std::max(across, down);
-    const int rise = std::min(across, down);
-    int x = x1;
-    int y = y1;
-    int error = rise * 2 - length;
-    Strokes strokes(x, y, plot_colour());
-    for (int i = 0; i < length; i++) {
-        const bool turn = error > 0;
-        if (down < across || turn)
-            x += step;
-        if (down >= across || turn)
-            y++;
-        error += turn ? rise - length : rise;
-        strokes.add(x, y);
-    }
+    LineSteps steps(x1, y1, x2, y2);
+    Strokes strokes(steps.x, steps.y, plot_colour());
+    while (steps.next())
+        strokes.add(steps.x, steps.y);
     strokes.draw();
     return 1;
+}
+
+extern "C" void nocturne_plot_line(int x1, int y1, int x2, int y2) {
+    LineSteps steps(x1, y1, x2, y2);
+    do {
+        engine_2d_c_plotPixel_FUN_00401140(steps.x, steps.y);
+    } while (steps.next());
+}
+
+extern "C" void nocturne_clip_line(int x1, int y1, int x2, int y2, int left, int top, int right,
+                                   int bottom) {
+    if (std::max(x1, x2) < left || std::min(x1, x2) > right || std::max(y1, y2) < top ||
+        std::min(y1, y2) > bottom)
+        return;
+    LineSteps steps(x1, y1, x2, y2);
+    const auto inside = [&] {
+        return steps.x >= left && steps.x <= right && steps.y >= top && steps.y <= bottom;
+    };
+    while (!inside()) {
+        if (!steps.next())
+            return;
+    }
+    if (nocturne_screen_on_target() != 0) {
+        Strokes strokes(steps.x, steps.y, plot_colour());
+        while (steps.next() && inside())
+            strokes.add(steps.x, steps.y);
+        strokes.draw();
+        return;
+    }
+    do {
+        engine_2d_c_plotPixel_FUN_00401140(steps.x, steps.y);
+    } while (steps.next() && inside());
 }
 
 extern "C" int nocturne_screen_glyph(int char_code, int x, int y, int color, int scale) {
