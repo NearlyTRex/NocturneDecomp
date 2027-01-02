@@ -33,7 +33,7 @@ if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif()
 
-project(NocturneDecomp VERSION 0.1.16 LANGUAGES C CXX)
+project(NocturneDecomp VERSION 0.2.0 LANGUAGES C CXX)
 
 include("${CMAKE_SOURCE_DIR}/cmake/options.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/authenticity.cmake")
